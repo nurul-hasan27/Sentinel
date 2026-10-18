@@ -24,6 +24,6 @@ Format per entry: date · decision · why · alternatives · cost/impact · evid
 
 ## 2026-10-19 · D-005 · VM size forced by quota
 - **Finding (real `az vm list-usage`, centralindia):** total regional limit 6 vCPUs; v5-family VMs have quota 0; v3/v4 families allow 4 vCPUs each. Only regions centralindia, uaenorth, eastasia, indiasouthcentral, malaysiawest are permitted.
-- **Decision:** use a 4-vCPU / 16 GB VM from the DSv4 family (`Standard_D4s_v4`, ≈ $0.19/h, estimate) instead of the planned 8-vCPU machine. Fall back to `D4s_v3` if v4 is not deployable.
+- **Decision:** use a 4-vCPU / 16 GB VM from the DSv4 family (`Standard_D4s_v4`, ≈ $0.19/h, estimate) instead of the planned 8-vCPU machine. `D4s_v3` is not offered in centralindia; fallback is `D4ds_v4`. Dry-run validation (`az vm create --validate`) passed for D4s_v4 on 2026-10-19; nothing created.
 - **Impact:** first OpenBMC build roughly 2× slower (≈ 5–8 h, ≈ $1–1.5); same total cost per build, just longer wall-clock. Add swap and cap BitBake threads to avoid running out of memory.
 - **Alternative rejected:** asking Microsoft for a quota increase — Students subscriptions are rarely granted it, and it would block the start.
