@@ -26,10 +26,10 @@ az group create -n rg-sentinel -l centralindia
 ssh-keygen -t ed25519 -f ~/.ssh/sentinel_azure -N ""
 ```
 
-## 5. Create the VM (only after step 2; replace SIZE)
+## 5. Create the VM (size fixed by your quota: 4 vCPU, 16 GB; no --zone flag, zones 1-2 are restricted)
 ```bash
 az vm create -g rg-sentinel -n sentinel-vm -l centralindia \
-  --image Canonical:ubuntu-24_04-lts:server:latest --size SIZE \
+  --image Canonical:ubuntu-24_04-lts:server:latest --size Standard_D4s_v4 \
   --admin-username nurul --ssh-key-values ~/.ssh/sentinel_azure.pub \
   --os-disk-size-gb 200 --storage-sku StandardSSD_LRS --public-ip-sku Standard
 az vm auto-shutdown -g rg-sentinel -n sentinel-vm --time 1730   # 23:00 IST (UTC time), safety net
