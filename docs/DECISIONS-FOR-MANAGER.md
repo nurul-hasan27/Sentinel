@@ -27,3 +27,8 @@ Format per entry: date · decision · why · alternatives · cost/impact · evid
 - **Decision:** use a 4-vCPU / 16 GB VM from the DSv4 family (`Standard_D4s_v4`, ≈ $0.19/h, estimate) instead of the planned 8-vCPU machine. `D4s_v3` is not offered in centralindia; fallback is `D4ds_v4`. Dry-run validation (`az vm create --validate`) passed for D4s_v4 on 2026-10-19; nothing created.
 - **Impact:** first OpenBMC build roughly 2× slower (≈ 5–8 h, ≈ $1–1.5); same total cost per build, just longer wall-clock. Add swap and cap BitBake threads to avoid running out of memory.
 - **Alternative rejected:** asking Microsoft for a quota increase — Students subscriptions are rarely granted it, and it would block the start.
+
+## 2026-10-19 · D-006 · Budget currency and repo
+- **Finding:** The Azure portal budget is in INR (a first draft of 60 INR ≈ $0.70 was a mistake). Credit shows "9,599" (≈ $100 at current rates; the portal's currency label is not reliable).
+- **Decision:** Monthly budget alert set to **5,000 INR** (alerts at 50/80/100%); treat the credit as ≈ $100 until the portal says otherwise.
+- **Repo:** Private GitHub repo `nurul-hasan27/Sentinel`, created by Nurul; remote `origin` over SSH.
