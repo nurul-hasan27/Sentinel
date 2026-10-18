@@ -1,0 +1,145 @@
+# Project brief — Sentinel Platform
+
+Read this at the start of every phase. Facts below were checked on 15–16 Oct 2026.
+Things move fast in OpenBMC: re-verify any fact before you build on it, and update
+this file when something changes.
+
+## 1. Why this exists
+Nurul (ex-Dell Systems Software Engineering intern, summer 2026) wants to show Dell
+leadership a complete, working, open-source system that:
+1. rebuilds his internship idea (accelerator error reports reaching the BMC
+   out-of-band, with a CPER replay simulator) **from scratch on public code only**, and
+2. builds a much larger system on top: attestation, hardening, safe updates,
+   cooling/leak response, rack scale, all coordinated by one decision-maker.
+
+Leadership trusts visuals. So the system must **show its own work**: every message,
+every intermediate result, every decision, live, in plain words and in engineering
+detail. A fix that looks "easy" because only the final output is shown is a failure
+of the demo, not of the engineering.
+
+## 2. What success looks like
+- Every feature exists as a **block** that can be composed into a **story** (see
+  `docs/DEMO_SYSTEM.md`). Nurul can build his own sequence of events, change
+  variables, and watch the real system respond.
+- Each block has: a passing scenario test, a run bundle of real evidence, a README
+  in plain and engineering language, and a status label.
+- Upstream: real patches posted to OpenBMC Gerrit where it makes sense.
+- A final report: "Where open BMC stacks lag, and what I built", traceable to evidence.
+
+## 3. Feature inventory (keep these IDs everywhere)
+Status at research time: E = exists in OpenBMC, P = partial, R = reuse from another
+project, I = integrate existing parts, N = new.
+
+| ID | Capability | Status |
+|---|---|---|
+| C1 | Emulated bench + CI | R |
+| C2 | Safety Coordinator (one policy brain: allow / defer / deny actions) | N |
+| C3 | Evidence ledger (hash-chained record of events, decisions, proofs) | N |
+| C4 | Operator view (the web console) | I |
+| S1 | MCTP over USB lane | I |
+| S2 | MCTP over I²C + AMD APML lane | R |
+| S3 | PLDM CPEREvent intake (class 0x07) | E |
+| S4 | CPER replay simulator (fake accelerator) | P |
+| S5 | Dual-lane failover | N |
+| S6 | Cross-vendor CPER decode incl. AMD | P |
+| S7 | CPER → Redfish LogEntry/Event | P |
+| S8 | Predictive drain advisor (research) | N |
+| T1 | SPDM flows incl. CHALLENGE | P |
+| T2 | Many endpoints (shared socket, timeouts) | P |
+| T3 | Provisioned trust anchors (no trust-on-first-use) | I |
+| T4 | CoRIM reference-value store | R |
+| T5 | Appraisal / trust-policy engine | N |
+| T6 | Redfish ComponentIntegrity | P |
+| T7 | Post-quantum (ML-DSA) via libspdm 4.0 | I |
+| H1 | Redfish auth-boundary prober | P |
+| H2 | Key-hygiene scanner + CVE-2026-16141 fix | R |
+| H3 | Forced password change at first login | E |
+| H4 | Exposure self-check | N |
+| H5 | IPMI-over-LAN off by default + posture audit | I |
+| H6 | Firmware-image verification fuzz suite | N |
+| H7 | SBOM + daily CVE watch | R |
+| L1 | PLDM firmware update (Type 5) | E |
+| L2 | Staged two-pass update | P |
+| L3 | Safety gate before activation | P |
+| L4 | Health window + automatic rollback | P |
+| L5 | Post-update attestation proof | I |
+| L6 | Self-healing BMC firmware | P |
+| L7 | Hitless / live-patch experiments (research) | N |
+| F1 | Leak detection daemon | E |
+| F2 | Redfish LeakDetection routes | P |
+| F3 | Cooling unit (CDU) model | N |
+| F4 | Graded leak response | P |
+| F5 | Energy telemetry export (OpenMetrics) | P |
+| F6 | Adaptive surge capping | P |
+| F7 | Carbon accounting | N |
+| A1 | Rack aggregation | E |
+| A2 | Backup BMC failover | P |
+
+## 4. Verified facts to build on (re-check before use)
+Signal
+- `openbmc/pldm` platform-mc decodes PLDM CPEREvent (DSP0248 v1.3.0, class 0x07) and
+  writes files to `/var/cper` (`platform-mc/event_manager.cpp`). pldm supports
+  `af-mctp` transport (meson option `transport-implementation`).
+- OpenBMC design "CPER Event Logs" (docs/designs/cper-event-logs.md, 2026-08-10):
+  producer → CPER Processor → phosphor-logging (event extensions `CPERProcessed`,
+  `CPERRaw`, proposed in Gerrit) → bmcweb. Allows vendor-GUID plugins. Says AMD has
+  not contributed. Work WITH its authors.
+- `openbmc/libcper`: sections for Arm, Ampere, NVIDIA, CXL, PCIe, memory, x86 …
+  no AMD. Has a `generator/` for payloads.
+- Linux MCTP-over-USB host driver since 6.15; v1.1 changes queued for 7.3.
+  OpenBMC kernel is `dev-6.18` (6.18.55) — check the config enables it.
+- AMD APML library: github.com/amd/esmi_oob_library.
+Trust
+- Merged `openbmc/spdm` (last commit 2026-09-23): MCTP/TCP discovery + SPDM `Policy`
+  D-Bus object (`Enabled`, `VerifyCertificate`, allowed versions/algorithms). No
+  libspdm flows merged.
+- April 2026 Renode E2E tests of UNMERGED Gerrit chains found: CHALLENGE missing,
+  trust-on-first-use cert callback, `EADDRINUSE` on 2nd endpoint. Fixes exist on a
+  contributor's local branch (Gary Beihl). NVIDIA and IBM chains run in parallel.
+  Lists: openbmc 2026-April/038553 and 038603. Coordinate; don't fork.
+- bmcweb: ComponentIntegrity routes in review (change 88828), not merged.
+- libspdm: tag 4.0.0-rc2; `main` has ML-DSA crypto + SPDM 1.4. DMTF `spdm-emu` for responders.
+Shield
+- CVE-2026-16141 (phosphor-net-ipmid RAKP, CVSS 8.1, 2026-09-15): no fixed version
+  listed; `auth_algo.hpp` still sets `userKey = {"0penBmc"}`. Check Gerrit first.
+- openbmc-test-automation already runs DMTF Redfish Service + Protocol Validators.
+- Password expiry exists in phosphor-user-manager; IPMI toggle via Redfish
+  `ManagerNetworkProtocol`.
+- Reuse: Bootlin `sbom-cve-check`, Yocto SPDX output, gitleaks.
+Lifecycle
+- pldm `fw-update/`: update manager, activation, `condition_collector.hpp` with
+  per-component `PreUpdateTarget` / `PostUpdateTarget` systemd targets.
+- Staged two-pass flow proposed Aug 2025 (list 2025-August/037293), no merged code.
+- phosphor-bmc-code-mgmt: dual image, side-switch, golden image handling.
+Facility
+- Leak detection: design (2024), `dbus-sensors/src/leakdetector`, D-Bus
+  `State/Leak/*`, NVIDIA SMA leak sensor. bmcweb has no LeakDetection, CoolingUnit
+  or ThermalEquipment routes yet (checked 2026-10-15). Pump/Valve event YAMLs exist.
+- Power-cap D-Bus interfaces, telemetry service, EnvironmentMetrics exist. No
+  OpenMetrics/Prometheus endpoint found.
+Scale
+- bmcweb satellite aggregation exists (prefix based, off by default; docs/AGGREGATION.md).
+- `BMCRedundancy` D-Bus interface exists; 2023 active/passive idea was exploration only.
+Bench (checked 2026-10-16 against QEMU master)
+- QEMU `ast2600-evb` exists; AST2600 model has EHCI USB controllers.
+- QEMU has NO upstream MCTP-over-I²C endpoint model; Aspeed docs list the MCTP
+  (PCIe VDM) controller as missing. MCTP over serial (kernel `mctp-serial`, QEMU UART
+  ↔ host socket) is the dependable first lane.
+- Wireshark has MCTP, MCTP-control and PLDM dissectors → use `tshark` to cross-check
+  our byte decoders.
+- bmcweb has a Redfish EventService SSE stream (`eventservice_sse.hpp`) → live events.
+- openbmc-build-scripts has QEMU boot + robot test scripts to reuse.
+
+## 5. Constraints
+- Cloud Linux host does the heavy work (OpenBMC docs suggest 8 threads, 16 GB RAM,
+  200 GB disk for full builds). The owner's MacBook Air M1 (8 GB) only views,
+  records and edits text.
+- Everything is emulated. Never present emulated timings as hardware results.
+- OpenBMC contributions need Gerrit, DCO sign-off and possibly a CLA. Check the
+  current contribution rules before the first patch.
+- Budget matters: cloud hours are paid by Nurul.
+
+## 6. Out of scope unless Nurul asks
+- Real Dell hardware, iDRAC code, anything under NDA.
+- Production packaging for a vendor.
+- Publishing vulnerability details before a fix.

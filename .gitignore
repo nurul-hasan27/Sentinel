@@ -1,0 +1,16 @@
+runs/
+upstream/
+build/
+bench/.cache/
+console/node_modules/
+console/dist/
+**/__pycache__/
+.venv/
+*.qcow2
+*.mtd
+.claude/settings.local.json
+CLAUDE.local.md
+
+# kit archive (already unpacked)
+/sentinel-claude-kit.zip
+.DS_Store

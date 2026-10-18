@@ -13,3 +13,6 @@ An OpenBMC-based platform for hardware error monitoring, device trust, fault-tol
 
 ## License
 To be determined.
+
+## Project docs
+Working rules: [CLAUDE.md](CLAUDE.md) · Status: [docs/STATUS.md](docs/STATUS.md) · Why/how decisions were made: [docs/DECISIONS-FOR-MANAGER.md](docs/DECISIONS-FOR-MANAGER.md) · Cloud spend: [docs/COST-LEDGER.md](docs/COST-LEDGER.md) · Starter-kit guide: [docs/KIT-README.md](docs/KIT-README.md)

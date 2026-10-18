@@ -1,0 +1,13 @@
+# Diagram nodes used by traces and the console. Add new nodes here first.
+# id: {label, plane, where: bmc|host|external, icon}
+emu-gpu:   {label: "Accelerator (emulated)", plane: signal, where: host, icon: cpu}
+lane-a:    {label: "Lane A · MCTP serial", plane: signal, where: host, icon: cable}
+lane-usb:  {label: "Lane · MCTP over USB", plane: signal, where: host, icon: usb}
+lane-i2c:  {label: "Lane · MCTP over I2C", plane: signal, where: host, icon: git-commit}
+mctpd:     {label: "mctpd + kernel MCTP", plane: signal, where: bmc, icon: network}
+pldmd:     {label: "pldmd (platform-mc)", plane: signal, where: bmc, icon: package}
+cper-proc: {label: "CPER Processor", plane: signal, where: bmc, icon: file-search}
+coord:     {label: "Safety Coordinator", plane: core, where: bmc, icon: shield-check}
+ledger:    {label: "Evidence ledger", plane: core, where: bmc, icon: link}
+bmcweb:    {label: "bmcweb (Redfish)", plane: core, where: bmc, icon: globe}
+operator:  {label: "Operator / console", plane: core, where: external, icon: monitor}
