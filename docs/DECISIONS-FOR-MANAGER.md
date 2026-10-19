@@ -45,3 +45,8 @@ Format per entry: date · decision · why · alternatives · cost/impact · evid
 - **Result (P01):** story `hello-bmc` boots the BMC in ~45 s and answers a Redfish request, live and replayed identically (screenshots compared).
 - **Confirmed by Nurul (2026-10-20):** deferred items (live event feed, richer sensors) go into upcoming image rebuilds; tracked in docs/BACKLOG.md.
 - **Honest limits:** emulated, not hardware; the stock board has no hardware sensors, so the "sensor" block reads the BMC's own health metrics; six console screens are still planned.
+
+## 2026-10-20 · D-009 · USB and I²C lanes are real P02 goals
+- **Decision (Nurul):** the USB and I²C lanes are the base of the project, so P02 attempts them for real (QEMU device models bridged to our emulator) instead of only evaluating them; serial lanes come first so failover is guaranteed; a "path switch on a single lane" is added as a safety net.
+- **Why:** the three-lane idea is the point of the internship rebuild; an honest prototype beats a skipped feature.
+- **Risk and control:** 2-day checkpoints per lane; labels stay honest (built / prototype / planned); one batched image rebuild (≈ $0.4–0.6, cap $1.2).
