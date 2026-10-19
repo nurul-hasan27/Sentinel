@@ -1,0 +1,5 @@
+story: x
+title: X
+steps:
+  - use: system/bmc-boot
+  - use: observe/redfish-get

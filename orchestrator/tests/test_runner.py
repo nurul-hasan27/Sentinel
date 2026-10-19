@@ -67,3 +67,15 @@ async def test_replay_equals_live_and_cast(tmp_path, capsys):
     assert live == replay and live
     cast = (rd / "terminal.cast").read_text().splitlines()
     assert json.loads(cast[0])["version"] == 3 and json.loads(cast[1])[1] == "o"
+
+
+def test_emitter_refuses_missing_probe_and_sample_in_live(tmp_path):
+    import pytest
+    from sentinel.events import Emitter, EmitError
+    em = Emitter(tmp_path, "s", "r", live=True)
+    base = dict(plane="system", block_id="system/x", title_plain="t", result="r", status="ok", kind="process", source={"probe": "orchestrator", "ref": "x"}, **{"from": "a", "to": "b"})
+    with pytest.raises(EmitError, match="source"):
+        em.emit(**{k: v for k, v in base.items() if k != "source"})
+    with pytest.raises(EmitError, match="sample"):
+        em.emit(sample=True, **base)
+    assert em.emit(**base)["seq"] == 0   # a rejected event never consumes a sequence number

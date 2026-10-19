@@ -47,3 +47,13 @@ Worth showing in "What it took"? yes
 Type: decision
 Endpoints: blocks, nodes, stories (list/get/save with validation), validate, runs, run trace, raw record by ref (source drawer), POST /api/run (one live run at a time, 409 otherwise), WS live and replay streams. Path-traversal guarded by a strict name pattern. Binds 127.0.0.1 only (`sentinel serve`). 4 pytest tests incl. replay stream equals stored trace. httpx deprecation warning from starlette TestClient noted (scout flagged it; harmless).
 Worth showing in "What it took"? no
+
+## 2026-10-20 · T13-T14 web console and UI tests
+Type: error + decision
+- Console built: picker, journey player (React Flow diagram from trace + hop list + plain/engineering toggle + source drawer + LIVE/REPLAY badge), evidence summary, composer (palette, live validation, save, run), six canvas screens shown as clearly PLANNED. Tokens (light/dark, plane colours, Inter/JetBrains Mono) taken from Nurul's design canvas.
+- Bug 1: Playwright fixture path relative to wrong cwd (tests saw no runs). Fixed.
+- Bug 2: diagram zoomed into 2 nodes (fitView ran once on empty graph) and live vs replay screenshots differed (24 KB vs 36 KB). Fixed by remounting the flow when the node count changes. After the fix the live and replay screenshots match.
+- Live test drives the REAL bench through the browser: hops identical live vs replay (text equal, screenshot within 2% pixels), every hop names a real probe.
+- Honesty tests: banner on every screen; planned screens labelled; SAMPLE watermark for fixtures only; Emitter refuses missing source and sample events in live runs (pytest).
+- Pruned old Playwright browsers (chromium/headless 1148, ffmpeg 1010) as agreed: cache 1.0 GB → see ledger below.
+Worth showing in "What it took"? yes (screenshot mismatch exposed a real UI bug)

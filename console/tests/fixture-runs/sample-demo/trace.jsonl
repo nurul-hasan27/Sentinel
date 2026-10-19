@@ -1,0 +1,1 @@
+{"schema":"sentinel.trace/v1","scenario_id":"sample","run_id":"sample-demo","seq":0,"t_ms":0,"ts":"2026-10-20T00:00:00Z","plane":"signal","block_id":"ui/fixture","from":"emu-gpu","to":"mctpd","kind":"send","title_plain":"UI fixture hop","result":"sample","status":"ok","source":{"probe":"orchestrator","ref":"fixture"},"sample":true}

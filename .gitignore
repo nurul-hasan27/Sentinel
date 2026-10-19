@@ -15,3 +15,6 @@ CLAUDE.local.md
 /sentinel-claude-kit.zip
 .DS_Store
 *.egg-info/
+console/test-results/
+console/playwright-report/
+console/tests/live.spec.ts-snapshots/

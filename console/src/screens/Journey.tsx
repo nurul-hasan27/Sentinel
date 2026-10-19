@@ -68,7 +68,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
       </div>
       <div className="journey">
         <div>
-          <div className="flow" data-testid="flow"><ReactFlow nodes={rfNodes} edges={rfEdges} fitView nodesDraggable={false}><Background /><Controls showInteractive={false} /></ReactFlow></div>
+          <div className="flow" data-testid="flow"><ReactFlow key={rfNodes.length} nodes={rfNodes} edges={rfEdges} fitView nodesDraggable={false}><Background /><Controls showInteractive={false} /></ReactFlow></div>
           <div className="hops card" data-testid="hops">
             {events.map((e, i) => (
               <div key={e.seq} className={`hop ${cur === e ? "sel" : ""}`} onClick={() => { setSel(i); setRaw(null); }} data-testid="hop">

@@ -3,7 +3,7 @@ Plain English: lets the browser list blocks and stories, start a live run, watch
 as they happen, and replay any saved run. Binds to localhost only.
 See docs/DEMO_SYSTEM.md section 8."""
 from __future__ import annotations
-import asyncio, json, re
+import asyncio, json, os, re
 from datetime import datetime, timezone
 from pathlib import Path
 import yaml
@@ -14,7 +14,7 @@ from .blocks import ROOT, load_all
 from . import story as story_mod
 from .replay import load_events
 
-RUNS = ROOT / "runs"
+RUNS = Path(os.environ.get("SENTINEL_RUNS", ROOT / "runs"))
 STORIES = ROOT / "stories"
 SAFE = re.compile(r"^[A-Za-z0-9._-]+$")
 
