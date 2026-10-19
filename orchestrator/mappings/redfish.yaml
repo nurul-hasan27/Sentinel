@@ -4,3 +4,12 @@
 - probe: dbus
   match: '^GET Metric (\S+) = (\S+)'
   event: {plane: observe, block_id: observe/sensor-read, from_: bmc-ssh, to: dbus, kind: result, title_plain: "A health reading was read from the BMC", plain: "The BMC reported one of its own live health numbers.", detail_eng: "D-Bus Metric.Value of {g1} = {g2}.", result: "{g1} = {g2}"}
+- probe: redfish
+  match: '^SSE subscribe -> (\d+)'
+  event: {plane: observe, block_id: observe/redfish-events, from_: operator, to: bmcweb, kind: process, title_plain: "Subscribed to the BMC's live event stream", plain: "We asked the BMC to push its events to us the moment they happen.", detail_eng: "GET /redfish/v1/EventService/SSE with Accept: text/event-stream -> HTTP {g1}.", result: "HTTP {g1}"}
+- probe: redfish
+  match: '^SSE event (.*)'
+  event: {plane: observe, block_id: observe/redfish-events, from_: bmcweb, to: operator, kind: result, title_plain: "The BMC pushed an event", plain: "The BMC announced an event on its live stream.", detail_eng: "Redfish SSE event payload: {g1}", result: "{g1}"}
+- probe: redfish
+  match: '^POST SubmitTestEvent -> (\d+)'
+  event: {plane: observe, block_id: observe/redfish-events, from_: operator, to: bmcweb, kind: send, title_plain: "Sent a labelled TEST event to the BMC", plain: "A harmless test message (not a fault) to prove the live stream works.", detail_eng: "POST EventService.SubmitTestEvent -> HTTP {g1}.", result: "HTTP {g1}"}

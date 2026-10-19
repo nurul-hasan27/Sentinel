@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Background, Controls, MarkerType, ReactFlow, type Edge, type Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { api, openStream } from "../api";
+import { api, openStream, type Waiting } from "../api";
 import type { Mode, NodeInfo, Plane, TraceEvent } from "../types";
 
 const RAW: Record<string, string> = { emulator: "serial.jsonl", journal: "journal.jsonl", dbus: "dbus.jsonl", redfish: "redfish.jsonl", qmp: "qmp.jsonl" };
@@ -15,12 +15,13 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
   const [sel, setSel] = useState<number | null>(null);
   const [eng, setEng] = useState(false);
   const [raw, setRaw] = useState<unknown>(null);
+  const [waiting, setWaiting] = useState<Waiting | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
 
   useEffect(() => { api.nodes().then(setNodes).catch(() => {}); }, []);
   useEffect(() => {
     const buf: TraceEvent[] = [];
-    const close = openStream(mode, runId, (e) => { buf.push(e); setEvents([...buf]); }, (err) => setDone(err));
+    const close = openStream(mode, runId, (e) => { buf.push(e); setEvents([...buf]); }, (err) => setDone(err), setWaiting);
     return close;
   }, [mode, runId]);
   useEffect(() => { bottom.current?.scrollIntoView({ block: "nearest" }); }, [events.length]);
@@ -65,6 +66,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
         {done === undefined ? <span>running…</span> : done ? <span className="err" data-testid="stream-error">{done}</span> : <span className="okc" data-testid="stream-state">finished</span>}
         <a href={`#/evidence/${runId}`}>Evidence</a>
         <button onClick={() => setEng(!eng)} data-testid="toggle-eng">{eng ? "Plain" : "Engineering"}</button>
+        {waiting && <button className="primary" onClick={() => api.next(runId)} data-testid="next-step">Next step ({waiting.step}: {waiting.label})</button>}
       </div>
       <div className="journey">
         <div>

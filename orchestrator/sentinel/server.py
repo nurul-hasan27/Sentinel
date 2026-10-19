@@ -22,6 +22,7 @@ SAFE = re.compile(r"^[A-Za-z0-9._-]+$")
 class RunRequest(BaseModel):
     story: str
     vars: dict = {}
+    step: bool = False
 
 
 class ValidateRequest(BaseModel):
@@ -35,13 +36,27 @@ class SaveRequest(BaseModel):
 
 
 class LiveRun:
+    """Messages (events and 'waiting' notices) are kept so a late WebSocket still sees the whole run."""
     def __init__(self, run_id: str):
-        self.run_id, self.events, self.done, self.error = run_id, [], False, None
+        self.run_id, self.messages, self.done, self.error = run_id, [], False, None
         self.queues: list[asyncio.Queue] = []
+        self.gate = asyncio.Event(); self.waiting: dict | None = None
+
+    def _send(self, msg: dict):
+        self.messages.append(msg)
+        for q in self.queues: q.put_nowait(msg)
 
     def push(self, ev: dict):
-        self.events.append(ev)
-        for q in self.queues: q.put_nowait(ev)
+        self._send({"type": "event", "event": ev})
+
+    async def step_hook(self, i: int, step: dict):
+        """Called by the runner before each step when the run was started with step=true."""
+        self.gate.clear()
+        self.waiting = {"step": i, "label": step.get("use") or ("pause: " + step.get("pause", "")) if step.get("use") or step.get("pause") else "wait_until"}
+        self._send({"type": "waiting", **self.waiting})
+        await self.gate.wait()
+        self.waiting = None
+        self._send({"type": "resumed", "step": i})
 
     def finish(self, error: str | None = None):
         self.done, self.error = True, error
@@ -138,14 +153,23 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
         async def go():
             try:
                 bench = bench_factory() if bench_factory else LocalBench()
-                await run_story(stories_dir / req.story, bench, overrides=req.vars, runs_dir=runs_dir, run_id=run_id, on_event=lr.push)
+                await run_story(stories_dir / req.story, bench, overrides=req.vars, runs_dir=runs_dir, run_id=run_id, on_event=lr.push,
+                                step_hook=lr.step_hook if req.step else None)
                 lr.finish()
             except Exception as e:
                 lr.finish(f"{type(e).__name__}: {e}")
             finally:
                 state["busy"] = False
         asyncio.create_task(go())
-        return {"run_id": run_id, "mode": "live"}
+        return {"run_id": run_id, "mode": "live", "step": req.step}
+
+    @app.post("/api/run/{run_id}/next")
+    def next_step(run_id: str):
+        lr = live.get(safe(run_id))
+        if lr is None or lr.waiting is None:
+            raise HTTPException(409, "run is not waiting for the next step")
+        lr.gate.set()
+        return {"ok": True}
 
     @app.websocket("/ws/run/{run_id}")
     async def ws_live(ws: WebSocket, run_id: str):
@@ -154,13 +178,13 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
         if lr is None:
             await ws.send_json({"type": "error", "message": "unknown live run"}); await ws.close(); return
         q: asyncio.Queue = asyncio.Queue()
-        for ev in list(lr.events): q.put_nowait(ev)
+        for m in list(lr.messages): q.put_nowait(m)
         if lr.done: q.put_nowait(None)
         else: lr.queues.append(q)
         try:
             await ws.send_json({"type": "hello", "mode": "live", "run_id": run_id})
-            while (ev := await q.get()) is not None:
-                await ws.send_json({"type": "event", "event": ev})
+            while (m := await q.get()) is not None:
+                await ws.send_json(m)
             await ws.send_json({"type": "done", "error": lr.error})
         except WebSocketDisconnect:
             pass

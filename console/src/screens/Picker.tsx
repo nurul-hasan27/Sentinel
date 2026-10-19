@@ -7,11 +7,12 @@ export default function Picker() {
   const [runs, setRuns] = useState<RunInfo[]>([]);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
+  const [stepMode, setStepMode] = useState(false);
   useEffect(() => { api.stories().then(setStories).catch((e) => setErr(String(e))); api.runs().then(setRuns).catch(() => {}); }, []);
 
   async function runLive(file: string) {
     setBusy(file); setErr("");
-    try { const r = await api.startRun(file); location.hash = `#/run/live/${r.run_id}`; }
+    try { const r = await api.startRun(file, stepMode); location.hash = `#/run/live/${r.run_id}`; }
     catch (e) { setErr(String(e)); setBusy(""); }
   }
   return (
@@ -19,6 +20,7 @@ export default function Picker() {
       <h1>Watch a server protect itself, one hop at a time.</h1>
       <p>Every line you see comes from a real probe on the emulated BMC. Pick a story to run it live, or replay a recorded run.</p>
       {err && <p className="err" data-testid="error">{err}</p>}
+      <label className="row"><input type="checkbox" checked={stepMode} onChange={(e) => setStepMode(e.target.checked)} data-testid="step-mode" /> Step through (wait for “Next step” before each step)</label>
       <h2>Stories</h2>
       <div className="grid" data-testid="story-list">
         {stories.map((s) => (

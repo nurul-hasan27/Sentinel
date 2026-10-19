@@ -106,6 +106,34 @@ class QmpProbe(Probe):
             except Exception: pass
 
 
+class RedfishSseProbe(Probe):
+    """Redfish EventService SSE stream (probe 'redfish'). bmcweb serves SSE only to a GET with
+    `Accept: text/event-stream` and a privileged user (a plain GET returns 404; found by reading bmcweb)."""
+    name = "redfish"
+    def __init__(self, base: str, user: str, password: str):
+        self.base, self.auth, self._task, self.n = base, (user, password), None, 0
+    async def start(self, sink):
+        self._task = asyncio.create_task(self._run(sink))
+    async def _run(self, sink):
+        import httpx
+        async with httpx.AsyncClient(base_url=self.base, auth=self.auth, verify=False, timeout=None) as c:
+            async with c.stream("GET", "/redfish/v1/EventService/SSE", headers={"Accept": "text/event-stream"}) as r:
+                if r.status_code != 200:
+                    sink({"probe": "redfish", "ref": f"sse:status:{r.status_code}", "text": f"SSE subscribe -> {r.status_code}", "raw": {"status": r.status_code}})
+                    return
+                sink({"probe": "redfish", "ref": "sse:open", "text": "SSE subscribe -> 200", "raw": {"status": 200}})
+                ev_id, data = None, []
+                async for line in r.aiter_lines():
+                    if line.startswith("id:"): ev_id = line[3:].strip()
+                    elif line.startswith("data:"): data.append(line[5:].strip())
+                    elif line == "" and data:
+                        self.n += 1
+                        sink({"probe": "redfish", "ref": f"sse:{ev_id or self.n}", "text": "SSE event " + " ".join(data)[:300], "raw": {"id": ev_id, "data": data}})
+                        ev_id, data = None, []
+    async def stop(self):
+        if self._task: self._task.cancel()
+
+
 class RedfishProbe:
     """Redfish client that records every real HTTP exchange (probe 'redfish')."""
     def __init__(self, base: str, user: str, password: str):

@@ -45,3 +45,25 @@ def test_dotdot_names_rejected(tmp_path):
     for url in ("/api/stories/..", "/api/runs/../raw/x.jsonl?ref=a", "/api/runs/../trace"):
         assert c.get(url).status_code in (400, 404), url
     assert c.get("/api/stories/..").status_code != 500
+
+
+def test_step_gate_over_websocket_with_fake_bench(tmp_path):
+    """Run a tiny story with step=true: server announces 'waiting', continues only after POST /next."""
+    import time
+    runs = tmp_path / "runs"; runs.mkdir()
+    st = tmp_path / "stories"; st.mkdir()
+    (st / "p.yaml").write_text("story: p\ntitle: P\nsteps:\n  - pause: one\n  - pause: two\n")
+    with TestClient(create_app(bench_factory=lambda: type("B", (), {})(), runs_dir=runs, stories_dir=st)) as c:   # one event loop for all calls
+      r = c.post("/api/run", json={"story": "p.yaml", "step": True}).json()
+      with c.websocket_connect(f"/ws/run/{r['run_id']}") as ws:
+          assert ws.receive_json()["type"] == "hello"
+          m = ws.receive_json(); assert m["type"] == "waiting" and m["step"] == 1
+          assert c.post(f"/api/run/{r['run_id']}/next").status_code == 200
+          seen = []
+          while True:
+              m = ws.receive_json(); seen.append(m["type"])
+              if m["type"] == "waiting":
+                  assert m["step"] == 2; assert c.post(f"/api/run/{r['run_id']}/next").status_code == 200
+              if m["type"] == "done": break
+          assert "event" in seen
+      assert c.post(f"/api/run/{r['run_id']}/next").status_code == 409

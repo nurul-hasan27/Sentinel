@@ -57,6 +57,11 @@ def load(path: Path | str, overrides: dict | None = None, catalogue: dict[str, M
         step = substitute(raw, variables)
         if "pause" in step:
             resolved_steps.append(step); continue
+        if "wait_until" in step:
+            w = step["wait_until"]
+            if not isinstance(w, dict) or not (set(w) & {"contains"}) or set(w) - {"contains", "probe", "timeout_s"}:
+                raise StoryError(f"{label}: wait_until needs 'contains' (text to wait for) and optionally 'probe' and 'timeout_s'")
+            resolved_steps.append(step); continue
         if "use" not in step:
             raise StoryError(f"{label}: needs 'use' or 'pause'")
         bid = step["use"]

@@ -3,7 +3,7 @@ Plain English: takes a checked story, runs each block in order, records every ho
 saves everything under runs/<run_id>/ so the run can be replayed later.
 See docs/DEMO_SYSTEM.md sections 3 and 6."""
 from __future__ import annotations
-import asyncio, importlib.util, json, platform, subprocess, sys
+import asyncio, importlib.util, json, platform, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Awaitable, Callable
@@ -71,6 +71,22 @@ async def run_story(path: Path | str, bench, *, overrides: dict | None = None, r
                 em.emit(plane="core", block_id="core/pause", **{"from": "operator", "to": "operator"}, kind="process",
                         title_plain="Presenter pause", result=step["pause"], status="ok",
                         source={"probe": "orchestrator", "ref": f"step:{i}"}, plain=step["pause"])
+                continue
+            if "wait_until" in step:
+                w = step["wait_until"]; timeout = float(w.get("timeout_s", 30)); needle = w["contains"].lower(); probe = w.get("probe")
+                start_seq = em.seq
+                def matches(e):
+                    return needle in (e["result"] + " " + e["title_plain"] + " " + e.get("detail_eng", "")).lower() and (not probe or e["source"]["probe"] == probe) and e["source"]["probe"] != "orchestrator"
+                t_end = time.monotonic() + timeout
+                while time.monotonic() < t_end and not any(matches(e) for e in em.events[:] if e["seq"] >= 0):
+                    await asyncio.sleep(0.2)
+                found = any(matches(e) for e in em.events)
+                em.emit(plane="core", block_id="core/wait-until", **{"from": "operator", "to": "operator"}, kind="result" if found else "error",
+                        title_plain="Waited for a real event", result=f"saw '{w['contains']}'" if found else f"timed out after {timeout:g}s waiting for '{w['contains']}'",
+                        status="ok" if found else "fail", source={"probe": "orchestrator", "ref": f"step:{i}"})
+                results.append({"step": i, "block": "wait_until", "ok": found, "assertions": [], "outputs": {}})
+                ok_all &= found
+                if not found: break
                 continue
             m = catalogue[step["use"]]; impl = load_impl(m)
             ctx = Context(em, bench, story["vars"], run_dir, caps, m.id, m.data["plane"])

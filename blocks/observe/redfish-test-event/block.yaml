@@ -1,0 +1,17 @@
+id: observe/redfish-test-event
+version: 1
+plane: observe
+kind: stimulus
+status: built
+features: [C4]
+title_plain: "Prove the BMC's live event stream works"
+summary_plain: "Sends a harmless, clearly labelled TEST message to the BMC and watches it come back on the BMC's live event stream."
+analogy: "Like pressing the doorbell once to check the intercom works, not because anyone is at the door."
+summary_eng: "POST EventService.SubmitTestEvent (Base.1.19.Success, labelled TEST) and wait for the matching Redfish SSE event on /redfish/v1/EventService/SSE (subscribed with Accept: text/event-stream). Not a fault, not a CPER."
+params:
+  timeout_s: {type: integer, minimum: 1, default: 10}
+outputs: [sse_received, sse_latency_ms]
+requires: [bmc.running]
+provides: [redfish.events]
+nodes: [operator, bmcweb]
+probes: [redfish]

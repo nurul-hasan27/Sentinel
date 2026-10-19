@@ -79,3 +79,36 @@ def test_emitter_refuses_missing_probe_and_sample_in_live(tmp_path):
     with pytest.raises(EmitError, match="sample"):
         em.emit(sample=True, **base)
     assert em.emit(**base)["seq"] == 0   # a rejected event never consumes a sequence number
+
+
+async def test_wait_until_found_and_timeout(tmp_path):
+    make(tmp_path, "a", "[]", "[x]", 5)
+    cat = load_all(tmp_path)
+    class Bench:
+        async def attach(self, em, run_dir):
+            self.em = em
+        async def detach(self): pass
+    # a probe-sourced event appears 0.3 s after the wait begins
+    import asyncio
+    b = Bench()
+    s = tmp_path / "s.yaml"; s.write_text("story: t\ntitle: T\nsteps:\n  - wait_until: {contains: hello probe, timeout_s: 3}\n")
+    async def emit_later():
+        await asyncio.sleep(0.3)
+        b.em.emit(plane="system", block_id="x/y", title_plain="from a probe", result="hello probe line", status="ok", kind="process",
+                  source={"probe": "journal", "ref": "j:1"}, **{"from": "a", "to": "b"})
+    t = asyncio.create_task(emit_later())
+    rd = await run_story(s, b, runs_dir=tmp_path / "runs", catalogue=cat, run_id="w1")
+    await t
+    assert json.loads((rd / "result.json").read_text())["ok"] is True
+    s.write_text("story: t\ntitle: T\nsteps:\n  - wait_until: {contains: never appears, timeout_s: 0.5}\n")
+    rd = await run_story(s, Bench(), runs_dir=tmp_path / "runs", catalogue=cat, run_id="w2")
+    r = json.loads((rd / "result.json").read_text()); assert r["ok"] is False
+    assert "timed out" in json.loads((rd / "trace.jsonl").read_text().splitlines()[-1])["result"]
+
+def test_wait_until_shape_rejected(tmp_path):
+    import pytest
+    from sentinel import story as S
+    cat = load_all(tmp_path)
+    p = tmp_path / "s.yaml"; p.write_text("story: t\ntitle: T\nsteps:\n  - wait_until: {bogus: 1}\n")
+    with pytest.raises(S.StoryError, match="wait_until"):
+        S.load(p, None, cat)

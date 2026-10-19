@@ -15,17 +15,22 @@ export const api = {
   raw: (id: string, name: string, ref: string) => j<Record<string, unknown>>(`/api/runs/${id}/raw/${name}?ref=${encodeURIComponent(ref)}`),
   validate: (yaml_text: string) => j<{ ok: boolean; error?: string; steps?: number }>("/api/validate", post({ yaml_text, vars: {} })),
   save: (name: string, yaml_text: string) => j<{ saved: string }>("/api/stories", post({ name, yaml_text })),
-  startRun: (story: string) => j<{ run_id: string }>("/api/run", post({ story, vars: {} })),
+  startRun: (story: string, step = false) => j<{ run_id: string }>("/api/run", post({ story, vars: {}, step })),
+  next: (runId: string) => j<{ ok: boolean }>(`/api/run/${runId}/next`, { method: "POST" }),
 };
 const post = (body: unknown): RequestInit => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 /** Same event stream for live and replay: the console cannot tell the difference except via `mode`. */
-export function openStream(mode: Mode, runId: string, onEvent: (e: TraceEvent) => void, onDone: (err: string | null) => void): () => void {
+export interface Waiting { step: number; label: string }
+export function openStream(mode: Mode, runId: string, onEvent: (e: TraceEvent) => void, onDone: (err: string | null) => void,
+                           onWaiting?: (w: Waiting | null) => void): () => void {
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${location.host}/ws/${mode === "live" ? "run" : "replay"}/${runId}`);
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data);
     if (d.type === "event") onEvent(d.event);
+    else if (d.type === "waiting") onWaiting?.({ step: d.step, label: d.label });
+    else if (d.type === "resumed") onWaiting?.(null);
     else if (d.type === "done") onDone(d.error);
     else if (d.type === "error") onDone(d.message);
   };

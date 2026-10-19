@@ -32,3 +32,11 @@ Type: discovery
 - Cross-check on 21+ packets (4 discovery requests, 1 response, 3 fragmented CPER events, both owner-bit values): tshark's MCTP src/dst/seq/tag/SOM/EOM equal ours for every packet; PLDM type and instance equal ours for all 8 reassembled messages. Verified limits: tshark reports our CPER event as "Invalid platform message type" (class 0x07 not decoded), so the CPER payload is checked by our decoder and libcper, not tshark.
 - Honest scope: serial framing is NOT covered by tshark (no MCTP-serial dissector); it is covered by the kernel-semantics and pymctp-FCS tests.
 Worth showing in "What it took"? no
+
+## 2026-10-20 · T5 demo carry-overs (wait_until, web Next, SSE)
+Type: discovery + error
+- **SSE verified live on the stock P00 image** (no rebuild needed): `GET /redfish/v1/EventService/SSE` + `Accept: text/event-stream` = 200; a labelled TEST event posted with `Base.1.19.Success` arrives on the stream. First attempt returned 400 (invalid payload: `EventType` is not a valid property). Block `observe/redfish-test-event` + `RedfishSseProbe` added. P01's "404" came from a plain GET.
+- `wait_until` step implemented (`contains`, optional `probe`, `timeout_s`; only probe-sourced events count, never orchestrator markers) with tests for found, timeout and bad shape.
+- Web "Next step": server holds a gate per live run (`POST /api/run/{id}/next`, WS `waiting`/`resumed` messages), console shows a Next button, picker has a "Step through" checkbox. Test with a fake bench.
+- Error: the first version of the server test hung (TestClient without `with` creates a new event loop per call, so the background run task was lost). Fixed with `with TestClient(...)`. Time lost ≈ 5 min.
+Worth showing in "What it took"? yes

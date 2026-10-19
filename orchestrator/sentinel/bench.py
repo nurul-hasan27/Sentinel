@@ -9,7 +9,7 @@ from pathlib import Path
 import asyncssh, yaml
 from .blocks import ROOT
 from .normalizer import Normalizer
-from .probes import QmpProbe, RedfishProbe, SerialProbe, dbus_probe, journal_probe
+from .probes import QmpProbe, RedfishProbe, RedfishSseProbe, SerialProbe, dbus_probe, journal_probe
 
 RUN = Path("/tmp/sentinel")
 RAW_FILES = {"emulator": "serial.jsonl", "journal": "journal.jsonl", "dbus": "dbus.jsonl",
@@ -76,6 +76,7 @@ class LocalBench:
                 r = await self.redfish.client.get("/redfish/v1")
                 if r.status_code == 200:
                     self.redfish.sink = self.sink
+                    sse = RedfishSseProbe(base, self.c["bmc_user"], self.c["bmc_password"]); await sse.start(self.sink); self.probes.append(sse)
                     return int(asyncio.get_running_loop().time() - t0)
             except Exception:
                 pass
@@ -136,6 +137,14 @@ class LocalBench:
         else:
             raise TimeoutError("BMC did not come back")
         await self.open_ssh_probes()
+
+    async def submit_test_event(self) -> dict:
+        """POST the standard Redfish SubmitTestEvent (a clearly labelled TEST event, not a fault)."""
+        r = await self.redfish.client.post("/redfish/v1/EventService/Actions/EventService.SubmitTestEvent",
+                                           json={"MessageId": "Base.1.19.Success", "Message": "sentinel TEST event (not a fault)", "MessageArgs": [], "Severity": "OK"})
+        self.sink({"probe": "redfish", "ref": f"redfish.jsonl:post:{self.redfish.n}", "text": f"POST SubmitTestEvent -> {r.status_code}",
+                   "raw": {"status": r.status_code, "body": r.text[:300]}})
+        return {"status": r.status_code}
 
     async def stop_qemu(self):
         self._sh("down")
