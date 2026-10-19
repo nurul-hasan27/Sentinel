@@ -100,7 +100,7 @@ Block READMEs (4), ADR-0004 trace schema, ADR-0005 Mac-local bench, ADR-0006 web
 ~5–7 working days of build. Cloud: ≈ 0.2 VM hours (image copy) ≈ $0.05. Mac disk: venv ≈ 100 MB, node_modules ≈ 140 MB, image 64 MiB, runs/ small; Playwright browsers already cached (stale ~450 MB can be pruned).
 
 ## 12. Questions for Nurul
-1. Please share exports/screenshots of your design canvas "Sentinel Platform · Glass-Box Demo Console" (needed for task 13). OK to start without it and restyle?
+1. ANSWERED 2026-10-20: canvas link given (https://claude.ai/artifact/GxDMyeApbqCkXzrLYqm1FS); it holds 9 artboards (Main, Journey, Compare, BreakIt, Evidence, Effort, Impact, Data, Presenter; ~450 KB HTML). Task 13 reads them via the Artifact tool into the scratchpad (not the repo) and matches layout/tokens. Original question: share exports/screenshots of your design canvas "Sentinel Platform · Glass-Box Demo Console" (needed for task 13). OK to start without it and restyle?
 2. Confirm web stack: FastAPI + Vite/React/TS + @xyflow/react + Playwright (recommended).
 3. OK to pull the image to your Mac (one short VM start, ≈ $0.05)?
 4. OK to prune old Playwright browsers (~450 MB) if disk gets tight?
