@@ -17,7 +17,7 @@ Every component we depend on or chose not to use. Update before writing new code
 | 2026-10-20 | Redfish events / probes | busctl, journalctl (bmcweb SSE NOT used: 404 on our image) | LGPL | reuse | present in image; SSE deferred | – | P01 |
 | 2026-10-20 | HTTP client for the Redfish probe | httpx | BSD-3 | reuse (accepted) | async, already pinned in requirements.lock | – | P01 |
 | 2026-10-20 | BMC health metrics | phosphor-health-monitor (xyz.openbmc_project.HealthMon, Metric.Value) | Apache-2.0 | reuse | present in image; read via busctl | – | P01 |
-| 2026-10-20 | MCTP serial framing, control, PLDM layers | pymctp 0.4.0 (jls5177) | MIT | reuse + modify (add PLDM event class 0x07) (proposed) | avoids writing framing; FCS order to be golden-tested | – | P02 |
+| 2026-10-20 | MCTP serial framing, control, PLDM layers | pymctp 0.4.0 (jls5177) | MIT | dev-only oracle (framing NOT reused: no byte-stuffing/length; see P02 LOG T2) | avoids writing framing; FCS order to be golden-tested | – | P02 |
 | 2026-10-20 | PLDM CPER event encode (oracle) | libpldm (openbmc) | Apache-2.0 | reuse as test oracle on VM (proposed) | no Python bindings; macOS build needs shims | – | P02 |
 | 2026-10-20 | CPER generation | libcper cper-generate | Apache-2.0 | reuse (proposed) | standard sections; fix random seed | – | P02 |
 | 2026-10-20 | AMD CPER sample | Linux amd_cper.h, amdgpu_cper.c | MIT / GPL-2.0 | new builder from public layouts (proposed) | no public AMD CPER generator; libcper 75550 abandoned | – | P02 |

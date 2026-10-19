@@ -1,0 +1,103 @@
+"""pldm.py — PLDM message headers (DSP0240), discovery responders, and PlatformEventMessage (DSP0248).
+Plain English: the "language" the accelerator speaks to the BMC: it answers the BMC's introduction questions
+(who are you, what can you do) and sends error reports as CPER events (event class 0x07).
+Layout matches libpldm (Apache-2.0, read as a public reference): CPER event data =
+format_version(1), format_type(1: 0 = with CPER header), event_data_length(u16 LE), data."""
+from __future__ import annotations
+import struct
+from dataclasses import dataclass
+
+TYPE_BASE, TYPE_PLATFORM = 0x00, 0x02
+CC_OK, CC_ERROR, CC_ERROR_INVALID_DATA, CC_UNSUPPORTED_CMD = 0x00, 0x01, 0x02, 0x05
+EVENT_CPER = 0x07
+CMD_PLATFORM_EVENT_MESSAGE = 0x0A
+
+
+@dataclass
+class Header:
+    request: bool
+    instance: int
+    pldm_type: int
+    command: int
+
+    def encode(self) -> bytes:
+        return bytes([(0x80 if self.request else 0) | (self.instance & 0x1F), self.pldm_type & 0x3F, self.command])
+
+    @staticmethod
+    def decode(b: bytes) -> "Header":
+        if len(b) < 3:
+            raise ValueError("short PLDM header")
+        return Header(bool(b[0] & 0x80), b[0] & 0x1F, b[1] & 0x3F, b[2])
+
+
+def mctp_msg(pldm: bytes) -> bytes:
+    """Prefix the MCTP message-type byte (0x01 = PLDM, IC bit 0)."""
+    return bytes([0x01]) + pldm
+
+
+def request(instance: int, pldm_type: int, command: int, payload: bytes = b"") -> bytes:
+    return Header(True, instance, pldm_type, command).encode() + payload
+
+
+def encode_cper_event_data(cper: bytes, with_header: bool = True) -> bytes:
+    return struct.pack("<BBH", 0x01, 0 if with_header else 1, len(cper)) + cper
+
+
+def platform_event_request(instance: int, tid: int, cper: bytes) -> bytes:
+    payload = bytes([0x01, tid, EVENT_CPER]) + encode_cper_event_data(cper)
+    return request(instance, TYPE_PLATFORM, CMD_PLATFORM_EVENT_MESSAGE, payload)
+
+
+def decode_platform_event_request(pldm: bytes) -> dict:
+    h = Header.decode(pldm)
+    fv, tid, ev_class = pldm[3], pldm[4], pldm[5]
+    out = {"header": h, "format_version": fv, "tid": tid, "event_class": ev_class}
+    if ev_class == EVENT_CPER:
+        fver, ftype, ln = struct.unpack_from("<BBH", pldm, 6)
+        out.update(cper_format_version=fver, cper_format_type=ftype, cper_length=ln, cper=pldm[10:10 + ln])
+    return out
+
+
+def decode_platform_event_response(pldm: bytes) -> dict:
+    return {"header": Header.decode(pldm), "completion_code": pldm[3], "status": pldm[4] if len(pldm) > 4 else None}
+
+
+class Terminus:
+    """Answers the BMC's discovery commands. Unknown commands get UNSUPPORTED_PLDM_CMD and are recorded
+    (so pldmd's real behaviour can be learned and implemented step by step)."""
+    def __init__(self, tid: int = 0x20):
+        self.tid = tid
+        self.event_receiver: tuple[int, int] | None = None
+        self.seen: list[tuple[int, int]] = []
+
+    def handle(self, pldm: bytes) -> bytes | None:
+        """Return the PLDM response for a request, or None if `pldm` is not a request."""
+        h = Header.decode(pldm)
+        if not h.request:
+            return None
+        self.seen.append((h.pldm_type, h.command))
+        body = pldm[3:]
+        rh = Header(False, h.instance, h.pldm_type, h.command).encode()
+        if h.pldm_type == TYPE_BASE:
+            if h.command == 0x02:                                  # GetTID
+                return rh + bytes([CC_OK, self.tid])
+            if h.command == 0x01 and body:                         # SetTID
+                self.tid = body[0]; return rh + bytes([CC_OK])
+            if h.command == 0x04:                                  # GetPLDMTypes: base + platform
+                bm = bytearray(8); bm[0] = (1 << TYPE_BASE) | (1 << TYPE_PLATFORM)
+                return rh + bytes([CC_OK]) + bytes(bm)
+            if h.command == 0x05 and body:                         # GetPLDMCommands for a type
+                bm = bytearray(32)
+                cmds = {TYPE_BASE: (0x01, 0x02, 0x03, 0x04, 0x05), TYPE_PLATFORM: (0x04, 0x0A, 0x50, 0x51)}.get(body[0], ())
+                for c in cmds: bm[c // 8] |= 1 << (c % 8)
+                return rh + bytes([CC_OK]) + bytes(bm)
+            if h.command == 0x03:                                  # GetPLDMVersion: 1.x.x supported
+                return rh + bytes([CC_OK]) + struct.pack("<I", 0) + bytes([0x05]) + bytes([0xF1, 0xF3, 0xF1, 0x00]) + struct.pack("<I", 0)
+        if h.pldm_type == TYPE_PLATFORM:
+            if h.command == 0x04 and len(body) >= 4:               # SetEventReceiver
+                self.event_receiver = (body[1], body[2]); return rh + bytes([CC_OK])
+            if h.command == 0x50:                                  # GetPDRRepositoryInfo: empty repository
+                return rh + bytes([CC_OK, 0]) + bytes(13) + bytes(13) + struct.pack("<III", 0, 0, 0) + bytes([0])
+            if h.command == 0x51:                                  # GetPDR on an empty repository
+                return rh + bytes([0x82])                          # ERROR_INVALID_RECORD_HANDLE
+        return rh + bytes([CC_UNSUPPORTED_CMD])

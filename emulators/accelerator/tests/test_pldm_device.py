@@ -1,0 +1,61 @@
+import asyncio, struct, pytest
+from accelerator import mctp, pldm
+from accelerator.device import Accelerator, Lane
+
+def test_cper_event_layout_matches_libpldm_struct():
+    cper = b"CPER" + bytes(10)
+    req = pldm.platform_event_request(5, 0x20, cper)
+    # header(3) + fv(1) tid(1) class(1) + [cper fv(1) type(1) len(2 LE)] + data
+    assert req[:3] == bytes([0x85, 0x02, 0x0A]) and req[3:6] == bytes([0x01, 0x20, 0x07])
+    assert struct.unpack_from("<BBH", req, 6) == (1, 0, len(cper)) and req[10:] == cper
+    d = pldm.decode_platform_event_request(req)
+    assert d["event_class"] == 7 and d["cper"] == cper and d["cper_format_type"] == 0
+
+def test_terminus_discovery_and_unknown():
+    t = pldm.Terminus(0x20)
+    assert t.handle(pldm.request(1, 0, 0x02)) == bytes([0x01, 0x00, 0x02, 0x00, 0x20])        # GetTID
+    types = t.handle(pldm.request(2, 0, 0x04))
+    assert types[3] == 0 and types[4] == 0b101 and len(types) == 4 + 8
+    unk = t.handle(pldm.request(3, 5, 0x77))
+    assert unk[3] == pldm.CC_UNSUPPORTED_CMD and (5, 0x77) in t.seen
+    assert t.handle(bytes([0x01, 0x00, 0x02, 0x00, 0x20])) is None                             # a response is ignored
+
+async def test_end_to_end_over_loopback_serial():
+    """A fake BMC reads frames from the lane, decodes the CPER, and answers; the accelerator sees success."""
+    taps = []
+    a_r, b_w = asyncio.StreamReader(), None
+    # in-memory duplex: two pipes
+    class Pipe:
+        def __init__(self): self.r = asyncio.StreamReader()
+        def write(self, d): self.r.feed_data(d)
+        async def drain(self): pass
+    to_bmc, to_dev = Pipe(), Pipe()
+    lane = Lane("serial-a", to_dev.r, to_bmc, taps.append)
+    acc = Accelerator(9, 8, taps.append); acc.add_lane(lane)
+    async def bmc():
+        dec = mctp.FrameDecoder(); re = mctp.Reassembler(); got = None
+        while got is None:
+            for raw in dec.feed(await to_bmc.r.read(256)):
+                got = re.add(mctp.Packet.decode(raw)) or got
+        src, tag, to, msg = got
+        ev = pldm.decode_platform_event_request(msg[1:])
+        resp = pldm.Header(False, ev["header"].instance, 2, 0x0A).encode() + bytes([0, 0])
+        for p in mctp.fragment(src, 8, tag, False, pldm.mctp_msg(resp)):
+            to_dev.write(mctp.encode_frame(p.encode()))
+        return ev
+    cper = bytes(range(150))
+    res, ev = await asyncio.gather(acc.send_cper("serial-a", cper), bmc())
+    assert res["ok"] and ev["cper"] == cper
+    assert any(t["dir"] == "tx" and t["lane"] == "serial-a" for t in taps)
+    acc.close()
+
+async def test_cut_lane_times_out_and_records_loss():
+    taps = []
+    class Pipe:
+        def __init__(self): self.r = asyncio.StreamReader()
+        def write(self, d): self.r.feed_data(d)
+    lane = Lane("serial-a", asyncio.StreamReader(), Pipe(), taps.append); lane.cut = True
+    acc = Accelerator(9, 8, taps.append); acc.add_lane(lane)
+    res = await acc.send_cper("serial-a", b"x" * 20, timeout=0.2)
+    assert res == {**res, "ok": False, "reason": "timeout"} and taps[0]["cut"] is True
+    acc.close()

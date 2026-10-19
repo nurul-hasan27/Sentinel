@@ -13,10 +13,10 @@ sentinel = "sentinel.cli:main"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-pythonpath = ["orchestrator"]
-testpaths = ["orchestrator/tests", "tests"]
+pythonpath = ["orchestrator", "emulators"]
+testpaths = ["orchestrator/tests", "emulators/accelerator/tests", "tests"]
 markers = ["live: needs the local QEMU bench (set SENTINEL_LIVE=1)"]
 
 [tool.setuptools]
-package-dir = {"" = "orchestrator"}
-packages = ["sentinel"]
+package-dir = {"" = "orchestrator", "accelerator" = "emulators/accelerator"}
+packages = ["sentinel", "accelerator"]

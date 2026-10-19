@@ -8,3 +8,11 @@ Type: discovery + decision
 - `build-image.sh` gained `parse` mode (adds the layer, dry-runs, lists recipes) so package-name mistakes surface in minutes before the long build.
 - Risks noted: package names (`pldmtool`) and mctpd D-Bus calls in the helper script are UNVERIFIED until the parse step and the Mac boot test; script can be edited live over ssh on the Mac bench without a rebuild.
 Worth showing in "What it took"? yes (USB needed no DTS; reading the real file saved a rebuild)
+
+## 2026-10-20 · T2 emulator core (framing, MCTP, PLDM, device)
+Type: discovery + decision
+- Read the kernel `mctp-serial.c` (SRCREV 9da7a3f): frame 0x7E, rev 0x01, len, data (0x7E/0x7D escaped, `byte & ~0x20`), FCS high byte first, FCS = crc_ccitt(init 0xFFFF) over rev+len+unescaped data; length byte counts unescaped data; MTU 68.
+- **Finding: pymctp 0.4.0's `UartTransportPacket` does NOT byte-stuff and does not auto-set the length**, so it cannot talk to the kernel driver as-is. Decision (reverses the plan's "reuse pymctp framing"): wrote our own ~100-line framing in `emulators/accelerator/mctp.py` from the kernel semantics, and keep pymctp as an independent FCS oracle in tests (FCS identical for 3 payloads). Same for MCTP header and PLDM header/event encode (small, tested against libpldm's struct layout read from source). pymctp stays a dev dependency only.
+- Built: FrameDecoder (kernel-style state machine, resync on 0x7E, error counter), MCTP header + fragmentation to 64-byte packets with rolling 2-bit seq + reassembly (drops on a lost fragment), PLDM header, Terminus discovery responders (GetTID, SetTID, GetPLDMTypes, GetPLDMCommands, GetPLDMVersion, SetEventReceiver, GetPDRRepositoryInfo empty, GetPDR invalid record; unknown → UNSUPPORTED and recorded), CPER PlatformEventMessage (class 0x07, header 1/tid/class + format 1, type 0, len u16 LE), Accelerator + Lane with cut-cable flag, retry-ready send_cper.
+- 47 tests pass incl. loopback end to end (150-byte CPER fragmented over 3 packets, reassembled by a fake BMC) and cut-lane timeout. Exact pldmd discovery command set is still UNVERIFIED; the Terminus records what pldmd asks so we implement it incrementally in task 9.
+Worth showing in "What it took"? yes (a reused library silently did not match the kernel)
