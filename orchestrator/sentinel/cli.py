@@ -69,6 +69,15 @@ def cmd_replay(a):
     return 0
 
 
+def cmd_tui(a):
+    from .tui import SentinelApp, live_feeder, replay_feeder
+    if a.replay:
+        SentinelApp("replay", replay_feeder(a.target, a.delay), a.target).run()
+    else:
+        SentinelApp("live", live_feeder(a.target, _sets(a.set)), step_mode=a.step).run()
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="sentinel")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -79,6 +88,9 @@ def main(argv=None):
     r.add_argument("--step", action="store_true"); r.add_argument("--speed", type=float, default=1.0)
     r.add_argument("--eng", action="store_true", help="show engineering lines"); r.set_defaults(fn=cmd_run)
     rp = sub.add_parser("replay"); rp.add_argument("run"); rp.add_argument("--eng", action="store_true"); rp.set_defaults(fn=cmd_replay)
+    t = sub.add_parser("tui"); t.add_argument("target", help="story.yaml (live) or run dir (with --replay)")
+    t.add_argument("--replay", action="store_true"); t.add_argument("--set", action="append")
+    t.add_argument("--step", action="store_true"); t.add_argument("--delay", type=float, default=0.15); t.set_defaults(fn=cmd_tui)
     a = ap.parse_args(argv)
     return a.fn(a)
 

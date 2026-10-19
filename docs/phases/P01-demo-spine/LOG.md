@@ -35,3 +35,10 @@ Type: discovery
 - Not yet exercised live: bmc-reboot (README says so).
 - Probe fixtures in orchestrator/tests/fixtures are recordings of this real run.
 Worth showing in "What it took"? yes (sensor surprise, noisy D-Bus rule)
+
+## 2026-10-20 · T10-T11 replay, asciinema recording, Textual UI
+Type: error + decision
+- Replay reads trace.jsonl through one `load_events`; test proves replay text == live text. Each run bundle now also holds `terminal.cast` (asciinema v3).
+- Error: Textual UI crashed with `MarkupError: Expected markup value` on real D-Bus lines containing `["org.freedesktop…", {…}]`. Cause: dynamic text passed as Rich/Textual markup; escaping helpers still failed on these strings. Fix: render with Rich `Text` objects (no markup parsing). Time lost: ~15 min. Lesson: never feed probe text to markup.
+- Pilot test replays the real 30-event trace and checks steps/keys.
+Worth showing in "What it took"? yes
