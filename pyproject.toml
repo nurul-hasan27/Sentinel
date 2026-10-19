@@ -15,6 +15,7 @@ sentinel = "sentinel.cli:main"
 asyncio_mode = "auto"
 pythonpath = ["orchestrator"]
 testpaths = ["orchestrator/tests", "tests"]
+markers = ["live: needs the local QEMU bench (set SENTINEL_LIVE=1)"]
 
 [tool.setuptools]
 package-dir = {"" = "orchestrator"}

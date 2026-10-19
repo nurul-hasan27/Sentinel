@@ -11,3 +11,10 @@ coord:     {label: "Safety Coordinator", plane: core, where: bmc, icon: shield-c
 ledger:    {label: "Evidence ledger", plane: core, where: bmc, icon: link}
 bmcweb:    {label: "bmcweb (Redfish)", plane: core, where: bmc, icon: globe}
 operator:  {label: "Operator / console", plane: core, where: external, icon: monitor}
+qemu-host:   {label: "QEMU host (emulator)", plane: system, where: host, icon: server}
+bmc-uboot:   {label: "BMC boot loader (U-Boot)", plane: system, where: bmc, icon: power}
+bmc-linux:   {label: "BMC Linux kernel", plane: system, where: bmc, icon: cpu}
+bmc-systemd: {label: "BMC services (systemd)", plane: system, where: bmc, icon: layers}
+dbus:        {label: "D-Bus (BMC internal bus)", plane: core, where: bmc, icon: git-merge}
+journal:     {label: "BMC journal (logs)", plane: core, where: bmc, icon: scroll-text}
+bmc-ssh:     {label: "BMC shell (SSH, dev only)", plane: system, where: bmc, icon: terminal}

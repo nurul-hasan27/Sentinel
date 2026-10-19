@@ -1,0 +1,124 @@
+"""probes.py — read what the REAL emulated BMC does. The only source of live data.
+Plain English: small watchers on the serial console, the journal, the D-Bus message bus,
+QEMU's control channel and the Redfish web service. Each watcher produces raw records
+{probe, ref, text, raw}; nothing here invents data.
+See docs/DEMO_SYSTEM.md section 5."""
+from __future__ import annotations
+import asyncio, json, re
+from pathlib import Path
+from typing import Callable
+
+Sink = Callable[[dict], None]
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+
+class Probe:
+    name = "probe"
+    async def start(self, sink: Sink) -> None: ...
+    async def stop(self) -> None: ...
+
+
+class SerialProbe(Probe):
+    """Tails QEMU's serial console log (probe name 'emulator')."""
+    name = "emulator"
+    def __init__(self, path: Path): self.path, self._task = path, None
+    async def start(self, sink):
+        self._task = asyncio.create_task(self._run(sink))
+    async def _run(self, sink):
+        pos, n, buf = 0, 0, ""
+        while True:
+            if self.path.exists():
+                with self.path.open("rb") as f:
+                    f.seek(pos); chunk = f.read(); pos = f.tell()
+                buf += chunk.decode("utf-8", "replace")
+                while "\n" in buf or (buf.rstrip().endswith("login:")):
+                    if "\n" in buf: line, buf = buf.split("\n", 1)
+                    else: line, buf = buf, ""
+                    n += 1
+                    text = ANSI.sub("", line).strip("\r ")
+                    if text: sink({"probe": "emulator", "ref": f"serial.log:{n}", "text": text, "raw": line})
+            await asyncio.sleep(0.2)
+    async def stop(self):
+        if self._task: self._task.cancel()
+
+
+class SshStreamProbe(Probe):
+    """Runs a streaming command on the BMC over SSH and turns each line into a record."""
+    def __init__(self, conn, name: str, command: str, parse: Callable[[str, int], dict | None]):
+        self.conn, self.name, self.command, self.parse = conn, name, command, parse
+        self._proc = None; self._task = None
+    async def start(self, sink):
+        self._proc = await self.conn.create_process(self.command, encoding="utf-8", errors="replace")
+        self._task = asyncio.create_task(self._read(sink))
+    async def _read(self, sink):
+        n = 0
+        async for line in self._proc.stdout:
+            n += 1
+            rec = self.parse(line.strip(), n)
+            if rec: sink(rec)
+    async def stop(self):
+        if self._task: self._task.cancel()
+        if self._proc: self._proc.close()
+
+
+def journal_probe(conn) -> SshStreamProbe:
+    def parse(line, n):
+        try: j = json.loads(line)
+        except json.JSONDecodeError: return None
+        ident = j.get("SYSLOG_IDENTIFIER", "?")
+        return {"probe": "journal", "ref": f"journal:{j.get('__CURSOR', n)}", "text": f"{ident}[{j.get('_PID', '')}]: {j.get('MESSAGE', '')}", "raw": j}
+    return SshStreamProbe(conn, "journal", "journalctl -f -n 0 -o json --no-pager", parse)
+
+
+DBUS_SERVICES = "xyz.openbmc_project.State.BMC xyz.openbmc_project.State.Chassis0 xyz.openbmc_project.State.Host0"
+
+def dbus_probe(conn) -> SshStreamProbe:
+    def parse(line, n):
+        try: j = json.loads(line)
+        except json.JSONDecodeError: return None
+        pl = j.get("payload", {}) or {}
+        text = f"{j.get('type', '?')} {j.get('member', '')} {j.get('path', '')} {json.dumps(pl.get('data', ''))[:160]}".strip()
+        return {"probe": "dbus", "ref": f"dbus:serial={j.get('serial', n)}", "text": text, "raw": j}
+    return SshStreamProbe(conn, "dbus", f"busctl --json=short monitor {DBUS_SERVICES}", parse)
+
+
+class QmpProbe(Probe):
+    """QEMU control channel: records VM events (probe 'qmp')."""
+    name = "qmp"
+    def __init__(self, sock: str): self.sock, self.client, self._task = sock, None, None
+    async def start(self, sink):
+        from qemu.qmp import QMPClient
+        self.client = QMPClient("sentinel")
+        await self.client.connect(self.sock)
+        st = await self.client.execute("query-status")
+        sink({"probe": "qmp", "ref": "qmp:query-status", "text": f"query-status {st}", "raw": st})
+        self._task = asyncio.create_task(self._events(sink))
+    async def _events(self, sink):
+        n = 0
+        async with self.client.listen() as events:
+            async for ev in events:
+                n += 1
+                sink({"probe": "qmp", "ref": f"qmp:event{n}", "text": f"event {ev['event']}", "raw": ev})
+    async def stop(self):
+        if self._task: self._task.cancel()
+        if self.client:
+            try: await self.client.disconnect()
+            except Exception: pass
+
+
+class RedfishProbe:
+    """Redfish client that records every real HTTP exchange (probe 'redfish')."""
+    def __init__(self, base: str, user: str, password: str):
+        import httpx
+        self.n = 0; self.sink: Sink | None = None
+        self.client = httpx.AsyncClient(base_url=base, auth=(user, password), verify=False, timeout=15)
+    async def get(self, uri: str) -> dict:
+        import time
+        t0 = time.monotonic(); r = await self.client.get(uri); ms = int((time.monotonic() - t0) * 1000)
+        self.n += 1
+        body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+        if self.sink:
+            self.sink({"probe": "redfish", "ref": f"redfish.jsonl:{self.n}", "text": f"GET {uri} -> {r.status_code}",
+                       "raw": {"uri": uri, "status": r.status_code, "latency_ms": ms, "bytes": len(r.content), "body": body}})
+        return {"status": r.status_code, "latency_ms": ms, "body": body}
+    async def close(self): await self.client.aclose()

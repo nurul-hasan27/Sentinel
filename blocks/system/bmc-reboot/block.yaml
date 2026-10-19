@@ -1,0 +1,18 @@
+id: system/bmc-reboot
+version: 1
+plane: system
+kind: system
+status: built
+features: [C1]
+title_plain: "Restart the BMC"
+summary_plain: "Restarts the emulated BMC and waits until it answers again."
+analogy: "Like power-cycling the guard desk's computer and waiting for it to come back."
+summary_eng: "graceful: `systemctl reboot` over SSH; hard: QMP system_reset. Waits for Redfish to go down and return, then reopens SSH probes."
+params:
+  mode: {type: string, enum: [graceful, hard], default: graceful}
+  timeout_s: {type: integer, minimum: 30, default: 300}
+outputs: [reboot_seconds]
+requires: [bmc.running]
+provides: [bmc.running]
+nodes: [qemu-host, bmc-systemd, bmcweb]
+probes: [emulator, qmp, journal, dbus, redfish]

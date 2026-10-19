@@ -1,0 +1,17 @@
+id: observe/redfish-get
+version: 1
+plane: observe
+kind: observe
+status: built
+features: [C4]
+title_plain: "Ask the BMC a question over its web interface"
+summary_plain: "Fetches one page from the BMC's Redfish web interface and shows what came back."
+analogy: "Like phoning the front desk and asking a standard question."
+summary_eng: "HTTPS GET against bmcweb on the forwarded port with the image's dev credentials; the Redfish probe records the real request, status, latency and body."
+params:
+  uri: {type: string, default: /redfish/v1}
+outputs: [http_status, latency_ms, name]
+requires: [bmc.running]
+provides: [redfish.response]
+nodes: [operator, bmcweb]
+probes: [redfish]

@@ -1,0 +1,16 @@
+story: hello-bmc
+title: "Hello, BMC"
+audience_note: "Watch the BMC boot and answer its first Redfish request, step by step. Emulated, not real hardware."
+vars:
+  metric: memory/free
+steps:
+  - use: system/bmc-boot
+    expect: [{key: redfish_ready, equals: true}]
+  - pause: "The BMC is up. Its boot messages above came straight from its own console. Now we ask it a question."
+  - use: observe/redfish-get
+    with: {uri: /redfish/v1}
+    expect: [{key: http_status, equals: 200}]
+  - use: observe/sensor-read
+    with: {metric: "${metric}"}
+    expect: [{key: value, gte: 1}]
+  - pause: "That number came from the BMC's own internal message bus, not from us."

@@ -1,0 +1,26 @@
+# Boot milestones seen on the emulated BMC console (probe: emulator = QEMU serial log).
+# Plain words live here so the UI never invents text. Add rules, never code.
+- probe: emulator
+  match: 'U-Boot SPL'
+  event: {plane: system, block_id: system/bmc-boot, from_: qemu-host, to: bmc-uboot, kind: process, title_plain: "Boot loader starts", plain: "The first small program in the BMC wakes up and loads the next one.", detail_eng: "U-Boot SPL from flash (emulated ast2600-evb)."}
+- probe: emulator
+  match: 'Starting kernel'
+  event: {plane: system, block_id: system/bmc-boot, from_: bmc-uboot, to: bmc-linux, kind: process, title_plain: "Linux kernel starts", plain: "The boot loader hands control to the operating system.", detail_eng: "U-Boot jumps to the Linux kernel image."}
+- probe: emulator
+  match: 'Welcome to .*OpenBMC'
+  event: {plane: system, block_id: system/bmc-boot, from_: bmc-linux, to: bmc-systemd, kind: process, title_plain: "OpenBMC userspace starts", plain: "The management software begins starting its services.", detail_eng: "systemd reaches multi-user startup on the BMC."}
+- probe: emulator
+  match: 'Started .*(Phosphor Chassis0 State Manager|Phosphor BMC State Manager)'
+  event: {plane: core, block_id: system/bmc-boot, from_: bmc-systemd, to: dbus, kind: process, title_plain: "State manager is running", plain: "The service that tracks power and health states is up.", detail_eng: "systemd unit started: {g1}."}
+- probe: emulator
+  match: 'Started .*(bmcweb|Phosphor Webserver|Phosphor Software Manager)'
+  event: {plane: core, block_id: system/bmc-boot, from_: bmc-systemd, to: bmcweb, kind: process, title_plain: "Management service starts", plain: "A component the BMC needs for management is up.", detail_eng: "systemd unit started: {g1}."}
+- probe: emulator
+  match: 'login:'
+  event: {plane: system, block_id: system/bmc-boot, from_: bmc-systemd, to: operator, kind: result, title_plain: "Login prompt reached", plain: "The BMC finished starting and is ready for people and programs.", detail_eng: "Console login prompt on ttyS4."}
+- probe: journal
+  match: '^bmcweb\[.*(Starting|started|listening|Listening)'
+  event: {plane: core, block_id: observe/redfish-get, from_: bmc-systemd, to: bmcweb, kind: process, title_plain: "Redfish web service is listening", plain: "The BMC's web interface is now ready to answer questions.", detail_eng: "bmcweb journal: {text}"}
+- probe: dbus
+  match: 'PropertiesChanged /xyz/openbmc_project/state/'
+  event: {plane: core, block_id: system/bmc-boot, from_: dbus, to: dbus, kind: process, title_plain: "A state value changed", plain: "A power or health state inside the BMC changed.", detail_eng: "D-Bus: {text}"}

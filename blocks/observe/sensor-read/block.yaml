@@ -1,0 +1,17 @@
+id: observe/sensor-read
+version: 1
+plane: observe
+kind: observe
+status: built
+features: [C4]
+title_plain: "Read a health reading from the BMC"
+summary_plain: "Reads one live health number the BMC keeps about itself, such as free memory or processor load."
+analogy: "Like glancing at the dashboard gauges of the guard desk's computer."
+summary_eng: "busctl get-property over SSH on xyz.openbmc_project.HealthMon /xyz/openbmc_project/metric/bmc/<metric> Metric.Value. The stock evb-ast2600 image has no hardware sensors; these are the BMC's own metrics."
+params:
+  metric: {type: string, enum: [memory/free, memory/available, memory/total, cpu/total, cpu/user, cpu/kernel], default: memory/free}
+outputs: [value]
+requires: [bmc.running]
+provides: [sensor.value]
+nodes: [bmc-ssh, dbus]
+probes: [dbus]

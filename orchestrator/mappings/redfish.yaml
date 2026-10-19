@@ -1,0 +1,6 @@
+- probe: redfish
+  match: '^GET (\S+) -> (\d+)'
+  event: {plane: observe, block_id: observe/redfish-get, from_: operator, to: bmcweb, kind: result, title_plain: "The BMC answered a Redfish request", plain: "We asked the BMC's web interface a question and it replied.", detail_eng: "HTTPS GET {g1} returned HTTP {g2}.", result: "HTTP {g2} for {g1}"}
+- probe: dbus
+  match: '^GET Metric (\S+) = (\S+)'
+  event: {plane: observe, block_id: observe/sensor-read, from_: bmc-ssh, to: dbus, kind: result, title_plain: "A health reading was read from the BMC", plain: "The BMC reported one of its own live health numbers.", detail_eng: "D-Bus Metric.Value of {g1} = {g2}.", result: "{g1} = {g2}"}

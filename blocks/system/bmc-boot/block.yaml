@@ -1,0 +1,19 @@
+id: system/bmc-boot
+version: 1
+plane: system
+kind: system
+status: built
+features: [C1]
+title_plain: "Switch the BMC on and wait until it is ready"
+summary_plain: "Starts the emulated BMC and waits until its web interface answers."
+analogy: "Like turning on the building's night-guard desk and waiting until someone picks up the phone."
+summary_eng: "Starts QEMU -M ast2600-evb with the built OpenBMC image, attaches serial/QMP probes, waits for Redfish ServiceRoot 200, then opens SSH journal and D-Bus probes. Emulated, not real hardware."
+params:
+  timeout_s: {type: integer, minimum: 30, default: 300}
+  execute_in_place: {type: string, enum: ["on", "off"], default: "off"}
+outputs: [boot_seconds, redfish_ready]
+requires: []
+provides: [bmc.running]
+nodes: [qemu-host, bmc-uboot, bmc-linux, bmc-systemd, bmcweb]
+probes: [emulator, qmp, journal, dbus, redfish]
+reuse: [QEMU ast2600-evb, openbmc evb-ast2600 image]

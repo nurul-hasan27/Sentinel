@@ -25,3 +25,13 @@ Worth showing in "What it took"? no
 Type: decision
 Added Emitter (the single place events are created; rejects schema-invalid or sample events in live runs), SDK (Block/Context/Assertion), runner (story → blocks → bundle: trace.jsonl, story.resolved.yaml, env.json, result.json, summary.md), CLI (blocks, validate, validate-run, run, replay). A failing block is recorded as a result (status fail) and stops the run instead of crashing. 17 pytest tests green. `pip install -e .` needed a setuptools package-dir mapping (orchestrator/ holds the package).
 Worth showing in "What it took"? no
+
+## 2026-10-20 · T8-T9 probes, bench, four blocks, hello-bmc live
+Type: discovery
+- hello-bmc passed live on the Mac (46 s boot): 30 trace events from probes emulator (8), dbus (12), redfish (1), orchestrator (9 step markers); raw files: 612 serial lines, 59 dbus, 6 journal, 1 qmp, 1 redfish. `sentinel validate-run` VALID.
+- Finding: stock evb-ast2600 has NO hardware sensors (Redfish Chassis empty). Changed `observe/sensor-read` to read the BMC's own HealthMon metrics over D-Bus. Honest label kept in README.
+- Finding: BusyBox `head`/no `timeout` on the BMC; use plain commands. busctl and journalctl are real systemd 261 tools.
+- Mistake: first D-Bus mapping rule matched every systemd unit ("ActiveState"), flooding the trace; tightened to `/xyz/openbmc_project/state/`.
+- Not yet exercised live: bmc-reboot (README says so).
+- Probe fixtures in orchestrator/tests/fixtures are recordings of this real run.
+Worth showing in "What it took"? yes (sensor surprise, noisy D-Bus rule)
