@@ -1,0 +1,6 @@
+Mac QEMU boot test, 2026-10-20 (emulated BMC, not real hardware)
+Host: Apple M1 Mac, QEMU emulator version 11.1.2
+Image: bench/.cache/evb-ast2600.static.mtd sha256 fc98dcb402c14cad867938290c9cad8b98760f1a6a6ede563338b780c8bdee11 (matches evidence/P00/env.json)
+Command: bench/qemu-local.sh up && bench/qemu-local.sh smoke
+Result: SMOKE PASS: ServiceRoot HTTP 200, boot-to-Redfish 40 s (XIP=off)
+Note: first attempt of the wrapper used a nonexistent 'timeout' command on macOS; smoke has its own 10-min cap.

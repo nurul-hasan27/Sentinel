@@ -10,3 +10,4 @@ Azure pricing calculator for the chosen region.
 | 2026-10-19 10:08Z → 2026-10-19 ~20:00Z | VM created, host setup, OpenBMC build (545 min), QEMU smoke | D4s_v4 | ~10 | ≈1.9 | – | evb-ast2600 image built; ServiceRoot 200 |
 
 Budget lines: alert at 50/80/100% of a $60 budget; cut line — if >70% of the credit is used before P05, stop builds and demo from recorded run bundles.
+| 2026-10-19 21:03Z → 21:04Z | VM started to copy image to Mac, then deallocated | D4s_v4 | 0.03 | ≈0.01 | – | P01 T1 |

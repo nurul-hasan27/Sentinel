@@ -1,0 +1,12 @@
+# P01 · LOG (newest at the bottom)
+
+## 2026-10-20 · T1 image copied to Mac
+Type: discovery
+VM started 21:03Z, image (64 MiB) copied, hash matches P00 env.json, VM deallocated 21:04Z (~1.5 min, ≈ $0.005). Image lives in gitignored bench/.cache/.
+Worth showing in "What it took"? no
+
+## 2026-10-20 · T2 Mac boots the image in 40 s
+Type: discovery
+Homebrew QEMU 11.1.2 (TCG) boots our evb-ast2600 image to Redfish ServiceRoot 200 in 40 s with XIP off — faster than the cloud VM's x86 QEMU 8.2.2 (~86 s to login). So the whole demo bench can run on the Mac; no VM hours needed in P01. Sockets in /tmp/sentinel (macOS path-length limit).
+Mistake: used `timeout` (not on macOS); removed. Time lost: 1 min.
+Worth showing in "What it took"? yes (de-risked the biggest plan risk)
