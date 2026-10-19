@@ -44,3 +44,20 @@ test("composer rejects an impossible story live and accepts a valid one", async 
   await expect(page.getByTestId("validation")).toContainText("Valid: 2 steps");
   await expect(page.getByTestId("palette")).toContainText("Restart the BMC");
 });
+
+test("evidence screen shows probe mix of a recorded run", async ({ page }) => {
+  await page.goto(B + "#/evidence/hello-fixture");
+  const s = page.getByTestId("evidence-summary");
+  await expect(s).toContainText("ALL HOPS OK");
+  await expect(s).toContainText("30 events");
+  await expect(s).toContainText("emulator");
+  await expect(s).toContainText("dbus");
+});
+
+test("picker: run button exists per story; composer saves nothing when invalid", async ({ page }) => {
+  await page.goto(B);
+  await expect(page.getByTestId("run-hello-bmc")).toBeEnabled();
+  await page.goto(B + "#/composer");
+  await page.getByTestId("story-yaml").fill("story: x\ntitle: X\nsteps:\n  - use: observe/redfish-get\n");
+  await expect(page.getByTestId("run")).toBeDisabled();
+});

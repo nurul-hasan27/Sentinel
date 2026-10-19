@@ -1,0 +1,45 @@
+# Run 20261019T212858-reboot-check — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [204 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [205 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [647 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3867 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11725 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [31849 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [32252 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [39703 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [39704 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [44535 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [45033 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [45036 ms] **Restart the BMC** (orchestrator): step 2 started
+- [45036 ms] **Restarting the BMC (hard)** (orchestrator): reboot requested
+- [45139 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [48962 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [59227 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [91628 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [92434 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [104306 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [104508 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [111352 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [112582 ms] **Restart the BMC** (orchestrator): passed
+- [112587 ms] **Ask the BMC a question over its web interface** (orchestrator): step 3 started
+- [113222 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1
+- [113222 ms] **Ask the BMC a question over its web interface** (orchestrator): passed
+- [113223 ms] **Restart the BMC** (orchestrator): step 4 started
+- [113224 ms] **Restarting the BMC (graceful)** (orchestrator): reboot requested
+- [114369 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [148775 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [152605 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [161478 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [182431 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [183236 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [189679 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [192498 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [193512 ms] **Restart the BMC** (orchestrator): passed
+- [193517 ms] **Ask the BMC a question over its web interface** (orchestrator): step 5 started
+- [193814 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/bmc0 ["xyz.openbmc_project.State.BMC", {"LastRebootTime": {"type": "t", "data": 1792445463000}}, []]
+- [193905 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [193991 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1
+- [193991 ms] **Ask the BMC a question over its web interface** (orchestrator): passed

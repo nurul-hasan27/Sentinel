@@ -92,6 +92,9 @@ class LocalBench:
             except Exception:
                 if asyncio.get_running_loop().time() > deadline: raise
                 await asyncio.sleep(3)
+        import time
+        t0 = time.time(); code, out = await self.ssh("date +%s"); t1 = time.time()
+        if code == 0 and out.strip().isdigit(): self.clock_offset_s = int(out.strip()) - round((t0 + t1) / 2)
         for p in (journal_probe(self.conn), dbus_probe(self.conn)):
             await p.start(self.sink); self.probes.append(p)
 
@@ -143,4 +146,4 @@ class LocalBench:
         try: qv = subprocess.run(["qemu-system-arm", "--version"], capture_output=True, text=True).stdout.splitlines()[0]
         except Exception: qv = "unknown"
         return {"image": img.name, "image_sha256": hashlib.sha256(img.read_bytes()).hexdigest() if img.exists() else None,
-                "qemu": qv, "bench": "local (QEMU -M ast2600-evb, TCG)", "clock_offset_s": None}
+                "qemu": qv, "bench": "local (QEMU -M ast2600-evb, TCG)", "clock_offset_s": getattr(self, "clock_offset_s", None)}

@@ -62,7 +62,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
       <div className="row">
         <span className={`badge ${mode}`} data-testid="mode-badge">{mode === "live" ? "LIVE" : "REPLAY"}</span>
         <span className="mono" data-testid="run-id">{runId}</span>
-        {done === undefined ? <span>running…</span> : done ? <span className="err" data-testid="stream-error">{done}</span> : <span className="okc">finished</span>}
+        {done === undefined ? <span>running…</span> : done ? <span className="err" data-testid="stream-error">{done}</span> : <span className="okc" data-testid="stream-state">finished</span>}
         <a href={`#/evidence/${runId}`}>Evidence</a>
         <button onClick={() => setEng(!eng)} data-testid="toggle-eng">{eng ? "Plain" : "Engineering"}</button>
       </div>

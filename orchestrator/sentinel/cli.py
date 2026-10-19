@@ -53,7 +53,7 @@ def cmd_run(a):
             label = step.get("use") or ("pause: " + step["pause"])
             await asyncio.get_running_loop().run_in_executor(None, input, f"\n-- next: step {i} ({label}) — press Enter --")
     rd = asyncio.run(run_story(a.story, LocalBench(), overrides=_sets(a.set), step_hook=step_hook,
-                               speed=a.speed, on_event=lambda e: print_event(e, eng=a.eng)))
+                               on_event=lambda e: print_event(e, eng=a.eng)))
     res = json.loads((rd / "result.json").read_text())
     print(f"\nRUN {'PASSED' if res['ok'] else 'FAILED'} — bundle: {rd}")
     return 0 if res["ok"] else 2
@@ -64,8 +64,10 @@ def cmd_replay(a):
     p = Path(a.run)
     trace = (p / "trace.jsonl") if p.is_dir() else p
     print(f"REPLAY of {p} (recorded run, not live)")
+    import time
     for e in load_events(trace):
         print_event(e, eng=a.eng)
+        if a.speed: time.sleep(0.1 / a.speed)
     return 0
 
 
@@ -91,9 +93,9 @@ def main(argv=None):
     v = sub.add_parser("validate"); v.add_argument("story"); v.add_argument("--set", action="append"); v.set_defaults(fn=cmd_validate)
     vr = sub.add_parser("validate-run"); vr.add_argument("run"); vr.add_argument("--replay", action="store_true"); vr.set_defaults(fn=cmd_validate_run)
     r = sub.add_parser("run"); r.add_argument("story"); r.add_argument("--set", action="append")
-    r.add_argument("--step", action="store_true"); r.add_argument("--speed", type=float, default=1.0)
+    r.add_argument("--step", action="store_true")
     r.add_argument("--eng", action="store_true", help="show engineering lines"); r.set_defaults(fn=cmd_run)
-    rp = sub.add_parser("replay"); rp.add_argument("run"); rp.add_argument("--eng", action="store_true"); rp.set_defaults(fn=cmd_replay)
+    rp = sub.add_parser("replay"); rp.add_argument("run"); rp.add_argument("--eng", action="store_true"); rp.add_argument("--speed", type=float, default=0, help="0 = instant; 1 = about 10 events/s"); rp.set_defaults(fn=cmd_replay)
     t = sub.add_parser("tui"); t.add_argument("target", help="story.yaml (live) or run dir (with --replay)")
     t.add_argument("--replay", action="store_true"); t.add_argument("--set", action="append")
     t.add_argument("--step", action="store_true"); t.add_argument("--delay", type=float, default=0.15); t.set_defaults(fn=cmd_tui)

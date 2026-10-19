@@ -12,3 +12,6 @@ No Dell internal code, documents, names, register maps or data.
 | 2026-10-20 | OpenBMC Gerrit, project phosphor-net-ipmid (gerrit.openbmc.org) | code review site | CVE-2026-16141 fix check |
 | 2026-10-20 | DEMO_SYSTEM stack docs: textual, FastAPI, React Flow, CloudEvents, OpenTelemetry file exporter, asciinema v3 manuals | public docs | P01 design |
 | 2026-10-20 | bmcweb eventservice_sse.hpp (github.com/openbmc/bmcweb) | code | SSE probe design |
+| 2026-10-20 | Nurul's design canvas 'Sentinel Platform · Glass-Box Demo Console' (claude.ai artifact, own work) | design | console layout and visual tokens |
+| 2026-10-20 | meta-phosphor phosphor-defaults.inc (github.com/openbmc/openbmc) | code | dev-only default credentials of the emulated image |
+| 2026-10-20 | phosphor-health-monitor / HealthMon D-Bus interface (github.com/openbmc/phosphor-health-monitor) | code | health metrics read by observe/sensor-read |

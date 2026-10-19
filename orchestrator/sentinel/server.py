@@ -55,7 +55,7 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
     state = {"busy": False}
 
     def safe(name: str) -> str:
-        if not SAFE.match(name): raise HTTPException(400, "bad name")
+        if not SAFE.match(name) or name in (".", "..") or name.startswith(".."): raise HTTPException(400, "bad name")
         return name
 
     @app.get("/api/health")
@@ -84,12 +84,16 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
 
     @app.post("/api/validate")
     def validate(req: ValidateRequest):
-        tmp = runs_dir / ".validate.yaml"; tmp.parent.mkdir(parents=True, exist_ok=True); tmp.write_text(req.yaml_text)
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False) as tf:
+            tf.write(req.yaml_text); tmp = Path(tf.name)
         try:
             s = story_mod.load(tmp, req.vars)
             return {"ok": True, "steps": len(s["steps"])}
         except (story_mod.StoryError, ValueError, yaml.YAMLError) as e:
             return {"ok": False, "error": str(e)}
+        finally:
+            tmp.unlink(missing_ok=True)
 
     @app.post("/api/stories")
     def save(req: SaveRequest):

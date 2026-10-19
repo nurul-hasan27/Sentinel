@@ -57,3 +57,13 @@ Type: error + decision
 - Honesty tests: banner on every screen; planned screens labelled; SAMPLE watermark for fixtures only; Emitter refuses missing source and sample events in live runs (pytest).
 - Pruned old Playwright browsers (chromium/headless 1148, ffmpeg 1010) as agreed: cache 1.0 GB → see ledger below.
 Worth showing in "What it took"? yes (screenshot mismatch exposed a real UI bug)
+
+## 2026-10-20 · Verifier fixes and live proofs
+Type: error + discovery
+- Verifier found `..` accepted by the server name guard (reads outside runs/, 500 on /api/stories/..). Fixed: names `.`/`..`/`..*` rejected; test added. The validate endpoint wrote `.validate.yaml` into the runs folder (and it got committed); now uses a temp file.
+- `bmc-reboot` proven live: hard reset 67.5 s, graceful 80.3 s, Redfish 200 after each (story reboot-check). Clock offset BMC vs host measured: -37 s (BMC clock is behind; trace uses host time).
+- SSE: `GET /redfish/v1/EventService/SSE` = 404 on our image → SSE probe deferred (see PLAN amendments).
+- Earlier run `runs/20261019T212034` (no result.json) was a Playwright attempt whose assertion failed early; the test ended and I stopped QEMU while the run was in progress. Harmless; no code fault.
+- Playwright flake: `getByText("finished")` also matched hop text "…finished starting…" (strict-mode violation). Fixed with a test id. Full suite: 8 passed (evidence/P01/playwright.txt).
+- Removed dead `--speed` from `run`; env.json is rewritten at run end so it carries the clock offset.
+Worth showing in "What it took"? yes (the verifier caught a real path-traversal gap)

@@ -38,3 +38,10 @@ def test_raw_source_drawer(tmp_path):
     first = json.loads((FIX / "dbus.jsonl").read_text().splitlines()[0])
     r = c.get("/api/runs/r1/raw/dbus.jsonl", params={"ref": first["ref"]})
     assert r.status_code == 200 and r.json()["ref"] == first["ref"]
+
+
+def test_dotdot_names_rejected(tmp_path):
+    _, c = mk(tmp_path)
+    for url in ("/api/stories/..", "/api/runs/../raw/x.jsonl?ref=a", "/api/runs/../trace"):
+        assert c.get(url).status_code in (400, 404), url
+    assert c.get("/api/stories/..").status_code != 500

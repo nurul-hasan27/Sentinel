@@ -1,0 +1,16 @@
+story: reboot-check
+title: "Restart the BMC and check it recovers"
+audience_note: "Hard reset, then a clean restart; after each the BMC must answer Redfish again. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    expect: [{key: redfish_ready, equals: true}]
+  - use: system/bmc-reboot
+    with: {mode: hard}
+    expect: [{key: reboot_seconds, gte: 1}]
+  - use: observe/redfish-get
+    expect: [{key: http_status, equals: 200}]
+  - use: system/bmc-reboot
+    with: {mode: graceful}
+    expect: [{key: reboot_seconds, gte: 1}]
+  - use: observe/redfish-get
+    expect: [{key: http_status, equals: 200}]

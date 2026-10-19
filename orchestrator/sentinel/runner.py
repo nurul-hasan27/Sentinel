@@ -48,7 +48,7 @@ def evaluate(ex: dict, outputs: dict) -> Assertion:
 
 
 async def run_story(path: Path | str, bench, *, overrides: dict | None = None, runs_dir: Path | None = None,
-                    step_hook: Callable[[int, dict], Awaitable[None]] | None = None, speed: float = 1.0,
+                    step_hook: Callable[[int, dict], Awaitable[None]] | None = None,
                     run_id: str | None = None, on_event: Callable[[dict], None] | None = None,
                     catalogue: dict | None = None) -> Path:
     catalogue = catalogue if catalogue is not None else load_all()
@@ -101,8 +101,8 @@ async def run_story(path: Path | str, bench, *, overrides: dict | None = None, r
             results.append({"step": i, "block": m.id, "ok": step_ok,
                             "assertions": [a.__dict__ for a in assertions], "outputs": _jsonable(ctx.outputs)})
             if not step_ok: break
-            if speed and speed != 1.0: await asyncio.sleep(0)
     finally:
+        (run_dir / "env.json").write_text(json.dumps(env_info(bench), indent=2))  # again: BMC clock offset is known now
         if hasattr(bench, "detach"): await bench.detach()
         em.close(); cast.close()
     (run_dir / "result.json").write_text(json.dumps({"run_id": run_id, "story": story["story"], "ok": ok_all, "steps": results}, indent=2, default=str))

@@ -10,7 +10,7 @@ test("hello-bmc live, then replay: same journey on screen", async ({ page }, tes
   await page.getByTestId("run-hello-bmc").click();
   await expect(page.getByTestId("mode-badge")).toHaveText("LIVE");
   const runId = (await page.getByTestId("run-id").textContent())!.trim();
-  await expect(page.getByText("finished")).toBeVisible({ timeout: 200_000 });
+  await expect(page.getByTestId("stream-state")).toBeVisible({ timeout: 200_000 });
 
   const hopsLive = await page.getByTestId("hop").allTextContents();
   expect(hopsLive.length).toBeGreaterThan(10);
@@ -25,7 +25,7 @@ test("hello-bmc live, then replay: same journey on screen", async ({ page }, tes
 
   await page.goto(`${B}#/run/replay/${runId}`);
   await expect(page.getByTestId("mode-badge")).toHaveText("REPLAY");
-  await expect(page.getByText("finished")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("stream-state")).toBeVisible({ timeout: 60_000 });
   const hopsReplay = await page.getByTestId("hop").allTextContents();
   expect(hopsReplay).toEqual(hopsLive);
   await page.getByTestId("hop").last().click();

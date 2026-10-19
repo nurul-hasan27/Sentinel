@@ -2,6 +2,13 @@
 
 Status: DRAFT (waiting for Nurul's approval)   ·   Date: 2026-10-20
 
+## Amendments (2026-10-20, found while building; Nurul to confirm — verifier flagged them as unapproved)
+- **SSE probe (task 8) not built.** Evidence: `GET /redfish/v1/EventService/SSE` returns HTTP 404 on our image (bmcweb has no SSE route in this build). Deferred until an image exposes it (P03+). Redfish is read by GET only; the `redfish` probe records every real exchange.
+- **`observe/sensor-read` params** changed from `path, count` to `metric` read over D-Bus: the stock board has no hardware sensors (Redfish `Chassis` empty).
+- **`wait_until` story step, `--speed` on `run`, and a web "Next" step button deferred** (terminal `--step` and TUI `n` exist; web console has no step gate yet). `--speed` now only applies to `replay`.
+- **env.json:** now records the BMC clock offset (measured over SSH, seconds resolution); image hash and Sentinel git SHA/dirty flag already present; a `dirty` tree means the bundle is not tied to one commit.
+- **Added:** `stories/reboot-check.yaml` (exercises `system/bmc-reboot` live), `make bench-up-local|bench-down-local|smoke-local`.
+
 ## 1. In plain words
 P01 builds the "show your work" engine before any feature exists. You will write a short story file ("boot the BMC, ask it for its sensors"), run it, and watch every step live in the terminal and in a web page: what was sent, what came back, in plain words and engineering detail. The same run is saved, so it can be replayed later and look identical. All of it runs on your Mac using the image we already built, so it uses **no VM hours** after one short VM start to copy the image.
 

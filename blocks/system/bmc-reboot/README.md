@@ -1,5 +1,5 @@
 # Block · system/bmc-reboot
-Status: built (not yet exercised by a story) · Features: C1 · Since: P01
+Status: built (proven live in story reboot-check, 2026-10-20) · Features: C1 · Since: P01
 
 ## In plain words
 Restarts the emulated BMC and waits until it answers again. Like power-cycling the guard desk's computer.
@@ -25,10 +25,10 @@ Requires and provides `bmc.running`.
 Reuses QMP `system_reset`, systemd reboot. New: `bench.reboot`.
 
 ## How it is verified
-Importable and schema-valid (blocks listing). **Live reboot not yet run** — to be exercised in a P01 task 14 story or P02.
+`stories/reboot-check.yaml` run live: hard reset 67.5 s, graceful restart 80.3 s, Redfish 200 after each (evidence/P01/run-reboot-check/).
 
 ## Known limits
-Label: built but unproven live; do not claim reboot timings yet.
+Timings are emulated (QEMU TCG on an M1 Mac), not hardware.
 
 ## History
 —
