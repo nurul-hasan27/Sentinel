@@ -2,12 +2,14 @@
 .PHONY: help lint bench-up bench-down smoke
 VM ?= sentinel-vm
 help:
-	@echo "Targets: lint (P00a). image, bench-up, bench-down, smoke arrive in P00b."
+	@echo "Targets: lint, bench-up, bench-down, smoke (need the VM running). image: see bench/build-image.sh."
 lint:
-	@bash -n scripts/*.sh .claude/hooks/*.sh && echo "shell syntax OK"
+	@bash -n scripts/*.sh .claude/hooks/*.sh bench/*.sh && echo "shell syntax OK"
 bench-up:   ## on the VM: boot the emulated BMC (run `az vm start` first)
+	scp -q bench/qemu.sh $(VM):/srv/sentinel/qemu.sh
 	ssh $(VM) 'bash /srv/sentinel/qemu.sh up'
 bench-down:
 	ssh $(VM) 'bash /srv/sentinel/qemu.sh down'
 smoke:
+	scp -q bench/qemu.sh $(VM):/srv/sentinel/qemu.sh
 	ssh $(VM) 'bash /srv/sentinel/qemu.sh smoke'

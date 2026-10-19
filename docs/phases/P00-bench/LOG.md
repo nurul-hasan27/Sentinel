@@ -43,3 +43,8 @@ Worth showing in "What it took"? yes
 Type: discovery
 What happened: Yocto produced an SPDX 3.0 JSON-LD SBOM by default (5.2 MB, 690 software packages, 212 manifest lines). Saved as `evidence/P00/image.spdx.json`. The CVE scan itself (Bootlin sbom-cve-check needs a large NVD download) is deferred to P06/H7 to save Mac disk and VM hours; ADR needed when P00 closes.
 Worth showing in "What it took"? no
+
+## 2026-10-20 · CVE-2026-16141 Gerrit check
+Type: upstream contact (read-only)
+Result: gerrit.openbmc.org is reachable. phosphor-net-ipmid has 3 open changes (94480 AES-CBC payload check, 94306 ASan fix, 89728 FIPS) and no fix for this CVE. Sources disagree on severity (8.1 v3.1 vs 9.2 v4). Recorded in docs/upstream-status.md. Fix deferred to P06 (H2/H5); not a P00 deliverable.
+Worth showing in "What it took"? no
