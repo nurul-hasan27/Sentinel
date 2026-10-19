@@ -16,3 +16,9 @@ Type: error
 What happened: the first Makefile named the approval script; the guard hook blocks any command text containing that name.
 Fix: lint now uses a glob (`scripts/*.sh`). Time lost: ~1 min.
 Worth showing in "What it took"? yes (the guard works as designed)
+
+## 2026-10-19 10:15Z · VM up and host prepared
+Type: discovery
+What happened: `sentinel-vm` (D4s_v4) created; `ssh sentinel-vm` shows 4 CPUs, 15 GB RAM, 193 GB disk, Ubuntu 24.04.5. `bench/setup-host.sh` ran clean (QEMU 8.2.2 from apt lists ast2600-evb; 8 GB swap; cache dirs under /srv/sentinel). openbmc cloned shallow at 26cceb0 (2026-10-19); `bench/build-image.sh prep` configured the build with 4 threads and persistent caches.
+Decision: auto-shutdown (23:00 IST) would kill an overnight build, so move it to 09:00 IST next morning (03:30 UTC) as the safety net.
+Worth showing in "What it took"? no
