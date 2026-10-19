@@ -14,7 +14,7 @@ smoke:
 	scp -q bench/qemu.sh $(VM):/srv/sentinel/qemu.sh
 	ssh $(VM) 'bash /srv/sentinel/qemu.sh smoke'
 test:
-	.venv/bin/pytest -q
+	LIBCPER_CONVERT=$$(ls bench/.cache/libcper-src/build/cper-convert 2>/dev/null) .venv/bin/pytest -q
 console-build:
 	cd console && npm install --no-audit --no-fund && npm run build
 console:

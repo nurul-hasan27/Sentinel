@@ -16,3 +16,11 @@ Type: discovery + decision
 - Built: FrameDecoder (kernel-style state machine, resync on 0x7E, error counter), MCTP header + fragmentation to 64-byte packets with rolling 2-bit seq + reassembly (drops on a lost fragment), PLDM header, Terminus discovery responders (GetTID, SetTID, GetPLDMTypes, GetPLDMCommands, GetPLDMVersion, SetEventReceiver, GetPDRRepositoryInfo empty, GetPDR invalid record; unknown → UNSUPPORTED and recorded), CPER PlatformEventMessage (class 0x07, header 1/tid/class + format 1, type 0, len u16 LE), Accelerator + Lane with cut-cable flag, retry-ready send_cper.
 - 47 tests pass incl. loopback end to end (150-byte CPER fragmented over 3 packets, reassembled by a fake BMC) and cut-lane timeout. Exact pldmd discovery command set is still UNVERIFIED; the Terminus records what pldmd asks so we implement it incrementally in task 9.
 Worth showing in "What it took"? yes (a reused library silently did not match the kernel)
+
+## 2026-10-20 · T3 CPER builder + decoder, libcper oracle
+Type: discovery + error
+- Built `emulators/accelerator/cper.py`: deterministic sample records (hbm_uncorrectable = AMD GPU non-standard section from the public `amd_cper.h`, 272 B; cache_corrected; pcie_aer = UEFI PCIe section, 208 B) with a decoder that returns fields with byte ranges. All values are SAMPLE data from a simulated device (no AMD-internal info).
+- Built upstream **libcper `cper-convert`** on the Mac (`bench/build-libcper.sh`, meson via pip in .cache, ~1 min) as an independent oracle. It caught a real bug: I wrote the CPER timestamp as binary; the spec says BCD (libcper read year 1420). Fixed. It also showed my PCIe version bytes were swapped. Fixed.
+- Oracle results: header (section count, severity, record length, timestamp) agrees for all 3 records; PCIe vendor/device/status agree. **libcper reports the AMD section as "Unknown section type guid"**, confirming the upstream gap (the AMD CPER change, Gerrit 75550, was abandoned). Our decoder fills that gap; upstreaming is a coordinated step for later, not done here.
+- Not done: libcper `cper-generate` is not used (random fields); our builder is deterministic by design.
+Worth showing in "What it took"? yes (the oracle caught two real encoding bugs; the AMD gap is demonstrable)
