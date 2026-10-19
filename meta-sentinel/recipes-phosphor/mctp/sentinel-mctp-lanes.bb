@@ -8,12 +8,12 @@ SRC_URI = " \
     file://sentinel-mctp-serial@.service \
     file://sentinel-mctp-i2c.service \
     "
-S = "${WORKDIR}/sources"
-UNPACKDIR = "${S}"
+S = "${UNPACKDIR}"
 
 inherit systemd
 RDEPENDS:${PN} += "mctp mctpd"
 SYSTEMD_PACKAGES = "${PN}"
+FILES:${PN} += "${systemd_system_unitdir}/sentinel-mctp-serial@.service"
 SYSTEMD_SERVICE:${PN} = "sentinel-mctp-serial@ttyS0.service sentinel-mctp-serial@ttyS1.service sentinel-mctp-i2c.service"
 
 do_install() {

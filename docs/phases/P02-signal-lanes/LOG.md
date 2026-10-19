@@ -56,3 +56,31 @@ Type: decision
 - VM started 22:52Z. Mistake: first rsync omitted the `sentinel-vm:` prefix and tried to write to the Mac's read-only `/srv` (harmless). The first parse therefore ran WITHOUT meta-sentinel; rerun after a correct copy.
 - `build-image.sh parse` (new): meta-sentinel layer added at priority 10; parse OK (3155 recipes, 0 errors); `bitbake -n` dry-run: **144 of 6106 tasks need to run** (5962 reused from sstate), so the rebuild should be far below the 45–75 min scout estimate; `sentinel-mctp-lanes` and `pldm`/`mctpd` resolve. Real build started in tmux (build-p02.log).
 Worth showing in "What it took"? no
+
+## 2026-10-19 23:05Z · T7 first build attempt failed in 55 s
+Type: error
+Exact error: `ERROR: S should be set relative to UNPACKDIR, e.g. replace WORKDIR with UNPACKDIR in "S = ${WORKDIR}/sources"` (recipe sentinel-mctp-lanes, do_unpack QA check).
+Cause: current Yocto (wrynose) requires `S` to be relative to `UNPACKDIR`; my recipe set `S = ${WORKDIR}/sources` and `UNPACKDIR = ${S}`.
+Fix: `S = "${UNPACKDIR}"` (file:// sources unpack there). The parse/dry-run step does not run do_unpack QA, so it could not catch this. Time lost: ~3 min, VM cost cents.
+Worth showing in "What it took"? yes
+
+## 2026-10-19 23:06Z · T7 second build attempt failed in 31 s
+Type: error
+Exact error: `ERROR: QA Issue: Missing Upstream-Status in patch … [patch-status]` (linux-aspeed do_patch).
+Cause: Yocto QA requires an `Upstream-Status:` line in every patch.
+Fix: added a header with `Upstream-Status: Inappropriate [Sentinel emulated-bench configuration…]` and sign-off; re-ran `patch --dry-run` (still applies). Lesson: the dry run (`bitbake -n`) does not run patch/unpack QA, so QA-level mistakes show up only at the real build; each such failure costs under a minute of VM time. Time lost: ~2 min.
+Worth showing in "What it took"? yes
+
+## 2026-10-19 23:07Z · T7 third build attempt failed in 40 s
+Type: error
+Exact error: `QA Issue: sentinel-mctp-lanes: Files/directories were installed but not shipped in any package: /usr/lib/systemd/system/sentinel-mctp-serial@.service [installed-vs-shipped]`.
+Cause: the systemd class packages only the named instances, not the template unit file.
+Fix: `FILES:${PN} += "${systemd_system_unitdir}/sentinel-mctp-serial@.service"`. The kernel patch step passed this time (progress: libpldm and mctpd already compiled). Time lost: ~2 min.
+Worth showing in "What it took"? no
+
+## 2026-10-19 23:25Z · T7-T8 rebuilt image done, VM stopped
+Type: discovery
+- Fourth attempt succeeded: **17 min 19 s** of BitBake (vs 545 min for the first full build and the 45–75 min estimate), image sha256 cdaee243…64f9d, 64 MiB (no flash-size problem). Manifest now contains pldm, pldmtool, mctpd, mctp, libpldm and sentinel-mctp-lanes.
+- VM session 22:52Z–23:26Z = 0.57 h ≈ $0.11 (estimate), far under the $0.4–0.6 estimate and the $1.2 cap. Image copied to `bench/.cache/evb-ast2600-p02.static.mtd` (hash verified); VM deallocated and confirmed.
+- Three of four attempts failed on Yocto QA rules (S/UNPACKDIR, Upstream-Status, unshipped template unit) within 30–60 s each; none cost real money. The `bitbake -n` dry run cannot catch them.
+Worth showing in "What it took"? yes (build cost vs estimate; QA lessons)

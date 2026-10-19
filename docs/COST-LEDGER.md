@@ -11,4 +11,4 @@ Azure pricing calculator for the chosen region.
 
 Budget lines: alert at 50/80/100% of a $60 budget; cut line — if >70% of the credit is used before P05, stop builds and demo from recorded run bundles.
 | 2026-10-19 21:03Z → 21:04Z | VM started to copy image to Mac, then deallocated | D4s_v4 | 0.03 | ≈0.01 | – | P01 T1 |
-| 2026-10-19 22:52Z → (running) | P02 batched image rebuild (kernel DTS patch, pldm, mctpd, lane units); parse check first (dry-run: 144 of 6106 tasks to run) | D4s_v4 | running | est. 2-3 h ≈ 0.4-0.6 (cap 6 h ≈ 1.2) | – | P02 T7 |
+| 2026-10-19 22:52Z → 23:26Z | P02 batched image rebuild (kernel DTS patch, pldm, pldmtool, mctpd, lane units): 3 quick QA failures (~2 min each) then success in 17 min; image copied to Mac; deallocated | D4s_v4 | 0.57 | ≈0.11 | – | P02 T7-T8; estimate was 2-3 h / $0.4-0.6, cap 6 h / $1.2 |

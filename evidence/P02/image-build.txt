@@ -1,0 +1,6 @@
+bitbake started 2026-10-19T23:07:37Z
+real	17m18.661s
+bitbake finished 2026-10-19T23:24:55Z
+cdaee2439e75cbbbb161555d16e2e7a0d8b9ecc056d4ebbf07ab3ca3c5e64f9d  /srv/sentinel/build/evb-ast2600/tmp/deploy/images/evb-ast2600/obmc-phosphor-image-evb-ast2600.static.mtd
+Image: obmc-phosphor-image-evb-ast2600-20261019230745.static.mtd (64 MiB), copied to Mac (hash identical), VM deallocated 23:26Z.
+Added to image vs P00 (manifest): libpldm, pldm, pldmtool (1.0+git71b1b2b675), mctpd 2.6, sentinel-mctp-lanes 1.0. Kernel: DTS patch patches/linux/0001-... applied.

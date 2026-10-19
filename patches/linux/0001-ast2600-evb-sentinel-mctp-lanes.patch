@@ -1,3 +1,12 @@
+Subject: [PATCH] ARM: dts: ast2600-evb: enable UART1/UART2 and MCTP-over-I2C for Sentinel lanes
+
+Enables UART1 and UART2 (MCTP over serial lanes A/B, DSP0253) and declares an
+mctp-i2c-controller on i2c9 (DSP0237) so the emulated bench can carry MCTP traffic.
+Applies to openbmc/linux dev-6.18 at 9da7a3f (checked with patch --dry-run).
+
+Upstream-Status: Inappropriate [Sentinel emulated-bench configuration; may be proposed upstream later after coordination]
+Signed-off-by: Nurul Hasan <mdnurulhasan361@gmail.com>
+---
 diff --git a/arch/arm/boot/dts/aspeed/aspeed-ast2600-evb.dts b/arch/arm/boot/dts/aspeed/aspeed-ast2600-evb.dts
 index 3f2ca9d..bc4af0c 100644
 --- a/arch/arm/boot/dts/aspeed/aspeed-ast2600-evb.dts
