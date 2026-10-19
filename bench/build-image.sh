@@ -23,6 +23,7 @@ BB_NUMBER_THREADS = "4"
 PARALLEL_MAKE = "-j 4"
 DL_DIR = "$BASE/downloads"
 SSTATE_DIR = "$BASE/sstate-cache"
+BB_HASHSERVE_DB_DIR = "$BASE/sstate-cache"
 BB_PRESSURE_MAX_MEMORY = "20000"
 EOF
 fi

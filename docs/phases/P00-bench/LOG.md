@@ -22,3 +22,12 @@ Type: discovery
 What happened: `sentinel-vm` (D4s_v4) created; `ssh sentinel-vm` shows 4 CPUs, 15 GB RAM, 193 GB disk, Ubuntu 24.04.5. `bench/setup-host.sh` ran clean (QEMU 8.2.2 from apt lists ast2600-evb; 8 GB swap; cache dirs under /srv/sentinel). openbmc cloned shallow at 26cceb0 (2026-10-19); `bench/build-image.sh prep` configured the build with 4 threads and persistent caches.
 Decision: auto-shutdown (23:00 IST) would kill an overnight build, so move it to 09:00 IST next morning (03:30 UTC) as the safety net.
 Worth showing in "What it took"? no
+
+## 2026-10-19 10:27Z · BitBake blocked by Ubuntu 24.04 AppArmor
+Type: error + decision
+Exact error: `ERROR: User namespaces are not usable by BitBake, possibly due to AppArmor.` (build died after 3 s)
+Cause: Ubuntu 24.04 restricts unprivileged user namespaces by default.
+Decision (Nurul approved in chat): on sentinel-vm only, set `kernel.apparmor_restrict_unprivileged_userns=0`, persisted in `/etc/sysctl.d/60-yocto-userns.conf` (written by `bench/setup-host.sh`). This is the Yocto-documented fix; the VM is a disposable build box with no secrets. Alternative considered: openbmc-build-scripts container builder (heavier, kept as fallback). Also added `BB_HASHSERVE_DB_DIR` to share the sstate hash database.
+Time lost: ~5 min.
+Worth showing in "What it took"? yes
+Also seen (harmless): `git describe` warning in os-release because the clone is shallow with no tags.

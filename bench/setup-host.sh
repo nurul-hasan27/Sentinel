@@ -21,6 +21,10 @@ echo "== locale"
 sudo locale-gen en_US.UTF-8 >/dev/null
 sudo update-locale LANG=en_US.UTF-8
 
+echo "== allow BitBake user namespaces (Ubuntu 24.04 AppArmor restriction)"
+echo "kernel.apparmor_restrict_unprivileged_userns = 0" | sudo tee /etc/sysctl.d/60-yocto-userns.conf >/dev/null
+sudo sysctl -q --system
+
 echo "== swap (${SWAP_GB} GB)"
 if ! swapon --show | grep -q /swapfile; then
   sudo fallocate -l "${SWAP_GB}G" /swapfile
