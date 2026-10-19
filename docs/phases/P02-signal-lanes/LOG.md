@@ -24,3 +24,11 @@ Type: discovery + error
 - Oracle results: header (section count, severity, record length, timestamp) agrees for all 3 records; PCIe vendor/device/status agree. **libcper reports the AMD section as "Unknown section type guid"**, confirming the upstream gap (the AMD CPER change, Gerrit 75550, was abandoned). Our decoder fills that gap; upstreaming is a coordinated step for later, not done here.
 - Not done: libcper `cper-generate` is not used (random fields); our builder is deterministic by design.
 Worth showing in "What it took"? yes (the oracle caught two real encoding bugs; the AMD gap is demonstrable)
+
+## 2026-10-20 · T4 wire probe, decoder, tshark cross-check
+Type: discovery
+- `brew install wireshark` done as approved: tshark 4.6.9, Cellar 121 MB (+ shared deps), Mac free disk 27 GB afterwards.
+- `emulators/accelerator/wire.py`: frame/packet decoder with byte ranges (serial FCS ok flag, MCTP dest/src/SOM/EOM/seq/tag/type, PLDM request/instance/type/command, event class), CPER field decode with offsets, and a pcap writer (LINKTYPE_LINUX_SLL, ltype 0x00FA, which Wireshark's MCTP dissector claims).
+- Cross-check on 21+ packets (4 discovery requests, 1 response, 3 fragmented CPER events, both owner-bit values): tshark's MCTP src/dst/seq/tag/SOM/EOM equal ours for every packet; PLDM type and instance equal ours for all 8 reassembled messages. Verified limits: tshark reports our CPER event as "Invalid platform message type" (class 0x07 not decoded), so the CPER payload is checked by our decoder and libcper, not tshark.
+- Honest scope: serial framing is NOT covered by tshark (no MCTP-serial dissector); it is covered by the kernel-semantics and pymctp-FCS tests.
+Worth showing in "What it took"? no
