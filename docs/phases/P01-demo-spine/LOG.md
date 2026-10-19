@@ -15,3 +15,8 @@ Worth showing in "What it took"? yes (de-risked the biggest plan risk)
 Type: decision
 venv (not uv; uv not installed, no need) with pinned `orchestrator/requirements.lock` (46 packages, venv 91 MB). Trace schema v1 + validator done; 7 pytest tests green (valid event, missing source, bad kind, unknown probe, bad bytes, extra field, time backwards/sample in live run). ADR 0004.
 Worth showing in "What it took"? no
+
+## 2026-10-20 · T5-T6 block manifests and story validation
+Type: decision
+Added optional `outputs` to the block manifest and a story `expect` form `{key, equals|contains|gte}` checked against a block's declared outputs (DEMO_SYSTEM's `expect: check:` form needs check blocks, which arrive in P02+). 14 pytest tests green incl. unknown block, bad param, unmet requires, planned block refused.
+Worth showing in "What it took"? no
