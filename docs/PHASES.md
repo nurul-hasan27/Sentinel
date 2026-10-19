@@ -93,6 +93,7 @@ Deliver: interim report + first recorded demo.
   the PLDM package parser and image verification; daily CVE watch as events.
 - Blocks: `shield/probe-routes`, `shield/rakp-default-key`, `shield/posture`,
   `shield/bad-image`.
+Also: automated CVE scan of the P00 SBOM (moved from P00, ADR 0002).
 Verify: E15–E18; the CI gate fails on a deliberately broken route.
 
 ## P07 · Lifecycle (L1–L7)

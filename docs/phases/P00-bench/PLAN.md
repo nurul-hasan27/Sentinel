@@ -7,6 +7,7 @@ P00 builds the workshop: a rented Linux machine that compiles OpenBMC for the `e
 
 ## 2. Scope
 In scope: C1 (bench), H7 baseline (SBOM, first CVE report), H2 quick check (CVE-2026-16141).
+Amendment 2026-10-20 (approved by Nurul in chat): automated CVE scan moved to P06/H7; meta-sentinel left unwired until P02 (nothing to add yet).
 Out of scope: any feature code (P02+), demo system (P01), Renode.
 Split (ADR draft ADR-0002): **P00a** Mac-only work (no cloud spend), **P00b** VM build and boot.
 

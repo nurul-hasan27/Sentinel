@@ -32,3 +32,9 @@ Format per entry: date · decision · why · alternatives · cost/impact · evid
 - **Finding:** The Azure portal budget is in INR (a first draft of 60 INR ≈ $0.70 was a mistake). Credit shows "9,599" (≈ $100 at current rates; the portal's currency label is not reliable).
 - **Decision:** Monthly budget alert set to **5,000 INR** (alerts at 50/80/100%); treat the credit as ≈ $100 until the portal says otherwise.
 - **Repo:** Private GitHub repo `nurul-hasan27/Sentinel`, created by Nurul; remote `origin` over SSH.
+
+## 2026-10-20 · D-007 · P00 closed with two scoped-down items
+- **Decision (Nurul):** the automated CVE scan moves from P00 to P06 (H7); meta-sentinel stays unwired until P02.
+- **Why:** the scan needs a large vulnerability-database download (Mac disk / extra VM hours) and there was nothing yet for meta-sentinel to hold.
+- **Result:** P00 delivered a built, booting evb-ast2600 image, SBOM (690 packages) and an upstream check for CVE-2026-16141 (no fix yet). Cost ≈ $1.9 (estimate).
+- **Lesson for the manager:** the first build took 9 h on a 4-vCPU student-quota VM; later builds reuse the cache.
