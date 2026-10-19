@@ -15,3 +15,8 @@ No Dell internal code, documents, names, register maps or data.
 | 2026-10-20 | Nurul's design canvas 'Sentinel Platform · Glass-Box Demo Console' (claude.ai artifact, own work) | design | console layout and visual tokens |
 | 2026-10-20 | meta-phosphor phosphor-defaults.inc (github.com/openbmc/openbmc) | code | dev-only default credentials of the emulated image |
 | 2026-10-20 | phosphor-health-monitor / HealthMon D-Bus interface (github.com/openbmc/phosphor-health-monitor) | code | health metrics read by observe/sensor-read |
+| 2026-10-20 | DMTF DSP0253 (MCTP serial binding), DSP0248 (PLDM platform), DSP0283 (MCTP over USB) public specs | spec | framing, CPER event class |
+| 2026-10-20 | Linux kernel drivers/net/mctp/mctp-serial.c; drivers/gpu/drm/amd/include/amd_cper.h; amdgpu_cper.c; drivers/ras/amd/fmpm.c | code | lane framing; public AMD CPER section layouts |
+| 2026-10-20 | github.com/jls5177/pymctp; CodeConstruct/mctp (mctpd); openbmc/libpldm; openbmc/libcper; openbmc/pldm; openbmc/qemu | code | emulator and image design |
+| 2026-10-20 | Gerrit changes: phosphor-logging 94825-94828/94911/95746, pldm 94552, bmcweb 93952, openbmc-test-automation 95198, libcper 75550 | code review | upstream coordination (read only) |
+| 2026-10-20 | Wireshark dissectors packet-mctp.c, packet-mctp-control.c, packet-pldm.c | code | cross-check scope |

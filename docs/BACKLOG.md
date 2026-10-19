@@ -5,7 +5,8 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 ## Image wishlist (needs a rebuild on the cloud VM; batch them into ONE build to save credit)
 | Item | Why | Owner phase | Notes |
 |---|---|---|---|
-| bmcweb with Redfish EventService SSE route enabled | `GET /redfish/v1/EventService/SSE` is 404 on the P00 image; the console needs live Redfish events | P02 plan (first image rebuild) | Find the exact bmcweb build option in P02 research; add via a `meta-sentinel` bbappend (reuse before build) |
+| ~~bmcweb SSE route~~ (no rebuild needed) | Scout 2026-10-20: route is compiled in; our 404 was a plain GET. SSE needs `Accept: text/event-stream` + privileged user | P02 task 5 (probe fix, verify live) | Remove from wishlist once verified live |
+| UART1/UART2 enabled in the device tree; pldm, pldmtool, mctpd added to the image | MCTP serial lanes (P02) | P02 (the one batched rebuild) | Via meta-sentinel: DTS patch + IMAGE_INSTALL; do not change DISTRO_FEATURES |
 | rsyslog writing `/var/log/redfish` (so bmcweb turns log lines into events) | stock image emits no organic events | P02/P03 | Only if SSE alone is not enough |
 | Sensors and inventory (entity-manager config, dbus-sensors) so Redfish `Chassis` is not empty | `observe/sensor-read` currently reads only BMC health metrics | P05 (facility) or earlier if a story needs it | Emulated sensors via QEMU/gpio-sim, labelled as emulated |
 | `meta-sentinel` layer wired into the build | holds the bbappends above | P02 | Currently an empty placeholder |
