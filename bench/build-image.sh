@@ -2,13 +2,15 @@
 # build-image.sh — configure and build the OpenBMC evb-ast2600 image on the VM.
 # Plain English: sets build limits that fit a 4-CPU/16 GB machine, then compiles the BMC image.
 # Usage: bench/build-image.sh prep    # configure only (fast)
+#        bench/build-image.sh parse   # + add meta-sentinel and dry-run (no compile)
 #        bench/build-image.sh build   # run bitbake (hours; run inside tmux)
 # See docs/phases/P00-bench/PLAN.md (task 7).
 set -euo pipefail
 BASE=/srv/sentinel
 SRC="$BASE/openbmc"
 BLD="$BASE/build/evb-ast2600"
-MODE="${1:?usage: build-image.sh prep|build}"
+SENT="${SENTINEL_REPO:-$BASE/sentinel}"   # git clone of this repo on the VM (provides meta-sentinel + patches/)
+MODE="${1:?usage: build-image.sh prep|parse|build}"
 
 cd "$SRC"
 # shellcheck disable=SC1091
@@ -28,6 +30,19 @@ BB_PRESSURE_MAX_MEMORY = "20000"
 EOF
 fi
 echo "configured: $CONF"
+
+# P02: wire in meta-sentinel (idempotent)
+if [[ -d "$SENT/meta-sentinel" ]] && ! bitbake-layers show-layers 2>/dev/null | grep -q meta-sentinel; then
+  bitbake-layers add-layer "$SENT/meta-sentinel"
+fi
+
+if [[ "$MODE" == "parse" ]]; then
+  # cheap check (minutes): do the new recipes/patches/packages resolve? No compile.
+  bitbake-layers show-layers
+  bitbake -p && echo "PARSE OK"
+  bitbake -n obmc-phosphor-image 2>&1 | tail -n 5
+  bitbake-layers show-recipes 'pldm*' 'mctp*' 'sentinel*' 2>&1 | head -40
+fi
 
 if [[ "$MODE" == "build" ]]; then
   echo "bitbake started $(date -u +%FT%TZ)"

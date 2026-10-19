@@ -1,0 +1,13 @@
+[Unit]
+Description=Sentinel MCTP serial lane on /dev/%i
+After=mctpd.service
+Wants=mctpd.service
+
+[Service]
+# `mctp link serial` attaches the MCTP line discipline and keeps the tty open.
+ExecStart=/usr/bin/mctp link serial /dev/%i
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
