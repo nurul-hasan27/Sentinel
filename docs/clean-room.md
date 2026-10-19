@@ -10,3 +10,5 @@ No Dell internal code, documents, names, register maps or data.
 | 2026-10-19 | CVE-2026-16141 on OpenCVE (app.opencve.io/cve/CVE-2026-16141) | public advisory | baseline finding |
 | 2026-10-19 | Yocto SBOM manual (docs.yoctoproject.org/dev/dev-manual/sbom.html) | doc | SBOM generation |
 | 2026-10-20 | OpenBMC Gerrit, project phosphor-net-ipmid (gerrit.openbmc.org) | code review site | CVE-2026-16141 fix check |
+| 2026-10-20 | DEMO_SYSTEM stack docs: textual, FastAPI, React Flow, CloudEvents, OpenTelemetry file exporter, asciinema v3 manuals | public docs | P01 design |
+| 2026-10-20 | bmcweb eventservice_sse.hpp (github.com/openbmc/bmcweb) | code | SSE probe design |
