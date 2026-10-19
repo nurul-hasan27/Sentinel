@@ -1,0 +1,10 @@
+== sentinel blocks
+observe/redfish-get          built     observe   Ask the BMC a question over its web interface
+observe/sensor-read          built     observe   Read a health reading from the BMC
+system/bmc-boot              built     system    Switch the BMC on and wait until it is ready
+system/bmc-reboot            built     system    Restart the BMC
+
+== broken story rejected
+INVALID: step 1 (observe/redfish-get): needs ['bmc.running'] first, but no earlier step provides it
+INVALID: step 1 (system/bmc-boot): parameter timeout_s: 5 is less than the minimum of 30
+OK: hello-bmc — 5 steps

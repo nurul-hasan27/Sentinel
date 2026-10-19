@@ -1,0 +1,23 @@
+# Run 20261019T212237-hello-bmc — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [242 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [242 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [683 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3905 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11355 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [31093 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [32100 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [39551 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [39753 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [42978 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [45258 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [45258 ms] **Presenter pause** (orchestrator): The BMC is up. Its boot messages above came straight from its own console. Now we ask it a question.
+- [45260 ms] **Ask the BMC a question over its web interface** (orchestrator): step 3 started
+- [45440 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1
+- [45441 ms] **Ask the BMC a question over its web interface** (orchestrator): passed
+- [45441 ms] **Read a health reading from the BMC** (orchestrator): step 4 started
+- [45512 ms] **A health reading was read from the BMC** (dbus): memory/free = 894971904.0
+- [45512 ms] **Read a health reading from the BMC** (orchestrator): passed
+- [45512 ms] **Presenter pause** (orchestrator): That number came from the BMC's own internal message bus, not from us.

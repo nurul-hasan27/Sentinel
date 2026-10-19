@@ -1,0 +1,14 @@
+run: runs/20261019T212237-hello-bmc
+== sentinel validate-run (live rules)
+VALID
+== probe mix
+   1 dbus
+   8 emulator
+   9 orchestrator
+   1 redfish
+== events with a source.probe:       19 of       19
+== boot seconds
+{
+  "boot_seconds": 45.0,
+  "redfish_ready": true
+}

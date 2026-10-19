@@ -38,3 +38,9 @@ Format per entry: date · decision · why · alternatives · cost/impact · evid
 - **Why:** the scan needs a large vulnerability-database download (Mac disk / extra VM hours) and there was nothing yet for meta-sentinel to hold.
 - **Result:** P00 delivered a built, booting evb-ast2600 image, SBOM (690 packages) and an upstream check for CVE-2026-16141 (no fix yet). Cost ≈ $1.9 (estimate).
 - **Lesson for the manager:** the first build took 9 h on a 4-vCPU student-quota VM; later builds reuse the cache.
+
+## 2026-10-20 · D-008 · The demo runs on the laptop, and shows only real data
+- **Decision:** the whole demo system (bench, probes, runner, terminal and web console) runs on the Mac using the image built in the cloud. Every event on screen comes from a probe on the emulated BMC; replay reads the saved run.
+- **Why:** zero cloud hours for demos; credibility with leaders ("no fake data").
+- **Result (P01):** story `hello-bmc` boots the BMC in ~45 s and answers a Redfish request, live and replayed identically (screenshots compared).
+- **Honest limits:** emulated, not hardware; the stock board has no hardware sensors, so the "sensor" block reads the BMC's own health metrics; six console screens are still planned.

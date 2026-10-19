@@ -1,0 +1,80 @@
+{"probe": "emulator", "ref": "serial.log:2", "text": "U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)", "raw": "U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)\r"}
+{"probe": "emulator", "ref": "serial.log:3", "text": "Trying to boot from RAM", "raw": "Trying to boot from RAM\r"}
+{"probe": "emulator", "ref": "serial.log:6", "text": "U-Boot 2019.04 (Sep 29 2026 - 13:08:55 +0000)", "raw": "U-Boot 2019.04 (Sep 29 2026 - 13:08:55 +0000)\r"}
+{"probe": "emulator", "ref": "serial.log:8", "text": "SOC: AST2600-A3", "raw": "SOC: AST2600-A3 \r"}
+{"probe": "emulator", "ref": "serial.log:9", "text": "eSPI Mode: SIO:Enable : SuperIO-2e", "raw": "eSPI Mode: SIO:Enable : SuperIO-2e\r"}
+{"probe": "emulator", "ref": "serial.log:10", "text": "Eth: MAC0: RGMII, MAC1: RGMII, MAC2: RGMII, MAC3: RGMII", "raw": "Eth: MAC0: RGMII, MAC1: RGMII, MAC2: RGMII, MAC3: RGMII\r"}
+{"probe": "emulator", "ref": "serial.log:11", "text": "Model: AST2600 EVB", "raw": "Model: AST2600 EVB\r"}
+{"probe": "emulator", "ref": "serial.log:12", "text": "DRAM:  already initialized, 1008 MiB (capacity:1024 MiB, VGA:64 MiB, ECC:off)", "raw": "DRAM:  already initialized, 1008 MiB (capacity:1024 MiB, VGA:64 MiB, ECC:off)\r"}
+{"probe": "emulator", "ref": "serial.log:13", "text": "MMC:", "raw": "MMC:   \r"}
+{"probe": "emulator", "ref": "serial.log:15", "text": "sdhci_slot0@100: 1, sdhci_slot1@200: 2, emmc_slot0@100: 0", "raw": "sdhci_slot0@100: 1, sdhci_slot1@200: 2, emmc_slot0@100: 0\r"}
+{"probe": "emulator", "ref": "serial.log:16", "text": "Loading Environment from SPI Flash... SF: Detected w25q512jv with page size 256 Bytes, erase size 4 KiB, total 64 MiB", "raw": "Loading Environment from SPI Flash... SF: Detected w25q512jv with page size 256 Bytes, erase size 4 KiB, total 64 MiB\r"}
+{"probe": "emulator", "ref": "serial.log:17", "text": "*** Warning - bad CRC, using default environment", "raw": "*** Warning - bad CRC, using default environment\r"}
+{"probe": "emulator", "ref": "serial.log:19", "text": "In:    serial@1e784000", "raw": "In:    serial@1e784000\r"}
+{"probe": "emulator", "ref": "serial.log:20", "text": "Out:   serial@1e784000", "raw": "Out:   serial@1e784000\r"}
+{"probe": "emulator", "ref": "serial.log:21", "text": "Err:   serial@1e784000", "raw": "Err:   serial@1e784000\r"}
+{"probe": "emulator", "ref": "serial.log:22", "text": "Model: AST2600 EVB", "raw": "Model: AST2600 EVB\r"}
+{"probe": "emulator", "ref": "serial.log:23", "text": "Net:", "raw": "Net:   \r"}
+{"probe": "emulator", "ref": "serial.log:24", "text": "Warning: ftgmac@1e660000 (eth0) using random MAC address - 2e:94:9d:04:a0:fb", "raw": "Warning: ftgmac@1e660000 (eth0) using random MAC address - 2e:94:9d:04:a0:fb\r"}
+{"probe": "emulator", "ref": "serial.log:25", "text": "eth0: ftgmac@1e660000", "raw": "eth0: ftgmac@1e660000\r"}
+{"probe": "emulator", "ref": "serial.log:26", "text": "Warning: ftgmac@1e680000 (eth1) using random MAC address - 7e:61:e1:62:97:66", "raw": "Warning: ftgmac@1e680000 (eth1) using random MAC address - 7e:61:e1:62:97:66\r"}
+{"probe": "emulator", "ref": "serial.log:27", "text": ", eth1: ftgmac@1e680000", "raw": ", eth1: ftgmac@1e680000\r"}
+{"probe": "emulator", "ref": "serial.log:28", "text": "Warning: ftgmac@1e670000 (eth2) using random MAC address - 4e:32:35:b8:f2:62", "raw": "Warning: ftgmac@1e670000 (eth2) using random MAC address - 4e:32:35:b8:f2:62\r"}
+{"probe": "emulator", "ref": "serial.log:29", "text": ", eth2: ftgmac@1e670000", "raw": ", eth2: ftgmac@1e670000\r"}
+{"probe": "emulator", "ref": "serial.log:30", "text": "Warning: ftgmac@1e690000 (eth3) using random MAC address - 62:20:c4:08:49:a2", "raw": "Warning: ftgmac@1e690000 (eth3) using random MAC address - 62:20:c4:08:49:a2\r"}
+{"probe": "emulator", "ref": "serial.log:31", "text": ", eth3: ftgmac@1e690000", "raw": ", eth3: ftgmac@1e690000\r"}
+{"probe": "emulator", "ref": "serial.log:32", "text": "Hit any key to stop autoboot:  2 \b\b\b 1 \b\b\b 0", "raw": "Hit any key to stop autoboot:  2 \b\b\b 1 \b\b\b 0 \r"}
+{"probe": "emulator", "ref": "serial.log:33", "text": "## Loading kernel from FIT Image at 83000000 ...", "raw": "## Loading kernel from FIT Image at 83000000 ...\r"}
+{"probe": "emulator", "ref": "serial.log:34", "text": "Using 'conf-aspeed-ast2600-evb.dtb' configuration", "raw": "   Using 'conf-aspeed-ast2600-evb.dtb' configuration\r"}
+{"probe": "emulator", "ref": "serial.log:35", "text": "Verifying Hash Integrity ... OK", "raw": "   Verifying Hash Integrity ... OK\r"}
+{"probe": "emulator", "ref": "serial.log:36", "text": "Trying 'kernel-1' kernel subimage", "raw": "   Trying 'kernel-1' kernel subimage\r"}
+{"probe": "emulator", "ref": "serial.log:37", "text": "Description:  Linux kernel", "raw": "     Description:  Linux kernel\r"}
+{"probe": "emulator", "ref": "serial.log:38", "text": "Type:         Kernel Image", "raw": "     Type:         Kernel Image\r"}
+{"probe": "emulator", "ref": "serial.log:39", "text": "Compression:  uncompressed", "raw": "     Compression:  uncompressed\r"}
+{"probe": "emulator", "ref": "serial.log:40", "text": "Data Start:   0x8300013c", "raw": "     Data Start:   0x8300013c\r"}
+{"probe": "emulator", "ref": "serial.log:41", "text": "Data Size:    4387776 Bytes = 4.2 MiB", "raw": "     Data Size:    4387776 Bytes = 4.2 MiB\r"}
+{"probe": "emulator", "ref": "serial.log:42", "text": "Architecture: ARM", "raw": "     Architecture: ARM\r"}
+{"probe": "emulator", "ref": "serial.log:43", "text": "OS:           Linux", "raw": "     OS:           Linux\r"}
+{"probe": "emulator", "ref": "serial.log:44", "text": "Load Address: 0x80001000", "raw": "     Load Address: 0x80001000\r"}
+{"probe": "emulator", "ref": "serial.log:45", "text": "Entry Point:  0x80001000", "raw": "     Entry Point:  0x80001000\r"}
+{"probe": "emulator", "ref": "serial.log:46", "text": "Hash algo:    sha256", "raw": "     Hash algo:    sha256\r"}
+{"probe": "emulator", "ref": "serial.log:47", "text": "Hash value:   f6d855b6ba7a0b6814aa414102cafc6efeb9ec44d41226b02ca1d42b8723c02a", "raw": "     Hash value:   f6d855b6ba7a0b6814aa414102cafc6efeb9ec44d41226b02ca1d42b8723c02a\r"}
+{"probe": "emulator", "ref": "serial.log:48", "text": "Verifying Hash Integrity ... sha256+ OK", "raw": "   Verifying Hash Integrity ... sha256+ OK\r"}
+{"probe": "emulator", "ref": "serial.log:49", "text": "## Loading ramdisk from FIT Image at 83000000 ...", "raw": "## Loading ramdisk from FIT Image at 83000000 ...\r"}
+{"probe": "emulator", "ref": "serial.log:50", "text": "Using 'conf-aspeed-ast2600-evb.dtb' configuration", "raw": "   Using 'conf-aspeed-ast2600-evb.dtb' configuration\r"}
+{"probe": "emulator", "ref": "serial.log:51", "text": "Verifying Hash Integrity ... OK", "raw": "   Verifying Hash Integrity ... OK\r"}
+{"probe": "emulator", "ref": "serial.log:52", "text": "Trying 'ramdisk-1' ramdisk subimage", "raw": "   Trying 'ramdisk-1' ramdisk subimage\r"}
+{"probe": "emulator", "ref": "serial.log:53", "text": "Description:  obmc-phosphor-initramfs", "raw": "     Description:  obmc-phosphor-initramfs\r"}
+{"probe": "emulator", "ref": "serial.log:54", "text": "Type:         RAMDisk Image", "raw": "     Type:         RAMDisk Image\r"}
+{"probe": "emulator", "ref": "serial.log:55", "text": "Compression:  uncompressed", "raw": "     Compression:  uncompressed\r"}
+{"probe": "emulator", "ref": "serial.log:56", "text": "Data Start:   0x83439a2c", "raw": "     Data Start:   0x83439a2c\r"}
+{"probe": "emulator", "ref": "serial.log:57", "text": "Data Size:    1200296 Bytes = 1.1 MiB", "raw": "     Data Size:    1200296 Bytes = 1.1 MiB\r"}
+{"probe": "emulator", "ref": "serial.log:58", "text": "Architecture: ARM", "raw": "     Architecture: ARM\r"}
+{"probe": "emulator", "ref": "serial.log:59", "text": "OS:           Linux", "raw": "     OS:           Linux\r"}
+{"probe": "emulator", "ref": "serial.log:60", "text": "Load Address: unavailable", "raw": "     Load Address: unavailable\r"}
+{"probe": "emulator", "ref": "serial.log:61", "text": "Entry Point:  unavailable", "raw": "     Entry Point:  unavailable\r"}
+{"probe": "emulator", "ref": "serial.log:62", "text": "Hash algo:    sha256", "raw": "     Hash algo:    sha256\r"}
+{"probe": "emulator", "ref": "serial.log:63", "text": "Hash value:   6c895a4a4aa262061194b61edb06349232e0c49cbe4a720c5d6505eb9ccfbd2a", "raw": "     Hash value:   6c895a4a4aa262061194b61edb06349232e0c49cbe4a720c5d6505eb9ccfbd2a\r"}
+{"probe": "emulator", "ref": "serial.log:64", "text": "Verifying Hash Integrity ... sha256+ OK", "raw": "   Verifying Hash Integrity ... sha256+ OK\r"}
+{"probe": "emulator", "ref": "serial.log:65", "text": "## Loading fdt from FIT Image at 83000000 ...", "raw": "## Loading fdt from FIT Image at 83000000 ...\r"}
+{"probe": "emulator", "ref": "serial.log:66", "text": "Using 'conf-aspeed-ast2600-evb.dtb' configuration", "raw": "   Using 'conf-aspeed-ast2600-evb.dtb' configuration\r"}
+{"probe": "emulator", "ref": "serial.log:67", "text": "Verifying Hash Integrity ... OK", "raw": "   Verifying Hash Integrity ... OK\r"}
+{"probe": "emulator", "ref": "serial.log:68", "text": "Trying 'fdt-aspeed-ast2600-evb.dtb' fdt subimage", "raw": "   Trying 'fdt-aspeed-ast2600-evb.dtb' fdt subimage\r"}
+{"probe": "emulator", "ref": "serial.log:69", "text": "Description:  Flattened Device Tree blob", "raw": "     Description:  Flattened Device Tree blob\r"}
+{"probe": "emulator", "ref": "serial.log:70", "text": "Type:         Flat Device Tree", "raw": "     Type:         Flat Device Tree\r"}
+{"probe": "emulator", "ref": "serial.log:71", "text": "Compression:  uncompressed", "raw": "     Compression:  uncompressed\r"}
+{"probe": "emulator", "ref": "serial.log:72", "text": "Data Start:   0x8342f610", "raw": "     Data Start:   0x8342f610\r"}
+{"probe": "emulator", "ref": "serial.log:73", "text": "Data Size:    41807 Bytes = 40.8 KiB", "raw": "     Data Size:    41807 Bytes = 40.8 KiB\r"}
+{"probe": "emulator", "ref": "serial.log:74", "text": "Architecture: ARM", "raw": "     Architecture: ARM\r"}
+{"probe": "emulator", "ref": "serial.log:75", "text": "Hash algo:    sha256", "raw": "     Hash algo:    sha256\r"}
+{"probe": "emulator", "ref": "serial.log:76", "text": "Hash value:   2920c69e7e46cbda8c396beb748b75dc920dcaab4a350703ef3bf0ca9f340ffb", "raw": "     Hash value:   2920c69e7e46cbda8c396beb748b75dc920dcaab4a350703ef3bf0ca9f340ffb\r"}
+{"probe": "emulator", "ref": "serial.log:77", "text": "Verifying Hash Integrity ... sha256+ OK", "raw": "   Verifying Hash Integrity ... sha256+ OK\r"}
+{"probe": "emulator", "ref": "serial.log:78", "text": "Booting using the fdt blob at 0x8342f610", "raw": "   Booting using the fdt blob at 0x8342f610\r"}
+{"probe": "emulator", "ref": "serial.log:79", "text": "Loading Kernel Image ... OK", "raw": "   Loading Kernel Image ... OK\r"}
+{"probe": "emulator", "ref": "serial.log:80", "text": "Loading Ramdisk to 8feda000, end 8ffff0a8 ... OK", "raw": "   Loading Ramdisk to 8feda000, end 8ffff0a8 ... OK\r"}
+{"probe": "emulator", "ref": "serial.log:81", "text": "Loading Device Tree to 8fecc000, end 8fed934e ... OK", "raw": "   Loading Device Tree to 8fecc000, end 8fed934e ... OK\r"}
+{"probe": "emulator", "ref": "serial.log:83", "text": "Starting kernel ...", "raw": "Starting kernel ...\r"}
+{"probe": "emulator", "ref": "serial.log:85", "text": "[    0.000000] Booting Linux on physical CPU 0xf00", "raw": "[    0.000000] Booting Linux on physical CPU 0xf00\r"}
+{"probe": "emulator", "ref": "serial.log:86", "text": "[    0.000000] Linux version 6.18.55-9da7a3f (oe-user@oe-host) (arm-openbmc-linux-gnueabi-gcc (GCC) 16.2.0, GNU ld (GNU Binutils) 2.47.20260726) #1 SMP Wed Oct  7 23:58:33 UTC 2026", "raw": "[    0.000000] Linux version 6.18.55-9da7a3f (oe-user@oe-host) (arm-openbmc-linux-gnueabi-gcc (GCC) 16.2.0, GNU ld (GNU Binutils) 2.47.20260726) #1 SMP Wed Oct  7 23:58:33 UTC 2026\r"}
+{"probe": "emulator", "ref": "serial.log:87", "text": "[    0.000000] CPU: ARMv7 Processor [410fc075] revision 5 (ARMv7), cr=10c5387d", "raw": "[    0.000000] CPU: ARMv7 Processor [410fc075] revision 5 (ARMv7), cr=10c5387d\r"}
+{"probe": "emulator", "ref": "serial.log:88", "text": "[    0.000000] CPU: div instructions available: patching division code", "raw": "[    0.000000] CPU: div instructions available: patching division code\r"}
