@@ -38,3 +38,8 @@ What happened: `bitbake obmc-phosphor-image` finished in 545 min (9.1 h) on 4 vC
 Lesson: a 4-vCPU build is ~9 h; later builds reuse sstate and should be much shorter. Never run `du` on /srv/sentinel/build (it hung ssh for minutes).
 Cost: ≈ $1.9 for the first ~10 VM hours (estimate).
 Worth showing in "What it took"? yes
+
+## 2026-10-20 · SBOM captured
+Type: discovery
+What happened: Yocto produced an SPDX 3.0 JSON-LD SBOM by default (5.2 MB, 690 software packages, 212 manifest lines). Saved as `evidence/P00/image.spdx.json`. The CVE scan itself (Bootlin sbom-cve-check needs a large NVD download) is deferred to P06/H7 to save Mac disk and VM hours; ADR needed when P00 closes.
+Worth showing in "What it took"? no
