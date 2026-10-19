@@ -50,3 +50,9 @@ Type: decision
 - QEMU launcher: `LANES=1` adds UART1/UART2 sockets (verified QEMU 11.1.2 starts and creates `lane-serial-a.sock`/`lane-serial-b.sock`; extra UARTs are harmless on the old image).
 - Wire probe in the bench: every frame to wire.jsonl and a per-lane pcap; trace events only for the first 3 messages and every 100th (plus any lost frame) so a 1,000-report run does not flood the console.
 Worth showing in "What it took"? no
+
+## 2026-10-19 22:52Z (23-Oct-20 04:22 IST) · T7 VM session started
+Type: decision
+- VM started 22:52Z. Mistake: first rsync omitted the `sentinel-vm:` prefix and tried to write to the Mac's read-only `/srv` (harmless). The first parse therefore ran WITHOUT meta-sentinel; rerun after a correct copy.
+- `build-image.sh parse` (new): meta-sentinel layer added at priority 10; parse OK (3155 recipes, 0 errors); `bitbake -n` dry-run: **144 of 6106 tasks need to run** (5962 reused from sstate), so the rebuild should be far below the 45–75 min scout estimate; `sentinel-mctp-lanes` and `pldm`/`mctpd` resolve. Real build started in tmux (build-p02.log).
+Worth showing in "What it took"? no
