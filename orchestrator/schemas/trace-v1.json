@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sentinel.trace/v1",
+  "title": "Sentinel trace event, one per line in trace.jsonl",
+  "type": "object",
+  "required": ["schema","scenario_id","run_id","seq","t_ms","ts","plane","block_id","from","to","kind","title_plain","result","status","source"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "sentinel.trace/v1"},
+    "scenario_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "seq": {"type": "integer", "minimum": 0},
+    "t_ms": {"type": "integer", "minimum": 0},
+    "ts": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    "plane": {"enum": ["core","signal","trust","shield","lifecycle","facility","scale","system","observe"]},
+    "block_id": {"type": "string", "minLength": 1},
+    "from": {"type": "string", "minLength": 1},
+    "to": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["send","process","decision","result","error"]},
+    "title_plain": {"type": "string", "minLength": 1},
+    "result": {"type": "string"},
+    "status": {"enum": ["ok","fail","skipped"]},
+    "source": {
+      "type": "object",
+      "required": ["probe","ref"],
+      "additionalProperties": false,
+      "properties": {
+        "probe": {"enum": ["wire","dbus","journal","redfish","qmp","emulator","orchestrator","ssh"]},
+        "ref": {"type": "string", "minLength": 1}
+      }
+    },
+    "detail_eng": {"type": "string"},
+    "component": {"type": "string"},
+    "iface": {"type": "string"},
+    "code": {"type": "string"},
+    "plain": {"type": "string"},
+    "analogy": {"type": "string"},
+    "bytes_hex": {"type": "string", "pattern": "^([0-9a-fA-F]{2})*$"},
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name","value","byte_range"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "value": {},
+          "byte_range": {"oneOf": [{"type": "null"}, {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 2, "maxItems": 2}]}
+        }
+      }
+    },
+    "correlation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mctp_tag": {}, "pldm_instance": {}, "cper_record_id": {}, "redfish_event_id": {}, "dbus_path": {}, "spdm_session": {}
+      }
+    },
+    "evidence_id": {"type": "string"},
+    "metrics": {"type": "object"},
+    "sample": {"type": "boolean"}
+  }
+}

@@ -1,0 +1,13 @@
+[project]
+name = "sentinel"
+version = "0.1.0"
+description = "Sentinel Platform demo system: runner, probes, trace tools"
+requires-python = ">=3.14"
+
+[project.scripts]
+sentinel = "sentinel.cli:main"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["orchestrator"]
+testpaths = ["orchestrator/tests", "tests"]
