@@ -51,3 +51,19 @@ async def test_failed_expectation_stops_run(tmp_path):
     assert res["ok"] is False and len(res["steps"]) == 1
     last = json.loads((rd / "trace.jsonl").read_text().splitlines()[-1])
     assert last["status"] == "fail" and "got 1" in last["result"]
+
+
+async def test_replay_equals_live_and_cast(tmp_path, capsys):
+    from sentinel.render import print_event
+    from sentinel.replay import load_events
+    make(tmp_path, "a", "[]", "[x]", 5)
+    cat = load_events and load_all(tmp_path)
+    s = tmp_path / "s.yaml"; s.write_text("story: t\ntitle: T\nsteps:\n  - use: system/a\n  - pause: hi\n")
+    rd = await run_story(s, FakeBench(), runs_dir=tmp_path / "runs", catalogue=cat, run_id="r3",
+                         on_event=lambda e: print_event(e, eng=True))
+    live = capsys.readouterr().out
+    for e in load_events(rd): print_event(e, eng=True)
+    replay = capsys.readouterr().out
+    assert live == replay and live
+    cast = (rd / "terminal.cast").read_text().splitlines()
+    assert json.loads(cast[0])["version"] == 3 and json.loads(cast[1])[1] == "o"

@@ -10,6 +10,7 @@ from typing import Awaitable, Callable
 import yaml
 from .blocks import ROOT, Manifest, load_all
 from .events import Emitter
+from .render import CastWriter
 from .sdk import Assertion, Block, Context
 from . import story as story_mod
 
@@ -56,6 +57,7 @@ async def run_story(path: Path | str, bench, *, overrides: dict | None = None, r
     run_dir = (runs_dir or ROOT / "runs") / run_id
     em = Emitter(run_dir, story["story"], run_id, live=True)
     if on_event: em.listeners.append(on_event)
+    cast = CastWriter(run_dir / "terminal.cast"); em.listeners.append(cast)
     (run_dir / "story.resolved.yaml").write_text(yaml.safe_dump(story, sort_keys=False))
     (run_dir / "env.json").write_text(json.dumps(env_info(bench), indent=2))
     caps: set[str] = set()
@@ -102,7 +104,7 @@ async def run_story(path: Path | str, bench, *, overrides: dict | None = None, r
             if speed and speed != 1.0: await asyncio.sleep(0)
     finally:
         if hasattr(bench, "detach"): await bench.detach()
-        em.close()
+        em.close(); cast.close()
     (run_dir / "result.json").write_text(json.dumps({"run_id": run_id, "story": story["story"], "ok": ok_all, "steps": results}, indent=2, default=str))
     (run_dir / "summary.md").write_text(summarise(em.events, ok_all))
     return run_dir

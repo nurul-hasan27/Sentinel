@@ -7,6 +7,7 @@ from pathlib import Path
 from .blocks import load_all, ROOT
 from . import story as story_mod
 from .trace import validate_run
+from .replay import load_events
 
 
 def cmd_blocks(a):
@@ -63,8 +64,8 @@ def cmd_replay(a):
     p = Path(a.run)
     trace = (p / "trace.jsonl") if p.is_dir() else p
     print(f"REPLAY of {p} (recorded run, not live)")
-    for line in trace.read_text().splitlines():
-        print_event(json.loads(line), eng=a.eng)
+    for e in load_events(trace):
+        print_event(e, eng=a.eng)
     return 0
 
 
