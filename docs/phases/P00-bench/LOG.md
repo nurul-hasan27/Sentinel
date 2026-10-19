@@ -31,3 +31,10 @@ Decision (Nurul approved in chat): on sentinel-vm only, set `kernel.apparmor_res
 Time lost: ~5 min.
 Worth showing in "What it took"? yes
 Also seen (harmless): `git describe` warning in os-release because the clone is shallow with no tags.
+
+## 2026-10-19 19:34Z · First image built and booted
+Type: discovery
+What happened: `bitbake obmc-phosphor-image` finished in 545 min (9.1 h) on 4 vCPU — longer than the 5–8 h estimate. Image 64 MiB, sha256 fc98dcb4…. Booted in QEMU 8.2.2 `-M ast2600-evb`; Redfish ServiceRoot returned HTTP 200 (RedfishVersion 1.17.0).
+Lesson: a 4-vCPU build is ~9 h; later builds reuse sstate and should be much shorter. Never run `du` on /srv/sentinel/build (it hung ssh for minutes).
+Cost: ≈ $1.9 for the first ~10 VM hours (estimate).
+Worth showing in "What it took"? yes

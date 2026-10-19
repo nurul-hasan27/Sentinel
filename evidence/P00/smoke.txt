@@ -1,0 +1,4 @@
+SMOKE PASS: ServiceRoot HTTP 200 (GET https://127.0.0.1:2443/redfish/v1 via QEMU user-net forward on sentinel-vm)
+RedfishVersion 1.17.0, Name "Root Service". Emulated BMC, not real hardware.
+Boot-to-200 time was not measured (QEMU was already up when the poll started).
+Full response: vm-facts.txt. Boot console: serial-boot.log.
