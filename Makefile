@@ -1,5 +1,5 @@
 # Sentinel Makefile — targets are added as phases create them.
-.PHONY: help lint test bench-up bench-down smoke
+.PHONY: help lint test console console-build bench-up bench-down smoke
 VM ?= sentinel-vm
 help:
 	@echo "Targets: lint, bench-up, bench-down, smoke (need the VM running). image: see bench/build-image.sh."
@@ -15,3 +15,7 @@ smoke:
 	ssh $(VM) 'bash /srv/sentinel/qemu.sh smoke'
 test:
 	.venv/bin/pytest -q
+console-build:
+	cd console && npm install --no-audit --no-fund && npm run build
+console:
+	.venv/bin/sentinel serve

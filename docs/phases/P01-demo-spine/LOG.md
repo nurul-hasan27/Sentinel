@@ -42,3 +42,8 @@ Type: error + decision
 - Error: Textual UI crashed with `MarkupError: Expected markup value` on real D-Bus lines containing `["org.freedesktop…", {…}]`. Cause: dynamic text passed as Rich/Textual markup; escaping helpers still failed on these strings. Fix: render with Rich `Text` objects (no markup parsing). Time lost: ~15 min. Lesson: never feed probe text to markup.
 - Pilot test replays the real 30-event trace and checks steps/keys.
 Worth showing in "What it took"? yes
+
+## 2026-10-20 · T12 FastAPI + WebSocket server
+Type: decision
+Endpoints: blocks, nodes, stories (list/get/save with validation), validate, runs, run trace, raw record by ref (source drawer), POST /api/run (one live run at a time, 409 otherwise), WS live and replay streams. Path-traversal guarded by a strict name pattern. Binds 127.0.0.1 only (`sentinel serve`). 4 pytest tests incl. replay stream equals stored trace. httpx deprecation warning from starlette TestClient noted (scout flagged it; harmless).
+Worth showing in "What it took"? no

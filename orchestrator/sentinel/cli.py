@@ -78,6 +78,12 @@ def cmd_tui(a):
     return 0
 
 
+def cmd_serve(a):
+    import uvicorn
+    uvicorn.run("sentinel.server:app", host="127.0.0.1", port=a.port, log_level="warning")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="sentinel")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -91,6 +97,7 @@ def main(argv=None):
     t = sub.add_parser("tui"); t.add_argument("target", help="story.yaml (live) or run dir (with --replay)")
     t.add_argument("--replay", action="store_true"); t.add_argument("--set", action="append")
     t.add_argument("--step", action="store_true"); t.add_argument("--delay", type=float, default=0.15); t.set_defaults(fn=cmd_tui)
+    sv = sub.add_parser("serve", help="web console API on localhost"); sv.add_argument("--port", type=int, default=8765); sv.set_defaults(fn=cmd_serve)
     a = ap.parse_args(argv)
     return a.fn(a)
 

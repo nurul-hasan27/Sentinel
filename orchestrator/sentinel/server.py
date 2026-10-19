@@ -1,0 +1,184 @@
+"""server.py — FastAPI + WebSocket backend for the web console.
+Plain English: lets the browser list blocks and stories, start a live run, watch events
+as they happen, and replay any saved run. Binds to localhost only.
+See docs/DEMO_SYSTEM.md section 8."""
+from __future__ import annotations
+import asyncio, json, re
+from datetime import datetime, timezone
+from pathlib import Path
+import yaml
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from .blocks import ROOT, load_all
+from . import story as story_mod
+from .replay import load_events
+
+RUNS = ROOT / "runs"
+STORIES = ROOT / "stories"
+SAFE = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+class RunRequest(BaseModel):
+    story: str
+    vars: dict = {}
+
+
+class ValidateRequest(BaseModel):
+    yaml_text: str
+    vars: dict = {}
+
+
+class SaveRequest(BaseModel):
+    name: str
+    yaml_text: str
+
+
+class LiveRun:
+    def __init__(self, run_id: str):
+        self.run_id, self.events, self.done, self.error = run_id, [], False, None
+        self.queues: list[asyncio.Queue] = []
+
+    def push(self, ev: dict):
+        self.events.append(ev)
+        for q in self.queues: q.put_nowait(ev)
+
+    def finish(self, error: str | None = None):
+        self.done, self.error = True, error
+        for q in self.queues: q.put_nowait(None)
+
+
+def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Path | None = None) -> FastAPI:
+    runs_dir = runs_dir or RUNS; stories_dir = stories_dir or STORIES
+    app = FastAPI(title="Sentinel console API")
+    live: dict[str, LiveRun] = {}
+    state = {"busy": False}
+
+    def safe(name: str) -> str:
+        if not SAFE.match(name): raise HTTPException(400, "bad name")
+        return name
+
+    @app.get("/api/health")
+    def health(): return {"ok": True, "emulated": True}
+
+    @app.get("/api/blocks")
+    def blocks(): return [{**m.data, "params_schema": m.params_schema()} for m in load_all().values()]
+
+    @app.get("/api/nodes")
+    def nodes(): return yaml.safe_load((ROOT / "docs/nodes.yaml").read_text())
+
+    @app.get("/api/stories")
+    def stories():
+        out = []
+        for p in sorted(stories_dir.glob("*.yaml")):
+            d = yaml.safe_load(p.read_text()) or {}
+            out.append({"file": p.name, "story": d.get("story"), "title": d.get("title"), "audience_note": d.get("audience_note"),
+                        "vars": d.get("vars", {}), "steps": len(d.get("steps", []))})
+        return out
+
+    @app.get("/api/stories/{name}")
+    def story_text(name: str):
+        p = stories_dir / safe(name)
+        if not p.exists(): raise HTTPException(404)
+        return {"file": name, "yaml_text": p.read_text()}
+
+    @app.post("/api/validate")
+    def validate(req: ValidateRequest):
+        tmp = runs_dir / ".validate.yaml"; tmp.parent.mkdir(parents=True, exist_ok=True); tmp.write_text(req.yaml_text)
+        try:
+            s = story_mod.load(tmp, req.vars)
+            return {"ok": True, "steps": len(s["steps"])}
+        except (story_mod.StoryError, ValueError, yaml.YAMLError) as e:
+            return {"ok": False, "error": str(e)}
+
+    @app.post("/api/stories")
+    def save(req: SaveRequest):
+        name = safe(req.name if req.name.endswith(".yaml") else req.name + ".yaml")
+        r = validate(ValidateRequest(yaml_text=req.yaml_text))
+        if not r["ok"]: raise HTTPException(422, r["error"])
+        (stories_dir / name).write_text(req.yaml_text)
+        return {"saved": name}
+
+    @app.get("/api/runs")
+    def runs():
+        out = []
+        for d in sorted(runs_dir.glob("*/result.json"), reverse=True):
+            r = json.loads(d.read_text())
+            out.append({"run_id": r["run_id"], "story": r["story"], "ok": r["ok"], "date": datetime.fromtimestamp(d.stat().st_mtime, timezone.utc).isoformat()})
+        return out
+
+    @app.get("/api/runs/{run_id}/trace")
+    def trace(run_id: str):
+        p = runs_dir / safe(run_id)
+        if not (p / "trace.jsonl").exists(): raise HTTPException(404)
+        return {"run_id": run_id, "mode": "replay", "events": list(load_events(p))}
+
+    @app.get("/api/runs/{run_id}/raw/{name}")
+    def raw(run_id: str, name: str, ref: str):
+        """Source drawer: the raw probe record a hop came from."""
+        f = runs_dir / safe(run_id) / safe(name)
+        if not f.exists(): raise HTTPException(404)
+        for line in f.read_text().splitlines():
+            rec = json.loads(line)
+            if rec.get("ref") == ref: return rec
+        raise HTTPException(404, "ref not found")
+
+    @app.post("/api/run")
+    async def start(req: RunRequest):
+        if state["busy"]: raise HTTPException(409, "a run is already in progress")
+        from .runner import run_story
+        from .bench import LocalBench
+        run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + safe(req.story).replace(".yaml", "")
+        lr = live[run_id] = LiveRun(run_id); state["busy"] = True
+
+        async def go():
+            try:
+                bench = bench_factory() if bench_factory else LocalBench()
+                await run_story(stories_dir / req.story, bench, overrides=req.vars, runs_dir=runs_dir, run_id=run_id, on_event=lr.push)
+                lr.finish()
+            except Exception as e:
+                lr.finish(f"{type(e).__name__}: {e}")
+            finally:
+                state["busy"] = False
+        asyncio.create_task(go())
+        return {"run_id": run_id, "mode": "live"}
+
+    @app.websocket("/ws/run/{run_id}")
+    async def ws_live(ws: WebSocket, run_id: str):
+        await ws.accept()
+        lr = live.get(run_id)
+        if lr is None:
+            await ws.send_json({"type": "error", "message": "unknown live run"}); await ws.close(); return
+        q: asyncio.Queue = asyncio.Queue()
+        for ev in list(lr.events): q.put_nowait(ev)
+        if lr.done: q.put_nowait(None)
+        else: lr.queues.append(q)
+        try:
+            await ws.send_json({"type": "hello", "mode": "live", "run_id": run_id})
+            while (ev := await q.get()) is not None:
+                await ws.send_json({"type": "event", "event": ev})
+            await ws.send_json({"type": "done", "error": lr.error})
+        except WebSocketDisconnect:
+            pass
+
+    @app.websocket("/ws/replay/{run_id}")
+    async def ws_replay(ws: WebSocket, run_id: str, delay: float = 0.05):
+        await ws.accept()
+        p = runs_dir / safe(run_id)
+        if not (p / "trace.jsonl").exists():
+            await ws.send_json({"type": "error", "message": "unknown run"}); await ws.close(); return
+        try:
+            await ws.send_json({"type": "hello", "mode": "replay", "run_id": run_id})
+            for ev in load_events(p):
+                await ws.send_json({"type": "event", "event": ev}); await asyncio.sleep(delay)
+            await ws.send_json({"type": "done", "error": None})
+        except WebSocketDisconnect:
+            pass
+
+    dist = ROOT / "console" / "dist"
+    if dist.exists():
+        app.mount("/", StaticFiles(directory=dist, html=True), name="console")
+    return app
+
+
+app = create_app()
