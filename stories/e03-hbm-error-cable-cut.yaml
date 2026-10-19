@@ -1,0 +1,23 @@
+story: e03-hbm-error-cable-cut
+title: "An HBM error travels hop by hop; the cable is cut; the report takes the other lane"
+audience_note: "Flagship P02 story. An AMD-format memory error crosses the cable as bytes, is decoded into fields, then the cable is cut and the report still arrives. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: true}
+  - use: signal/accelerator
+    with: {primary_lane: serial-a, second_lane: serial-b}
+  - pause: "The accelerator is connected by two cables. We make it report a memory (HBM) error that cannot be repaired."
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 1}
+    expect: [{key: lost, equals: 0}]
+  - use: signal/cper-stored
+    expect: [{key: missing, equals: 0}]
+  - pause: "The report arrived and is stored on the BMC. Now we cut cable A."
+  - use: fault/cut-lane
+    with: {lane: serial-a}
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 1}
+    expect: [{key: lost, equals: 0}, {key: switched, equals: true}]
+  - use: signal/cper-stored
+    expect: [{key: missing, equals: 0}]
+  - pause: "The second report took cable B. Nothing was lost."

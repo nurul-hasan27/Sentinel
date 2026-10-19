@@ -1,0 +1,24 @@
+id: signal/accelerator
+version: 1
+plane: signal
+kind: device
+status: prototype  # becomes built only after the live E01-E03 runs pass (P02 tasks 9-12)
+features: [S3, S4, S5]
+title_plain: "Attach an emulated accelerator to the BMC"
+summary_plain: "Plugs a fake GPU-like accelerator into the BMC over one or two cables and waits until the BMC has introduced itself to it."
+analogy: "Like plugging a smoke detector into the building's alarm panel and waiting for the panel to say hello."
+summary_eng: "Starts the host-side MCTP endpoint (EID 9) with a PLDM terminus on the chosen lanes (UART1/UART2 sockets of the QEMU AST2600 EVB), installs the dual-lane manager, and waits until pldmd/mctpd have sent discovery requests (GetTID, GetPLDMTypes, ...). Emulated, not real hardware."
+params:
+  vendor: {type: string, enum: [amd, generic], default: amd}
+  primary_lane: {type: string, enum: [serial-a, serial-b, i2c, usb], default: serial-a}
+  second_lane: {type: string, enum: [none, serial-a, serial-b, i2c, usb], default: serial-b}
+  retries: {type: integer, minimum: 0, default: 1}
+  ack_timeout_s: {type: number, minimum: 0.1, default: 1.0}
+  require_discovery: {type: boolean, default: true}
+  discovery_timeout_s: {type: integer, minimum: 1, default: 90}
+outputs: [lanes, discovery_seen, requests_from_bmc]
+requires: [bmc.running]
+provides: [device.accelerator]
+nodes: [emu-gpu, lane-a, lane-b, lane-i2c, lane-usb, mctpd, pldmd]
+probes: [wire, emulator, journal]
+reuse: [Linux mctp-serial, mctpd, pldmd]

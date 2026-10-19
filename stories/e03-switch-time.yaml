@@ -1,0 +1,15 @@
+story: e03-switch-time
+title: "E03 · How long does the switch take?"
+audience_note: "Cut lane A while one report is in flight and measure the time from the first unanswered send to delivery on lane B. Emulated timings, not hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: true}
+  - use: signal/accelerator
+    with: {primary_lane: serial-a, second_lane: serial-b, ack_timeout_s: 1.0, retries: 1}
+  - use: fault/cut-lane
+    with: {lane: serial-a}
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 1}
+    expect: [{key: lost, equals: 0}, {key: switched, equals: true}, {key: switch_ms, gte: 1}]
+  - use: signal/cper-stored
+    expect: [{key: missing, equals: 0}]

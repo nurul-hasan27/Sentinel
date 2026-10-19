@@ -11,6 +11,7 @@ summary_eng: "Starts QEMU -M ast2600-evb with the built OpenBMC image, attaches 
 params:
   timeout_s: {type: integer, minimum: 30, default: 300}
   execute_in_place: {type: string, enum: ["on", "off"], default: "off"}
+  lanes: {type: boolean, default: false}   # also expose UART1/UART2 sockets for the MCTP serial lanes (P02)
 outputs: [boot_seconds, redfish_ready]
 requires: []
 provides: [bmc.running]

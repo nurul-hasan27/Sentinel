@@ -112,3 +112,31 @@ def test_wait_until_shape_rejected(tmp_path):
     p = tmp_path / "s.yaml"; p.write_text("story: t\ntitle: T\nsteps:\n  - wait_until: {bogus: 1}\n")
     with pytest.raises(S.StoryError, match="wait_until"):
         S.load(p, None, cat)
+
+
+async def test_parallel_steps_run_concurrently_and_provides_apply_after(tmp_path):
+    import time
+    for n in ("a", "b"):
+        d = tmp_path / "blocks" / "system" / n; d.mkdir(parents=True)
+        (d / "block.yaml").write_text(M.format(n=n, req="[]", prov=f"[{n}.done]"))
+        (d / "block.py").write_text("import asyncio\nfrom sentinel.sdk import Block\nclass Impl(Block):\n    async def run(self, ctx, p):\n        await asyncio.sleep(0.3)\n        return {'value': 1}\n")
+    cat = load_all(tmp_path)
+    s = tmp_path / "s.yaml"
+    s.write_text("story: t\ntitle: T\nsteps:\n  - parallel:\n      - use: system/a\n      - use: system/b\n        after_s: 0.1\n  - use: system/a\n")
+    t0 = time.monotonic()
+    rd = await run_story(s, FakeBench(), runs_dir=tmp_path / "runs", catalogue=cat, run_id="p1")
+    assert json.loads((rd / "result.json").read_text())["ok"] is True
+    assert time.monotonic() - t0 < 0.3 + 0.1 + 0.3 + 0.25            # a and b overlapped (serial would be 0.9+)
+
+def test_parallel_substep_requires_checked_against_snapshot(tmp_path):
+    import pytest
+    from sentinel import story as S
+    d = tmp_path / "blocks" / "system"
+    for n, req, prov in (("a", "[]", "[x]"), ("b", "[x]", "[y]")):
+        (d / n).mkdir(parents=True)
+        (d / n / "block.yaml").write_text(M.format(n=n, req=req, prov=prov)); (d / n / "block.py").write_text("")
+    cat = load_all(tmp_path)
+    p = tmp_path / "s.yaml"
+    p.write_text("story: t\ntitle: T\nsteps:\n  - parallel:\n      - use: system/a\n      - use: system/b\n")
+    with pytest.raises(S.StoryError, match="needs"):                    # b cannot rely on a running at the same moment
+        S.load(p, None, cat)

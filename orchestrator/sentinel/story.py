@@ -9,7 +9,7 @@ import yaml
 from jsonschema import Draft202012Validator
 from .blocks import Manifest, load_all
 
-STEP_KEYS = {"use", "with", "expect", "pause", "wait_until", "parallel", "timeout_s"}
+STEP_KEYS = {"use", "with", "expect", "pause", "wait_until", "parallel", "timeout_s", "after_s"}
 VAR = re.compile(r"\$\{([A-Za-z0-9_]+)\}")
 
 
@@ -62,28 +62,47 @@ def load(path: Path | str, overrides: dict | None = None, catalogue: dict[str, M
             if not isinstance(w, dict) or not (set(w) & {"contains"}) or set(w) - {"contains", "probe", "timeout_s"}:
                 raise StoryError(f"{label}: wait_until needs 'contains' (text to wait for) and optionally 'probe' and 'timeout_s'")
             resolved_steps.append(step); continue
+        if "parallel" in step:
+            subs = step["parallel"]
+            if not isinstance(subs, list) or not subs:
+                raise StoryError(f"{label}: parallel needs a list of steps")
+            snapshot = set(caps); resolved_subs = []
+            for j, sub in enumerate(subs, 1):
+                extra = set(sub) - {"use", "with", "expect", "after_s"}
+                if extra:
+                    raise StoryError(f"{label}.{j}: unknown key(s) {sorted(extra)}")
+                resolved_subs.append(_check_use(sub, f"{label}.{j}", cat, snapshot, caps))
+            step["parallel"] = resolved_subs
+            resolved_steps.append(step); continue
         if "use" not in step:
-            raise StoryError(f"{label}: needs 'use' or 'pause'")
-        bid = step["use"]
-        if bid not in cat:
-            raise StoryError(f"{label}: unknown block '{bid}' (see `sentinel blocks`)")
-        m = cat[bid]
-        label = f"step {i} ({bid})"
-        if m.data["status"] == "planned":
-            raise StoryError(f"{label}: block is 'planned' and cannot run yet")
-        params = {**m.defaults(), **(step.get("with") or {})}
-        for e in Draft202012Validator(m.params_schema()).iter_errors(params):
-            where = ".".join(map(str, e.path)) or "with"
-            raise StoryError(f"{label}: parameter {where}: {e.message}")
-        missing = [c for c in m.data["requires"] if c not in caps]
-        if missing:
-            raise StoryError(f"{label}: needs {missing} first, but no earlier step provides it")
-        caps.update(m.data["provides"])
-        for ex in step.get("expect") or []:
-            if "key" not in ex or not ({"equals", "contains", "gte"} & set(ex)):
-                raise StoryError(f"{label}: each expect needs 'key' and one of equals/contains/gte")
-            if ex["key"] not in m.data.get("outputs", []):
-                raise StoryError(f"{label}: expect key '{ex['key']}' is not an output of this block ({m.data.get('outputs', [])})")
-        step["with"] = params
+            raise StoryError(f"{label}: needs 'use', 'pause', 'wait_until' or 'parallel'")
+        step = _check_use(step, label, cat, caps, caps)
+
         resolved_steps.append(step)
     return {**story, "vars": variables, "steps": resolved_steps}
+
+
+def _check_use(step: dict, label: str, cat: dict, caps_view: set, caps_out: set) -> dict:
+    """Validate one block step; requires are checked against caps_view, provides are added to caps_out."""
+    bid = step["use"]
+    if bid not in cat:
+        raise StoryError(f"{label}: unknown block '{bid}' (see `sentinel blocks`)")
+    m = cat[bid]
+    label = f"{label} ({bid})"
+    if m.data["status"] == "planned":
+        raise StoryError(f"{label}: block is 'planned' and cannot run yet")
+    params = {**m.defaults(), **(step.get("with") or {})}
+    for e in Draft202012Validator(m.params_schema()).iter_errors(params):
+        where = ".".join(map(str, e.path)) or "with"
+        raise StoryError(f"{label}: parameter {where}: {e.message}")
+    missing = [c for c in m.data["requires"] if c not in caps_view]
+    if missing:
+        raise StoryError(f"{label}: needs {missing} first, but no earlier step provides it")
+    caps_out.update(m.data["provides"])
+    for ex in step.get("expect") or []:
+        if "key" not in ex or not ({"equals", "contains", "gte"} & set(ex)):
+            raise StoryError(f"{label}: each expect needs 'key' and one of equals/contains/gte")
+        if ex["key"] not in m.data.get("outputs", []):
+            raise StoryError(f"{label}: expect key '{ex['key']}' is not an output of this block ({m.data.get('outputs', [])})")
+    step["with"] = params
+    return step

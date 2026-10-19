@@ -10,16 +10,23 @@ IMG="${IMG:-$ROOT/bench/.cache/evb-ast2600.static.mtd}"
 RUN=/tmp/sentinel; mkdir -p "$RUN"
 SSH_PORT="${SSH_PORT:-2222}"; HTTPS_PORT="${HTTPS_PORT:-2443}"
 XIP="${XIP:-off}"   # try XIP=on if boot is too slow
+LANES="${LANES:-0}" # 1 = also expose UART1/UART2 as unix sockets (MCTP serial lanes A/B), see docs/phases/P02-signal-lanes/PLAN.md
+LANE_ARGS=()
+if [[ "$LANES" == "1" ]]; then
+  LANE_ARGS=(-chardev "socket,id=la,path=$RUN/lane-serial-a.sock,server=on,wait=off" -serial chardev:la
+             -chardev "socket,id=lb,path=$RUN/lane-serial-b.sock,server=on,wait=off" -serial chardev:lb)
+fi
 
 case "${1:?usage: qemu-local.sh up|down|smoke|status}" in
   up)
     if [[ -f "$RUN/qemu.pid" ]] && kill -0 "$(cat "$RUN/qemu.pid")" 2>/dev/null; then echo "already running"; exit 0; fi
-    rm -f "$RUN"/qmp.sock "$RUN"/serial.sock "$RUN"/serial.log
+    rm -f "$RUN"/qmp.sock "$RUN"/serial.sock "$RUN"/serial.log "$RUN"/lane-*.sock
     date +%s > "$RUN/started_at"
     nohup qemu-system-arm -M "ast2600-evb,execute-in-place=$XIP" -m 1024 -nographic -snapshot \
       -drive file="$IMG",format=raw,if=mtd \
       -nic "user,model=ftgmac100,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22,hostfwd=tcp:127.0.0.1:${HTTPS_PORT}-:443" \
       -chardev "socket,id=s0,path=$RUN/serial.sock,server=on,wait=off,logfile=$RUN/serial.log" -serial chardev:s0 \
+      "${LANE_ARGS[@]+"${LANE_ARGS[@]}"}" \
       -qmp "unix:$RUN/qmp.sock,server=on,wait=off" \
       > "$RUN/qemu.out" 2>&1 &
     echo $! > "$RUN/qemu.pid"; echo "started pid $(cat "$RUN/qemu.pid") (XIP=$XIP)" ;;

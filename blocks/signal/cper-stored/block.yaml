@@ -1,0 +1,18 @@
+id: signal/cper-stored
+version: 1
+plane: signal
+kind: check
+status: prototype  # becomes built only after the live E01-E03 runs pass (P02 tasks 9-12)
+features: [S3]
+title_plain: "Check the BMC stored every report"
+summary_plain: "Looks inside the BMC and checks that every error report we sent is there, byte for byte."
+analogy: "Like asking the night guard to show the logbook and checking each entry matches what the detector sent."
+summary_eng: "Over SSH lists /var/cper (files written by pldmd platform-mc), hashes each file (sha256) and compares to the SHA-256 of every record sent. Counts missing and duplicate records separately."
+params:
+  within_s: {type: integer, minimum: 1, default: 15}
+  allow_duplicates: {type: boolean, default: true}
+outputs: [sent_unique, stored_files, stored_unique_matching, missing, duplicates]
+requires: [cper.sent]
+provides: [cper.stored]
+nodes: [pldmd, cper-file]
+probes: [ssh]

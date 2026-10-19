@@ -65,6 +65,36 @@ async def run_story(path: Path | str, bench, *, overrides: dict | None = None, r
     ok_all = True
     if hasattr(bench, "attach"): await bench.attach(em, run_dir)
     try:
+        async def exec_block(i, step, label=None):
+            """Run one block step; returns (ok, result record). Used for sequential and parallel steps."""
+            m = catalogue[step["use"]]; impl = load_impl(m)
+            ctx = Context(em, bench, story["vars"], run_dir, caps, m.id, m.data["plane"])
+            params = step["with"]
+            em.emit(plane=m.data["plane"], block_id=m.id, **{"from": "operator", "to": m.data["nodes"][0] if m.data["nodes"] else "operator"},
+                    kind="send", title_plain=m.data["title_plain"], result=f"step {i} started", status="ok",
+                    source={"probe": "orchestrator", "ref": f"step:{i}"}, plain=m.data["summary_plain"],
+                    detail_eng=m.data["summary_eng"], analogy=m.data["analogy"])
+            assertions: list[Assertion] = []
+            try:
+                await impl.setup(ctx, params)
+                ctx.outputs = await impl.run(ctx, params) or {}
+                assertions += await impl.verify(ctx, params)
+                assertions += [evaluate(ex, ctx.outputs) for ex in step.get("expect") or []]
+            except Exception as e:  # a block failure is a result, not a crash
+                assertions.append(Assertion("block ran", False, f"{type(e).__name__}: {e}"))
+            finally:
+                try: await impl.teardown(ctx, params)
+                except Exception as e: assertions.append(Assertion("teardown", False, str(e)))
+            step_ok = all(a.ok for a in assertions)
+            if step_ok: caps.update(m.data["provides"])
+            em.emit(plane=m.data["plane"], block_id=m.id, **{"from": m.data["nodes"][0] if m.data["nodes"] else "operator", "to": "operator"},
+                    kind="result" if step_ok else "error", title_plain=m.data["title_plain"],
+                    result="passed" if step_ok else "; ".join(a.detail or a.name for a in assertions if not a.ok),
+                    status="ok" if step_ok else "fail", source={"probe": "orchestrator", "ref": f"step:{i}"},
+                    metrics={"outputs": {k: v for k, v in ctx.outputs.items() if isinstance(v, (int, float, str, bool))}})
+            return step_ok, {"step": label or i, "block": m.id, "ok": step_ok,
+                             "assertions": [a.__dict__ for a in assertions], "outputs": _jsonable(ctx.outputs)}
+
         for i, step in enumerate(story["steps"], 1):
             if step_hook: await step_hook(i, step)
             if "pause" in step:
@@ -88,35 +118,18 @@ async def run_story(path: Path | str, bench, *, overrides: dict | None = None, r
                 ok_all &= found
                 if not found: break
                 continue
-            m = catalogue[step["use"]]; impl = load_impl(m)
-            ctx = Context(em, bench, story["vars"], run_dir, caps, m.id, m.data["plane"])
-            params = step["with"]
-            em.emit(plane=m.data["plane"], block_id=m.id, **{"from": "operator", "to": m.data["nodes"][0] if m.data["nodes"] else "operator"},
-                    kind="send", title_plain=m.data["title_plain"], result=f"step {i} started", status="ok",
-                    source={"probe": "orchestrator", "ref": f"step:{i}"}, plain=m.data["summary_plain"],
-                    detail_eng=m.data["summary_eng"], analogy=m.data["analogy"])
-            assertions: list[Assertion] = []
-            try:
-                await impl.setup(ctx, params)
-                ctx.outputs = await impl.run(ctx, params) or {}
-                assertions += await impl.verify(ctx, params)
-                assertions += [evaluate(ex, ctx.outputs) for ex in step.get("expect") or []]
-            except Exception as e:  # a block failure is a result, not a crash
-                assertions.append(Assertion("block ran", False, f"{type(e).__name__}: {e}"))
-            finally:
-                try: await impl.teardown(ctx, params)
-                except Exception as e: assertions.append(Assertion("teardown", False, str(e)))
-            step_ok = all(a.ok for a in assertions)
-            ok_all &= step_ok
-            if step_ok: caps.update(m.data["provides"])
-            em.emit(plane=m.data["plane"], block_id=m.id, **{"from": m.data["nodes"][0] if m.data["nodes"] else "operator", "to": "operator"},
-                    kind="result" if step_ok else "error", title_plain=m.data["title_plain"],
-                    result="passed" if step_ok else "; ".join(a.detail or a.name for a in assertions if not a.ok),
-                    status="ok" if step_ok else "fail", source={"probe": "orchestrator", "ref": f"step:{i}"},
-                    metrics={"outputs": {k: v for k, v in ctx.outputs.items() if isinstance(v, (int, float, str, bool))}})
-            results.append({"step": i, "block": m.id, "ok": step_ok,
-                            "assertions": [a.__dict__ for a in assertions], "outputs": _jsonable(ctx.outputs)})
-            if not step_ok: break
+            if "parallel" in step:
+                async def delayed(j, sub):
+                    await asyncio.sleep(float(sub.get("after_s", 0)))
+                    return await exec_block(i, sub, label=f"{i}.{j}")
+                outs = await asyncio.gather(*(delayed(j, sub) for j, sub in enumerate(step["parallel"], 1)))
+                for ok, rec in outs:
+                    results.append(rec); ok_all &= ok
+                if not all(ok for ok, _ in outs): break
+                continue
+            ok, rec = await exec_block(i, step)
+            results.append(rec); ok_all &= ok
+            if not ok: break
     finally:
         (run_dir / "env.json").write_text(json.dumps(env_info(bench), indent=2))  # again: BMC clock offset is known now
         if hasattr(bench, "detach"): await bench.detach()

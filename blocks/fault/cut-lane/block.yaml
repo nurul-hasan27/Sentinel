@@ -1,0 +1,17 @@
+id: fault/cut-lane
+version: 1
+plane: signal
+kind: fault
+status: prototype  # becomes built only after the live E01-E03 runs pass (P02 tasks 9-12)
+features: [S5]
+title_plain: "Cut a cable"
+summary_plain: "Breaks one lane between the accelerator and the BMC: bytes sent on it simply vanish."
+analogy: "Like cutting one of the two phone lines to the night guard."
+summary_eng: "Sets the cut flag on the emulator's Lane object: frames are still produced and captured by the wire probe (marked LOST) but are never written to the QEMU chardev socket, and incoming bytes are discarded."
+params:
+  lane: {type: string, enum: [serial-a, serial-b, i2c, usb], default: serial-a}
+outputs: [cut_lane]
+requires: [device.accelerator]
+provides: [lane.cut]
+nodes: [emu-gpu, lane-a, lane-b, lane-i2c, lane-usb]
+probes: [emulator]

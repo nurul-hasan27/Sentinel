@@ -18,3 +18,5 @@ bmc-systemd: {label: "BMC services (systemd)", plane: system, where: bmc, icon: 
 dbus:        {label: "D-Bus (BMC internal bus)", plane: core, where: bmc, icon: git-merge}
 journal:     {label: "BMC journal (logs)", plane: core, where: bmc, icon: scroll-text}
 bmc-ssh:     {label: "BMC shell (SSH, dev only)", plane: system, where: bmc, icon: terminal}
+lane-b:      {label: "Lane B · MCTP serial (second link)", plane: signal, where: host, icon: cable}
+cper-file:   {label: "Stored CPER file (/var/cper)", plane: signal, where: bmc, icon: file-text}

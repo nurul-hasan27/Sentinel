@@ -40,3 +40,13 @@ Type: discovery + error
 - Web "Next step": server holds a gate per live run (`POST /api/run/{id}/next`, WS `waiting`/`resumed` messages), console shows a Next button, picker has a "Step through" checkbox. Test with a fake bench.
 - Error: the first version of the server test hung (TestClient without `with` creates a new event loop per call, so the background run task was lost). Fixed with `with TestClient(...)`. Time lost ≈ 5 min.
 Worth showing in "What it took"? yes
+
+## 2026-10-20 · T6 blocks, stories, lane manager, parallel steps
+Type: decision
+- Five blocks written (signal/accelerator, signal/cper-replay, signal/cper-stored, fault/cut-lane, fault/restore-lane) plus observe/redfish-test-event. **Status is `prototype`, not `built`, until the live E01–E03 runs pass** (honest labels; they cannot be proven before the new image exists).
+- Lane manager (device side) implemented and tested: retry then switch lane then resend; switch time = first unanswered send → first acknowledgement on the new lane (the first version started the clock after the first timeout and under-reported it; the test caught that); duplicates counted, losses counted separately.
+- Story `parallel:` step added (sub-steps may have `after_s`; requires checked against the state at the start of the group) so a cable can be cut while a report stream runs. Needed for E02. Tests added.
+- Stories written and validated: e01-lane-a (1,000 reports), e02-lane-cut, e03-switch-time, e03-hbm-error-cable-cut (flagship, with presenter pauses).
+- QEMU launcher: `LANES=1` adds UART1/UART2 sockets (verified QEMU 11.1.2 starts and creates `lane-serial-a.sock`/`lane-serial-b.sock`; extra UARTs are harmless on the old image).
+- Wire probe in the bench: every frame to wire.jsonl and a per-lane pcap; trace events only for the first 3 messages and every 100th (plus any lost frame) so a 1,000-report run does not flood the console.
+Worth showing in "What it took"? no

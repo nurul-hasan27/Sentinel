@@ -1,0 +1,20 @@
+id: signal/cper-replay
+version: 1
+plane: signal
+kind: stimulus
+status: prototype  # becomes built only after the live E01-E03 runs pass (P02 tasks 9-12)
+features: [S3, S4, S5]
+title_plain: "Make the accelerator report an error"
+summary_plain: "The fake accelerator sends a standard hardware-error report to the BMC and waits for the BMC to confirm; if the cable fails it retries and switches to the other cable."
+analogy: "Like a smoke detector calling the night guard, and phoning the second line if the first is dead."
+summary_eng: "Builds a CPER record (UEFI Appendix N; AMD GPU non-standard section from the public amd_cper.h, or PCIe), wraps it in a PLDM PlatformEventMessage (event class 0x07), fragments it into 64-byte MCTP packets and sends it over the active lane via the lane manager (retry, then lane switch). Every frame is captured by the wire probe."
+params:
+  record: {type: string, enum: [hbm_uncorrectable, pcie_aer, cache_corrected], default: hbm_uncorrectable}
+  count: {type: integer, minimum: 1, default: 1}
+  rate_hz: {type: number, minimum: 0, default: 0}
+outputs: [sent, acked, lost, switched, active_lane, attempts, switch_ms]
+requires: [device.accelerator]
+provides: [cper.sent]
+nodes: [emu-gpu, lane-a, lane-b, mctpd, pldmd]
+probes: [wire, emulator]
+reuse: [CPER layout (UEFI), amd_cper.h (public), PLDM DSP0248]

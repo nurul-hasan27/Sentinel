@@ -1,0 +1,17 @@
+id: fault/restore-lane
+version: 1
+plane: signal
+kind: fault
+status: prototype  # becomes built only after the live E01-E03 runs pass (P02 tasks 9-12)
+features: [S5]
+title_plain: "Reconnect a cable"
+summary_plain: "Repairs a cut lane so traffic can use it again."
+analogy: "Like splicing the phone line back together."
+summary_eng: "Clears the cut flag on the emulator Lane and tells the lane manager the lane is eligible again (it keeps using the current lane until that fails)."
+params:
+  lane: {type: string, enum: [serial-a, serial-b, i2c, usb], default: serial-a}
+outputs: [restored_lane]
+requires: [lane.cut]
+provides: [lane.restored]
+nodes: [emu-gpu, lane-a, lane-b, lane-i2c, lane-usb]
+probes: [emulator]
