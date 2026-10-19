@@ -1,0 +1,86 @@
+"""cli.py — the `sentinel` command.
+Plain English: list blocks, check a story, run it, replay a saved run, validate a run.
+See docs/DEMO_SYSTEM.md section 3."""
+from __future__ import annotations
+import argparse, asyncio, json, sys
+from pathlib import Path
+from .blocks import load_all, ROOT
+from . import story as story_mod
+from .trace import validate_run
+
+
+def cmd_blocks(a):
+    cat = load_all()
+    for bid, m in cat.items():
+        d = m.data
+        if a.plane and d["plane"] != a.plane: continue
+        print(f"{bid:28} {d['status']:9} {d['kind']:9} {d['title_plain']}")
+    return 0
+
+
+def cmd_validate(a):
+    try:
+        s = story_mod.load(a.story, _sets(a.set))
+    except (story_mod.StoryError, ValueError) as e:
+        print(f"INVALID: {e}"); return 1
+    print(f"OK: {s['story']} — {len(s['steps'])} steps")
+    return 0
+
+
+def cmd_validate_run(a):
+    probs = validate_run(Path(a.run) / "trace.jsonl" if Path(a.run).is_dir() else a.run, live=not a.replay)
+    for p in probs: print(p)
+    print("VALID" if not probs else f"{len(probs)} problem(s)")
+    return 1 if probs else 0
+
+
+def _sets(items):
+    out = {}
+    for it in items or []:
+        k, _, v = it.partition("=")
+        out[k] = int(v) if v.isdigit() else v
+    return out
+
+
+def cmd_run(a):
+    from .runner import run_story
+    from .bench import LocalBench
+    from .render import print_event
+
+    async def step_hook(i, step):
+        if a.step:
+            label = step.get("use") or ("pause: " + step["pause"])
+            await asyncio.get_running_loop().run_in_executor(None, input, f"\n-- next: step {i} ({label}) — press Enter --")
+    rd = asyncio.run(run_story(a.story, LocalBench(), overrides=_sets(a.set), step_hook=step_hook,
+                               speed=a.speed, on_event=lambda e: print_event(e, eng=a.eng)))
+    res = json.loads((rd / "result.json").read_text())
+    print(f"\nRUN {'PASSED' if res['ok'] else 'FAILED'} — bundle: {rd}")
+    return 0 if res["ok"] else 2
+
+
+def cmd_replay(a):
+    from .render import print_event
+    p = Path(a.run)
+    trace = (p / "trace.jsonl") if p.is_dir() else p
+    print(f"REPLAY of {p} (recorded run, not live)")
+    for line in trace.read_text().splitlines():
+        print_event(json.loads(line), eng=a.eng)
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="sentinel")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("blocks"); b.add_argument("--plane"); b.set_defaults(fn=cmd_blocks)
+    v = sub.add_parser("validate"); v.add_argument("story"); v.add_argument("--set", action="append"); v.set_defaults(fn=cmd_validate)
+    vr = sub.add_parser("validate-run"); vr.add_argument("run"); vr.add_argument("--replay", action="store_true"); vr.set_defaults(fn=cmd_validate_run)
+    r = sub.add_parser("run"); r.add_argument("story"); r.add_argument("--set", action="append")
+    r.add_argument("--step", action="store_true"); r.add_argument("--speed", type=float, default=1.0)
+    r.add_argument("--eng", action="store_true", help="show engineering lines"); r.set_defaults(fn=cmd_run)
+    rp = sub.add_parser("replay"); rp.add_argument("run"); rp.add_argument("--eng", action="store_true"); rp.set_defaults(fn=cmd_replay)
+    a = ap.parse_args(argv)
+    return a.fn(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

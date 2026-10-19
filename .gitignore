@@ -14,3 +14,4 @@ CLAUDE.local.md
 # kit archive (already unpacked)
 /sentinel-claude-kit.zip
 .DS_Store
+*.egg-info/

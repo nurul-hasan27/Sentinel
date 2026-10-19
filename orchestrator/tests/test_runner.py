@@ -1,0 +1,53 @@
+import json, textwrap
+from pathlib import Path
+from sentinel.blocks import load_all
+from sentinel.runner import run_story
+from sentinel.trace import validate_run
+
+M = """
+id: system/{n}
+version: 1
+plane: system
+kind: system
+status: built
+features: [C1]
+title_plain: Test {n}
+summary_plain: plain
+analogy: an analogy
+summary_eng: eng
+params: {{}}
+outputs: [value]
+requires: {req}
+provides: {prov}
+nodes: [qemu-host]
+probes: [emulator]
+"""
+IMPL = "from sentinel.sdk import Block\nclass Impl(Block):\n    async def run(self, ctx, p):\n        ctx.emit(title_plain='doing it', result='ok')\n        return {{'value': {v}}}\n"
+
+def make(tmp_path, n, req, prov, v):
+    d = tmp_path / "blocks" / "system" / n; d.mkdir(parents=True)
+    (d / "block.yaml").write_text(M.format(n=n, req=req, prov=prov))
+    (d / "block.py").write_text(IMPL.format(v=v))
+
+class FakeBench: pass
+
+async def test_run_pass_and_bundle(tmp_path):
+    make(tmp_path, "a", "[]", "[x]", 5)
+    cat = load_all(tmp_path)
+    s = tmp_path / "s.yaml"; s.write_text("story: t\ntitle: T\nsteps:\n  - use: system/a\n    expect: [{key: value, gte: 5}]\n  - pause: talk\n")
+    rd = await run_story(s, FakeBench(), runs_dir=tmp_path / "runs", catalogue=cat, run_id="r1")
+    res = json.loads((rd / "result.json").read_text())
+    assert res["ok"] is True
+    for f in ("trace.jsonl", "env.json", "story.resolved.yaml", "result.json", "summary.md"):
+        assert (rd / f).exists()
+    assert validate_run(rd / "trace.jsonl") == []
+
+async def test_failed_expectation_stops_run(tmp_path):
+    make(tmp_path, "a", "[]", "[x]", 1)
+    cat = load_all(tmp_path)
+    s = tmp_path / "s.yaml"; s.write_text("story: t\ntitle: T\nsteps:\n  - use: system/a\n    expect: [{key: value, equals: 2}]\n  - pause: never\n")
+    rd = await run_story(s, FakeBench(), runs_dir=tmp_path / "runs", catalogue=cat, run_id="r2")
+    res = json.loads((rd / "result.json").read_text())
+    assert res["ok"] is False and len(res["steps"]) == 1
+    last = json.loads((rd / "trace.jsonl").read_text().splitlines()[-1])
+    assert last["status"] == "fail" and "got 1" in last["result"]

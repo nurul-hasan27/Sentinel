@@ -20,3 +20,8 @@ Worth showing in "What it took"? no
 Type: decision
 Added optional `outputs` to the block manifest and a story `expect` form `{key, equals|contains|gte}` checked against a block's declared outputs (DEMO_SYSTEM's `expect: check:` form needs check blocks, which arrive in P02+). 14 pytest tests green incl. unknown block, bad param, unmet requires, planned block refused.
 Worth showing in "What it took"? no
+
+## 2026-10-20 · T7 SDK, runner, bundle writer, CLI
+Type: decision
+Added Emitter (the single place events are created; rejects schema-invalid or sample events in live runs), SDK (Block/Context/Assertion), runner (story → blocks → bundle: trace.jsonl, story.resolved.yaml, env.json, result.json, summary.md), CLI (blocks, validate, validate-run, run, replay). A failing block is recorded as a result (status fail) and stops the run instead of crashing. 17 pytest tests green. `pip install -e .` needed a setuptools package-dir mapping (orchestrator/ holds the package).
+Worth showing in "What it took"? no
