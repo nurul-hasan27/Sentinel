@@ -42,6 +42,7 @@ validator rejects a broken story with a clear message.
 Demo: "Watch the BMC boot and answer its first Redfish request, step by step."
 
 ## P02 · Signal lanes (S1–S5) — the internship idea, rebuilt
+> Must also pick up the owner-P02 items in docs/BACKLOG.md (first image rebuild with bmcweb SSE, meta-sentinel wiring, `wait_until`, web step gate).
 - Host-side accelerator emulator: MCTP endpoint + PLDM terminus built on libpldm;
   CPER payloads from the libcper generator plus AMD-format samples from public docs.
 - Lane A: MCTP over serial (QEMU UART ↔ host socket). Dependable baseline.

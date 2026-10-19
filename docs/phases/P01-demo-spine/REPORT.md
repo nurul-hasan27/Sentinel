@@ -23,7 +23,7 @@ evidence/P01/: boot.txt (40–46 s boot on the Mac), run-hello-bmc/ and run-rebo
 - A noisy D-Bus mapping rule and a Textual markup crash on real data were fixed along the way (LOG.md).
 
 ## Deviations from the plan
-See PLAN.md "Amendments": SSE probe deferred (endpoint absent on our image), sensor block reads D-Bus metrics, `wait_until`, web Next button and `run --speed` deferred. **Needs Nurul's confirmation.**
+See PLAN.md "Amendments": SSE probe deferred (endpoint absent on our image), sensor block reads D-Bus metrics, `wait_until`, web Next button and `run --speed` deferred. Confirmed by Nurul 2026-10-20. Deferred items and the image wishlist (SSE route, sensors) are in docs/BACKLOG.md and must be picked up by the owning phase plans.
 
 ## Known limits and honest labels
 Emulated, not real hardware; timings are for an M1 Mac. Planned: bug-vs-fix, break-it, what-it-took, impact, data contract, presenter screens; wire probe and tshark cross-check (P02). No Redfish event stream: HTTP GET only.

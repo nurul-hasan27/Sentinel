@@ -43,4 +43,5 @@ Format per entry: date · decision · why · alternatives · cost/impact · evid
 - **Decision:** the whole demo system (bench, probes, runner, terminal and web console) runs on the Mac using the image built in the cloud. Every event on screen comes from a probe on the emulated BMC; replay reads the saved run.
 - **Why:** zero cloud hours for demos; credibility with leaders ("no fake data").
 - **Result (P01):** story `hello-bmc` boots the BMC in ~45 s and answers a Redfish request, live and replayed identically (screenshots compared).
+- **Confirmed by Nurul (2026-10-20):** deferred items (live event feed, richer sensors) go into upcoming image rebuilds; tracked in docs/BACKLOG.md.
 - **Honest limits:** emulated, not hardware; the stock board has no hardware sensors, so the "sensor" block reads the BMC's own health metrics; six console screens are still planned.

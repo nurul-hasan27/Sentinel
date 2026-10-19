@@ -27,7 +27,7 @@ Test totals: `make test` → 34 passed, 1 skipped (the live pytest, run separate
 
 ## Verifier subagent review
 Verifier (2026-10-20): 2 blocking, 8 should-fix.
-- Blocking 1 (undocumented departures from the plan): documented as PLAN Amendments; **awaiting Nurul's confirmation**.
+- Blocking 1 (undocumented departures from the plan): documented as PLAN Amendments; confirmed by Nurul 2026-10-20.
 - Blocking 2 (no console evidence): Playwright output and screenshots saved; Evidence content and picker/composer tests added.
 - Fixed: path guard for `..`, leftover validate file, `bmc-reboot` proven live (story reboot-check), probe parse + mapping tests, replay wording, journal capture in evidence, clean-room and reuse-register corrections, clock offset recorded, dead `--speed` removed, STATUS updated.
 - Accepted limits: WebSocket Origin not checked (localhost-only bind); per-block unit tests are covered by fixtures and live stories rather than one test file per block.
