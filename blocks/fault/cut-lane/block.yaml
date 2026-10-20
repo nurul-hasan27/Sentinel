@@ -9,7 +9,7 @@ summary_plain: "Breaks one lane between the accelerator and the BMC: bytes sent 
 analogy: "Like cutting one of the two phone lines to the night guard."
 summary_eng: "Sets the cut flag on the emulator's Lane object: frames are still produced and captured by the wire probe (marked LOST) but are never written to the QEMU chardev socket, and incoming bytes are discarded."
 params:
-  lane: {type: string, enum: [serial-a, serial-b, i2c, usb], default: serial-a}
+  lane: {type: string, enum: [serial-a, serial-b, i2c, i2c-b, usb], default: serial-a}
 outputs: [cut_lane]
 requires: [device.accelerator]
 provides: [lane.cut]

@@ -1,0 +1,56 @@
+# Run 20261020T004223-e07-path-switch — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [159 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [160 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [613 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [4254 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [12342 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [34376 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [35186 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [43067 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [43067 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [47083 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [49541 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [50014 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [50018 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [53987 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [56797 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [75949 ms] **Bench fix: allow the BMC's network service to talk to the accelerator** (ssh): mctpd gets CAP_NET_RAW (will be built into the next image)
+- [80795 ms] **BMC asks the accelerator on i2c** (wire): 4-byte MCTP control message
+- [80795 ms] **Accelerator answers the BMC on i2c** (wire): 7-byte MCTP control message
+- [80807 ms] **BMC asks the accelerator on i2c** (wire): 6-byte MCTP control message
+- [80972 ms] **Accelerator attached** (orchestrator): lanes: i2c, i2c-b (i2c = mctpi2c9, EID 9) (i2c-b = mctpi2c9, EID 10)
+- [81188 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [81195 ms] **The BMC found the accelerator** (journal): EID 10 discovered
+- [81204 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [81204 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [81209 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [81216 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [81216 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [81219 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [82982 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [82983 ms] **Presenter pause** (orchestrator): One I²C bus, two endpoints on it. Reports use the first endpoint.
+- [82986 ms] **Make the accelerator report an error** (orchestrator): step 4 started
+- [82988 ms] **Error report #1 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [83072 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [83073 ms] **Error report #2 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [83152 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [83152 ms] **Error report #3 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [83212 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [83635 ms] **Make the accelerator report an error** (orchestrator): passed
+- [83635 ms] **Cut a cable** (orchestrator): step 5 started
+- [83635 ms] **Cable cut: i2c** (orchestrator): frames on this lane are now lost
+- [83635 ms] **Cut a cable** (orchestrator): passed
+- [83636 ms] **Make the accelerator report an error** (orchestrator): step 6 started
+- [83636 ms] **Error report #11 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [84638 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [84638 ms] **Error report #12 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [85642 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
+- [85642 ms] **Switching to the other cable** (emulator): from=i2c, to=i2c-b
+- [85929 ms] **Traffic resumed on the new cable** (emulator): lane=i2c-b, switch_ms=2292
+- [89166 ms] **Make the accelerator report an error** (orchestrator): passed
+- [89167 ms] **Check the BMC stored every report** (orchestrator): step 7 started
+- [89894 ms] **Check the BMC stored every report** (orchestrator): passed
+- [89895 ms] **Presenter pause** (orchestrator): The first endpoint went silent, yet the wires were fine: the accelerator used the second path on the same bus.

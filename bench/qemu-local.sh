@@ -21,6 +21,7 @@ fi
 if [[ "$LANES" == "all" ]]; then
   # I2C lane: MCTP-over-I2C endpoint at 0x20 on bus 9 (the bus our device tree gives an mctp-i2c-controller); USB lane: DSP0283 device.
   LANE_ARGS+=(-chardev "socket,id=li,path=$RUN/lane-i2c.sock,server=on,wait=off" -device "mctp-i2c-bridge,bus=aspeed.i2c.bus.9,address=0x20,chardev=li"
+              -chardev "socket,id=lj,path=$RUN/lane-i2c-b.sock,server=on,wait=off" -device "mctp-i2c-bridge,bus=aspeed.i2c.bus.9,address=0x21,chardev=lj"
               -chardev "socket,id=lu,path=$RUN/lane-usb.sock,server=on,wait=off" -device "usb-mctp,chardev=lu")
 fi
 

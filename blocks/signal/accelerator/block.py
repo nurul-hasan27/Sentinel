@@ -5,7 +5,10 @@ from sentinel.sdk import Assertion, Block
 
 class Impl(Block):
     async def run(self, ctx, p):
-        lanes = [p["primary_lane"]] + ([] if p["second_lane"] in ("none", p["primary_lane"]) else [p["second_lane"]])
+        lanes = []
+        for l in (p["primary_lane"], p["second_lane"], p["third_lane"]):      # failover order = this order
+            if l != "none" and l not in lanes:
+                lanes.append(l)
         acc = await ctx.bench.start_accelerator(lanes, vendor=p["vendor"])
         from accelerator.lanemanager import LaneManager
         ctx.bench.lane_manager = LaneManager(acc, lanes, retries=p["retries"], ack_timeout_s=p["ack_timeout_s"],

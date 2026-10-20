@@ -1,0 +1,71 @@
+# Run 20261020T004016-e06-three-lane-failover — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [103 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [103 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [351 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [4194 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [12485 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [34315 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [35123 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [43818 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [44222 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [49875 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [49881 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [50771 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [50773 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [52235 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [53920 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [73246 ms] **Bench fix: allow the BMC's network service to talk to the accelerator** (ssh): mctpd gets CAP_NET_RAW (will be built into the next image)
+- [77041 ms] **BMC asks the accelerator on i2c** (wire): 4-byte MCTP control message
+- [77041 ms] **Accelerator answers the BMC on i2c** (wire): 7-byte MCTP control message
+- [77055 ms] **BMC asks the accelerator on i2c** (wire): 6-byte MCTP control message
+- [77365 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [77365 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [77365 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [77370 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [77375 ms] **The BMC found the accelerator** (journal): EID 10 discovered
+- [77381 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [77381 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [77385 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [77511 ms] **Accelerator attached** (orchestrator): lanes: serial-a, i2c, usb (i2c = mctpi2c9, EID 9) (usb = mctpusb0, EID 10) (serial-a = mctpserial0, EID 11)
+- [77765 ms] **The BMC found the accelerator** (journal): EID 11 discovered
+- [78380 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [78381 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [78389 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [79527 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [79531 ms] **Presenter pause** (orchestrator): Three different cables connect the accelerator to the BMC: serial, I²C and USB. Reports start on the serial cable.
+- [79542 ms] **Make the accelerator report an error** (orchestrator): step 4 started
+- [79546 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [79796 ms] **Error report #2 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [80010 ms] **Error report #3 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [80848 ms] **Make the accelerator report an error** (orchestrator): passed
+- [80849 ms] **Cut a cable** (orchestrator): step 5 started
+- [80850 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
+- [80850 ms] **Cut a cable** (orchestrator): passed
+- [80850 ms] **Make the accelerator report an error** (orchestrator): step 6 started
+- [80851 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
+- [80852 ms] **Error report #11 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [81856 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
+- [81857 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
+- [81862 ms] **Error report #12 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [82865 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
+- [82866 ms] **Switching to the other cable** (emulator): from=serial-a, to=i2c
+- [82950 ms] **Traffic resumed on the new cable** (emulator): lane=i2c, switch_ms=2098
+- [83489 ms] **Make the accelerator report an error** (orchestrator): passed
+- [83490 ms] **Presenter pause** (orchestrator): Serial is cut; the reports moved to I²C. Now we cut I²C too.
+- [83490 ms] **Cut a cable** (orchestrator): step 8 started
+- [83490 ms] **Cable cut: i2c** (orchestrator): frames on this lane are now lost
+- [83490 ms] **Cut a cable** (orchestrator): passed
+- [83491 ms] **Make the accelerator report an error** (orchestrator): step 9 started
+- [83491 ms] **Error report #23 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [84492 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [84493 ms] **Error report #24 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [85496 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
+- [85496 ms] **Switching to the other cable** (emulator): from=i2c, to=usb
+- [85693 ms] **Traffic resumed on the new cable** (emulator): lane=usb, switch_ms=2201
+- [88034 ms] **Make the accelerator report an error** (orchestrator): passed
+- [88035 ms] **Check the BMC stored every report** (orchestrator): step 10 started
+- [90426 ms] **Check the BMC stored every report** (orchestrator): passed
+- [90426 ms] **Presenter pause** (orchestrator): Thirty reports, two cut cables, none lost: the last cable carried the rest.

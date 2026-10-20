@@ -2,7 +2,7 @@
 and sends error reports. Plain English: the fake GPU's brain. Every raw frame in or out is reported to
 a `tap` callback so the wire probe can record the exact bytes. Emulated, not real hardware."""
 from __future__ import annotations
-import asyncio, struct, time
+import asyncio, hashlib, struct, time
 from typing import Callable
 from . import mctp, pldm
 
@@ -94,7 +94,7 @@ class Accelerator:
         self.tasks: list[asyncio.Task] = []
 
     def add_lane(self, lane: Lane):
-        self.lanes[lane.name] = lane; self.reasm[lane.name] = mctp.Reassembler(); self.controls[lane.name] = mctp.ControlResponder()
+        self.lanes[lane.name] = lane; self.reasm[lane.name] = mctp.Reassembler(); self.controls[lane.name] = mctp.ControlResponder(uuid_bytes=bytes.fromhex(hashlib.sha256(("sentinel-accelerator/" + lane.name).encode()).hexdigest()[:32]))
         self.tasks.append(asyncio.create_task(self._serve(lane)))
 
     async def _serve(self, lane: Lane):

@@ -6,6 +6,7 @@ Wants=mctpd.service
 [Service]
 # `mctp link serial` attaches the MCTP line discipline and keeps the tty open.
 ExecStart=/usr/bin/mctp link serial /dev/%i
+ExecStartPost=/bin/sleep 1
 Restart=on-failure
 RestartSec=2
 

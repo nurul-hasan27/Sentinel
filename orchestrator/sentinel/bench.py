@@ -14,7 +14,7 @@ from .probes import QmpProbe, RedfishProbe, RedfishSseProbe, SerialProbe, dbus_p
 RUN = Path("/tmp/sentinel")
 RAW_FILES = {"emulator": "serial.jsonl", "journal": "journal.jsonl", "dbus": "dbus.jsonl",
              "redfish": "redfish.jsonl", "qmp": "qmp.jsonl", "wire": "wire.jsonl", "ssh": "ssh.jsonl"}
-LANE_NODE = {"serial-a": "lane-a", "serial-b": "lane-b", "i2c": "lane-i2c", "usb": "lane-usb"}
+LANE_NODE = {"serial-a": "lane-a", "serial-b": "lane-b", "i2c": "lane-i2c", "i2c-b": "lane-i2c", "usb": "lane-usb"}
 
 
 class LocalBench:
@@ -168,7 +168,7 @@ class LocalBench:
                 await asyncio.sleep(0.2)
             reader, writer = await asyncio.open_unix_connection(str(path))
             self._pcaps[name] = W.PcapWriter(self.run_dir / "wire" / f"{name}.pcap")
-            self.accel.add_lane(Lane(name, reader, writer, self._wire_tap, kind="serial" if name.startswith("serial-") else name))
+            self.accel.add_lane(Lane(name, reader, writer, self._wire_tap, kind="serial" if name.startswith("serial-") else ("i2c" if name.startswith("i2c") else name)))
         return self.accel
 
     def lane_notify(self, kind: str, info: dict):
@@ -198,14 +198,14 @@ class LocalBench:
         want_serial = [l for l in lane_names if l.startswith("serial-")]
         if len(serial_ifs) < len(want_serial):
             raise RuntimeError(f"BMC has {serial_ifs} but {len(want_serial)} serial lanes were requested: is the new image (UART1/UART2, sentinel-mctp-lanes) installed?")
-        fixed = {"i2c": ("mctpi2c9", ["0x20"]), "usb": ("mctpusb0", [])}
+        fixed = {"i2c": ("mctpi2c9", ["0x20"]), "i2c-b": ("mctpi2c9", ["0x21"]), "usb": ("mctpusb0", [])}
         for l in lane_names:
             if l in fixed and f"dev {fixed[l][0]} " not in out:
                 raise RuntimeError(f"BMC has no {fixed[l][0]} for lane {l}: needs the I2C/USB-capable QEMU (LANES=all) and the P02 kernel")
         # The image's I2C lane unit keeps probing a device that is not attached yet (each try blocks mctpd for seconds):
         # stop it; lanes are brought up on demand here. (Image fix pending: not enabled by default.)
         await self.ssh("systemctl stop sentinel-mctp-i2c 2>/dev/null; true")
-        ifaces = serial_ifs + [fixed[l][0] for l in lane_names if l in fixed]
+        ifaces = serial_ifs + sorted({fixed[l][0] for l in lane_names if l in fixed})
         for ifc in ifaces:
             await self.ssh(f"mctp link set {ifc} up; mctp addr add 8 dev {ifc} 2>/dev/null; true")
         # The stock mctpd unit lacks CAP_NET_RAW, which the kernel requires for direct-addressed MCTP sends

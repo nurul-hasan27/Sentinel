@@ -58,3 +58,18 @@ def test_control_responder_set_get_eid_types():
     assert c.handle(bytes([0x00, 0x80 | 6, 0x7F]))[-1] == 0x05               # unknown -> unsupported
     assert c.handle(bytes([0x00, 0x00 | 6, 0x02])) is None                   # responses are ignored
     assert c.seen == [1, 2, 5, 0x7F]
+
+
+def test_each_lane_has_its_own_uuid():
+    import asyncio
+    from accelerator.device import Accelerator
+    acc = Accelerator(9, 8, lambda r: None)
+    class P:
+        r = None
+        def write(self, d): pass
+    async def go():
+        from accelerator.device import Lane
+        for n in ("a", "b"): acc.add_lane(Lane(n, asyncio.StreamReader(), P(), lambda r: None))
+        assert acc.controls["a"].uuid != acc.controls["b"].uuid and len(acc.controls["a"].uuid) == 16
+        acc.close()
+    asyncio.run(go())

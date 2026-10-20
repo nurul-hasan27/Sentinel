@@ -10,8 +10,9 @@ analogy: "Like plugging a smoke detector into the building's alarm panel and wai
 summary_eng: "Starts the host-side MCTP endpoint (EID 9) with a PLDM terminus on the chosen lanes (UART1/UART2 sockets of the QEMU AST2600 EVB), installs the dual-lane manager, and waits until pldmd/mctpd have sent discovery requests (GetTID, GetPLDMTypes, ...). Emulated, not real hardware."
 params:
   vendor: {type: string, enum: [amd, generic], default: amd}
-  primary_lane: {type: string, enum: [serial-a, serial-b, i2c, usb], default: serial-a}
-  second_lane: {type: string, enum: [none, serial-a, serial-b, i2c, usb], default: serial-b}
+  primary_lane: {type: string, enum: [serial-a, serial-b, i2c, i2c-b, usb], default: serial-a}
+  second_lane: {type: string, enum: [none, serial-a, serial-b, i2c, i2c-b, usb], default: serial-b}
+  third_lane: {type: string, enum: [none, serial-a, serial-b, i2c, i2c-b, usb], default: none}
   retries: {type: integer, minimum: 0, default: 1}
   ack_timeout_s: {type: number, minimum: 0.1, default: 1.0}
   require_discovery: {type: boolean, default: true}
