@@ -6,11 +6,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 STORY="$1"; PHASE="${PHASE:-P02}"; NAME="$(basename "$STORY" .yaml)"
 [[ -z "$(git status --porcelain -- . ':!evidence')" ]] || { echo "refusing: working tree is not clean (commit first so the evidence names a real build)" >&2; exit 2; }
 "$ROOT/bench/qemu-local.sh" down >/dev/null 2>&1 || true
-.venv/bin/sentinel run "$STORY" > "/tmp/$NAME.out" 2>&1 || true
+.venv/bin/sentinel run "$STORY" ${SENTINEL_SETS:-} > "/tmp/$NAME.out" 2>&1 || true
 RUN="$(ls -td runs/*-"$NAME" | head -1)"
 OK="$(jq -r .ok "$RUN/result.json")"
 .venv/bin/sentinel validate-run "$RUN" | tail -1
-D="evidence/$PHASE/final/$NAME"; mkdir -p "$D"
+D="evidence/$PHASE/final/$NAME${EVID_SUFFIX:-}"; mkdir -p "$D"
 for f in trace.jsonl result.json env.json summary.md terminal.cast ledger.jsonl ledger.pub ledger.witness.json ssh.jsonl; do [[ -f "$RUN/$f" ]] && cp "$RUN/$f" "$D/"; done
 cp "$RUN"/wire/*.pcap "$D/" 2>/dev/null || true
 echo "$NAME ok=$OK run=$RUN image=$(jq -r .image_sha256 "$RUN/env.json" | cut -c1-12)"
