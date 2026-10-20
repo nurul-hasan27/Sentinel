@@ -39,3 +39,34 @@ Worth showing in "What it took"? yes
 - All five pretend devices behave as designed (tests in `test_spdm_identities.py`): genuine passes everything; **stolen-cert: certificate chain verifies, CHALLENGE signature FAILS**; unknown: chain does not lead to the trusted root (fails at GET_CERTIFICATE); tampered-fw: all crypto passes but the first measurement hash differs (`8d531d77…` vs `e253a294…`); pqc: ML-DSA-65 negotiated and challenge verified.
 - Gotchas: the requester insists on reading an RSA-3072 requester certificate even when not doing mutual auth (copy the `rsa3072/` folder); a readiness probe that connects and disconnects uses up the responder's single connection (wait instead); `os.killpg` on an exited process group raises `PermissionError` on macOS.
 Worth showing in "What it took"? no
+
+## 2026-10-20/21 · Part A finished (carried items)
+Type: decision
+- Trace hops (processor, log entry, raw file, Coordinator calls) mapped on real lines; headless TUI test drives a real live run of E05 with the `n` key; console Verify button with three Playwright tests on real P03 runs; **serial lanes now start by themselves at boot** (`sentinel-mctp-auto`) — proven in E06: the bench only watches, no SSH, no mctpd restart.
+- Redfish SSE push events: not possible on the stock image (no `/var/log/redfish` rsyslog rule); moved to P05 (plan amendment 1).
+
+## 2026-10-21 · The carried SPDM stack did not compile against our pinned image: five separate causes
+Type: error (build attempts A–D, 4 × 1–3 min each on the VM)
+1. spdmd returned 6 values for `SPDMGetSignedMeasurements`; the pinned phosphor-dbus-interfaces (4d2db8c) returns **7** (`OpaqueData`) and the certificate as `object_path`; `hex0x()` does not exist in the pinned phosphor-logging. Fix: our patch 0024 (compat).
+2. `X509_NAME` is `const` in OpenSSL 4.0 (OE-core pin): `getNameOneline(const X509_NAME*)`. Same patch.
+3. Our own Coordinator glue used `sdbusplus::message::object_path` (it is `sdbusplus::object_path`) and the wrong tuple.
+Lesson: an unmerged upstream stack is written against the master of its day; the patch-fit check ("applies") says nothing about "builds". `bench/check-spdm-patches.sh` now checks the order for all variants before a VM hour is spent.
+
+## 2026-10-21 · First live SPDM attestation: five bugs found by running it, one by one
+Type: error / discovery (builds E–J, ≈3 min each)
+1. **Receive deadlines of microseconds.** With request RTT 0 (95257 applied, 95258 not) libspdm's deadline for the first messages is a few µs: a device answering in 3 ms is "timed out" (VERSION passed, CAPABILITIES failed, differently each run). Fix: patch 0025 sets the RTT to 1 s (same idea as 95258).
+2. **`SPDMGetSignedMeasurements` types.** The method takes `size` = `u` on 32-bit ARM; our call used `t`. Then a typed reply read gave a bare `EINVAL`; reading the reply raw (error name, signature) found nothing wrong — the earlier failure was the call type. Lesson: log why, not just that.
+3. **An unknown maker was TRUSTED (E09).** libspdm reports a chain that is internally consistent but does not lead to a provisioned root as the *warning* `LIBSPDM_STATUS_VERIF_NO_AUTHORITY` and still returns the chain; the carried spdmd only checks `LIBSPDM_STATUS_IS_ERROR`. So provisioning the anchor alone did nothing: trust on first use survived. DMTF's own requester prints "matches no provisioned root, continuing". Fix: patch 0026 treats it as a failure when anchors are provisioned.
+4. **Anchors worked only sometimes (E10).** libspdm stores the *pointer* to the root certificate it is given; our loader freed the bytes. With one device the freed memory happened to survive; with two it did not (genuine device "not anchored"). Fix: keep the bytes for the life of the transport (patch 0022 amended).
+5. **bind() fix proven.** Without our patch 0021 the second endpoint fails with "Failed to bind MCTP socket / Failed to create MCTP socket for EID 10 / SPDM transport initialization failed" while the first is verified (story E10u on the `nobindfix` build); with it both devices are verified (E10).
+Also found and kept private: `SPDMGetSignedMeasurements` calls libspdm with request attribute 0, i.e. **without** asking the device to sign the measurements, so the returned "signed measurements" are not signed (the CHALLENGE is the only freshness proof). Upstream follow-ups 95272 and 95995 touch this. Same handling as the `bind()` finding: private note, no posting.
+
+## 2026-10-21 · Timing: why two failover stories needed a second attempt
+Type: discovery
+Report-to-report time on the P04 image: median 0.147 s (P03 image 0.235 s) but 2 % of reports take over the emulator's 1 s acknowledgement timeout (P03 image: 0.8 %), so the device resends and a failover story sometimes switches lane one report early (`hbm-error-cable-cut` once, `three-lane-failover` twice out of 3 runs). Cause is probe/host jitter in the emulation, made slightly worse by `sentinel-mctp-auto` asking mctpd about a lane with no device every 5 s (now backing off to 30 s). The first failing attempts are kept in `evidence/P04-regression/flaky-first-attempts/`. The Coordinator decision block now accepts resent reports (every copy gets one verdict).
+Worth showing in "What it took"? yes
+
+## 2026-10-21 · Responder platform and image size
+- spdmd 2.4 MB (libspdm linked in), Coordinator 0.46 MB; image still 64 MiB flash, rootfs fits (build succeeds); `evidence/P04/image-p04-*.manifest`.
+- Variants: `fixed` (default), `unfixed` (stock chain before CHALLENGE, no fixes), `nobindfix`. All three apply in order (`bench/check-spdm-patches.sh`).
+- On the **unfixed** build the BMC never asks the device a single identity question (no VCA flow in the stack at that point): a forged part is simply accepted (`device.use` ALLOW) — that is the "bug" in the bug-vs-fix view.
