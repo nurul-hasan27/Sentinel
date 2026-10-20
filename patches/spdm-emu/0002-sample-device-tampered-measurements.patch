@@ -1,0 +1,20 @@
+Upstream-Status: Inappropriate [test-device behaviour for the demo only]
+Subject: libspdm sample device: emulate tampered firmware via SPDM_EMU_MEAS_XOR
+
+--- a/libspdm/os_stub/spdm_device_secret_lib_sample/meas.c
++++ b/libspdm/os_stub/spdm_device_secret_lib_sample/meas.c
+@@ -114,6 +114,14 @@
+         SPDM_MEASUREMENT_SPECIFICATION_DMTF;
+ 
+     libspdm_set_mem(data, sizeof(data), (uint8_t)(measurements_index));
++    {
++        /* Sentinel: lets the demo emulate "tampered firmware": every firmware measurement is changed by XOR-ing the
++         * sample pattern with SPDM_EMU_MEAS_XOR (unset = the genuine sample values). Test device only. */
++        const char *x = getenv("SPDM_EMU_MEAS_XOR");
++        if (x != NULL) {
++            libspdm_set_mem(data, sizeof(data), (uint8_t)(measurements_index ^ (uint8_t)strtoul(x, NULL, 0)));
++        }
++    }
+ 
+     if (!use_bit_stream) {
+         measurement_block->measurement_block_dmtf_header

@@ -16,7 +16,7 @@ rsync -a --exclude .git src-emu/ "$D/"; rm -rf "$D/libspdm"; mkdir -p "$D/libspd
 rsync -a --exclude .git src-libspdm/ "$D/libspdm/"
 rm -rf "$D/libspdm/os_stub/openssllib/openssl"; mkdir -p "$D/libspdm/os_stub/openssllib/openssl"
 rsync -a --exclude .git src-openssl/ "$D/libspdm/os_stub/openssllib/openssl/"
-(cd "$D" && patch -p1 < "$ROOT/patches/spdm-emu/0001-build-on-macos-darwin.patch" >/dev/null)
+(cd "$D" && patch -p1 < "$ROOT/patches/spdm-emu/0001-build-on-macos-darwin.patch" >/dev/null && patch -p1 < "$ROOT/patches/spdm-emu/0002-sample-device-tampered-measurements.patch" >/dev/null)
 mkdir -p "$D/build" && cd "$D/build"
 CC=clang cmake -DARCH=aarch64 -DTOOLCHAIN=NONE -DTARGET=Debug -DCRYPTO=openssl -DBUILD_VALIDATOR_SAMPLES=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 .. >/dev/null
 make -j8 >/dev/null
