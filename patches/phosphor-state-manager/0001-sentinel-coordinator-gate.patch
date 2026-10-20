@@ -8,13 +8,14 @@ throw Common.Error.Unavailable when the answer is not 'allow'. If the Coordinato
 request is allowed (fail open) so a stopped monitoring daemon can never lock an operator out.
 ---
 diff --git a/chassis_state_manager.cpp b/chassis_state_manager.cpp
-index eeeddd5..bef9f00 100644
+index eeeddd5..acde583 100644
 --- a/chassis_state_manager.cpp
 +++ b/chassis_state_manager.cpp
-@@ -611,6 +611,23 @@ Chassis::Transition Chassis::requestedPowerTransition(Transition value)
-         }
-     }
- 
+@@ -583,6 +583,24 @@ Chassis::Transition Chassis::requestedPowerTransition(Transition value)
+     info("Chassis{CHASSIS_ID}: Change to Chassis Requested Power State: "
+          "{REQ_POWER_TRAN}",
+          "CHASSIS_ID", id, "REQ_POWER_TRAN", value);
++
 +    if constexpr (SENTINEL_COORDINATOR_GATE)
 +    {
 +        if (value == Transition::PowerCycle)
@@ -32,21 +33,21 @@ index eeeddd5..bef9f00 100644
 +        }
 +    }
 +
-     auto iter = systemdTargetTable.find(value);
-     if (iter == systemdTargetTable.end())
+     if constexpr (ONLY_ALLOW_BOOT_WHEN_BMC_READY)
      {
+         if ((value != Transition::Off) && (!utils::isBmcReady(this->bus)))
 diff --git a/host_state_manager.cpp b/host_state_manager.cpp
-index 54c4651..33cc86f 100644
+index 54c4651..b3b1e4f 100644
 --- a/host_state_manager.cpp
 +++ b/host_state_manager.cpp
-@@ -344,6 +344,23 @@ void Host::sysStateChangeJobNew(sdbusplus::message_t& msg)
-         // count
-         decrementRebootCount();
-     }
-+
+@@ -392,6 +392,24 @@ Host::Transition Host::requestedHostTransition(Transition value)
+     info("Host{HOST_ID} state transition request of {REQ}", "HOST_ID", id,
+          "REQ", value);
+ 
 +    if constexpr (SENTINEL_COORDINATOR_GATE)
 +    {
 +        // Reboots (cold or warm) are power cycles for the Sentinel Safety Coordinator.
++        // Asked first so the veto is recorded even while other checks would also refuse.
 +        if (value != Transition::Off && value != Transition::On)
 +        {
 +            std::string reason;
@@ -60,9 +61,10 @@ index 54c4651..33cc86f 100644
 +            }
 +        }
 +    }
- }
- 
- uint32_t Host::decrementRebootCount()
++
+     if constexpr (ONLY_ALLOW_BOOT_WHEN_BMC_READY)
+     {
+         if ((value != Transition::Off) && (!utils::isBmcReady(this->bus)))
 diff --git a/meson.build b/meson.build
 index a0378f4..7c18ada 100644
 --- a/meson.build

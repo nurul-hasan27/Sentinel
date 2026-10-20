@@ -28,7 +28,7 @@ Reuses phosphor-state-manager's existing pre-transition check pattern (`CHECK_FW
 E06 story on the rebuilt image (blocked while the hold is open, allowed after release); unit test with a fake bench.
 
 ## Known limits
-Fails open if the Coordinator is not running (so a stopped daemon cannot lock an operator out). Only host reboot and chassis power cycle are enforced; firmware activation is enforced by the update service in P07. Other paths (IPMI raw, writing the systemd targets directly as root) are not covered. Prototype until verified live.
+The emulated BMC never reaches the Ready state, so after release the request is still declined by that unrelated check; the block therefore judges "allowed" by the Coordinator's ledger decision. Fails open if the Coordinator is not running (so a stopped daemon cannot lock an operator out). Only host reboot and chassis power cycle are enforced; firmware activation is enforced by the update service in P07. Other paths (IPMI raw, writing the systemd targets directly as root) are not covered. Prototype until verified live.
 
 ## History
 See docs/phases/P03-error-intelligence/LOG.md.
