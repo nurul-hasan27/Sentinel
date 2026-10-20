@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T113912-e05b-corrected-no-hold",
+  "run_id": "20261020T120307-e05b-corrected-no-hold",
   "story": "e05b-corrected-no-hold",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 52.1,
+        "boot_seconds": 58.1,
         "redfish_ready": true
       }
     },
@@ -88,13 +88,121 @@
       ],
       "outputs": {
         "entry_found": true,
-        "fields_compared": 8,
+        "severity_match": true,
+        "header_record_id_match": true,
+        "header_match": true,
+        "fields_compared": 12,
         "fields_match": true,
         "raw_identical": true,
         "severity": "Warning",
         "redfish_uri": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/2",
         "raw_uri": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/2",
-        "raw_sha256": "f93dd2a46b2805b1"
+        "entry_json": {
+          "@odata.id": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/2",
+          "@odata.type": "#LogEntry.v1_15_0.LogEntry",
+          "AdditionalDataURI": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/2/attachment",
+          "CPER": {
+            "NotificationType": "2dce8bb1-bdd7-450e-b9ad-9cf4ebd4f890",
+            "Oem": {
+              "OpenBMC": {
+                "@odata.type": "#OpenBMC.v0_0_0.CPER",
+                "header": {
+                  "creatorID": "746e6573-6e69-6c65-2d73-696d00000000",
+                  "flags": {
+                    "name": "Unknown",
+                    "value": 0
+                  },
+                  "notificationType": {
+                    "guid": "2dce8bb1-bdd7-450e-b9ad-9cf4ebd4f890",
+                    "type": "CMC"
+                  },
+                  "persistenceInfo": 0,
+                  "recordID": 1,
+                  "recordLength": 472,
+                  "revision": {
+                    "major": 1,
+                    "minor": 0
+                  },
+                  "sectionCount": 1,
+                  "severity": {
+                    "code": 2,
+                    "name": "Corrected"
+                  },
+                  "timestamp": "2026-10-20T12:00:00+00:00",
+                  "timestampIsPrecise": true
+                },
+                "sectionDescriptors": [
+                  {
+                    "flags": {
+                      "containmentWarning": false,
+                      "errorThresholdExceeded": false,
+                      "latentError": false,
+                      "overflow": false,
+                      "primary": true,
+                      "propagated": false,
+                      "reset": false,
+                      "resourceNotAccessible": false
+                    },
+                    "revision": {
+                      "major": 34,
+                      "minor": 1
+                    },
+                    "sectionLength": 272,
+                    "sectionOffset": 200,
+                    "sectionType": {
+                      "data": "32ac0c78-2623-48f6-81a2-ac691780551d",
+                      "type": "Unknown"
+                    },
+                    "severity": {
+                      "code": 2,
+                      "name": "Corrected"
+                    }
+                  }
+                ],
+                "sections": [
+                  {
+                    "Unknown": {
+                      "data": "BwEAAAAAAAAAAAAAAAAAAFNJTS1BQ0NFTC1GVy0xLjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD5UAQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+                    }
+                  }
+                ]
+              },
+              "SentinelAmd": {
+                "Sections": [
+                  {
+                    "AcaStatus": "0x9c00000000000000",
+                    "Address": "0x2000",
+                    "FirmwareId": "SIM-ACCEL-FW-1.0",
+                    "Ipid": "0x00950f0000000000",
+                    "SectionIndex": 0,
+                    "SectionType": "AMD GPU non-standard error",
+                    "StatusUncorrected": false,
+                    "StatusValid": true,
+                    "Syndrome": "0x42"
+                  }
+                ]
+              }
+            }
+          },
+          "Created": "2026-10-20T12:04:20.873+00:00",
+          "DiagnosticDataType": "CPER",
+          "EntryType": "Event",
+          "Id": "2",
+          "Links": {
+            "RelatedLogEntries": [
+              {
+                "@odata.id": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/2"
+              }
+            ],
+            "RelatedLogEntries@odata.count": 1
+          },
+          "Message": "xyz.openbmc_project.State.CPER.Corrected",
+          "Modified": "2026-10-20T12:04:20.873+00:00",
+          "Name": "System Event Log Entry",
+          "Resolved": false,
+          "Severity": "Warning"
+        },
+        "raw_sha256": "f93dd2a46b2805b119b5a84a82118ad9dc9f0a1d36cc048ffbdc1c1865eb7f43"
       }
     },
     {
@@ -102,6 +210,11 @@
       "block": "core/coordinator-decision",
       "ok": true,
       "assertions": [
+        {
+          "name": "exactly one verdict and one received entry for the record",
+          "ok": true,
+          "detail": "received=1 verdicts=1"
+        },
         {
           "name": "recommendation",
           "ok": true,
@@ -125,7 +238,10 @@
         "verdict": "allow",
         "decision_rule": "default-allow",
         "ledger_index": 3,
-        "holds_now": []
+        "holds_now": [],
+        "received_count": 1,
+        "verdict_count": 1,
+        "hold_count": 0
       }
     },
     {
@@ -145,7 +261,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "a051ba76082245bed93325adc4a9d458685450b045f8d2d8c254f1a6b25572d0"
+        "root": "fad9df6a129f95a8612605956eef8cc299e869193f621a028b238fd70304d8e3"
       }
     }
   ]

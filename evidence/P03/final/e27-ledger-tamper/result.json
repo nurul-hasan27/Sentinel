@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T113539-e27-ledger-tamper",
+  "run_id": "20261020T120430-e27-ledger-tamper",
   "story": "e27-ledger-tamper",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 57.9,
+        "boot_seconds": 90.2,
         "redfish_ready": true
       }
     },
@@ -71,6 +71,11 @@
       "ok": true,
       "assertions": [
         {
+          "name": "exactly one verdict and one received entry for the record",
+          "ok": true,
+          "detail": "received=1 verdicts=1"
+        },
+        {
           "name": "recommendation",
           "ok": true,
           "detail": "got 'drain', wanted 'drain'"
@@ -85,7 +90,10 @@
         "ledger_index": 2,
         "holds_now": [
           "drain-recommended"
-        ]
+        ],
+        "received_count": 1,
+        "verdict_count": 1,
+        "hold_count": 1
       }
     },
     {
@@ -105,7 +113,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "047ef18fc428957ffdb181adacd42228d6d7836067ae5bfcdef1c1abf3bda3ed"
+        "root": "94c6f749ea6cc30ce17d95b30e4c4196ac9609648eca3bf814d9f0c9959ec298"
       }
     },
     {
@@ -123,7 +131,8 @@
         "mode": "edit_entry",
         "index": 1,
         "entries_before": 5,
-        "entries_after": 5
+        "entries_after": 5,
+        "changed": true
       }
     },
     {

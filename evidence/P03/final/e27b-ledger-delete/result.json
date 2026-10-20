@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T114020-e27b-ledger-delete",
+  "run_id": "20261020T120609-e27b-ledger-delete",
   "story": "e27b-ledger-delete",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 53.6,
+        "boot_seconds": 59.1,
         "redfish_ready": true
       }
     },
@@ -71,6 +71,11 @@
       "ok": true,
       "assertions": [
         {
+          "name": "exactly one verdict and one received entry for the record",
+          "ok": true,
+          "detail": "received=1 verdicts=1"
+        },
+        {
           "name": "recommendation",
           "ok": true,
           "detail": "got 'drain', wanted 'drain'"
@@ -85,7 +90,10 @@
         "ledger_index": 2,
         "holds_now": [
           "drain-recommended"
-        ]
+        ],
+        "received_count": 1,
+        "verdict_count": 1,
+        "hold_count": 1
       }
     },
     {
@@ -105,7 +113,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "60e21859620ac15d79e8f9bed9fa8b079fe26ae41e295f916b12d4666b79ae6c"
+        "root": "639205a0e9b78fceff2a6eefabda4c2710516a387860ba18e3de29eedd695b79"
       }
     },
     {
@@ -123,7 +131,8 @@
         "mode": "delete_entry",
         "index": 1,
         "entries_before": 5,
-        "entries_after": 4
+        "entries_after": 4,
+        "changed": true
       }
     },
     {
