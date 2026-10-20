@@ -1,0 +1,63 @@
+2026-10-20T19:24:54Z
+NOTE: recipe webui-vue-1.0+git-r1: task do_package_write_ipk: Succeeded
+NOTE: Running task 5100 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/webui/webui-vue_git.bb:do_package_qa)
+NOTE: recipe webui-vue-1.0+git-r1: task do_package_qa: Started
+NOTE: recipe bmcweb-1.0+git-r0: task do_package_qa: Succeeded
+NOTE: recipe webui-vue-1.0+git-r1: task do_package_qa: Succeeded
+NOTE: Running task 5272 of 6200 (/srv/sentinel/sentinel/meta-sentinel/recipes-sentinel/sentinel-daemons/sentinel-daemons_0.1.bb:do_create_recipe_spdx)
+NOTE: Running task 5331 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/interfaces/bmcweb_git.bb:do_create_spdx)
+NOTE: recipe sentinel-daemons-0.1-r0: task do_create_recipe_spdx: Started
+NOTE: recipe bmcweb-1.0+git-r0: task do_create_spdx: Started
+NOTE: recipe sentinel-daemons-0.1-r0: task do_create_recipe_spdx: Succeeded
+ERROR: spdm-1.0+git-r1 do_compile: Execution of '/srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/temp/run.do_compile.17639' failed with exit code 1
+ERROR: Logfile of failure stored in: /srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/temp/log.do_compile.17639
+Log data follows:
+| DEBUG: Executing shell function do_compile
+| [1/3] arm-openbmc-linux-gnueabi-g++ -march=armv7-a -mfpu=vfpv4-d16 -mfloat-abi=hard -D_TIME_BITS=64 -D_FILE_OFFSET_BITS=64 -fstack-protector-strong -O2 -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security --sysroot=/srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/recipe-sysroot -Ilibspdmd.a.p -I. -I../sources/spdm-1.0+git -I../sources/spdm-1.0+git/requester -I=/usr/include/libspdm -flto=auto -fdiagnostics-color=always -D_GLIBCXX_ASSERTIONS=1 -D_FILE_OFFSET_BITS=64 -Wall -Winvalid-pch -Wextra -Wpedantic -Werror -std=c++23 -O2 -g -fcanon-prefix-map -ffile-prefix-map=/srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/sources/spdm-1.0+git=/usr/src/debug/spdm/1.0+git -ffile-prefix-map=/srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/build=/usr/src/debug/spdm/1.0+git -ffile-prefix-map=/srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/recipe-sysroot= -ffile-prefix-map=/srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/recipe-sysroot-native= -pipe -fvisibility-inlines-hidden -fPIC -DBOOST_ASIO_DISABLE_THREADS -DBOOST_ALL_NO_LIB -DBOOST_SYSTEM_NO_DEPRECATED -DBOOST_ERROR_CODE_HEADER_ONLY -DBOOST_COROUTINES_NO_DEPRECATION_WARNING -MD -MQ libspdmd.a.p/requester_certificate_dbus.cpp.o -MF libspdmd.a.p/requester_certificate_dbus.cpp.o.d -o libspdmd.a.p/requester_certificate_dbus.cpp.o -c ../sources/spdm-1.0+git/requester/certificate_dbus.cpp
+| FAILED: [code=1] libspdmd.a.p/requester_certificate_dbus.cpp.o
+| arm-openbmc-linux-gnueabi-g++ -march=armv7-a -mfpu=vfpv4-d16 -mfloat-abi=hard -D_TIME_BITS=64 -D_FILE_OFFSET_BITS=64 -fstack-protector-strong -O2 -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security -Werror=format-security --sysroot=/srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/recipe-sysroot -Ilibspdmd.a.p -I. -I../sources/spdm-1.0+git -I../sources/spdm-1.0+git/requester -I=/usr/include/libspdm -flto=auto -fdiagnostics-color=always -D_GLIBCXX_ASSERTIONS=1 -D_FILE_OFFSET_BITS=64 -Wall -Winvalid-pch -Wextra -Wpedantic -Werror -std=c++23 -O2 -g -fcanon-prefix-map -ffile-prefix-map=/srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/sources/spdm-1.0+git=/usr/src/debug/spdm/1.0+git -ffile-prefix-map=/srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/build=/usr/src/debug/spdm/1.0+git -ffile-prefix-map=/srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/recipe-sysroot= -ffile-prefix-map=/srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/recipe-sysroot-native= -pipe -fvisibility-inlines-hidden -fPIC -DBOOST_ASIO_DISABLE_THREADS -DBOOST_ALL_NO_LIB -DBOOST_SYSTEM_NO_DEPRECATED -DBOOST_ERROR_CODE_HEADER_ONLY -DBOOST_COROUTINES_NO_DEPRECATION_WARNING -MD -MQ libspdmd.a.p/requester_certificate_dbus.cpp.o -MF libspdmd.a.p/requester_certificate_dbus.cpp.o.d -o libspdmd.a.p/requester_certificate_dbus.cpp.o -c ../sources/spdm-1.0+git/requester/certificate_dbus.cpp
+| ../sources/spdm-1.0+git/requester/certificate_dbus.cpp: In member function 'std::string spdm::Certificate::getIssuerNameFromDer(const uint8_t*, size_t)':
+| ../sources/spdm-1.0+git/requester/certificate_dbus.cpp:108:44: error: invalid conversion from 'const X509_NAME*' {aka 'const X509_name_st*'} to 'X509_NAME*' {aka 'X509_name_st*'} [-fpermissive]
+|   108 |         getNameOneline(X509_get_issuer_name(certificateX509));
+|       |                        ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+|       |                                            |
+|       |                                            const X509_NAME* {aka const X509_name_st*}
+| ../sources/spdm-1.0+git/requester/certificate_dbus.cpp:38:52: note: initializing argument 1 of 'static std::string spdm::Certificate::getNameOneline(X509_NAME*)'
+|    38 | std::string Certificate::getNameOneline(X509_NAME* name)
+|       |                                         ~~~~~~~~~~~^~~~
+| ../sources/spdm-1.0+git/requester/certificate_dbus.cpp: In member function 'std::tuple<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, long long unsigned int, long long unsigned int, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > > spdm::Certificate::parseCertificatePEM(const std::vector<unsigned char>&)':
+| ../sources/spdm-1.0+git/requester/certificate_dbus.cpp:133:49: error: invalid conversion from 'const X509_NAME*' {aka 'const X509_name_st*'} to 'X509_NAME*' {aka 'X509_name_st*'} [-fpermissive]
+|   133 |     issuer = getNameOneline(X509_get_issuer_name(certificateX509));
+|       |                             ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+|       |                                                 |
+|       |                                                 const X509_NAME* {aka const X509_name_st*}
+| ../sources/spdm-1.0+git/requester/certificate_dbus.cpp:38:52: note: initializing argument 1 of 'static std::string spdm::Certificate::getNameOneline(X509_NAME*)'
+|    38 | std::string Certificate::getNameOneline(X509_NAME* name)
+|       |                                         ~~~~~~~~~~~^~~~
+| ../sources/spdm-1.0+git/requester/certificate_dbus.cpp:134:51: error: invalid conversion from 'const X509_NAME*' {aka 'const X509_name_st*'} to 'X509_NAME*' {aka 'X509_name_st*'} [-fpermissive]
+|   134 |     subject = getNameOneline(X509_get_subject_name(certificateX509));
+|       |                              ~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+|       |                                                   |
+|       |                                                   const X509_NAME* {aka const X509_name_st*}
+| ../sources/spdm-1.0+git/requester/certificate_dbus.cpp:38:52: note: initializing argument 1 of 'static std::string spdm::Certificate::getNameOneline(X509_NAME*)'
+|    38 | std::string Certificate::getNameOneline(X509_NAME* name)
+|       |                                         ~~~~~~~~~~~^~~~
+| ninja: build stopped: subcommand failed.
+| WARNING: exit code 1 from a shell command.
+NOTE: recipe spdm-1.0+git-r1: task do_compile: Failed
+ERROR: Task (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/spdm/spdm_git.bb:do_compile) failed with exit code '1'
+NOTE: recipe bmcweb-1.0+git-r0: task do_create_spdx: Succeeded
+NOTE: recipe sentinel-daemons-0.1-r0: task do_compile: Succeeded
+NOTE: Tasks Summary: Attempted 5528 tasks of which 5512 didn't need to be rerun and 1 failed.
+
+Summary: 1 task failed:
+  /srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/spdm/spdm_git.bb:do_compile
+    log: /srv/sentinel/build/evb-ast2600/tmp/work/armv7ahf-vfpv4d16-openbmc-linux-gnueabi/spdm/1.0+git/temp/log.do_compile.17639
+Summary: There were 2 WARNING messages.
+Summary: There was 1 ERROR message, returning a non-zero exit code.
+
+real	1m13.794s
+user	0m0.907s
+sys	0m0.163s
+2026-10-20T19:26:09Z
+ALLDONE
