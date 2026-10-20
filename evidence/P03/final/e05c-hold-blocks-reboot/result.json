@@ -1,7 +1,7 @@
 {
-  "run_id": "20261020T170409-e05c-hold-blocks-reboot",
+  "run_id": "20261020T170659-e05c-hold-blocks-reboot",
   "story": "e05c-hold-blocks-reboot",
-  "ok": false,
+  "ok": true,
   "steps": [
     {
       "step": 1,
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 58.7,
+        "boot_seconds": 53.9,
         "redfish_ready": true
       }
     },
@@ -68,7 +68,7 @@
     {
       "step": 4,
       "block": "core/coordinator-decision",
-      "ok": false,
+      "ok": true,
       "assertions": [
         {
           "name": "exactly one verdict and one received entry for the record",
@@ -82,14 +82,14 @@
         },
         {
           "name": "hold set",
-          "ok": false,
-          "detail": "got None, wanted 'drain-recommended'"
+          "ok": true,
+          "detail": "got 'drain-recommended', wanted 'drain-recommended'"
         }
       ],
       "outputs": {
         "recommendation": "drain",
         "rule": "fatal-gpu-memory",
-        "hold": null,
+        "hold": "drain-recommended",
         "verdict": null,
         "decision_rule": null,
         "ledger_index": 2,
@@ -98,7 +98,99 @@
         ],
         "received_count": 1,
         "verdict_count": 1,
-        "hold_count": 0
+        "hold_count": 1
+      }
+    },
+    {
+      "step": 5,
+      "block": "core/enforcement-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the restart is blocked",
+          "ok": true,
+          "detail": "HTTP 503"
+        },
+        {
+          "name": "a blocked restart is refused by the BMC",
+          "ok": true,
+          "detail": "HTTP 503"
+        },
+        {
+          "name": "the decision is in the evidence ledger",
+          "ok": true,
+          "detail": "ledger says 'defer'"
+        }
+      ],
+      "outputs": {
+        "http_status": 503,
+        "blocked": true,
+        "ledger_decision": "defer"
+      }
+    },
+    {
+      "step": 7,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [],
+      "outputs": {
+        "recommendation": "drain",
+        "rule": "fatal-gpu-memory",
+        "hold": "drain-recommended",
+        "verdict": null,
+        "decision_rule": null,
+        "ledger_index": 2,
+        "holds_now": [],
+        "received_count": 1,
+        "verdict_count": 1,
+        "hold_count": 1
+      }
+    },
+    {
+      "step": 8,
+      "block": "core/enforcement-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the restart is allowed",
+          "ok": true,
+          "detail": "HTTP 503"
+        },
+        {
+          "name": "a blocked restart is refused by the BMC",
+          "ok": true,
+          "detail": "HTTP 503"
+        },
+        {
+          "name": "the decision is in the evidence ledger",
+          "ok": true,
+          "detail": "ledger says 'allow'"
+        }
+      ],
+      "outputs": {
+        "http_status": 503,
+        "blocked": false,
+        "ledger_decision": "allow"
+      }
+    },
+    {
+      "step": 9,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 8,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "a1002c57e1ae71416ecf91ad03c1b97fee771b3455754a3ec8538239e122c026"
       }
     }
   ]

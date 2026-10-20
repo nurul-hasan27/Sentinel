@@ -1,48 +1,49 @@
-# Run 20261020T152729-e05-fatal-drain — PASSED
+# Run 20261020T170805-e05-fatal-drain — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [105 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [105 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [350 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
-- [3770 ms] **Linux kernel starts** (emulator): Starting kernel ...
-- [11621 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
-- [33760 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
-- [34566 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
-- [44224 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
-- [44225 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
-- [47408 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [49055 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
-- [55091 ms] **Login prompt reached** (emulator): evb-ast2600 login:
-- [58240 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [58247 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
-- [63606 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [63619 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [63622 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [63817 ms] **The BMC set up the accelerator's endpoint on mctpserial0** (ssh): EID 9
-- [63817 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = mctpserial0, EID 9)
-- [64058 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [64988 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [64988 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [64991 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [66326 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
-- [66330 ms] **Make the accelerator report an error** (orchestrator): step 3 started
-- [66334 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [66472 ms] **Make the accelerator report an error** (orchestrator): passed
-- [66474 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): step 4 started
-- [66803 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Systems/system/LogServices/EventLog/Entries
-- [66941 ms] **Redfish shows the decoded report** (redfish): 12 AMD fields compared, all equal; original bytes identical
-- [66941 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): passed
-- [66943 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 5 started
-- [66984 ms] **Coordinator verdict: drain** (ssh): The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.
-- [66984 ms] **Hold set: drain-recommended** (ssh): Drain recommended after a fatal accelerator error; acknowledge to release.
-- [67128 ms] **Coordinator: firmware.activate is DEFER** (ssh): Firmware activation is on hold: a drain recommendation after a serious hardware error is still open.
-- [67209 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
-- [67209 ms] **Presenter pause** (orchestrator): A firmware update was asked for and deferred. Now a person acknowledges and releases the hold.
-- [67210 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 7 started
-- [67319 ms] **Hold released: drain-recommended** (ssh): by operator
-- [67401 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
-- [67467 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
-- [67471 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 8 started
-- [67659 ms] **Ledger verified** (ssh): LEDGER OK: 8 entries, 1 signed checkpoint(s) verified, root 83e5a2d93fac17b0…
-- [67659 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [111 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [111 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [458 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3769 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11822 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [34776 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [35582 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [46050 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [46453 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [48976 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [51285 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [51832 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [51838 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [59665 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [60935 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [68524 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [68535 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [68707 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [68752 ms] **The BMC set up the accelerator's endpoint on mctpserial0** (ssh): EID 9
+- [68752 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = mctpserial0, EID 9)
+- [69033 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [69040 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [69040 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [69363 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [70763 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [70769 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [70773 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [70879 ms] **Make the accelerator report an error** (orchestrator): passed
+- [70881 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): step 4 started
+- [71226 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Systems/system/LogServices/EventLog/Entries
+- [71363 ms] **Redfish shows the decoded report** (redfish): 12 AMD fields compared, all equal; original bytes identical
+- [71363 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): passed
+- [71365 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 5 started
+- [72161 ms] **Coordinator verdict: drain** (ssh): The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.
+- [72161 ms] **Hold set: drain-recommended** (ssh): Drain recommended after a fatal accelerator error; acknowledge to release.
+- [72241 ms] **Coordinator: firmware.activate is DEFER** (ssh): Firmware activation is on hold: a drain recommendation after a serious hardware error is still open.
+- [72312 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [72313 ms] **Presenter pause** (orchestrator): A firmware update was asked for and deferred. Now a person acknowledges and releases the hold.
+- [72314 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 7 started
+- [73176 ms] **Hold released: drain-recommended** (ssh): by operator
+- [73247 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
+- [73313 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [73316 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 8 started
+- [73498 ms] **Ledger verified** (ssh): LEDGER OK: 8 entries, 1 signed checkpoint(s) verified, root 8b42fd3787c15429…
+- [73498 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
