@@ -1,6 +1,7 @@
 # Sentinel P04: the open SPDM requester chain (NVIDIA/IBM/Qualcomm/Arm changes, none merged), carried as patches, plus our
 # own fixes. SENTINEL_SPDM_VARIANT selects the build:
 #   fixed   (default)  chain incl. CHALLENGE (94632-94634), timeouts (95257), our bind() fix and trust-anchor provisioning
+#   nobindfix          fixed minus the bind() fix (0021): proves the EADDRINUSE bug with two devices (story e10u)
 #   unfixed            the chain as it stood BEFORE CHALLENGE existed, without our fixes: used only to show "bug vs fix"
 # Change it in conf/local.conf (SENTINEL_SPDM_VARIANT = "unfixed") and rebuild; only this recipe and the image are rebuilt.
 FILESEXTRAPATHS:prepend := "${THISDIR}/../../../patches/spdm:"
@@ -33,9 +34,11 @@ SENTINEL_SPDM_FIXES = " \
     file://0022-sentinel-provision-trust-anchors.patch \
     "
 SRC_URI:append = "${SENTINEL_SPDM_BASE}"
-SRC_URI:append = "${@d.getVar('SENTINEL_SPDM_FIXES') if d.getVar('SENTINEL_SPDM_VARIANT') == 'fixed' else ''}"
+# variant "nobindfix" = fixed, minus our bind() fix (0021): used only to prove the EADDRINUSE bug with two devices (story e10u)
+SENTINEL_SPDM_FIXES_NOBIND = "${@' '.join(f for f in d.getVar('SENTINEL_SPDM_FIXES').split() if '0021-' not in f)}"
+SRC_URI:append = "${@d.getVar('SENTINEL_SPDM_FIXES') if d.getVar('SENTINEL_SPDM_VARIANT') == 'fixed' else (d.getVar('SENTINEL_SPDM_FIXES_NOBIND') if d.getVar('SENTINEL_SPDM_VARIANT') == 'nobindfix' else '')}"
 # always last, in both variants: makes the carried code compile against the pinned phosphor-dbus-interfaces
 SRC_URI:append = " file://0024-sentinel-compile-against-pinned-pdi.patch file://0025-sentinel-set-spdm-request-rtt.patch"
 # fixed only, applied last: a chain without a provisioned authority is a failure (found by story E09)
 SENTINEL_SPDM_TAIL = " file://0026-sentinel-reject-unanchored-chain.patch"
-SRC_URI:append = "${@d.getVar('SENTINEL_SPDM_TAIL') if d.getVar('SENTINEL_SPDM_VARIANT') == 'fixed' else ''}"
+SRC_URI:append = "${@d.getVar('SENTINEL_SPDM_TAIL') if d.getVar('SENTINEL_SPDM_VARIANT') in ('fixed', 'nobindfix') else ''}"

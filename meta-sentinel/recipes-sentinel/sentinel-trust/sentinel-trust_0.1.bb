@@ -15,7 +15,7 @@ SENTINEL_SPDM_VARIANT ?= "fixed"
 FILES:${PN} = "${sysconfdir}/sentinel/trust"
 
 do_install() {
-    if [ "${SENTINEL_SPDM_VARIANT}" = "fixed" ]; then
+    if [ "${SENTINEL_SPDM_VARIANT}" != "unfixed" ]; then
         install -d ${D}${sysconfdir}/sentinel/trust/anchors
         install -m 0644 ${UNPACKDIR}/provisioning.pub ${D}${sysconfdir}/sentinel/trust/provisioning.pub
         install -m 0644 ${UNPACKDIR}/refvals.json ${D}${sysconfdir}/sentinel/trust/refvals.json
