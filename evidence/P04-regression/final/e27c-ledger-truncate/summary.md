@@ -1,51 +1,49 @@
-# Run 20261020T214113-e27c-ledger-truncate — PASSED
+# Run 20261020T223645-e27c-ledger-truncate — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [156 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [156 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [616 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
-- [4039 ms] **Linux kernel starts** (emulator): Starting kernel ...
-- [13905 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
-- [40977 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
-- [41783 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
-- [53256 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
-- [53459 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
-- [59498 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
-- [68366 ms] **Login prompt reached** (emulator): evb-ast2600 login:
-- [68407 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [72195 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [72238 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
-- [76088 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
-- [77088 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
-- [77089 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [77271 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
-- [77613 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [77613 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [77614 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [77679 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
-- [78172 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [78179 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = set up by the BMC itself (sentinel-mctp-auto), EID 9)
-- [79687 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
-- [79689 ms] **Make the accelerator report an error** (orchestrator): step 3 started
-- [79691 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [79972 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [79983 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
-- [79983 ms] **Make the accelerator report an error** (orchestrator): passed
-- [79986 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 4 started
-- [80008 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [80046 ms] **The log entry now exists** (dbus): entry 2
-- [80074 ms] **The original report bytes are fetched** (dbus): entry 2
-- [81916 ms] **Coordinator verdict: drain** (ssh): The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.
-- [81916 ms] **Hold set: drain-recommended** (ssh): Drain recommended after a fatal accelerator error; acknowledge to release.
-- [81982 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
-- [81987 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 5 started
-- [82164 ms] **Ledger verified** (ssh): LEDGER OK: 6 entries, 1 signed checkpoint(s) verified, root e37a8d71c9ced791…
-- [82165 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
-- [82165 ms] **Presenter pause** (orchestrator): The ledger is intact. Now someone edits one entry in the stored file.
-- [82165 ms] **Tamper with the evidence ledger** (orchestrator): step 7 started
-- [82288 ms] **Ledger tampered: truncate at entry 3** (ssh): 6 entries before, 3 after
-- [82288 ms] **Tamper with the evidence ledger** (orchestrator): passed
-- [82289 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 8 started
-- [82391 ms] **LEDGER TAMPERING FOUND at entry 3** (ssh): LEDGER BROKEN at entry 3: truncated: the witness saw 6 entries but only 3 remain
-- [82391 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [108 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [109 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [355 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3779 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [14622 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [43922 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [45132 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [57213 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [57415 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [65165 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [68361 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [91050 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [91057 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [95328 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [95329 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [95337 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [95651 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [95761 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [96129 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [96130 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [96141 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [96262 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = set up by the BMC itself (sentinel-mctp-auto), EID 9)
+- [97770 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [97776 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [97780 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [97871 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
+- [97871 ms] **Make the accelerator report an error** (orchestrator): passed
+- [97873 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 4 started
+- [97942 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [97967 ms] **The log entry now exists** (dbus): entry 2
+- [97995 ms] **The original report bytes are fetched** (dbus): entry 2
+- [98226 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [100623 ms] **Coordinator verdict: drain** (ssh): The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.
+- [100623 ms] **Hold set: drain-recommended** (ssh): Drain recommended after a fatal accelerator error; acknowledge to release.
+- [101133 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [101139 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 5 started
+- [101608 ms] **Ledger verified** (ssh): LEDGER OK: 6 entries, 1 signed checkpoint(s) verified, root 773b6eadd3399ddd…
+- [101608 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [101608 ms] **Presenter pause** (orchestrator): The ledger is intact. Now someone edits one entry in the stored file.
+- [101609 ms] **Tamper with the evidence ledger** (orchestrator): step 7 started
+- [101738 ms] **Ledger tampered: truncate at entry 3** (ssh): 6 entries before, 3 after
+- [101738 ms] **Tamper with the evidence ledger** (orchestrator): passed
+- [101739 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 8 started
+- [101838 ms] **LEDGER TAMPERING FOUND at entry 3** (ssh): LEDGER BROKEN at entry 3: truncated: the witness saw 6 entries but only 3 remain
+- [101838 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T213222-e04-amd-cper-redfish",
+  "run_id": "20261020T222526-e04-amd-cper-redfish",
   "story": "e04-amd-cper-redfish",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 68.1,
+        "boot_seconds": 81.6,
         "redfish_ready": true
       }
     },
@@ -194,7 +194,7 @@
               }
             }
           },
-          "Created": "2026-10-20T21:33:28.641+00:00",
+          "Created": "2026-10-20T22:26:57.353+00:00",
           "DiagnosticDataType": "CPER",
           "EntryType": "Event",
           "Id": "2",
@@ -207,7 +207,7 @@
             "RelatedLogEntries@odata.count": 1
           },
           "Message": "xyz.openbmc_project.State.CPER.Fatal",
-          "Modified": "2026-10-20T21:33:28.641+00:00",
+          "Modified": "2026-10-20T22:26:57.353+00:00",
           "Name": "System Event Log Entry",
           "Resolved": false,
           "Severity": "Critical"

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T210018-e09-unknown-cert",
+  "run_id": "20261020T215359-e09-unknown-cert",
   "story": "e09-unknown-cert",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 71.5,
+        "boot_seconds": 66.2,
         "redfish_ready": true
       }
     },
@@ -149,7 +149,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "b3c4ad24e8d9f35dee34d6edbb784d5850d1caf85b84072bb630f11da36c00bd"
+        "root": "e04dac4e0a176e5160732d99ad197d887d4298214def08059207e59af61b7205"
       }
     }
   ]

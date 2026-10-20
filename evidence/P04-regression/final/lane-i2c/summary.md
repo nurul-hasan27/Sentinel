@@ -1,897 +1,906 @@
-# Run 20261020T212411-lane-i2c — PASSED
+# Run 20261020T221704-lane-i2c — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [102 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [103 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [551 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
-- [4438 ms] **Linux kernel starts** (emulator): Starting kernel ...
-- [13302 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
-- [38265 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
-- [39272 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
-- [50768 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
-- [50969 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
-- [54532 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [57410 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
-- [60831 ms] **Login prompt reached** (emulator): evb-ast2600 login:
-- [80006 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [80012 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
-- [84029 ms] **BMC asks the accelerator on i2c** (wire): 4-byte MCTP control message
-- [84030 ms] **Accelerator answers the BMC on i2c** (wire): 7-byte MCTP control message
-- [84042 ms] **BMC asks the accelerator on i2c** (wire): 6-byte MCTP control message
-- [84074 ms] **The BMC set up the accelerator's endpoint on mctpi2c9** (ssh): EID 9
-- [84074 ms] **Accelerator attached** (orchestrator): lanes: i2c (i2c = mctpi2c9, EID 9)
-- [84530 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [84542 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [84542 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [84551 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [86082 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
-- [86083 ms] **Presenter pause** (orchestrator): The accelerator is connected by an I²C bus, the two-wire cable used inside servers. Now it reports errors.
-- [86087 ms] **Make the accelerator report an error** (orchestrator): step 4 started
-- [86088 ms] **Error report #1 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [86232 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [86236 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
-- [86236 ms] **Error report #2 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [86271 ms] **The log entry now exists** (dbus): entry 2
-- [86322 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [86322 ms] **The original report bytes are fetched** (dbus): entry 2
-- [86348 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [86357 ms] **The log entry now exists** (dbus): entry 3
-- [86365 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
-- [86365 ms] **Error report #3 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [86375 ms] **The original report bytes are fetched** (dbus): entry 3
-- [86435 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [86489 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [86521 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
-- [86590 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [86652 ms] **The log entry now exists** (dbus): entry 4
-- [86693 ms] **The original report bytes are fetched** (dbus): entry 4
-- [86760 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [86799 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [86821 ms] **The log entry now exists** (dbus): entry 5
-- [86850 ms] **The original report bytes are fetched** (dbus): entry 5
-- [86899 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [86931 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [86943 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [86967 ms] **The log entry now exists** (dbus): entry 6
-- [86999 ms] **The original report bytes are fetched** (dbus): entry 6
-- [87051 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [87066 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [87108 ms] **The log entry now exists** (dbus): entry 7
-- [87129 ms] **The original report bytes are fetched** (dbus): entry 7
-- [87132 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [87175 ms] **The log entry now exists** (dbus): entry 8
-- [87192 ms] **The original report bytes are fetched** (dbus): entry 8
-- [87242 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [87254 ms] **The log entry now exists** (dbus): entry 9
-- [87283 ms] **The original report bytes are fetched** (dbus): entry 9
-- [87286 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [87326 ms] **The log entry now exists** (dbus): entry 10
-- [87326 ms] **The original report bytes are fetched** (dbus): entry 10
-- [87352 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [87379 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [87380 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [87454 ms] **The log entry now exists** (dbus): entry 11
-- [87454 ms] **The original report bytes are fetched** (dbus): entry 11
-- [87476 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [87489 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [87537 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [87567 ms] **The log entry now exists** (dbus): entry 12
-- [87568 ms] **The original report bytes are fetched** (dbus): entry 12
-- [87597 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [87628 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [87648 ms] **The log entry now exists** (dbus): entry 13
-- [87691 ms] **The original report bytes are fetched** (dbus): entry 13
-- [87753 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [87762 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [87778 ms] **The log entry now exists** (dbus): entry 14
-- [87809 ms] **The original report bytes are fetched** (dbus): entry 14
-- [87856 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [87948 ms] **The log entry now exists** (dbus): entry 15
-- [87948 ms] **The original report bytes are fetched** (dbus): entry 15
-- [87980 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [88010 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [88054 ms] **The log entry now exists** (dbus): entry 16
-- [88062 ms] **The original report bytes are fetched** (dbus): entry 16
-- [88146 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [88192 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [88214 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [88229 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [88242 ms] **The log entry now exists** (dbus): entry 17
-- [88248 ms] **The original report bytes are fetched** (dbus): entry 17
-- [88257 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [88353 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [88353 ms] **The log entry now exists** (dbus): entry 18
-- [88369 ms] **The original report bytes are fetched** (dbus): entry 18
-- [88369 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [88413 ms] **The log entry now exists** (dbus): entry 19
-- [88440 ms] **The original report bytes are fetched** (dbus): entry 19
-- [88526 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [88564 ms] **The log entry now exists** (dbus): entry 20
-- [88564 ms] **The original report bytes are fetched** (dbus): entry 20
-- [88629 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [88645 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [88722 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [88736 ms] **The log entry now exists** (dbus): entry 21
-- [88736 ms] **The original report bytes are fetched** (dbus): entry 21
-- [88784 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [88817 ms] **The log entry now exists** (dbus): entry 22
-- [88855 ms] **The original report bytes are fetched** (dbus): entry 22
-- [88904 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [88934 ms] **The log entry now exists** (dbus): entry 23
-- [88943 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [88960 ms] **The original report bytes are fetched** (dbus): entry 23
-- [89014 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [89051 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [89106 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [89130 ms] **The log entry now exists** (dbus): entry 24
-- [89161 ms] **The original report bytes are fetched** (dbus): entry 24
-- [89166 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [89213 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [89214 ms] **The log entry now exists** (dbus): entry 25
-- [89241 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [89241 ms] **The original report bytes are fetched** (dbus): entry 25
-- [89308 ms] **The log entry now exists** (dbus): entry 26
-- [89322 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [89330 ms] **The original report bytes are fetched** (dbus): entry 26
-- [89344 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [89400 ms] **The log entry now exists** (dbus): entry 27
-- [89409 ms] **The original report bytes are fetched** (dbus): entry 27
-- [89425 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [89477 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [89487 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [89539 ms] **The log entry now exists** (dbus): entry 28
-- [89540 ms] **The original report bytes are fetched** (dbus): entry 28
-- [89619 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [89660 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [89661 ms] **The log entry now exists** (dbus): entry 29
-- [89666 ms] **The original report bytes are fetched** (dbus): entry 29
-- [89705 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [89726 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [89800 ms] **The log entry now exists** (dbus): entry 30
-- [89803 ms] **The original report bytes are fetched** (dbus): entry 30
-- [89842 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [89882 ms] **The log entry now exists** (dbus): entry 31
-- [89882 ms] **The original report bytes are fetched** (dbus): entry 31
-- [89943 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [89960 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [90015 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [90015 ms] **The log entry now exists** (dbus): entry 32
-- [90050 ms] **The original report bytes are fetched** (dbus): entry 32
-- [90066 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [90066 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [90156 ms] **The log entry now exists** (dbus): entry 33
-- [90157 ms] **The original report bytes are fetched** (dbus): entry 33
-- [90218 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [90278 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [90310 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [90339 ms] **The log entry now exists** (dbus): entry 34
-- [90367 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [90367 ms] **The original report bytes are fetched** (dbus): entry 34
-- [90396 ms] **The log entry now exists** (dbus): entry 35
-- [90403 ms] **The original report bytes are fetched** (dbus): entry 35
-- [90404 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [90518 ms] **The log entry now exists** (dbus): entry 36
-- [90518 ms] **The original report bytes are fetched** (dbus): entry 36
-- [90534 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [90570 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [90572 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [90614 ms] **The log entry now exists** (dbus): entry 37
-- [90628 ms] **The original report bytes are fetched** (dbus): entry 37
-- [90677 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [90722 ms] **The log entry now exists** (dbus): entry 38
-- [90745 ms] **The original report bytes are fetched** (dbus): entry 38
-- [90790 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [90854 ms] **The log entry now exists** (dbus): entry 39
-- [90855 ms] **The original report bytes are fetched** (dbus): entry 39
-- [90869 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [90964 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [90989 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [91000 ms] **The log entry now exists** (dbus): entry 40
-- [91004 ms] **The original report bytes are fetched** (dbus): entry 40
-- [91028 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [91042 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [91080 ms] **The log entry now exists** (dbus): entry 41
-- [91089 ms] **The original report bytes are fetched** (dbus): entry 41
-- [91136 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [91162 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [91221 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [91262 ms] **The log entry now exists** (dbus): entry 42
-- [91284 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [91285 ms] **The original report bytes are fetched** (dbus): entry 42
-- [91348 ms] **The log entry now exists** (dbus): entry 43
-- [91363 ms] **The original report bytes are fetched** (dbus): entry 43
-- [91408 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [91447 ms] **The log entry now exists** (dbus): entry 44
-- [91464 ms] **The original report bytes are fetched** (dbus): entry 44
-- [91521 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [91521 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [91586 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [91586 ms] **The log entry now exists** (dbus): entry 45
-- [91587 ms] **The original report bytes are fetched** (dbus): entry 45
-- [91636 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [91650 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [91708 ms] **The log entry now exists** (dbus): entry 46
-- [91708 ms] **The original report bytes are fetched** (dbus): entry 46
-- [91715 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [91804 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [91805 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [92590 ms] **The log entry now exists** (dbus): entry 47
-- [92734 ms] **The original report bytes are fetched** (dbus): entry 47
-- [93014 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [93606 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
-- [93693 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [94199 ms] **The log entry now exists** (dbus): entry 48
-- [94547 ms] **The original report bytes are fetched** (dbus): entry 48
-- [94597 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [94606 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
-- [94607 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
-- [95143 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [95459 ms] **The log entry now exists** (dbus): entry 49
-- [95555 ms] **The original report bytes are fetched** (dbus): entry 49
-- [95608 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
-- [96106 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [96610 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
-- [96610 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
-- [97273 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [97526 ms] **The log entry now exists** (dbus): entry 50
-- [97566 ms] **The original report bytes are fetched** (dbus): entry 50
-- [97611 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
-- [98613 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
-- [98613 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
-- [98936 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [98970 ms] **The log entry now exists** (dbus): entry 51
-- [98970 ms] **The original report bytes are fetched** (dbus): entry 51
-- [98981 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [99002 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [99003 ms] **The log entry now exists** (dbus): entry 52
-- [99016 ms] **The original report bytes are fetched** (dbus): entry 52
-- [99421 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [99615 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
-- [99874 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [99884 ms] **The log entry now exists** (dbus): entry 53
-- [99890 ms] **The original report bytes are fetched** (dbus): entry 53
-- [99910 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [99978 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [100128 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [100154 ms] **The log entry now exists** (dbus): entry 54
-- [100154 ms] **The original report bytes are fetched** (dbus): entry 54
-- [100158 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [100269 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [100273 ms] **The log entry now exists** (dbus): entry 55
-- [100295 ms] **The original report bytes are fetched** (dbus): entry 55
-- [100373 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [100377 ms] **The log entry now exists** (dbus): entry 56
-- [100377 ms] **The original report bytes are fetched** (dbus): entry 56
-- [100410 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [100494 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [100502 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [100515 ms] **The log entry now exists** (dbus): entry 57
-- [100542 ms] **The original report bytes are fetched** (dbus): entry 57
-- [100543 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [100551 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [100568 ms] **The log entry now exists** (dbus): entry 58
-- [100589 ms] **The original report bytes are fetched** (dbus): entry 58
-- [100617 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [100680 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [100699 ms] **The log entry now exists** (dbus): entry 59
-- [100742 ms] **The original report bytes are fetched** (dbus): entry 59
-- [100901 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [100903 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [100939 ms] **The log entry now exists** (dbus): entry 60
-- [100939 ms] **The original report bytes are fetched** (dbus): entry 60
-- [100986 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [101024 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [101038 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [101057 ms] **The log entry now exists** (dbus): entry 61
-- [101057 ms] **The original report bytes are fetched** (dbus): entry 61
-- [101164 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [101216 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [101244 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [101245 ms] **The log entry now exists** (dbus): entry 62
-- [101296 ms] **The original report bytes are fetched** (dbus): entry 62
-- [101350 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [101404 ms] **The log entry now exists** (dbus): entry 63
-- [101420 ms] **The original report bytes are fetched** (dbus): entry 63
-- [101488 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [101527 ms] **The log entry now exists** (dbus): entry 64
-- [101528 ms] **The original report bytes are fetched** (dbus): entry 64
-- [101565 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [101635 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [101653 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [101653 ms] **The log entry now exists** (dbus): entry 65
-- [101653 ms] **The original report bytes are fetched** (dbus): entry 65
-- [101746 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [101772 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [101791 ms] **The log entry now exists** (dbus): entry 66
-- [101816 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [101869 ms] **The original report bytes are fetched** (dbus): entry 66
-- [101881 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [101903 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [101915 ms] **The log entry now exists** (dbus): entry 67
-- [101915 ms] **The original report bytes are fetched** (dbus): entry 67
-- [101979 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [102033 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [102033 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [102052 ms] **The log entry now exists** (dbus): entry 68
-- [102052 ms] **The original report bytes are fetched** (dbus): entry 68
-- [102130 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [102163 ms] **The log entry now exists** (dbus): entry 69
-- [102164 ms] **The original report bytes are fetched** (dbus): entry 69
-- [102249 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [102250 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [102348 ms] **The log entry now exists** (dbus): entry 70
-- [102408 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [102413 ms] **The original report bytes are fetched** (dbus): entry 70
-- [102437 ms] **The log entry now exists** (dbus): entry 71
-- [102450 ms] **The original report bytes are fetched** (dbus): entry 71
-- [102525 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [102559 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [102587 ms] **The log entry now exists** (dbus): entry 72
-- [102592 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [102605 ms] **The original report bytes are fetched** (dbus): entry 72
-- [102676 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [102732 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [102764 ms] **The log entry now exists** (dbus): entry 73
-- [102765 ms] **The original report bytes are fetched** (dbus): entry 73
-- [102793 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [102848 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [102854 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [102883 ms] **The log entry now exists** (dbus): entry 74
-- [102915 ms] **The original report bytes are fetched** (dbus): entry 74
-- [102983 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [103018 ms] **The log entry now exists** (dbus): entry 75
-- [103039 ms] **The original report bytes are fetched** (dbus): entry 75
-- [103065 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [103085 ms] **The log entry now exists** (dbus): entry 76
-- [103087 ms] **The original report bytes are fetched** (dbus): entry 76
-- [103162 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [103189 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [103224 ms] **The log entry now exists** (dbus): entry 77
-- [103224 ms] **The original report bytes are fetched** (dbus): entry 77
-- [103274 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [103295 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [103330 ms] **The log entry now exists** (dbus): entry 78
-- [103330 ms] **The original report bytes are fetched** (dbus): entry 78
-- [103335 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [103433 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [103436 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [103480 ms] **The log entry now exists** (dbus): entry 79
-- [103521 ms] **The original report bytes are fetched** (dbus): entry 79
-- [103530 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [103586 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [103587 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [103621 ms] **The log entry now exists** (dbus): entry 80
-- [103622 ms] **The original report bytes are fetched** (dbus): entry 80
-- [103696 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [103711 ms] **The log entry now exists** (dbus): entry 81
-- [103711 ms] **The original report bytes are fetched** (dbus): entry 81
-- [103829 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [103843 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [103941 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [103970 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [103971 ms] **The log entry now exists** (dbus): entry 82
-- [104022 ms] **The original report bytes are fetched** (dbus): entry 82
-- [104029 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [104111 ms] **The log entry now exists** (dbus): entry 83
-- [104118 ms] **The original report bytes are fetched** (dbus): entry 83
-- [104159 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [104203 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [104244 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [104245 ms] **The log entry now exists** (dbus): entry 84
-- [104245 ms] **The original report bytes are fetched** (dbus): entry 84
-- [104294 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [104300 ms] **The log entry now exists** (dbus): entry 85
-- [104311 ms] **The original report bytes are fetched** (dbus): entry 85
-- [104406 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [104414 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [104430 ms] **The log entry now exists** (dbus): entry 86
-- [104430 ms] **The original report bytes are fetched** (dbus): entry 86
-- [104503 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [104550 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [104714 ms] **The log entry now exists** (dbus): entry 87
-- [105357 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [105454 ms] **The original report bytes are fetched** (dbus): entry 87
-- [106140 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
-- [106800 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [107141 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
-- [107141 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
-- [107495 ms] **The log entry now exists** (dbus): entry 88
-- [107692 ms] **The original report bytes are fetched** (dbus): entry 88
-- [107727 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [108083 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [108149 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
-- [108575 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [108777 ms] **The log entry now exists** (dbus): entry 89
-- [109139 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [109154 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
-- [109154 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
-- [109392 ms] **The original report bytes are fetched** (dbus): entry 89
-- [110084 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [110157 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
-- [110629 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [110743 ms] **The log entry now exists** (dbus): entry 90
-- [110876 ms] **The original report bytes are fetched** (dbus): entry 90
-- [111161 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
-- [111161 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
-- [111264 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [111529 ms] **The log entry now exists** (dbus): entry 91
-- [111948 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [111948 ms] **The original report bytes are fetched** (dbus): entry 91
-- [112104 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [112126 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [112142 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [112162 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
-- [112171 ms] **The log entry now exists** (dbus): entry 92
-- [112208 ms] **The original report bytes are fetched** (dbus): entry 92
-- [112274 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [112275 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [112312 ms] **The log entry now exists** (dbus): entry 93
-- [112327 ms] **The original report bytes are fetched** (dbus): entry 93
-- [112359 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [112359 ms] **The log entry now exists** (dbus): entry 94
-- [112424 ms] **The original report bytes are fetched** (dbus): entry 94
-- [112440 ms] **Error report #100 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [112467 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [112468 ms] **The log entry now exists** (dbus): entry 95
-- [112468 ms] **The original report bytes are fetched** (dbus): entry 95
-- [112485 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [112490 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [112576 ms] **The log entry now exists** (dbus): entry 96
-- [112578 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
-- [112579 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [112588 ms] **The original report bytes are fetched** (dbus): entry 96
-- [112598 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [112634 ms] **The log entry now exists** (dbus): entry 97
-- [112675 ms] **The original report bytes are fetched** (dbus): entry 97
-- [112709 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [112743 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [112757 ms] **The log entry now exists** (dbus): entry 98
-- [112757 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [112794 ms] **The original report bytes are fetched** (dbus): entry 98
+- [111 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [112 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [359 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [4385 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [13447 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [39459 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [40468 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [57199 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [57613 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [63855 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [66564 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [68287 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [87531 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [87539 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [93516 ms] **BMC asks the accelerator on i2c** (wire): 4-byte MCTP control message
+- [93518 ms] **Accelerator answers the BMC on i2c** (wire): 7-byte MCTP control message
+- [93541 ms] **BMC asks the accelerator on i2c** (wire): 6-byte MCTP control message
+- [93589 ms] **The BMC set up the accelerator's endpoint on mctpi2c9** (ssh): EID 9
+- [93589 ms] **Accelerator attached** (orchestrator): lanes: i2c (i2c = mctpi2c9, EID 9)
+- [94115 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [94130 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [94131 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [94138 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [95599 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [95600 ms] **Presenter pause** (orchestrator): The accelerator is connected by an I²C bus, the two-wire cable used inside servers. Now it reports errors.
+- [95603 ms] **Make the accelerator report an error** (orchestrator): step 4 started
+- [95605 ms] **Error report #1 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [95736 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [95737 ms] **Error report #2 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [95773 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [95801 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [95833 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [95833 ms] **Error report #3 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [95855 ms] **The log entry now exists** (dbus): entry 2
+- [95909 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [95910 ms] **The original report bytes are fetched** (dbus): entry 2
+- [95946 ms] **The log entry now exists** (dbus): entry 3
+- [95958 ms] **The original report bytes are fetched** (dbus): entry 3
+- [95988 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [96015 ms] **The log entry now exists** (dbus): entry 4
+- [96032 ms] **The original report bytes are fetched** (dbus): entry 4
+- [96077 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [96095 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [96124 ms] **The log entry now exists** (dbus): entry 5
+- [96183 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [96199 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [96218 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [96218 ms] **The original report bytes are fetched** (dbus): entry 5
+- [96240 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [96267 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [96339 ms] **The log entry now exists** (dbus): entry 6
+- [96373 ms] **The original report bytes are fetched** (dbus): entry 6
+- [96408 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [96468 ms] **The log entry now exists** (dbus): entry 7
+- [96491 ms] **The original report bytes are fetched** (dbus): entry 7
+- [96587 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [96615 ms] **The log entry now exists** (dbus): entry 8
+- [96639 ms] **The original report bytes are fetched** (dbus): entry 8
+- [96662 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [96695 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [96770 ms] **The log entry now exists** (dbus): entry 9
+- [96771 ms] **The original report bytes are fetched** (dbus): entry 9
+- [96778 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [96818 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [96846 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [96914 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [96915 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [96943 ms] **The log entry now exists** (dbus): entry 10
+- [96945 ms] **The original report bytes are fetched** (dbus): entry 10
+- [96979 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [97033 ms] **The log entry now exists** (dbus): entry 11
+- [97034 ms] **The original report bytes are fetched** (dbus): entry 11
+- [97034 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [97059 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [97060 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [97132 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [97132 ms] **The log entry now exists** (dbus): entry 12
+- [97132 ms] **The original report bytes are fetched** (dbus): entry 12
+- [97176 ms] **The log entry now exists** (dbus): entry 13
+- [97177 ms] **The original report bytes are fetched** (dbus): entry 13
+- [97177 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [97233 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [97234 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [97333 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [97334 ms] **The log entry now exists** (dbus): entry 14
+- [97334 ms] **The original report bytes are fetched** (dbus): entry 14
+- [97383 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [97384 ms] **The log entry now exists** (dbus): entry 15
+- [97384 ms] **The original report bytes are fetched** (dbus): entry 15
+- [97415 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [97444 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [97541 ms] **The log entry now exists** (dbus): entry 16
+- [97553 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [97605 ms] **The original report bytes are fetched** (dbus): entry 16
+- [97652 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [97670 ms] **The log entry now exists** (dbus): entry 17
+- [97671 ms] **The original report bytes are fetched** (dbus): entry 17
+- [97748 ms] **The log entry now exists** (dbus): entry 18
+- [97778 ms] **The original report bytes are fetched** (dbus): entry 18
+- [97803 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [97874 ms] **The log entry now exists** (dbus): entry 19
+- [97886 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [97886 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [97886 ms] **The original report bytes are fetched** (dbus): entry 19
+- [97945 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [97946 ms] **The log entry now exists** (dbus): entry 20
+- [97946 ms] **The original report bytes are fetched** (dbus): entry 20
+- [97974 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [98049 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [98050 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [98337 ms] **The log entry now exists** (dbus): entry 21
+- [99082 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [99788 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [100084 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
+- [100085 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
+- [100528 ms] **The original report bytes are fetched** (dbus): entry 21
+- [101034 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [101086 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [102088 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
+- [102088 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
+- [102969 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [102972 ms] **The log entry now exists** (dbus): entry 22
+- [102972 ms] **The original report bytes are fetched** (dbus): entry 22
+- [102973 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [103051 ms] **The log entry now exists** (dbus): entry 23
+- [103090 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [104091 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
+- [104091 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
+- [104329 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [105093 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [105393 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [105617 ms] **The original report bytes are fetched** (dbus): entry 23
+- [105999 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [106094 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
+- [106095 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
+- [106439 ms] **The log entry now exists** (dbus): entry 24
+- [106520 ms] **The original report bytes are fetched** (dbus): entry 24
+- [106900 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [107095 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [107112 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [107237 ms] **The log entry now exists** (dbus): entry 25
+- [107277 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [107279 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [107303 ms] **The original report bytes are fetched** (dbus): entry 25
+- [107310 ms] **The log entry now exists** (dbus): entry 26
+- [107350 ms] **The original report bytes are fetched** (dbus): entry 26
+- [107440 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [107457 ms] **The log entry now exists** (dbus): entry 27
+- [107468 ms] **The original report bytes are fetched** (dbus): entry 27
+- [107517 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [107578 ms] **The log entry now exists** (dbus): entry 28
+- [107623 ms] **The original report bytes are fetched** (dbus): entry 28
+- [107672 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [107707 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [107722 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [107723 ms] **The log entry now exists** (dbus): entry 29
+- [107745 ms] **The original report bytes are fetched** (dbus): entry 29
+- [107847 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [107848 ms] **The log entry now exists** (dbus): entry 30
+- [107848 ms] **The original report bytes are fetched** (dbus): entry 30
+- [107849 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [107866 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [107916 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [107947 ms] **The log entry now exists** (dbus): entry 31
+- [107973 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [107974 ms] **The original report bytes are fetched** (dbus): entry 31
+- [108007 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [108014 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [108046 ms] **The log entry now exists** (dbus): entry 32
+- [108046 ms] **The original report bytes are fetched** (dbus): entry 32
+- [108085 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [108094 ms] **The log entry now exists** (dbus): entry 33
+- [108124 ms] **The original report bytes are fetched** (dbus): entry 33
+- [108196 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [108267 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [108287 ms] **The log entry now exists** (dbus): entry 34
+- [108287 ms] **The original report bytes are fetched** (dbus): entry 34
+- [108311 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [108341 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [108384 ms] **The log entry now exists** (dbus): entry 35
+- [108394 ms] **The original report bytes are fetched** (dbus): entry 35
+- [108448 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [108503 ms] **The log entry now exists** (dbus): entry 36
+- [108525 ms] **The original report bytes are fetched** (dbus): entry 36
+- [108620 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [108672 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [108696 ms] **The log entry now exists** (dbus): entry 37
+- [108696 ms] **The original report bytes are fetched** (dbus): entry 37
+- [108729 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [108748 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [108799 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [108844 ms] **The log entry now exists** (dbus): entry 38
+- [108844 ms] **The original report bytes are fetched** (dbus): entry 38
+- [108862 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [108903 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [108959 ms] **The log entry now exists** (dbus): entry 39
+- [108999 ms] **The original report bytes are fetched** (dbus): entry 39
+- [109093 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [109115 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [109119 ms] **The log entry now exists** (dbus): entry 40
+- [109123 ms] **The original report bytes are fetched** (dbus): entry 40
+- [109175 ms] **The log entry now exists** (dbus): entry 41
+- [109207 ms] **The original report bytes are fetched** (dbus): entry 41
+- [109241 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [109262 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [109263 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [109319 ms] **The log entry now exists** (dbus): entry 42
+- [109374 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [109375 ms] **The original report bytes are fetched** (dbus): entry 42
+- [109375 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [109377 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [109410 ms] **The log entry now exists** (dbus): entry 43
+- [109459 ms] **The original report bytes are fetched** (dbus): entry 43
+- [109459 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [109498 ms] **The log entry now exists** (dbus): entry 44
+- [109498 ms] **The original report bytes are fetched** (dbus): entry 44
+- [109532 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [109553 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [109631 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [109632 ms] **The log entry now exists** (dbus): entry 45
+- [109667 ms] **The original report bytes are fetched** (dbus): entry 45
+- [109744 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [109783 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [109798 ms] **The log entry now exists** (dbus): entry 46
+- [109816 ms] **The original report bytes are fetched** (dbus): entry 46
+- [109885 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [109904 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [109934 ms] **The log entry now exists** (dbus): entry 47
+- [109934 ms] **The original report bytes are fetched** (dbus): entry 47
+- [109968 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [110036 ms] **The log entry now exists** (dbus): entry 48
+- [110061 ms] **The original report bytes are fetched** (dbus): entry 48
+- [110093 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [110141 ms] **The log entry now exists** (dbus): entry 49
+- [110147 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [110184 ms] **The original report bytes are fetched** (dbus): entry 49
+- [110216 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [110231 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [110273 ms] **The log entry now exists** (dbus): entry 50
+- [110284 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [110315 ms] **The original report bytes are fetched** (dbus): entry 50
+- [110379 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [110389 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [110443 ms] **The log entry now exists** (dbus): entry 51
+- [110443 ms] **The original report bytes are fetched** (dbus): entry 51
+- [110451 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [110483 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [110516 ms] **The log entry now exists** (dbus): entry 52
+- [110535 ms] **The original report bytes are fetched** (dbus): entry 52
+- [110560 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [110602 ms] **The log entry now exists** (dbus): entry 53
+- [110650 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [110650 ms] **The original report bytes are fetched** (dbus): entry 53
+- [110700 ms] **The log entry now exists** (dbus): entry 54
+- [110748 ms] **The original report bytes are fetched** (dbus): entry 54
+- [110847 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [110847 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [110896 ms] **The log entry now exists** (dbus): entry 55
+- [110937 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [110983 ms] **The original report bytes are fetched** (dbus): entry 55
+- [111060 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [111066 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [111105 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [111113 ms] **The log entry now exists** (dbus): entry 56
+- [111205 ms] **The original report bytes are fetched** (dbus): entry 56
+- [111304 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [111305 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [111305 ms] **The log entry now exists** (dbus): entry 57
+- [111349 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [111350 ms] **The original report bytes are fetched** (dbus): entry 57
+- [111443 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [111471 ms] **The log entry now exists** (dbus): entry 58
+- [111481 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [111547 ms] **The original report bytes are fetched** (dbus): entry 58
+- [111570 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [111608 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [111659 ms] **The log entry now exists** (dbus): entry 59
+- [111660 ms] **The original report bytes are fetched** (dbus): entry 59
+- [111713 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [111739 ms] **The log entry now exists** (dbus): entry 60
+- [111746 ms] **The original report bytes are fetched** (dbus): entry 60
+- [111790 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [111805 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [111863 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [111898 ms] **The log entry now exists** (dbus): entry 61
+- [111970 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [111971 ms] **The original report bytes are fetched** (dbus): entry 61
+- [111971 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [112026 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [112060 ms] **The log entry now exists** (dbus): entry 62
+- [112068 ms] **The original report bytes are fetched** (dbus): entry 62
+- [112127 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [112140 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [112164 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [112227 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [112227 ms] **The log entry now exists** (dbus): entry 63
+- [112228 ms] **The original report bytes are fetched** (dbus): entry 63
+- [112265 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [112334 ms] **The log entry now exists** (dbus): entry 64
+- [112340 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [112341 ms] **The original report bytes are fetched** (dbus): entry 64
+- [112384 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [112458 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [112475 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [112503 ms] **The log entry now exists** (dbus): entry 65
+- [112509 ms] **The original report bytes are fetched** (dbus): entry 65
+- [112520 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [112613 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [112623 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [112649 ms] **The log entry now exists** (dbus): entry 66
+- [112650 ms] **The original report bytes are fetched** (dbus): entry 66
+- [112714 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [112752 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
 - [112803 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [112852 ms] **The log entry now exists** (dbus): entry 99
-- [112863 ms] **The original report bytes are fetched** (dbus): entry 99
-- [112890 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [112947 ms] **The log entry now exists** (dbus): entry 100
-- [112971 ms] **The original report bytes are fetched** (dbus): entry 100
-- [112998 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [113076 ms] **The log entry now exists** (dbus): entry 101
-- [113076 ms] **The original report bytes are fetched** (dbus): entry 101
-- [113085 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [113129 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [113211 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [113242 ms] **The log entry now exists** (dbus): entry 102
-- [113242 ms] **The original report bytes are fetched** (dbus): entry 102
-- [113275 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [113292 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [113310 ms] **The log entry now exists** (dbus): entry 103
-- [113324 ms] **The original report bytes are fetched** (dbus): entry 103
-- [113396 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [113419 ms] **The log entry now exists** (dbus): entry 104
-- [113420 ms] **The original report bytes are fetched** (dbus): entry 104
-- [113477 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [113548 ms] **The log entry now exists** (dbus): entry 105
-- [113549 ms] **The original report bytes are fetched** (dbus): entry 105
-- [113608 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [113644 ms] **The log entry now exists** (dbus): entry 106
-- [113645 ms] **The original report bytes are fetched** (dbus): entry 106
-- [113657 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [113743 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [113757 ms] **Progress** (orchestrator): 100 of 200 reports sent
-- [113771 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [113779 ms] **The log entry now exists** (dbus): entry 107
-- [113795 ms] **The original report bytes are fetched** (dbus): entry 107
-- [113850 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [113851 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [113912 ms] **The log entry now exists** (dbus): entry 108
-- [113914 ms] **The original report bytes are fetched** (dbus): entry 108
-- [113927 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [114006 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [114006 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [114051 ms] **The log entry now exists** (dbus): entry 109
-- [114052 ms] **The original report bytes are fetched** (dbus): entry 109
-- [114073 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [114148 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [114233 ms] **The log entry now exists** (dbus): entry 110
-- [114246 ms] **The original report bytes are fetched** (dbus): entry 110
-- [114330 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [114355 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [114393 ms] **The log entry now exists** (dbus): entry 111
-- [114393 ms] **The original report bytes are fetched** (dbus): entry 111
-- [114461 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [114461 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [114491 ms] **The log entry now exists** (dbus): entry 112
-- [114504 ms] **The original report bytes are fetched** (dbus): entry 112
-- [114545 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [114574 ms] **The log entry now exists** (dbus): entry 113
-- [114575 ms] **The original report bytes are fetched** (dbus): entry 113
-- [114618 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [114659 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [114686 ms] **The log entry now exists** (dbus): entry 114
-- [114686 ms] **The original report bytes are fetched** (dbus): entry 114
-- [114758 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [114758 ms] **The log entry now exists** (dbus): entry 115
-- [114776 ms] **The original report bytes are fetched** (dbus): entry 115
-- [114919 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [114944 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [115016 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [115017 ms] **The log entry now exists** (dbus): entry 116
-- [115021 ms] **The original report bytes are fetched** (dbus): entry 116
-- [115084 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [115118 ms] **The log entry now exists** (dbus): entry 117
-- [115130 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [115131 ms] **The original report bytes are fetched** (dbus): entry 117
-- [115200 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [115268 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [115269 ms] **The log entry now exists** (dbus): entry 118
-- [115269 ms] **The original report bytes are fetched** (dbus): entry 118
-- [115288 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [115367 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [115367 ms] **The log entry now exists** (dbus): entry 119
-- [115375 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [115398 ms] **The original report bytes are fetched** (dbus): entry 119
-- [115460 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [115536 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [115553 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [115596 ms] **The log entry now exists** (dbus): entry 120
-- [115627 ms] **The original report bytes are fetched** (dbus): entry 120
-- [115650 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [115666 ms] **The log entry now exists** (dbus): entry 121
-- [115666 ms] **The original report bytes are fetched** (dbus): entry 121
-- [115748 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [115794 ms] **The log entry now exists** (dbus): entry 122
-- [115817 ms] **The original report bytes are fetched** (dbus): entry 122
-- [115867 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [115869 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [115910 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [115914 ms] **The log entry now exists** (dbus): entry 123
-- [115922 ms] **The original report bytes are fetched** (dbus): entry 123
-- [115958 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [115989 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [116038 ms] **The log entry now exists** (dbus): entry 124
-- [116038 ms] **The original report bytes are fetched** (dbus): entry 124
-- [116061 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [116062 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [116095 ms] **The log entry now exists** (dbus): entry 125
-- [116113 ms] **The original report bytes are fetched** (dbus): entry 125
-- [116128 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [116179 ms] **The log entry now exists** (dbus): entry 126
-- [116180 ms] **The original report bytes are fetched** (dbus): entry 126
-- [116253 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [116273 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [116321 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [116321 ms] **The log entry now exists** (dbus): entry 127
-- [116353 ms] **The original report bytes are fetched** (dbus): entry 127
-- [116398 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [116446 ms] **The log entry now exists** (dbus): entry 128
-- [116446 ms] **The original report bytes are fetched** (dbus): entry 128
-- [116452 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [116534 ms] **The log entry now exists** (dbus): entry 129
-- [116550 ms] **The original report bytes are fetched** (dbus): entry 129
-- [116573 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [116574 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [116643 ms] **The log entry now exists** (dbus): entry 130
-- [116657 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [116657 ms] **The original report bytes are fetched** (dbus): entry 130
-- [116730 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [116774 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [116803 ms] **The log entry now exists** (dbus): entry 131
-- [116828 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [116828 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [116834 ms] **The original report bytes are fetched** (dbus): entry 131
-- [116922 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [116937 ms] **The log entry now exists** (dbus): entry 132
-- [116984 ms] **The original report bytes are fetched** (dbus): entry 132
-- [117041 ms] **The log entry now exists** (dbus): entry 133
-- [117042 ms] **The original report bytes are fetched** (dbus): entry 133
-- [117084 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [117155 ms] **The log entry now exists** (dbus): entry 134
-- [117155 ms] **The original report bytes are fetched** (dbus): entry 134
-- [117256 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [117272 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [117325 ms] **The log entry now exists** (dbus): entry 135
-- [117325 ms] **The original report bytes are fetched** (dbus): entry 135
-- [117400 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [117442 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [117443 ms] **The log entry now exists** (dbus): entry 136
-- [117443 ms] **The original report bytes are fetched** (dbus): entry 136
-- [117531 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [117547 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [117612 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [117613 ms] **The log entry now exists** (dbus): entry 137
-- [117613 ms] **The original report bytes are fetched** (dbus): entry 137
-- [117617 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [117680 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [117725 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [117725 ms] **The log entry now exists** (dbus): entry 138
-- [117746 ms] **The original report bytes are fetched** (dbus): entry 138
-- [117792 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [117826 ms] **The log entry now exists** (dbus): entry 139
-- [117847 ms] **The original report bytes are fetched** (dbus): entry 139
-- [117847 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [117884 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [117966 ms] **The log entry now exists** (dbus): entry 140
-- [117974 ms] **The original report bytes are fetched** (dbus): entry 140
-- [117989 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [118061 ms] **The log entry now exists** (dbus): entry 141
-- [118087 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [118087 ms] **The original report bytes are fetched** (dbus): entry 141
-- [118125 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [118170 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [118192 ms] **The log entry now exists** (dbus): entry 142
-- [118230 ms] **The original report bytes are fetched** (dbus): entry 142
-- [118256 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [118282 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [118325 ms] **The log entry now exists** (dbus): entry 143
-- [118361 ms] **The original report bytes are fetched** (dbus): entry 143
-- [118431 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [118468 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [118503 ms] **The log entry now exists** (dbus): entry 144
-- [118531 ms] **The original report bytes are fetched** (dbus): entry 144
-- [118559 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [118592 ms] **The log entry now exists** (dbus): entry 145
-- [118610 ms] **The original report bytes are fetched** (dbus): entry 145
-- [118708 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [118755 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [118825 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [118854 ms] **The log entry now exists** (dbus): entry 146
-- [118855 ms] **The original report bytes are fetched** (dbus): entry 146
-- [118894 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [118928 ms] **The log entry now exists** (dbus): entry 147
-- [118947 ms] **The original report bytes are fetched** (dbus): entry 147
-- [118985 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [118985 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [119009 ms] **The log entry now exists** (dbus): entry 148
-- [119033 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [119033 ms] **The original report bytes are fetched** (dbus): entry 148
-- [119130 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [119167 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [119224 ms] **The log entry now exists** (dbus): entry 149
-- [119224 ms] **The original report bytes are fetched** (dbus): entry 149
-- [119320 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [119360 ms] **The log entry now exists** (dbus): entry 150
-- [119360 ms] **The original report bytes are fetched** (dbus): entry 150
-- [119405 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [119458 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [119459 ms] **The log entry now exists** (dbus): entry 151
-- [119464 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [119466 ms] **The original report bytes are fetched** (dbus): entry 151
-- [119570 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [119592 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [119652 ms] **The log entry now exists** (dbus): entry 152
-- [119653 ms] **The original report bytes are fetched** (dbus): entry 152
-- [119664 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [119719 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [119732 ms] **The log entry now exists** (dbus): entry 153
-- [119732 ms] **The original report bytes are fetched** (dbus): entry 153
-- [119826 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [119843 ms] **The log entry now exists** (dbus): entry 154
-- [119853 ms] **The original report bytes are fetched** (dbus): entry 154
-- [119960 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [119960 ms] **The log entry now exists** (dbus): entry 155
-- [119961 ms] **The original report bytes are fetched** (dbus): entry 155
-- [120013 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [120050 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [120076 ms] **The log entry now exists** (dbus): entry 156
-- [120117 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [120117 ms] **The original report bytes are fetched** (dbus): entry 156
-- [120134 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [120220 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [120222 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [120273 ms] **The log entry now exists** (dbus): entry 157
-- [120281 ms] **The original report bytes are fetched** (dbus): entry 157
-- [120340 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [120393 ms] **The log entry now exists** (dbus): entry 158
-- [120417 ms] **The original report bytes are fetched** (dbus): entry 158
-- [120520 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [120565 ms] **The log entry now exists** (dbus): entry 159
-- [120583 ms] **The original report bytes are fetched** (dbus): entry 159
-- [120657 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [120680 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [120710 ms] **The log entry now exists** (dbus): entry 160
-- [120726 ms] **The original report bytes are fetched** (dbus): entry 160
-- [120749 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [120786 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [120786 ms] **The log entry now exists** (dbus): entry 161
-- [120816 ms] **The original report bytes are fetched** (dbus): entry 161
-- [120823 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [120950 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [121041 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [121064 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [121131 ms] **The log entry now exists** (dbus): entry 162
-- [121132 ms] **The original report bytes are fetched** (dbus): entry 162
-- [121139 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [121201 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [121223 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [121266 ms] **The log entry now exists** (dbus): entry 163
-- [121323 ms] **The original report bytes are fetched** (dbus): entry 163
-- [121390 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [121415 ms] **The log entry now exists** (dbus): entry 164
-- [121452 ms] **The original report bytes are fetched** (dbus): entry 164
-- [121598 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [121670 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [121710 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [121721 ms] **The log entry now exists** (dbus): entry 165
-- [121748 ms] **The original report bytes are fetched** (dbus): entry 165
-- [121863 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [121882 ms] **The log entry now exists** (dbus): entry 166
-- [121894 ms] **The original report bytes are fetched** (dbus): entry 166
-- [121958 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [122025 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [122143 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [122143 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [122205 ms] **The log entry now exists** (dbus): entry 167
-- [122242 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [122242 ms] **The original report bytes are fetched** (dbus): entry 167
-- [122243 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [122275 ms] **The log entry now exists** (dbus): entry 168
-- [122309 ms] **The original report bytes are fetched** (dbus): entry 168
-- [122347 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [122362 ms] **The log entry now exists** (dbus): entry 169
-- [122373 ms] **The original report bytes are fetched** (dbus): entry 169
-- [122467 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [122492 ms] **The log entry now exists** (dbus): entry 170
-- [122523 ms] **The original report bytes are fetched** (dbus): entry 170
-- [122655 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [122686 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [122686 ms] **The log entry now exists** (dbus): entry 171
-- [122728 ms] **The original report bytes are fetched** (dbus): entry 171
-- [122759 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [122767 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [122800 ms] **The log entry now exists** (dbus): entry 172
-- [122812 ms] **The original report bytes are fetched** (dbus): entry 172
-- [122832 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [122897 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [122921 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [122999 ms] **The log entry now exists** (dbus): entry 173
-- [123035 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [123050 ms] **The original report bytes are fetched** (dbus): entry 173
-- [123167 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [123199 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [123263 ms] **The log entry now exists** (dbus): entry 174
-- [123270 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [123337 ms] **The original report bytes are fetched** (dbus): entry 174
-- [123337 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [123375 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [123459 ms] **The log entry now exists** (dbus): entry 175
-- [123492 ms] **The original report bytes are fetched** (dbus): entry 175
-- [123497 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [123582 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [123584 ms] **The log entry now exists** (dbus): entry 176
-- [123617 ms] **The original report bytes are fetched** (dbus): entry 176
-- [123785 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [123883 ms] **The log entry now exists** (dbus): entry 177
-- [123918 ms] **The original report bytes are fetched** (dbus): entry 177
-- [124053 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [124176 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [124200 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [124267 ms] **The log entry now exists** (dbus): entry 178
-- [124335 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [124396 ms] **The original report bytes are fetched** (dbus): entry 178
-- [124494 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [124495 ms] **The log entry now exists** (dbus): entry 179
-- [124508 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [124535 ms] **The original report bytes are fetched** (dbus): entry 179
-- [124562 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [124563 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [124594 ms] **The log entry now exists** (dbus): entry 180
-- [124601 ms] **The original report bytes are fetched** (dbus): entry 180
-- [124679 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [124692 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [124734 ms] **The log entry now exists** (dbus): entry 181
-- [124747 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [124847 ms] **The original report bytes are fetched** (dbus): entry 181
-- [124848 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [124849 ms] **The log entry now exists** (dbus): entry 182
-- [124875 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [124876 ms] **The original report bytes are fetched** (dbus): entry 182
-- [124895 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [124916 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [124916 ms] **The log entry now exists** (dbus): entry 183
-- [125009 ms] **The original report bytes are fetched** (dbus): entry 183
-- [125017 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [125018 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [125085 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [125085 ms] **The log entry now exists** (dbus): entry 184
-- [125167 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [125196 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [125205 ms] **The original report bytes are fetched** (dbus): entry 184
-- [125265 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [125302 ms] **The log entry now exists** (dbus): entry 185
-- [125333 ms] **The original report bytes are fetched** (dbus): entry 185
-- [125462 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [125476 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [125554 ms] **The log entry now exists** (dbus): entry 186
-- [125572 ms] **The original report bytes are fetched** (dbus): entry 186
-- [125586 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [125699 ms] **The log entry now exists** (dbus): entry 187
-- [125716 ms] **The original report bytes are fetched** (dbus): entry 187
-- [125739 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [125797 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [125836 ms] **The log entry now exists** (dbus): entry 188
-- [125847 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [125866 ms] **The original report bytes are fetched** (dbus): entry 188
-- [125899 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [125975 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [125991 ms] **The log entry now exists** (dbus): entry 189
-- [126041 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [126042 ms] **The original report bytes are fetched** (dbus): entry 189
-- [126064 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [126115 ms] **The log entry now exists** (dbus): entry 190
-- [126122 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [126161 ms] **The original report bytes are fetched** (dbus): entry 190
-- [126174 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [126228 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [126241 ms] **The log entry now exists** (dbus): entry 191
-- [126258 ms] **The original report bytes are fetched** (dbus): entry 191
-- [126270 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [126470 ms] **The log entry now exists** (dbus): entry 192
-- [126470 ms] **The original report bytes are fetched** (dbus): entry 192
-- [126470 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [126472 ms] **Error report #200 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [126604 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [126628 ms] **The log entry now exists** (dbus): entry 193
-- [126681 ms] **The original report bytes are fetched** (dbus): entry 193
-- [126691 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [126697 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
-- [126827 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [126836 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [126899 ms] **The log entry now exists** (dbus): entry 194
-- [126899 ms] **The original report bytes are fetched** (dbus): entry 194
-- [126951 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [127013 ms] **The log entry now exists** (dbus): entry 195
-- [127048 ms] **The original report bytes are fetched** (dbus): entry 195
-- [127062 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [127171 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [127210 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [127236 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [127236 ms] **The log entry now exists** (dbus): entry 196
-- [127238 ms] **The original report bytes are fetched** (dbus): entry 196
-- [127274 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [127333 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [127364 ms] **The log entry now exists** (dbus): entry 197
-- [127384 ms] **The original report bytes are fetched** (dbus): entry 197
-- [127458 ms] **The log entry now exists** (dbus): entry 198
-- [127458 ms] **The original report bytes are fetched** (dbus): entry 198
-- [127498 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [127554 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [127578 ms] **The log entry now exists** (dbus): entry 199
-- [127595 ms] **The original report bytes are fetched** (dbus): entry 199
-- [127722 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [127734 ms] **The log entry now exists** (dbus): entry 200
-- [127735 ms] **The original report bytes are fetched** (dbus): entry 200
-- [127774 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [127845 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [127889 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [127951 ms] **The log entry now exists** (dbus): entry 201
-- [127966 ms] **The original report bytes are fetched** (dbus): entry 201
-- [127989 ms] **Progress** (orchestrator): 200 of 200 reports sent
-- [127990 ms] **Make the accelerator report an error** (orchestrator): passed
-- [127994 ms] **Check the BMC stored every report** (orchestrator): step 5 started
-- [127995 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [128059 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [128097 ms] **The log entry now exists** (dbus): entry 202
-- [128110 ms] **The original report bytes are fetched** (dbus): entry 202
-- [128190 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [128226 ms] **The log entry now exists** (dbus): entry 203
-- [128252 ms] **The original report bytes are fetched** (dbus): entry 203
-- [128294 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [128349 ms] **The log entry now exists** (dbus): entry 204
-- [128372 ms] **The original report bytes are fetched** (dbus): entry 204
-- [128426 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [128481 ms] **The log entry now exists** (dbus): entry 205
-- [128486 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [128496 ms] **The original report bytes are fetched** (dbus): entry 205
-- [128539 ms] **The log entry now exists** (dbus): entry 206
-- [128561 ms] **The original report bytes are fetched** (dbus): entry 206
-- [128611 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [128646 ms] **The log entry now exists** (dbus): entry 207
-- [128657 ms] **The original report bytes are fetched** (dbus): entry 207
-- [128694 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [128719 ms] **The log entry now exists** (dbus): entry 208
-- [128730 ms] **The original report bytes are fetched** (dbus): entry 208
-- [128773 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [128797 ms] **The log entry now exists** (dbus): entry 209
-- [128807 ms] **The original report bytes are fetched** (dbus): entry 209
-- [131594 ms] **Check the BMC stored every report** (orchestrator): passed
+- [112804 ms] **The log entry now exists** (dbus): entry 67
+- [112804 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [112811 ms] **The original report bytes are fetched** (dbus): entry 67
+- [112890 ms] **The log entry now exists** (dbus): entry 68
+- [112895 ms] **The original report bytes are fetched** (dbus): entry 68
+- [112895 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [112921 ms] **The log entry now exists** (dbus): entry 69
+- [112931 ms] **The original report bytes are fetched** (dbus): entry 69
+- [113005 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [113045 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [113062 ms] **The log entry now exists** (dbus): entry 70
+- [113062 ms] **The original report bytes are fetched** (dbus): entry 70
+- [113090 ms] **The log entry now exists** (dbus): entry 71
+- [113099 ms] **The original report bytes are fetched** (dbus): entry 71
+- [113102 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [113122 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [113183 ms] **The log entry now exists** (dbus): entry 72
+- [113195 ms] **The original report bytes are fetched** (dbus): entry 72
+- [113209 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [113245 ms] **The log entry now exists** (dbus): entry 73
+- [113255 ms] **The original report bytes are fetched** (dbus): entry 73
+- [113319 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [113320 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [113341 ms] **The log entry now exists** (dbus): entry 74
+- [113361 ms] **The original report bytes are fetched** (dbus): entry 74
+- [113391 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [113424 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [113427 ms] **The log entry now exists** (dbus): entry 75
+- [113433 ms] **The original report bytes are fetched** (dbus): entry 75
+- [113469 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [113507 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [113518 ms] **The log entry now exists** (dbus): entry 76
+- [113528 ms] **The original report bytes are fetched** (dbus): entry 76
+- [113637 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [113655 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [113670 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [113712 ms] **The log entry now exists** (dbus): entry 77
+- [113741 ms] **The original report bytes are fetched** (dbus): entry 77
+- [113795 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [113849 ms] **The log entry now exists** (dbus): entry 78
+- [113879 ms] **The original report bytes are fetched** (dbus): entry 78
+- [113948 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [113973 ms] **The log entry now exists** (dbus): entry 79
+- [113977 ms] **The original report bytes are fetched** (dbus): entry 79
+- [113997 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [114061 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [114075 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [114115 ms] **The log entry now exists** (dbus): entry 80
+- [114133 ms] **The original report bytes are fetched** (dbus): entry 80
+- [114146 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [114179 ms] **The log entry now exists** (dbus): entry 81
+- [114180 ms] **The original report bytes are fetched** (dbus): entry 81
+- [114214 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [114244 ms] **The log entry now exists** (dbus): entry 82
+- [114277 ms] **The original report bytes are fetched** (dbus): entry 82
+- [114284 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [114315 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [114321 ms] **The log entry now exists** (dbus): entry 83
+- [114409 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [114410 ms] **The original report bytes are fetched** (dbus): entry 83
+- [114433 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [114433 ms] **The log entry now exists** (dbus): entry 84
+- [114503 ms] **The original report bytes are fetched** (dbus): entry 84
+- [114539 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [114551 ms] **The log entry now exists** (dbus): entry 85
+- [114557 ms] **The original report bytes are fetched** (dbus): entry 85
+- [114626 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [114632 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [114641 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [114650 ms] **The log entry now exists** (dbus): entry 86
+- [114672 ms] **The original report bytes are fetched** (dbus): entry 86
+- [114769 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [114769 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [114802 ms] **The log entry now exists** (dbus): entry 87
+- [114859 ms] **The original report bytes are fetched** (dbus): entry 87
+- [114962 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [114963 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [114997 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [115032 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [115033 ms] **The log entry now exists** (dbus): entry 88
+- [115056 ms] **The original report bytes are fetched** (dbus): entry 88
+- [115080 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [115097 ms] **The log entry now exists** (dbus): entry 89
+- [115100 ms] **The original report bytes are fetched** (dbus): entry 89
+- [116061 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [117063 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
+- [117063 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
+- [117181 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [117895 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [118065 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [118164 ms] **The log entry now exists** (dbus): entry 90
+- [118392 ms] **The original report bytes are fetched** (dbus): entry 90
+- [118851 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [119067 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
+- [119067 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
+- [120069 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [120964 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [120966 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [121070 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
+- [121071 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
+- [121243 ms] **The log entry now exists** (dbus): entry 91
+- [121427 ms] **The original report bytes are fetched** (dbus): entry 91
+- [122021 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [122072 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [122077 ms] **The log entry now exists** (dbus): entry 92
+- [122096 ms] **The original report bytes are fetched** (dbus): entry 92
+- [122319 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [122632 ms] **The log entry now exists** (dbus): entry 93
+- [122637 ms] **The original report bytes are fetched** (dbus): entry 93
+- [122723 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [122770 ms] **The log entry now exists** (dbus): entry 94
+- [122795 ms] **The original report bytes are fetched** (dbus): entry 94
+- [122824 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [122869 ms] **The log entry now exists** (dbus): entry 95
+- [122869 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [122885 ms] **The original report bytes are fetched** (dbus): entry 95
+- [122912 ms] **The log entry now exists** (dbus): entry 96
+- [122919 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [122926 ms] **The original report bytes are fetched** (dbus): entry 96
+- [123006 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [123022 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [123039 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [123074 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
+- [123074 ms] **Every cable is down: report not delivered** (emulator): tried=['i2c']
+- [123100 ms] **The log entry now exists** (dbus): entry 97
+- [123107 ms] **The original report bytes are fetched** (dbus): entry 97
+- [123124 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [123183 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [123205 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [123246 ms] **The log entry now exists** (dbus): entry 98
+- [123249 ms] **The original report bytes are fetched** (dbus): entry 98
+- [123297 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [123345 ms] **The log entry now exists** (dbus): entry 99
+- [123348 ms] **The original report bytes are fetched** (dbus): entry 99
+- [123431 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [123446 ms] **The log entry now exists** (dbus): entry 100
+- [123455 ms] **The original report bytes are fetched** (dbus): entry 100
+- [123479 ms] **Error report #100 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [123562 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [123597 ms] **The log entry now exists** (dbus): entry 101
+- [123605 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [123615 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [123652 ms] **The original report bytes are fetched** (dbus): entry 101
+- [123666 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [123704 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [123762 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [123775 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [123821 ms] **The log entry now exists** (dbus): entry 102
+- [123843 ms] **The original report bytes are fetched** (dbus): entry 102
+- [123927 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [123947 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [123961 ms] **The log entry now exists** (dbus): entry 103
+- [123979 ms] **The original report bytes are fetched** (dbus): entry 103
+- [124080 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [124148 ms] **The log entry now exists** (dbus): entry 104
+- [124162 ms] **The original report bytes are fetched** (dbus): entry 104
+- [124259 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [124272 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [124323 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [124323 ms] **The log entry now exists** (dbus): entry 105
+- [124324 ms] **The original report bytes are fetched** (dbus): entry 105
+- [124367 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [124407 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [124441 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [124487 ms] **The log entry now exists** (dbus): entry 106
+- [124504 ms] **The original report bytes are fetched** (dbus): entry 106
+- [124528 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [124616 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [124647 ms] **The log entry now exists** (dbus): entry 107
+- [124667 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [124698 ms] **The original report bytes are fetched** (dbus): entry 107
+- [124787 ms] **The log entry now exists** (dbus): entry 108
+- [124789 ms] **Progress** (orchestrator): 100 of 200 reports sent
+- [124822 ms] **The original report bytes are fetched** (dbus): entry 108
+- [124872 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [124928 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [124959 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [124979 ms] **The log entry now exists** (dbus): entry 109
+- [125027 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [125084 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [125108 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125108 ms] **The original report bytes are fetched** (dbus): entry 109
+- [125135 ms] **The log entry now exists** (dbus): entry 110
+- [125164 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [125164 ms] **The original report bytes are fetched** (dbus): entry 110
+- [125244 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125267 ms] **The log entry now exists** (dbus): entry 111
+- [125267 ms] **The original report bytes are fetched** (dbus): entry 111
+- [125277 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125290 ms] **The log entry now exists** (dbus): entry 112
+- [125337 ms] **The original report bytes are fetched** (dbus): entry 112
+- [125366 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125389 ms] **The log entry now exists** (dbus): entry 113
+- [125409 ms] **The original report bytes are fetched** (dbus): entry 113
+- [125455 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125508 ms] **The log entry now exists** (dbus): entry 114
+- [125519 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [125525 ms] **The original report bytes are fetched** (dbus): entry 114
+- [125580 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [125614 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125656 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [125675 ms] **The log entry now exists** (dbus): entry 115
+- [125712 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [125713 ms] **The original report bytes are fetched** (dbus): entry 115
+- [125833 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125882 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [125893 ms] **The log entry now exists** (dbus): entry 116
+- [125916 ms] **The original report bytes are fetched** (dbus): entry 116
+- [125936 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [125955 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125955 ms] **The log entry now exists** (dbus): entry 117
+- [125996 ms] **The original report bytes are fetched** (dbus): entry 117
+- [126059 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126087 ms] **The log entry now exists** (dbus): entry 118
+- [126091 ms] **The original report bytes are fetched** (dbus): entry 118
+- [126192 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126198 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [126227 ms] **The log entry now exists** (dbus): entry 119
+- [126233 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126233 ms] **The original report bytes are fetched** (dbus): entry 119
+- [126253 ms] **The log entry now exists** (dbus): entry 120
+- [126286 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [126310 ms] **The original report bytes are fetched** (dbus): entry 120
+- [126353 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126390 ms] **The log entry now exists** (dbus): entry 121
+- [126398 ms] **The original report bytes are fetched** (dbus): entry 121
+- [126435 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [126489 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [126490 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126504 ms] **The log entry now exists** (dbus): entry 122
+- [126512 ms] **The original report bytes are fetched** (dbus): entry 122
+- [126601 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126623 ms] **The log entry now exists** (dbus): entry 123
+- [126630 ms] **The original report bytes are fetched** (dbus): entry 123
+- [126708 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126781 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [126781 ms] **The log entry now exists** (dbus): entry 124
+- [126791 ms] **The original report bytes are fetched** (dbus): entry 124
+- [126857 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [126892 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126932 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [126937 ms] **The log entry now exists** (dbus): entry 125
+- [126989 ms] **The original report bytes are fetched** (dbus): entry 125
+- [127015 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [127022 ms] **The log entry now exists** (dbus): entry 126
+- [127058 ms] **The original report bytes are fetched** (dbus): entry 126
+- [127144 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [127149 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [127177 ms] **The log entry now exists** (dbus): entry 127
+- [127208 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [127209 ms] **The original report bytes are fetched** (dbus): entry 127
+- [127280 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [127318 ms] **The log entry now exists** (dbus): entry 128
+- [127327 ms] **The original report bytes are fetched** (dbus): entry 128
+- [127406 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [127407 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [127414 ms] **The log entry now exists** (dbus): entry 129
+- [127428 ms] **The original report bytes are fetched** (dbus): entry 129
+- [127512 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [127515 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [127527 ms] **The log entry now exists** (dbus): entry 130
+- [127551 ms] **The original report bytes are fetched** (dbus): entry 130
+- [127604 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [127668 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [127671 ms] **The log entry now exists** (dbus): entry 131
+- [127681 ms] **The original report bytes are fetched** (dbus): entry 131
+- [127699 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [127768 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [127817 ms] **The log entry now exists** (dbus): entry 132
+- [127817 ms] **The original report bytes are fetched** (dbus): entry 132
+- [127858 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [127919 ms] **The log entry now exists** (dbus): entry 133
+- [127930 ms] **The original report bytes are fetched** (dbus): entry 133
+- [127969 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [128005 ms] **The log entry now exists** (dbus): entry 134
+- [128040 ms] **The original report bytes are fetched** (dbus): entry 134
+- [128089 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [128098 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [128138 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [128209 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [128225 ms] **The log entry now exists** (dbus): entry 135
+- [128244 ms] **The original report bytes are fetched** (dbus): entry 135
+- [128244 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [128272 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [128401 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [128483 ms] **The log entry now exists** (dbus): entry 136
+- [128496 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [128510 ms] **The original report bytes are fetched** (dbus): entry 136
+- [128538 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [128555 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [128622 ms] **The log entry now exists** (dbus): entry 137
+- [128628 ms] **The original report bytes are fetched** (dbus): entry 137
+- [128658 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [128710 ms] **The log entry now exists** (dbus): entry 138
+- [128779 ms] **The original report bytes are fetched** (dbus): entry 138
+- [128811 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [128856 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [128889 ms] **The log entry now exists** (dbus): entry 139
+- [128930 ms] **The original report bytes are fetched** (dbus): entry 139
+- [129016 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [129053 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [129079 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [129138 ms] **The log entry now exists** (dbus): entry 140
+- [129141 ms] **The original report bytes are fetched** (dbus): entry 140
+- [129175 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [129198 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [129233 ms] **The log entry now exists** (dbus): entry 141
+- [129240 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [129253 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [129253 ms] **The original report bytes are fetched** (dbus): entry 141
+- [129334 ms] **The log entry now exists** (dbus): entry 142
+- [129334 ms] **The original report bytes are fetched** (dbus): entry 142
+- [129422 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [129501 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [129523 ms] **The log entry now exists** (dbus): entry 143
+- [129567 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [129567 ms] **The original report bytes are fetched** (dbus): entry 143
+- [129571 ms] **The log entry now exists** (dbus): entry 144
+- [129612 ms] **The original report bytes are fetched** (dbus): entry 144
+- [129647 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [129698 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [129698 ms] **The log entry now exists** (dbus): entry 145
+- [129698 ms] **The original report bytes are fetched** (dbus): entry 145
+- [129738 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [129767 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [129803 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [129859 ms] **The log entry now exists** (dbus): entry 146
+- [129860 ms] **The original report bytes are fetched** (dbus): entry 146
+- [129871 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [129893 ms] **The log entry now exists** (dbus): entry 147
+- [129896 ms] **The original report bytes are fetched** (dbus): entry 147
+- [129960 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [129960 ms] **The log entry now exists** (dbus): entry 148
+- [129961 ms] **The original report bytes are fetched** (dbus): entry 148
+- [129992 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [130081 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [130126 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [130154 ms] **The log entry now exists** (dbus): entry 149
+- [130188 ms] **The original report bytes are fetched** (dbus): entry 149
+- [130205 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [130295 ms] **The log entry now exists** (dbus): entry 150
+- [130295 ms] **The original report bytes are fetched** (dbus): entry 150
+- [130352 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [130368 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [130378 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [130399 ms] **The log entry now exists** (dbus): entry 151
+- [130452 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [130453 ms] **The original report bytes are fetched** (dbus): entry 151
+- [130480 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [130511 ms] **The log entry now exists** (dbus): entry 152
+- [130550 ms] **The original report bytes are fetched** (dbus): entry 152
+- [130602 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [130644 ms] **The log entry now exists** (dbus): entry 153
+- [130644 ms] **The original report bytes are fetched** (dbus): entry 153
+- [130705 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [130718 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [130761 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [130778 ms] **The log entry now exists** (dbus): entry 154
+- [130779 ms] **The original report bytes are fetched** (dbus): entry 154
+- [130837 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [130851 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [130889 ms] **The log entry now exists** (dbus): entry 155
+- [130889 ms] **The original report bytes are fetched** (dbus): entry 155
+- [130917 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [130931 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [130964 ms] **The log entry now exists** (dbus): entry 156
+- [130971 ms] **The original report bytes are fetched** (dbus): entry 156
+- [131017 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [131046 ms] **The log entry now exists** (dbus): entry 157
+- [131056 ms] **The original report bytes are fetched** (dbus): entry 157
+- [131153 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [131153 ms] **The log entry now exists** (dbus): entry 158
+- [131172 ms] **The original report bytes are fetched** (dbus): entry 158
+- [131242 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [131318 ms] **The log entry now exists** (dbus): entry 159
+- [131318 ms] **The original report bytes are fetched** (dbus): entry 159
+- [131347 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [131395 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [131411 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [131456 ms] **The log entry now exists** (dbus): entry 160
+- [131484 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [131484 ms] **The original report bytes are fetched** (dbus): entry 160
+- [131543 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [131572 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [131603 ms] **The log entry now exists** (dbus): entry 161
+- [131604 ms] **The original report bytes are fetched** (dbus): entry 161
+- [131647 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [131662 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [131675 ms] **The log entry now exists** (dbus): entry 162
+- [131698 ms] **The original report bytes are fetched** (dbus): entry 162
+- [131780 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [131822 ms] **The log entry now exists** (dbus): entry 163
+- [131832 ms] **The original report bytes are fetched** (dbus): entry 163
+- [131855 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [131895 ms] **The log entry now exists** (dbus): entry 164
+- [131908 ms] **The original report bytes are fetched** (dbus): entry 164
+- [131988 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [132026 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [132080 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [132109 ms] **The log entry now exists** (dbus): entry 165
+- [132127 ms] **The original report bytes are fetched** (dbus): entry 165
+- [132151 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [132226 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [132241 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [132268 ms] **The log entry now exists** (dbus): entry 166
+- [132327 ms] **The original report bytes are fetched** (dbus): entry 166
+- [132350 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [132350 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [132366 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [132377 ms] **The log entry now exists** (dbus): entry 167
+- [132383 ms] **The original report bytes are fetched** (dbus): entry 167
+- [132475 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [132476 ms] **The log entry now exists** (dbus): entry 168
+- [132503 ms] **The original report bytes are fetched** (dbus): entry 168
+- [132551 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [132595 ms] **The log entry now exists** (dbus): entry 169
+- [132618 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [132645 ms] **The original report bytes are fetched** (dbus): entry 169
+- [132677 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [132718 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [132755 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [132787 ms] **The log entry now exists** (dbus): entry 170
+- [132820 ms] **The original report bytes are fetched** (dbus): entry 170
+- [132849 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [132861 ms] **The log entry now exists** (dbus): entry 171
+- [132869 ms] **The original report bytes are fetched** (dbus): entry 171
+- [132875 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [132912 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [132966 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [132974 ms] **The log entry now exists** (dbus): entry 172
+- [132992 ms] **The original report bytes are fetched** (dbus): entry 172
+- [132998 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [133079 ms] **The log entry now exists** (dbus): entry 173
+- [133079 ms] **The original report bytes are fetched** (dbus): entry 173
+- [133135 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [133209 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [133223 ms] **The log entry now exists** (dbus): entry 174
+- [133234 ms] **The original report bytes are fetched** (dbus): entry 174
+- [133272 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [133336 ms] **The log entry now exists** (dbus): entry 175
+- [133339 ms] **The original report bytes are fetched** (dbus): entry 175
+- [133383 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [133452 ms] **The log entry now exists** (dbus): entry 176
+- [133472 ms] **The original report bytes are fetched** (dbus): entry 176
+- [133507 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [133547 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [133588 ms] **The log entry now exists** (dbus): entry 177
+- [133633 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [133634 ms] **The original report bytes are fetched** (dbus): entry 177
+- [133685 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [133686 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [133745 ms] **The log entry now exists** (dbus): entry 178
+- [133750 ms] **The original report bytes are fetched** (dbus): entry 178
+- [133759 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [133806 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [133832 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [133833 ms] **The log entry now exists** (dbus): entry 179
+- [133885 ms] **The original report bytes are fetched** (dbus): entry 179
+- [133941 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [134013 ms] **The log entry now exists** (dbus): entry 180
+- [134033 ms] **The original report bytes are fetched** (dbus): entry 180
+- [134142 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [134203 ms] **The log entry now exists** (dbus): entry 181
+- [134213 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [134221 ms] **The original report bytes are fetched** (dbus): entry 181
+- [134285 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [134304 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [134324 ms] **The log entry now exists** (dbus): entry 182
+- [134329 ms] **The original report bytes are fetched** (dbus): entry 182
+- [134338 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [134361 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [134399 ms] **The log entry now exists** (dbus): entry 183
+- [134399 ms] **The original report bytes are fetched** (dbus): entry 183
+- [134487 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [134536 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [134653 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [134656 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [134670 ms] **The log entry now exists** (dbus): entry 184
+- [134683 ms] **The original report bytes are fetched** (dbus): entry 184
+- [134745 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [134774 ms] **The log entry now exists** (dbus): entry 185
+- [134778 ms] **The original report bytes are fetched** (dbus): entry 185
+- [134868 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [134885 ms] **The log entry now exists** (dbus): entry 186
+- [134896 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [134917 ms] **The original report bytes are fetched** (dbus): entry 186
+- [134965 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [134976 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [135003 ms] **The log entry now exists** (dbus): entry 187
+- [135046 ms] **The original report bytes are fetched** (dbus): entry 187
+- [135175 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [135204 ms] **The log entry now exists** (dbus): entry 188
+- [135204 ms] **The original report bytes are fetched** (dbus): entry 188
+- [135212 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [135251 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [135312 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [135326 ms] **The log entry now exists** (dbus): entry 189
+- [135328 ms] **The original report bytes are fetched** (dbus): entry 189
+- [135412 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [135422 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [135464 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [135478 ms] **The log entry now exists** (dbus): entry 190
+- [135478 ms] **The original report bytes are fetched** (dbus): entry 190
+- [135500 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [135548 ms] **The log entry now exists** (dbus): entry 191
+- [135548 ms] **The original report bytes are fetched** (dbus): entry 191
+- [135615 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [135665 ms] **The log entry now exists** (dbus): entry 192
+- [135665 ms] **The original report bytes are fetched** (dbus): entry 192
+- [135731 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [135757 ms] **The log entry now exists** (dbus): entry 193
+- [135791 ms] **The original report bytes are fetched** (dbus): entry 193
+- [135853 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [135957 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [135963 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [136025 ms] **The log entry now exists** (dbus): entry 194
+- [136032 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [136033 ms] **The original report bytes are fetched** (dbus): entry 194
+- [136114 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [136209 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [136249 ms] **The log entry now exists** (dbus): entry 195
+- [136249 ms] **The original report bytes are fetched** (dbus): entry 195
+- [136265 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [136325 ms] **The log entry now exists** (dbus): entry 196
+- [136341 ms] **The original report bytes are fetched** (dbus): entry 196
+- [136386 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [136428 ms] **The log entry now exists** (dbus): entry 197
+- [136429 ms] **The original report bytes are fetched** (dbus): entry 197
+- [136525 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [136585 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [136588 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [136589 ms] **The log entry now exists** (dbus): entry 198
+- [136613 ms] **The original report bytes are fetched** (dbus): entry 198
+- [136625 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [136672 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [136685 ms] **The log entry now exists** (dbus): entry 199
+- [136688 ms] **Error report #200 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [136690 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [136740 ms] **The original report bytes are fetched** (dbus): entry 199
+- [136755 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [136848 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [136848 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [136849 ms] **The log entry now exists** (dbus): entry 200
+- [136862 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [136912 ms] **The original report bytes are fetched** (dbus): entry 200
+- [136914 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [136950 ms] **The log entry now exists** (dbus): entry 201
+- [137022 ms] **The original report bytes are fetched** (dbus): entry 201
+- [137028 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [137059 ms] **The log entry now exists** (dbus): entry 202
+- [137076 ms] **The original report bytes are fetched** (dbus): entry 202
+- [137086 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [137159 ms] **The log entry now exists** (dbus): entry 203
+- [137159 ms] **The original report bytes are fetched** (dbus): entry 203
+- [137173 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [137234 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [137235 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [137312 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [137313 ms] **The log entry now exists** (dbus): entry 204
+- [137313 ms] **The original report bytes are fetched** (dbus): entry 204
+- [137353 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [137361 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [137410 ms] **The log entry now exists** (dbus): entry 205
+- [137410 ms] **The original report bytes are fetched** (dbus): entry 205
+- [137518 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [137567 ms] **The log entry now exists** (dbus): entry 206
+- [137582 ms] **The original report bytes are fetched** (dbus): entry 206
+- [137636 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [137672 ms] **The log entry now exists** (dbus): entry 207
+- [137708 ms] **The original report bytes are fetched** (dbus): entry 207
+- [137747 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [137762 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [137811 ms] **The log entry now exists** (dbus): entry 208
+- [137865 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [137865 ms] **The original report bytes are fetched** (dbus): entry 208
+- [137927 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [137967 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [137983 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [138024 ms] **The log entry now exists** (dbus): entry 209
+- [138039 ms] **The original report bytes are fetched** (dbus): entry 209
+- [138039 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [138066 ms] **Progress** (orchestrator): 200 of 200 reports sent
+- [138066 ms] **Make the accelerator report an error** (orchestrator): passed
+- [138068 ms] **Check the BMC stored every report** (orchestrator): step 5 started
+- [138114 ms] **The log entry now exists** (dbus): entry 210
+- [138146 ms] **The original report bytes are fetched** (dbus): entry 210
+- [138519 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [142448 ms] **Check the BMC stored every report** (orchestrator): passed

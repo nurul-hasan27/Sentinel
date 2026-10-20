@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T213335-e05-fatal-drain",
+  "run_id": "20261020T222700-e05-fatal-drain",
   "story": "e05-fatal-drain",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 63.4,
+        "boot_seconds": 73.1,
         "redfish_ready": true
       }
     },
@@ -184,7 +184,7 @@
               }
             }
           },
-          "Created": "2026-10-20T21:34:43.363+00:00",
+          "Created": "2026-10-20T22:28:34.250+00:00",
           "DiagnosticDataType": "CPER",
           "EntryType": "Event",
           "Id": "2",
@@ -197,7 +197,7 @@
             "RelatedLogEntries@odata.count": 1
           },
           "Message": "xyz.openbmc_project.State.CPER.Fatal",
-          "Modified": "2026-10-20T21:34:43.363+00:00",
+          "Modified": "2026-10-20T22:28:34.250+00:00",
           "Name": "System Event Log Entry",
           "Resolved": false,
           "Severity": "Critical"
@@ -211,7 +211,7 @@
       "ok": true,
       "assertions": [
         {
-          "name": "exactly one verdict and one received entry for the record",
+          "name": "every received copy of the report got exactly one verdict",
           "ok": true,
           "detail": "received=1 verdicts=1"
         },
@@ -287,7 +287,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "f937d829453a4b25246580a4ed059cf2224e2c889aa3fbc738c0c069cd26b299"
+        "root": "3aa921014016c549175f7bea0ac83eb6748f805b3b0d3a21dbafdcb676fb7904"
       }
     }
   ]

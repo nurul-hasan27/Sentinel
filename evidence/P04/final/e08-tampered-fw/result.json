@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T205853-e08-tampered-fw",
+  "run_id": "20261020T215247-e08-tampered-fw",
   "story": "e08-tampered-fw",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 70.9,
+        "boot_seconds": 57.3,
         "redfish_ready": true
       }
     },
@@ -174,7 +174,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "3309adf2ac377d36ddd16eca0572b9baa5572331d1a51c7e6ae2105b89cf57c5"
+        "root": "3668b3e3b97b6dc9bc5f2185ca6b6d2593b6676b591602df3c973c57301a3fd1"
       }
     }
   ]

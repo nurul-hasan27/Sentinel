@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T210140-e10-two-endpoints",
+  "run_id": "20261020T215511-e10-two-endpoints",
   "story": "e10-two-endpoints",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 75.3,
+        "boot_seconds": 59.8,
         "redfish_ready": true
       }
     },
@@ -67,15 +67,15 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 11,
-          "serial-b": 11
+          "serial-a": 7,
+          "serial-b": 6
         },
         "lane_map": {
-          "serial-b": {
+          "serial-a": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 9
           },
-          "serial-a": {
+          "serial-b": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 10
           }
@@ -135,7 +135,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "592220af6e2c4553d54669339c62da67e96f5d0b0619b21ffcef1ae12e7fe072"
+        "root": "0da8423ba0a489686c2591c1c4ab75763bbdae06609e2003565f573563447905"
       }
     }
   ]

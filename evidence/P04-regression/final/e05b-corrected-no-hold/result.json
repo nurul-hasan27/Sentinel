@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T213452-e05b-corrected-no-hold",
+  "run_id": "20261020T222850-e05b-corrected-no-hold",
   "story": "e05b-corrected-no-hold",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 58.4,
+        "boot_seconds": 84.4,
         "redfish_ready": true
       }
     },
@@ -57,11 +57,11 @@
       ],
       "outputs": {
         "sent": 1,
-        "acked": 1,
-        "unconfirmed": 0,
+        "acked": 0,
+        "unconfirmed": 1,
         "switched": false,
         "active_lane": "serial-a",
-        "attempts": 1,
+        "attempts": 2,
         "switch_ms": null
       }
     },
@@ -184,7 +184,7 @@
               }
             }
           },
-          "Created": "2026-10-20T21:35:56.244+00:00",
+          "Created": "2026-10-20T22:30:39.886+00:00",
           "DiagnosticDataType": "CPER",
           "EntryType": "Event",
           "Id": "2",
@@ -197,7 +197,7 @@
             "RelatedLogEntries@odata.count": 1
           },
           "Message": "xyz.openbmc_project.State.CPER.Corrected",
-          "Modified": "2026-10-20T21:35:56.244+00:00",
+          "Modified": "2026-10-20T22:30:39.886+00:00",
           "Name": "System Event Log Entry",
           "Resolved": false,
           "Severity": "Warning"
@@ -211,9 +211,9 @@
       "ok": true,
       "assertions": [
         {
-          "name": "exactly one verdict and one received entry for the record",
+          "name": "every received copy of the report got exactly one verdict",
           "ok": true,
-          "detail": "received=1 verdicts=1"
+          "detail": "received=2 verdicts=2"
         },
         {
           "name": "recommendation",
@@ -237,10 +237,10 @@
         "hold": null,
         "verdict": "allow",
         "decision_rule": "default-allow",
-        "ledger_index": 4,
+        "ledger_index": 6,
         "holds_now": [],
-        "received_count": 1,
-        "verdict_count": 1,
+        "received_count": 2,
+        "verdict_count": 2,
         "hold_count": 0
       }
     },
@@ -257,11 +257,11 @@
       ],
       "outputs": {
         "ok": true,
-        "entries": 6,
+        "entries": 8,
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "46d8cb867cc98b6d00126379a4679e2ea8b955b60f5b3372216171ab45734ab4"
+        "root": "d7b908a56cc556f83451ffc6323b93b119d41482c9829d974c41bd1797293d03"
       }
     }
   ]

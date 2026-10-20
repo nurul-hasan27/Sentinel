@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T210307-e10b-silent-device",
+  "run_id": "20261020T215627-e10b-silent-device",
   "story": "e10b-silent-device",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 49.7,
+        "boot_seconds": 67.7,
         "redfish_ready": true
       }
     },
@@ -67,7 +67,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 6,
+          "serial-a": 7,
           "serial-b": 0
         },
         "lane_map": {
@@ -135,7 +135,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "75f2a5669ac15cda259e1ddd82741e0af74cab6b44653cfba02ed21a68b5e352"
+        "root": "0d45bd93c20311a4139202344301a84b88c814e2b20b133bc3f3a7ea3b2e7d12"
       }
     }
   ]

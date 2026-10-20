@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T210813-hello-bmc",
+  "run_id": "20261020T220111-hello-bmc",
   "story": "hello-bmc",
   "ok": true,
   "steps": [
@@ -20,7 +20,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 57.5,
+        "boot_seconds": 68.5,
         "redfish_ready": true
       }
     },
@@ -42,7 +42,7 @@
       ],
       "outputs": {
         "http_status": 200,
-        "latency_ms": 5832,
+        "latency_ms": 213,
         "name": "Root Service"
       }
     },
@@ -59,11 +59,11 @@
         {
           "name": "expect value >= 1",
           "ok": true,
-          "detail": "got 877858816.0"
+          "detail": "got 878284800.0"
         }
       ],
       "outputs": {
-        "value": 877858816.0
+        "value": 878284800.0
       }
     }
   ]

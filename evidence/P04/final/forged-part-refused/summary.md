@@ -1,62 +1,62 @@
-# Run 20261020T210416-forged-part-refused — PASSED
+# Run 20261020T215755-forged-part-refused — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [102 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [103 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
 - [103 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [551 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
-- [3772 ms] **Linux kernel starts** (emulator): Starting kernel ...
-- [12025 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
-- [34565 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
-- [35371 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
-- [45234 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
-- [45637 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
-- [48005 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [51475 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
-- [53127 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [53129 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
-- [53600 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
-- [53600 ms] **Show what the BMC has been told to trust** (orchestrator): passed
-- [53600 ms] **Presenter pause** (orchestrator): The BMC is ready. A device is about to be plugged in: its certificate is a perfect copy of a genuine one, but it does not hold the secret key.
-- [53602 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 4 started
-- [54570 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
-- [54725 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
-- [54726 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [54740 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
-- [55033 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
-- [55037 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
-- [55046 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
-- [55326 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
-- [55328 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
-- [55342 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
-- [55376 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
-- [55439 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
-- [55441 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
-- [55547 ms] **Device(s) attached** (orchestrator): stolen-cert on serial-a
-- [55548 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
-- [55550 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 5 started
-- [55671 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
-- [55675 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
-- [56016 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [56179 ms] **Login prompt reached** (emulator): evb-ast2600 login:
-- [56884 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
-- [56889 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
-- [57946 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [58236 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [58350 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [59085 ms] **BMC verdict on 1_9: REJECTED** (ssh): 1_9 could not prove its identity (the certificate chain is not trusted, or the device could not sign the fresh challenge). It is refused and quarantined.
-- [59085 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
-- [59087 ms] **Ask whether a quarantined device may be used or updated** (orchestrator): step 6 started
-- [60712 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action device.use
-- [61439 ms] **device.use on 1_9 is DENY** (ssh): This device is quarantined (it failed attestation); it may not be used.
-- [61439 ms] **Ask whether a quarantined device may be used or updated** (orchestrator): passed
-- [61439 ms] **Presenter pause** (orchestrator): That is the verdict. Now we try to break the evidence: edit one line of the ledger.
-- [61444 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 8 started
-- [63215 ms] **Ledger verified** (ssh): LEDGER OK: 7 entries, 1 signed checkpoint(s) verified, root 34396eff456a1894…
-- [63215 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
-- [63216 ms] **Tamper with the evidence ledger** (orchestrator): step 9 started
-- [64458 ms] **Ledger tampered: edit entry at entry 1** (ssh): 7 entries before, 7 after
-- [64459 ms] **Tamper with the evidence ledger** (orchestrator): passed
-- [64460 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 10 started
-- [66718 ms] **LEDGER TAMPERING FOUND at entry 1** (ssh): LEDGER BROKEN at entry 1: the entry's content does not match its hash (this entry was edited)
-- [66719 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [556 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3775 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [12431 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [37645 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [38450 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [49925 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [50329 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [56171 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [56255 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [57567 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [57569 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [58595 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [58595 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [58596 ms] **Presenter pause** (orchestrator): The BMC is ready. A device is about to be plugged in: its certificate is a perfect copy of a genuine one, but it does not hold the secret key.
+- [58597 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 4 started
+- [59233 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [61206 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [72838 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [72839 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [73492 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [73739 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [73744 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [73755 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [73757 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [73758 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [73761 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [73791 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [73796 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [73799 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [73900 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [73904 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [74041 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [74061 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [74061 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [74080 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [74085 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [74091 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [74259 ms] **Device(s) attached** (orchestrator): stolen-cert on serial-a
+- [74260 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
+- [74265 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 5 started
+- [75154 ms] **BMC verdict on 1_9: REJECTED** (ssh): 1_9 could not prove its identity (the certificate chain is not trusted, or the device could not sign the fresh challenge). It is refused and quarantined.
+- [75155 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
+- [75157 ms] **Ask whether a quarantined device may be used or updated** (orchestrator): step 6 started
+- [75246 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action device.use
+- [75334 ms] **device.use on 1_9 is DENY** (ssh): This device is quarantined (it failed attestation); it may not be used.
+- [75334 ms] **Ask whether a quarantined device may be used or updated** (orchestrator): passed
+- [75334 ms] **Presenter pause** (orchestrator): That is the verdict. Now we try to break the evidence: edit one line of the ledger.
+- [75338 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 8 started
+- [75526 ms] **Ledger verified** (ssh): LEDGER OK: 7 entries, 1 signed checkpoint(s) verified, root a82a2c1dc2e4c1f6…
+- [75527 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [75528 ms] **Tamper with the evidence ledger** (orchestrator): step 9 started
+- [75643 ms] **Ledger tampered: edit entry at entry 1** (ssh): 7 entries before, 7 after
+- [75643 ms] **Tamper with the evidence ledger** (orchestrator): passed
+- [75644 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 10 started
+- [75747 ms] **LEDGER TAMPERING FOUND at entry 1** (ssh): LEDGER BROKEN at entry 1: the entry's content does not match its hash (this entry was edited)
+- [75747 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
