@@ -13,3 +13,8 @@
 | Trace event | One recorded hop (`sentinel.trace/v1`), one JSON line in `trace.jsonl`, with plain and engineering text and its probe source. |
 | Run bundle | The folder `runs/<id>/` holding everything a run produced; replays read it and nothing is re-faked. |
 | Live / Replay | Live = events from probes right now; Replay = the same events read back from a bundle. Always labelled in the UI. |
+| Lane | One independent path (cable/bus) between the accelerator and the BMC: serial, I²C or USB. |
+| Path switch | Moving to another endpoint on the same lane when one stops answering. |
+| Switch time | From the first unanswered send to the first acknowledgement on the other lane. Emulated timing. |
+| CPER | Common Platform Error Record: the standard hardware-incident report format. |
+| MCTP / PLDM | The courier (MCTP) and the standard message formats (PLDM) used between management controllers and devices. |

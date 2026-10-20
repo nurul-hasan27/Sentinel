@@ -20,3 +20,6 @@ No Dell internal code, documents, names, register maps or data.
 | 2026-10-20 | github.com/jls5177/pymctp; CodeConstruct/mctp (mctpd); openbmc/libpldm; openbmc/libcper; openbmc/pldm; openbmc/qemu | code | emulator and image design |
 | 2026-10-20 | Gerrit changes: phosphor-logging 94825-94828/94911/95746, pldm 94552, bmcweb 93952, openbmc-test-automation 95198, libcper 75550 | code review | upstream coordination (read only) |
 | 2026-10-20 | Wireshark dissectors packet-mctp.c, packet-mctp-control.c, packet-pldm.c | code | cross-check scope |
+| 2026-10-20 | DMTF DSP0237 (MCTP over SMBus/I2C), DSP0283 (MCTP over USB) public specs; Linux mctp-i2c, mctp-usb drivers and mctp-i2c-controller DT binding | spec/code | I2C and USB lanes |
+| 2026-10-20 | github.com/openbmc/qemu (hw/misc/mctp-i2c-responder.c, hw/usb/dev-serial.c as template) | code | QEMU devices |
+| 2026-10-20 | github.com/CodeConstruct/mctp v2.6 (mctpd.c) | code | read to understand SetupEndpoint errors |
