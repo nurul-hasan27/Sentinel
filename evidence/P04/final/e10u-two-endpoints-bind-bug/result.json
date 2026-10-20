@@ -1,0 +1,91 @@
+{
+  "run_id": "20261020T225755-e10u-two-endpoints-bind-bug",
+  "story": "e10u-two-endpoints-bind-bug",
+  "ok": false,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 61.9,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "16da73aefa01d038"
+      }
+    },
+    {
+      "step": 3,
+      "block": "trust/attach-device",
+      "ok": false,
+      "assertions": [
+        {
+          "name": "the BMC verified the first device",
+          "ok": false,
+          "detail": ""
+        },
+        {
+          "name": "the BMC never got to ask the second device (its socket could not be created)",
+          "ok": false,
+          "detail": "requests per lane: {'serial-a': 0, 'serial-b': 11}"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "genuine",
+            "lane": "serial-a"
+          },
+          {
+            "identity": "genuine",
+            "lane": "serial-b"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 0,
+          "serial-b": 11
+        },
+        "lane_map": {
+          "serial-b": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          },
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 10
+          }
+        }
+      }
+    }
+  ]
+}
