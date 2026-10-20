@@ -158,15 +158,56 @@ class LocalBench:
         return {"status": r.status_code}
 
     # --- emulated accelerator on the lanes (P02) --------------------------------------------------
+    def _init_wire(self, W, trace_first: int = 3, trace_every: int = 100):
+        if getattr(self, "_W", None) is not None and getattr(self, "_pcaps", None) is not None and self.__dict__.get("_wire_ready"):
+            return
+        (self.run_dir / "wire").mkdir(exist_ok=True)
+        self._W, self._pcaps, self._wire_n, self._msg_n = W, {}, 0, 0
+        self._reasm, self._cper_n, self._disc_n, self._lost_shown = {}, 0, 0, 0
+        self._trace_first, self._trace_every = trace_first, trace_every
+        self._spdm_seen: set = set()
+        self._wire_ready = True
+
+    async def start_spdm_device(self, identity: str, lane_name: str, eid: int = 9) -> object:
+        """P04: an emulated device that ALSO answers SPDM. Starts DMTF's responder with the identity's test certificates
+        and a bridge to it, and attaches a device (own MCTP endpoint) to the lane. Emulated, not real hardware."""
+        import os, sys
+        sys.path.insert(0, str(ROOT / "emulators"))
+        from accelerator import wire as W
+        from accelerator.device import Accelerator, Lane
+        from accelerator.spdm_bridge import SpdmBridge
+        from spdm import identities as I
+        if not I.available():
+            raise RuntimeError("the SPDM emulator is not built: run bench/build-spdm-emu.sh and emulators/spdm/make-identities.sh")
+        self._init_wire(W)
+        port = I.free_port()
+        cmd, env, cwd = I.responder_cmd(identity, port, trans="MCTP")
+        proc = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **env}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        self.__dict__.setdefault("_spdm_procs", []).append(proc)
+        await asyncio.sleep(1.0)
+        n = len(self._spdm_procs)
+        def spdm_tap(t: dict):
+            self.sink({"probe": "emulator", "ref": f"spdm-bridge:{lane_name}:{n}:{self._wire_n}", "text": f"spdm {identity} {t['outcome']} {t['ms']} ms",
+                       "raw": {**t, "lane": lane_name}})
+        bridge = SpdmBridge("127.0.0.1", port, identity, tap=spdm_tap)
+        acc = Accelerator(eid=eid, bmc_eid=8, tap=self._wire_tap, spdm=bridge)
+        acc.vendor, acc.identity = "amd", identity
+        path = RUN / f"lane-{lane_name}.sock"
+        deadline = asyncio.get_running_loop().time() + 30
+        while not path.exists() and asyncio.get_running_loop().time() < deadline:
+            await asyncio.sleep(0.2)
+        reader, writer = await asyncio.open_unix_connection(str(path))
+        self._pcaps[lane_name] = W.PcapWriter(self.run_dir / "wire" / f"{lane_name}.pcap")
+        acc.add_lane(Lane(lane_name, reader, writer, self._wire_tap, kind="serial"))
+        self.__dict__.setdefault("devices", {})[lane_name] = acc
+        return acc
+
     async def start_accelerator(self, lane_names: list[str], vendor: str = "amd", trace_first: int = 3, trace_every: int = 100):
         import sys
         sys.path.insert(0, str(ROOT / "emulators"))
         from accelerator import wire as W
         from accelerator.device import Accelerator, Lane
-        (self.run_dir / "wire").mkdir(exist_ok=True)
-        self._W, self._pcaps, self._wire_n, self._msg_n = W, {}, 0, 0
-        self._reasm, self._cper_n, self._disc_n, self._lost_shown = {}, 0, 0, 0
-        self._trace_first, self._trace_every = trace_first, trace_every
+        self._init_wire(W, trace_first, trace_every)
         self.accel = Accelerator(eid=9, bmc_eid=8, tap=self._wire_tap)
         self.accel.vendor = vendor
         for name in lane_names:
@@ -302,6 +343,17 @@ class LocalBench:
     async def bring_up_serial_lanes(self, lane_names: list[str]) -> dict:
         return await self.bring_up_lanes(lane_names)
 
+    SPDM_NAMES = {0x84: "GET_VERSION", 0x04: "VERSION", 0xE1: "GET_CAPABILITIES", 0x61: "CAPABILITIES", 0xE3: "NEGOTIATE_ALGORITHMS", 0x63: "ALGORITHMS",
+                  0x81: "GET_DIGESTS", 0x01: "DIGESTS", 0x82: "GET_CERTIFICATE", 0x02: "CERTIFICATE", 0x83: "CHALLENGE", 0x03: "CHALLENGE_AUTH",
+                  0xE0: "GET_MEASUREMENTS", 0x60: "MEASUREMENTS", 0x7F: "ERROR"}
+    SPDM_PLAIN = {0x84: "The BMC starts the conversation: which SPDM versions do you speak?", 0xE1: "The BMC asks what the device can do.",
+                  0xE3: "They agree on the cryptography to use.", 0x81: "The BMC asks for fingerprints of the device's certificates.",
+                  0x82: "The BMC asks for the device's certificate chain, to check who made it.",
+                  0x83: "The BMC sends a fresh random number and asks the device to sign it: only the real device can.",
+                  0xE0: "The BMC asks for measurements (fingerprints) of the device's firmware.",
+                  0x03: "The device signed the fresh random number.", 0x02: "The device sends its certificate chain.",
+                  0x60: "The device reports measurements of its firmware, signed.", 0x7F: "The device refused or could not answer."}
+
     def _wire_tap(self, rec: dict):
         """Every raw frame -> wire.jsonl (always) + pcap; selected frames -> trace events with decoded fields."""
         W = self._W
@@ -345,6 +397,17 @@ class LocalBench:
                               "title_plain": f"The BMC confirmed the error report on {lane}", "result": f"PLDM completion code 0x{msg[4]:02x}",
                               "plain": "The BMC acknowledged that it received the report.", "source": {"probe": "wire", "ref": out["ref"]},
                               "correlation": {"pldm_instance": msg[1] & 0x1F, "mctp_tag": pkt.tag}}
+                elif msg and msg[0] & 0x7F == 5 and len(msg) >= 3:
+                    code = msg[2]; name = self.SPDM_NAMES.get(code)
+                    first = (lane, tx, code) not in self._spdm_seen
+                    self._spdm_seen.add((lane, tx, code))
+                    if name and first:
+                        asks = not tx
+                        ev = {"plane": "trust", "block_id": "trust/attach-device", "from": node if asks else "emu-gpu", "to": "emu-gpu" if asks else node,
+                              "kind": "send" if asks else "result", "status": "ok" if code != 0x7F else "fail",
+                              "title_plain": (f"The BMC asks the device: {name}" if asks else f"The device answers: {name}"), "result": f"SPDM {name}, {len(msg) - 1} bytes",
+                              "plain": self.SPDM_PLAIN.get(code, ""), "detail_eng": f"SPDM {msg[1] >> 4}.{msg[1] & 0xF} message (code 0x{code:02x}) in MCTP message type 5 on {lane}.",
+                              "bytes_hex": msg.hex(), "source": {"probe": "wire", "ref": out["ref"]}, "correlation": {"mctp_tag": pkt.tag}}
                 elif self._disc_n < self._trace_first:
                     self._disc_n += 1
                     ev = {"plane": "signal", "block_id": "signal/accelerator", "from": "emu-gpu" if tx else node, "to": node if tx else "emu-gpu",
@@ -362,7 +425,24 @@ class LocalBench:
             out["raw"]["decoded_ok"] = False
         self.sink(out)
 
+    async def stop_spdm_devices(self):
+        import os, signal
+        for acc in list(getattr(self, "devices", {}).values()):
+            acc.close()
+            for lane in acc.lanes.values():
+                try: lane.writer.close()
+                except Exception: pass
+            if acc.spdm: await acc.spdm.close()
+        self.devices = {}
+        for p in getattr(self, "_spdm_procs", []):
+            try: os.killpg(p.pid, signal.SIGTERM)
+            except (ProcessLookupError, PermissionError): pass
+            try: p.wait(5)
+            except Exception: pass
+        self._spdm_procs = []
+
     async def stop_accelerator(self):
+        await self.stop_spdm_devices()
         if getattr(self, "accel", None):
             self.accel.close()
             for lane in self.accel.lanes.values():

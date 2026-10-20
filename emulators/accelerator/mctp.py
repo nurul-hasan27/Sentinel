@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 FLAG, ESC, REV = 0x7E, 0x7D, 0x01
 BASE_MTU = 64          # MCTP baseline payload per packet
-MSG_PLDM, MSG_CONTROL = 0x01, 0x00
+MSG_PLDM, MSG_CONTROL, MSG_SPDM = 0x01, 0x00, 0x05
 
 
 def crc_ccitt_byte(crc: int, b: int) -> int:
@@ -162,8 +162,8 @@ CTRL_PREPARE_DISCOVERY, CTRL_ENDPOINT_DISCOVERY = 0x0B, 0x0C
 class ControlResponder:
     """Answers the control commands mctpd uses to find and number an endpoint. Unknown commands get
     ERROR_UNSUPPORTED_CMD (0x05). `seen` records every command so real mctpd behaviour can be learned."""
-    def __init__(self, uuid_bytes: bytes = bytes(range(16))):
-        self.eid = 0; self.uuid = uuid_bytes; self.seen: list[int] = []
+    def __init__(self, uuid_bytes: bytes = bytes(range(16)), msg_types: tuple[int, ...] = (MSG_CONTROL, MSG_PLDM)):
+        self.eid = 0; self.uuid = uuid_bytes; self.seen: list[int] = []; self.msg_types = tuple(msg_types)
 
     def handle(self, msg: bytes) -> bytes | None:
         """msg = MCTP message body starting with the type byte (0x00). Returns the response body, or None for a response."""
@@ -185,7 +185,7 @@ class ControlResponder:
         if cmd == 0x04:                                        # Get MCTP Version Support: 1.3.1 for any type
             return head + bytes([0x00, 0x01, 0xF1, 0xF3, 0xF1, 0x00])
         if cmd == CTRL_GET_MSG_TYPES:
-            return head + bytes([0x00, 0x02, MSG_CONTROL, MSG_PLDM])
+            return head + bytes([0x00, len(self.msg_types), *self.msg_types])
         if cmd in (CTRL_PREPARE_DISCOVERY, CTRL_ENDPOINT_DISCOVERY):
             return head + bytes([0x00])
         return head + bytes([0x05])

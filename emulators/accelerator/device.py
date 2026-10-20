@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio, hashlib, struct, time
 from typing import Callable
 from . import mctp, pldm
+from .spdm_bridge import SpdmBridge
 
 Tap = Callable[[dict], None]
 
@@ -83,8 +84,9 @@ class Lane:
 
 
 class Accelerator:
-    def __init__(self, eid: int, bmc_eid: int, tap: Tap, tid: int = 0x20):
+    def __init__(self, eid: int, bmc_eid: int, tap: Tap, tid: int = 0x20, spdm: SpdmBridge | None = None):
         self.eid, self.bmc_eid, self.tap = eid, bmc_eid, tap
+        self.spdm = spdm                      # when set, the device also answers SPDM (MCTP message type 5) through this bridge
         self.terminus = pldm.Terminus(tid)
         self.controls: dict[str, mctp.ControlResponder] = {}   # per lane: mctpd numbers each link separately
         self.lanes: dict[str, Lane] = {}
@@ -94,7 +96,7 @@ class Accelerator:
         self.tasks: list[asyncio.Task] = []
 
     def add_lane(self, lane: Lane):
-        self.lanes[lane.name] = lane; self.reasm[lane.name] = mctp.Reassembler(); self.controls[lane.name] = mctp.ControlResponder(uuid_bytes=bytes.fromhex(hashlib.sha256(("sentinel-accelerator/" + lane.name).encode()).hexdigest()[:32]))
+        self.lanes[lane.name] = lane; self.reasm[lane.name] = mctp.Reassembler(); self.controls[lane.name] = mctp.ControlResponder(uuid_bytes=bytes.fromhex(hashlib.sha256(("sentinel-accelerator/" + lane.name).encode()).hexdigest()[:32]), msg_types=(mctp.MSG_CONTROL, mctp.MSG_PLDM) + ((mctp.MSG_SPDM,) if self.spdm else ()))
         self.tasks.append(asyncio.create_task(self._serve(lane)))
 
     async def _serve(self, lane: Lane):
@@ -109,6 +111,10 @@ class Accelerator:
                 if resp is not None:
                     self._send(lane, src, False, tag, resp)
                 continue
+            if msg and msg[0] & 0x7F == mctp.MSG_SPDM and self.spdm is not None:
+                if to:                                    # a request from the BMC: ask the pretend device, send its answer back
+                    asyncio.create_task(self._answer_spdm(lane, src, tag, msg))
+                continue
             if not msg or msg[0] & 0x7F != mctp.MSG_PLDM:
                 continue
             body = msg[1:]
@@ -121,6 +127,11 @@ class Accelerator:
                 fut = self.pending.pop(h.instance, None)
                 if fut and not fut.done():
                     fut.set_result((lane.name, body))
+
+    async def _answer_spdm(self, lane: Lane, src: int, tag: int, msg: bytes):
+        resp = await self.spdm.request(msg)
+        if resp is not None:
+            self._send(lane, src, False, tag, resp)
 
     def eid_on(self, lane: Lane) -> int:
         """Our endpoint ID on this lane: the one mctpd assigned there, else the default."""

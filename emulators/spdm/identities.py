@@ -20,9 +20,11 @@ def available() -> bool:
     return (EMU / "spdm_responder_emu").exists() and (IDS / "genuine").exists()
 
 
-def responder_cmd(identity: str, port: int) -> tuple[list[str], dict, Path]:
-    """Command line, extra environment and working folder for the responder of one identity."""
-    base = [str(EMU / "spdm_responder_emu"), "--trans", "TCP", "--port", str(port)]
+def responder_cmd(identity: str, port: int, trans: str = "TCP") -> tuple[list[str], dict, Path]:
+    """Command line, extra environment and working folder for the responder of one identity.
+    trans TCP = DMTF's own TCP binding (used to probe a device directly); MCTP = bare MCTP message bodies in the
+    emulator socket protocol (used by the lane bridge)."""
+    base = [str(EMU / "spdm_responder_emu"), "--trans", trans, "--port", str(port)]
     env = {}
     if identity == "pqc":
         base += ["--ver", "1.4", "--pqc_asym", "ML_DSA_65", "--asym", "NONE"]
