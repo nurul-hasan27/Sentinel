@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T153540-hbm-error-to-verdict",
+  "run_id": "20261020T171649-hbm-error-to-verdict",
   "story": "hbm-error-to-verdict",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 58.8,
+        "boot_seconds": 53.1,
         "redfish_ready": true
       }
     },
@@ -184,7 +184,7 @@
               }
             }
           },
-          "Created": "2026-10-20T15:36:41.518+00:00",
+          "Created": "2026-10-20T17:17:55.287+00:00",
           "DiagnosticDataType": "CPER",
           "EntryType": "Event",
           "Id": "2",
@@ -197,7 +197,7 @@
             "RelatedLogEntries@odata.count": 1
           },
           "Message": "xyz.openbmc_project.State.CPER.Fatal",
-          "Modified": "2026-10-20T15:36:41.518+00:00",
+          "Modified": "2026-10-20T17:17:55.287+00:00",
           "Name": "System Event Log Entry",
           "Resolved": false,
           "Severity": "Critical"
@@ -287,7 +287,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "50f6740f94892f1f37210cb1b8373e7ebbefc57b3c83ecef17d8c940b739514f"
+        "root": "f50a9f1cb8fe7cc416efa41fdc1e306a5c1163fa489d819043bd689d9951c614"
       }
     },
     {
