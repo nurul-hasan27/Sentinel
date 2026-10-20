@@ -1,0 +1,18 @@
+id: trust/pqc-device-check
+version: 1
+plane: trust
+kind: check
+status: prototype
+features: [T7]
+title_plain: "Check a device that signs with post-quantum cryptography (prototype)"
+summary_plain: "Runs a post-quantum device (ML-DSA-65 signatures) against DMTF's own verifier and shows that the identity challenge is signed and verified with a post-quantum algorithm. This does NOT go through the BMC yet."
+analogy: "Like testing the new type of badge on the manufacturer's own reader before the building's reader supports it."
+summary_eng: "Starts spdm_responder_emu --ver 1.4 --pqc_asym ML_DSA_65 (libspdm 4.0.0-rc3 sample certificates) and DMTF's spdm_requester_emu on the Mac (emulators/spdm/identities.py probe). Reports the negotiated algorithm and the challenge signature result. Prototype: the BMC image's spdmd uses libspdm 3.8.2 and cannot negotiate ML-DSA; carrying the SPDM 1.4/PQC change (95216) needs four more unmerged changes (docs/phases/P04-trust/PATCH-FIT.md)."
+params:
+  identity: {type: string, enum: [pqc], default: pqc}
+outputs: [algorithm, challenge_verified, chain_verified, through_bmc]
+requires: []
+provides: [pqc.checked]
+nodes: [emu-gpu, spdm-responder]
+probes: [emulator]
+reuse: [DMTF spdm-emu, libspdm 4.0.0-rc3]

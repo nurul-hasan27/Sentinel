@@ -1,0 +1,5 @@
+story: e11-pqc-device
+title: "E11 · A post-quantum device (prototype, not through the BMC)"
+audience_note: "A device that signs with ML-DSA-65 is checked against DMTF's own verifier on the laptop. The BMC's SPDM daemon cannot do post-quantum yet, so this shows only that the device side and the library are ready. PROTOTYPE. Emulated; test certificates only."
+steps:
+  - use: trust/pqc-device-check

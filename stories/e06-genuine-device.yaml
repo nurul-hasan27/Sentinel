@@ -1,0 +1,17 @@
+story: e06-genuine-device
+title: "E06 · A genuine device proves who it is and is trusted"
+audience_note: "A pretend device with a real (test) certificate chain signs the BMC's fresh challenge and reports firmware fingerprints that match the signed known-good values. Emulated, not real hardware; test certificates only."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - use: trust/component-integrity-in-redfish
+  - use: trust/quarantine-check
+    with: {action: device.use, expect: allow}
+  - use: core/ledger-verify
+    with: {expect: ok}

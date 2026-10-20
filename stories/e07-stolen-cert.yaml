@@ -1,0 +1,17 @@
+story: e07-stolen-cert
+title: "E07 · A stolen certificate is refused at the challenge"
+audience_note: "The device presents a perfect copy of a genuine certificate chain but does not hold the secret key, so it cannot sign the BMC's fresh challenge. The BMC refuses it at that step and quarantines it. Emulated; test certificates only."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - pause: "The certificate looks perfect. Watch what happens when the BMC asks the device to sign a fresh random number."
+  - use: trust/attach-device
+    with: {identity: stolen-cert}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: rejected, expect_failed_step: CHALLENGE}
+  - use: trust/quarantine-check
+    with: {action: device.use, expect: deny}
+  - use: core/ledger-verify
+    with: {expect: ok}

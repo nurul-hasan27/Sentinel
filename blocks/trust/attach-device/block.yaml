@@ -3,14 +3,14 @@ version: 1
 plane: trust
 kind: device
 status: built
-features: [T1, T2]
+features: [T1, T2, T3]
 title_plain: "Attach an emulated device that can prove (or fake) who it is"
-summary_plain: "Plugs one or two pretend devices into the BMC. Each one answers the BMC's identity questions in its own way: genuine, a copied certificate without the secret key, tampered firmware, an unknown maker, a post-quantum device, or a device that never answers."
+summary_plain: "Plugs one or two pretend devices into the BMC. Each one answers the BMC's identity questions in its own way: genuine, a copied certificate without the secret key, tampered firmware, an unknown maker, or a device that never answers."
 analogy: "Like a visitor arriving at a secure building: some carry a real badge, some a photocopied badge, some a real badge but a changed uniform."
-summary_eng: "Starts DMTF's spdm_responder_emu with the identity's test certificates (emulators/spdm/identities.py), bridges MCTP message type 5 from the serial lane to it (emulators/accelerator/spdm_bridge.py), brings up the BMC side of the lane, and waits until the BMC's spdmd sends its first SPDM request. The BMC (not this block) then verifies the device: VCA, certificate chain against the provisioned anchor, CHALLENGE, measurements. Test certificates only; emulated, not real hardware. The `pqc` identity is a prototype: ML-DSA is proven between DMTF's own requester and responder, not through the BMC's spdmd (PLAN amendment 1)."
+summary_eng: "Starts DMTF's spdm_responder_emu with the identity's test certificates (emulators/spdm/identities.py), bridges MCTP message type 5 from the serial lane to it (emulators/accelerator/spdm_bridge.py), brings up the BMC side of the lane, and waits until the BMC's spdmd sends its first SPDM request. The BMC (not this block) then verifies the device: VCA, certificate chain against the provisioned anchor, CHALLENGE, measurements. Test certificates only; emulated, not real hardware."
 params:
-  identity: {type: string, enum: [genuine, stolen-cert, tampered-fw, unknown, pqc, silent], default: genuine}
-  second_identity: {type: string, enum: [none, genuine, stolen-cert, tampered-fw, unknown, pqc, silent], default: none}
+  identity: {type: string, enum: [genuine, stolen-cert, tampered-fw, unknown, silent], default: genuine}
+  second_identity: {type: string, enum: [none, genuine, stolen-cert, tampered-fw, unknown, silent], default: none}
   lane: {type: string, enum: [serial-a, serial-b], default: serial-a}
   second_lane: {type: string, enum: [serial-a, serial-b], default: serial-b}
   wait_s: {type: integer, minimum: 1, default: 90}

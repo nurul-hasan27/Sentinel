@@ -1,0 +1,14 @@
+story: e10-two-endpoints
+title: "E10 · Two devices at once, both attested"
+audience_note: "Two devices are attached on two cables at the same time. Both are verified; neither blocks the other. Emulated; test certificates only."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, second_identity: genuine}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted, expect_count: 2}
+  - use: core/ledger-verify
+    with: {expect: ok}

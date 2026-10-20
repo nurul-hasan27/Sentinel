@@ -1,0 +1,27 @@
+story: forged-part-refused
+title: "A forged part is refused at the step that used to be skipped"
+audience_note: "Flagship P04 story. A device with a stolen certificate is attached to the BMC. With the fixes it is refused at the challenge and quarantined; run it again on the unfixed build (--set anchors=none --set verdict=none --set step= --set q=allow) and the same forged part is waved through. Emulated; test certificates only."
+vars:
+  anchors: provisioned
+  verdict: rejected
+  step: CHALLENGE
+  q: deny
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial}
+  - use: trust/provision-anchors
+    with: {expect: "${anchors}"}
+  - pause: "The BMC is ready. A device is about to be plugged in: its certificate is a perfect copy of a genuine one, but it does not hold the secret key."
+  - use: trust/attach-device
+    with: {identity: stolen-cert}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: "${verdict}", expect_failed_step: "${step}"}
+  - use: trust/quarantine-check
+    with: {action: device.use, expect: "${q}"}
+  - pause: "That is the verdict. Now we try to break the evidence: edit one line of the ledger."
+  - use: core/ledger-verify
+    with: {expect: ok}
+  - use: fault/ledger-tamper
+    with: {mode: edit_entry, index: 1}
+  - use: core/ledger-verify
+    with: {expect: broken, expect_index: 1, checkpoint: false}

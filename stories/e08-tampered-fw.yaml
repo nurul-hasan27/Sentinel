@@ -1,0 +1,18 @@
+story: e08-tampered-fw
+title: "E08 · Changed firmware is caught by its fingerprints"
+audience_note: "The device proves who it is, but its firmware fingerprints differ from the signed known-good values. The BMC quarantines it and blocks a firmware update for it. Emulated; the change is emulated by altering the reported measurements."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: tampered-fw}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: quarantine, expect_mismatched: "1,2,3,4"}
+  - use: trust/quarantine-check
+    with: {action: device.use, expect: deny}
+  - use: trust/quarantine-check
+    with: {action: firmware.activate, expect: deny}
+  - use: core/ledger-verify
+    with: {expect: ok}

@@ -17,6 +17,6 @@ params:
   wait_s: {type: integer, minimum: 1, default: 60}
 outputs: [verdicts, failed_step, mismatched_blocks, hold, rule, ledger_index, journal_hit]
 requires: [device.attached]
-provides: [verdict.read]
+provides: [verdict.read, coordinator.decided]
 nodes: [spdmd, coord, ledger, appraiser]
 probes: [ssh, wire, journal]

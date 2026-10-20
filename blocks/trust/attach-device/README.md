@@ -1,8 +1,8 @@
 # Block · trust/attach-device
-Status: built (pqc identity: prototype) · Features: T1, T2 · Since: P04 · Emulated, not real hardware · Test certificates only
+Status: built · Features: T1, T2 · Since: P04 · Emulated, not real hardware · Test certificates only
 
 ## In plain words
-Plugs one or two pretend devices into the BMC, each answering the identity questions in its own way: **genuine**, **stolen-cert** (a copied certificate chain, but not the secret key), **tampered-fw** (right identity, changed firmware measurements), **unknown** (a maker the BMC was never told about), **pqc** (post-quantum signatures) or **silent** (never answers). Like visitors at a secure building: a real badge, a photocopied badge, a real badge with a changed uniform.
+Plugs one or two pretend devices into the BMC, each answering the identity questions in its own way: **genuine**, **stolen-cert** (a copied certificate chain, but not the secret key), **tampered-fw** (right identity, changed firmware measurements), **unknown** (a maker the BMC was never told about) or **silent** (never answers). Like visitors at a secure building: a real badge, a photocopied badge, a real badge with a changed uniform.
 
 ## What happens inside (step by step)
 1. `spdm_responder_emu` starts in the identity's folder (`emulators/spdm/make-identities.sh` made them).
@@ -31,7 +31,7 @@ DMTF spdm-emu and libspdm sample certificates reused; two small patches (`patche
 `test_spdm_identities.py` (each identity behaves as designed against DMTF's requester), `test_spdm_over_mctp_lane.py` (full flow through our MCTP framing); live stories E06–E11.
 
 ## Known limits
-Test certificates from the libspdm sample generator. The responder is DMTF's reference code, not a model of any vendor's device. The `pqc` identity is proven at emulator level only.
+Test certificates from the libspdm sample generator. The responder is DMTF's reference code, not a model of any vendor's device. Post-quantum signatures are NOT exercised through this block: spdmd on the image cannot do ML-DSA (see `trust/pqc-device-check`, a prototype).
 
 ## History
 See docs/phases/P04-trust/LOG.md.
