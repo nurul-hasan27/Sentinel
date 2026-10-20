@@ -20,5 +20,5 @@
 | spdmd: second endpoint `bind()` → EADDRINUSE | openbmc/spdm | – | local fix patches/spdm/0021, proven (E10 vs E10u); **not posted**, private note | – | raise only on the existing 80355 thread, with Nurul's go |
 | spdmd: chain without a provisioned authority accepted (VERIF_NO_AUTHORITY warning ignored) | openbmc/spdm | – | local fix 0026, proven by E09; **not posted**, private note | – | |
 | spdmd: trust-anchor provisioning | openbmc/spdm | – | local 0022; a PDI truststore property would be needed to upstream | – | |
-| spdmd: `SPDMGetSignedMeasurements` does not request a signature | openbmc/spdm | 84019 | observation only, private note | – | follow-ups 95272/95995 exist |
+| spdmd: measurement-answer protection | openbmc/spdm | 84019 | observation only, private note | – | follow-ups exist |
 | spdmd: PQC (95216) needs 93245, 92689, 85916 | openbmc/spdm | 95216 | not carried (E11 is emulator level) | Jino Abraham | |

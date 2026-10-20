@@ -1,5 +1,5 @@
 # ADR 0018 · Serial MCTP lanes start by themselves at boot; I²C and USB stay bench-driven
-Date: 2026-10-21 · Phase: P04 · Status: accepted (the unit is untested until the P04 image boots)
+Date: 2026-10-21 · Phase: P04 · Status: accepted (verified live in P04: lanes start without SSH; the unit backs off to 30 s retries when a lane has no device)
 
 ## Context
 Until now the bench logged in over SSH to bring up each lane (link up, address, find the far end). Carried item from P03 (BACKLOG, decision Q6 revisited).
