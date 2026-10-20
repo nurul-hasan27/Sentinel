@@ -1,0 +1,33 @@
+From 21df777e3b8c3a43d7fa8d36c326db220e873636 Mon Sep 17 00:00:00 2001
+From: Sentinel <x@x>
+Date: Wed, 21 Oct 2026 01:17:31 +0530
+Subject: [PATCH] spdmd: set the SPDM request RTT (1 s) so receive deadlines
+ are not microseconds
+
+Sentinel local patch (P04); same idea as Gerrit 95258.
+Upstream-Status: Pending [local; same idea as the open Gerrit change 95258, which does not apply to our stack; not posted]
+---
+ requester/libspdm_mctp_transport.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/requester/libspdm_mctp_transport.cpp b/requester/libspdm_mctp_transport.cpp
+index 22c0747..4fa1416 100644
+--- a/requester/libspdm_mctp_transport.cpp
++++ b/requester/libspdm_mctp_transport.cpp
+@@ -130,6 +130,13 @@ bool SpdmMctpTransport::configureContext()
+     libspdm_set_data(spdmContext.get(), LIBSPDM_DATA_CAPABILITY_CT_EXPONENT,
+                      &parameter, &data8, sizeof(data8));
+ 
++    // Sentinel: libspdm adds this round-trip time to every receive deadline. Left at 0 it makes the deadline of the first
++    // messages (before the device has announced its own response time) a few microseconds, so a device that answers in a
++    // few milliseconds is reported as timed out. One second, as in the upstream proposal (Gerrit 95258).
++    uint64_t rttUs = 1'000'000;
++    libspdm_set_data(spdmContext.get(), LIBSPDM_DATA_CAPABILITY_RTT_US,
++                     &parameter, &rttUs, sizeof(rttUs));
++
+     data8 = supportMeasurementSpec;
+     libspdm_set_data(spdmContext.get(), LIBSPDM_DATA_MEASUREMENT_SPEC,
+                      &parameter, &data8, sizeof(data8));
+-- 
+2.56.0
+
