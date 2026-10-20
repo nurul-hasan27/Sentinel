@@ -53,7 +53,10 @@ class Result:
 
 def parse(identity: str, log: str) -> Result:
     r = Result(identity, log=log)
-    r.chain_ok = "verify_peer_cert_chain_buffer - PASS" in log and "VerifyCertificateChainBuffer - PASS" in log
+    # DMTF's reference requester prints "matches no provisioned root (LIBSPDM_STATUS_VERIF_NO_AUTHORITY), continuing": the library
+    # treats an unanchored chain as a WARNING and goes on. An honest verifier must treat it as a failure.
+    unanchored = "all root cert hash mismatch" in log or "VERIF_NO_AUTHORITY" in log
+    r.chain_ok = "verify_peer_cert_chain_buffer - PASS" in log and "VerifyCertificateChainBuffer - PASS" in log and not unanchored
     r.challenge_ok = "verify_challenge_signature - PASS" in log
     r.measurements_ok = "verify_measurement_signature - PASS" in log
     for m in re.finditer(r"msg SPDM_MEASUREMENTS\(0x60\), size \(0x[0-9a-f]+\):\s*\n((?:\d{4}: .*\n)+)", log):
@@ -70,7 +73,9 @@ def parse(identity: str, log: str) -> Result:
             k += 4 + size
     if r.measurements:
         r.first_measurement_hash = r.measurements[min(r.measurements)]
-    if "verify_challenge_signature - FAIL" in log:
+    if unanchored:
+        r.failed_step = "GET_CERTIFICATE"; r.error = "certificate chain does not lead to a provisioned trust anchor"
+    elif "verify_challenge_signature - FAIL" in log:
         r.failed_step = "CHALLENGE"; r.error = "challenge signature does not verify against the certificate"
     elif re.search(r"do_authentication_via_spdm - 8001000a", log) or ("do_authentication_via_spdm" in log and not r.chain_ok and not r.challenge_ok):
         r.failed_step = "GET_CERTIFICATE"; r.error = "certificate chain does not lead to a provisioned trust anchor"
