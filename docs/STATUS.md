@@ -6,5 +6,5 @@
 - Milestones: M1 (after P03) · M2 pitch cut (after P05) · M3 complete (after P09)
 - Open decisions: see the latest PLAN.md "Questions for Nurul"
 - Blockers: none
-- Next action: Nurul reports the pldmd finding privately (OpenBMC security process), confirms the repo is private, pushes; then /phase-plan P03.
+- Next action: /phase-plan P03. GATE: do not make the repo public or show the pldmd bug details until the upstream report is sent (Nurul reports after asking the manager).
 - Cloud host: sentinel-vm DEALLOCATED; spend so far ~$1.9 (P00) + ~$0.01 (P01) + ~$0.15 (P02). Lanes run on the Mac (bench/qemu-local.sh; patched QEMU via bench/build-qemu-openbmc.sh).

@@ -50,3 +50,16 @@ Format per entry: date · decision · why · alternatives · cost/impact · evid
 - **Decision (Nurul):** the USB and I²C lanes are the base of the project, so P02 attempts them for real (QEMU device models bridged to our emulator) instead of only evaluating them; serial lanes come first so failover is guaranteed; a "path switch on a single lane" is added as a safety net.
 - **Why:** the three-lane idea is the point of the internship rebuild; an honest prototype beats a skipped feature.
 - **Risk and control:** 2-day checkpoints per lane; labels stay honest (built / prototype / planned); one batched image rebuild (≈ $0.4–0.6, cap $1.2).
+
+## 2026-10-20 · D-009 · P02 result: error reports survive cable cuts on three kinds of cable
+- **What works (emulated, not hardware):** an emulated accelerator sends hardware-error reports to the BMC over serial, I²C and USB; every report is stored and checked byte for byte; cutting a cable mid-stream makes it switch to another cable in about 2.1 s (set by a 2 × 1 s detection timeout) with 0 reports missing, across serial → I²C → USB and across two paths on one I²C bus.
+- **Why it matters:** this rebuilds the internship idea from public parts only and shows every hop with decoded bytes.
+- **Cost:** about $0.20 of cloud time for the whole phase (builds took 17 min once, then 2–7 min).
+- **Honest limits:** the I²C and USB devices are QEMU models we wrote; timings are emulated; the BMC side of each lane is brought up by the bench over SSH.
+- **Evidence:** evidence/P02/README.md, REPORT.md, ADRs 0007–0010.
+
+## 2026-10-20 · D-010 · A robustness bug found and fixed; reporting deferred until the manager is consulted
+- **Finding:** one malformed answer from a device could crash the BMC's PLDM daemon (it restarts by itself after ~2 s, so the impact is a short management outage, needing a faulty or hostile device on the management bus).
+- **Fix:** two bounds checks, carried as a patch in our image; proven before/after on the emulated bench (crash → no crash). Tested for this one trigger only; not fuzzed.
+- **Decision (Nurul):** report upstream (OpenBMC security team, privately) after the project is complete and the manager has been asked. Gates until then: repo stays private; no details in slides or demos; drafted report kept in docs/private/ (not committed).
+- **Risk accepted:** a delay leaves the upstream bug unfixed longer; the repo history already contains the trigger, so it must not become public before the report is sent.
