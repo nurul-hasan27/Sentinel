@@ -14,6 +14,6 @@ The accelerator must reach the BMC over several independent lanes and survive a 
 - Failover: device-side lane manager (retry, switch, resend); `path` failover = two endpoints on the same I²C bus (addresses 0x20 and 0x21).
 Patches: `patches/linux/0001-…`, `patches/qemu/0001-mctp-i2c-bridge.patch`, `patches/qemu/0002-usb-mctp-device.patch` (applied to a copy; clones untouched).
 ## Consequences
-All lanes are **emulated, not hardware**; labels: serial A/B = built, I²C = built (QEMU model), USB = built (QEMU model), path failover = built. The QEMU devices exist only in our patched build (`bench/build-qemu-openbmc.sh`, ~10 min, 0.45 GB). They could be proposed to OpenBMC's QEMU fork later after coordinating with its authors.
+All lanes are **emulated, not hardware**; labels: serial A/B = built, I²C = built (QEMU model), USB = built (QEMU model), path failover = built. The captures of the I²C and USB lanes contain the MCTP packets exchanged with our bridge devices, not the I²C or USB transport framing (the QEMU devices do that part). The QEMU devices exist only in our patched build (`bench/build-qemu-openbmc.sh`, ~10 min, 0.45 GB). They could be proposed to OpenBMC's QEMU fork later after coordinating with its authors.
 ## Evidence and links
-evidence/P02/e01…e07 (E01 1,000 reports; E02 mid-stream cut; E03 10 cuts: median 2,176 ms; E04 I²C 200/200; E05 USB 200/200; E06 serial→I²C→USB failover; E07 path switch), LOG T9–T16.
+evidence/P02/README.md and evidence/P02/final/* (e01 1,000 reports; e02 mid-stream cut; e03-switch-time 10 cuts, median 2,090 ms; lane-i2c 200/200; lane-usb 200/200; three-lane-failover serial→I²C→USB with mid-stream cuts; path-switch), LOG T9–T17.

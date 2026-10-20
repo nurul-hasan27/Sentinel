@@ -207,15 +207,14 @@ class LocalBench:
         for l in lane_names:
             if l in fixed and f"dev {fixed[l][0]} " not in out:
                 raise RuntimeError(f"BMC has no {fixed[l][0]} for lane {l}: needs the I2C/USB-capable QEMU (LANES=all) and the P02 kernel")
-        # The image's I2C lane unit keeps probing a device that is not attached yet (each try blocks mctpd for seconds):
-        # stop it; lanes are brought up on demand here. (Image fix pending: not enabled by default.)
-        await self.ssh("systemctl stop sentinel-mctp-i2c 2>/dev/null; true")
+        # Link up + local address are done here for every lane (the image only attaches the serial line discipline);
+        # the I2C and USB lanes exist only on demand. (No I2C unit is enabled in the image since rebuild #2.)
         ifaces = serial_ifs + sorted({fixed[l][0] for l in lane_names if l in fixed})
         for ifc in ifaces:
             await self.ssh(f"mctp link set {ifc} up; mctp addr add 8 dev {ifc} 2>/dev/null; true")
         # The stock mctpd unit lacks CAP_NET_RAW, which the kernel requires for direct-addressed MCTP sends
-        # (SetupEndpoint fails with "Request failed"). Our next image carries this drop-in (meta-sentinel, rebuild #2);
-        # until then the bench installs it live and says so in the trace.
+        # (SetupEndpoint fails with "Request failed"). Images since rebuild #2 carry the drop-in (meta-sentinel); this
+        # fallback only fires on the older images and says so in the trace.
         code, caps = await self.ssh("systemctl show mctpd -p AmbientCapabilities")
         if "cap_net_raw" not in caps.lower() and "CAP_NET_RAW" not in caps:
             await self.ssh("mkdir -p /etc/systemd/system/mctpd.service.d; printf '[Service]\\nAmbientCapabilities=CAP_NET_BIND_SERVICE CAP_NET_ADMIN CAP_NET_RAW\\n' > /etc/systemd/system/mctpd.service.d/sentinel-cap.conf; systemctl daemon-reload")
@@ -231,9 +230,17 @@ class LocalBench:
             args = f"ay {len(phys)} " + " ".join(phys) if phys else "ay 0"
             code, out = await self.ssh(f"busctl call au.com.codeconstruct.MCTP1 /au/com/codeconstruct/mctp1/interfaces/{ifc} "
                                        f"au.com.codeconstruct.MCTP.BusOwner1 SetupEndpoint {args} 2>&1")
-            self.sink({"probe": "ssh", "ref": f"ssh.jsonl:setup:{ifc}", "text": f"SetupEndpoint {ifc} -> {out.strip()[:120]}", "raw": {"iface": ifc, "rc": code, "out": out}})
             m = re.match(r"yisb (\d+)", out.strip())
-            return code, (int(m.group(1)) if m else None)
+            eid = int(m.group(1)) if m else None
+            ev = None
+            if code == 0:
+                ev = {"plane": "signal", "block_id": "signal/accelerator", "from": "mctpd", "to": "emu-gpu", "kind": "process", "status": "ok",
+                      "title_plain": f"The BMC set up the accelerator's endpoint on {ifc}", "result": f"EID {eid}",
+                      "plain": "The BMC's network service asked the device who it is, gave it an address and published it. (Triggered over SSH by the bench: dev only.)",
+                      "detail_eng": f"busctl call au.com.codeconstruct.MCTP1 …/interfaces/{ifc} BusOwner1.SetupEndpoint {' '.join(phys) or '(no physical address)'} -> EID {eid}",
+                      "source": {"probe": "ssh", "ref": f"ssh.jsonl:setup:{ifc}"}}
+            self.sink({"probe": "ssh", "ref": f"ssh.jsonl:setup:{ifc}", "text": f"SetupEndpoint {ifc} -> {out.strip()[:120]}", "raw": {"iface": ifc, "rc": code, "out": out}, **({"event": ev} if ev else {})})
+            return code, eid
 
         mapping: dict = {}
         for l in lane_names:                                   # fixed-interface lanes first

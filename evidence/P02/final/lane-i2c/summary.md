@@ -1,0 +1,45 @@
+# Run 20261020T014522-lane-i2c — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [109 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [109 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [357 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3995 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11880 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [31292 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [31901 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [40393 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [40394 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [43076 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [44844 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [51109 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [52875 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [52879 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [60258 ms] **BMC asks the accelerator on i2c** (wire): 4-byte MCTP control message
+- [60259 ms] **Accelerator answers the BMC on i2c** (wire): 7-byte MCTP control message
+- [60276 ms] **BMC asks the accelerator on i2c** (wire): 6-byte MCTP control message
+- [60296 ms] **The BMC set up the accelerator's endpoint on mctpi2c9** (ssh): EID 9
+- [60297 ms] **Accelerator attached** (orchestrator): lanes: i2c (i2c = mctpi2c9, EID 9)
+- [60835 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [60843 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [60843 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [60851 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [62310 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [62312 ms] **Presenter pause** (orchestrator): The accelerator is connected by an I²C bus, the two-wire cable used inside servers. Now it reports errors.
+- [62316 ms] **Make the accelerator report an error** (orchestrator): step 4 started
+- [62317 ms] **Error report #1 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [62406 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [62407 ms] **Error report #2 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [62459 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [62460 ms] **Error report #3 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [62518 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [68516 ms] **Error report #100 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [68601 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [68601 ms] **Progress** (orchestrator): 100 of 200 reports sent
+- [74277 ms] **Error report #200 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [74322 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [74323 ms] **Progress** (orchestrator): 200 of 200 reports sent
+- [74323 ms] **Make the accelerator report an error** (orchestrator): passed
+- [74327 ms] **Check the BMC stored every report** (orchestrator): step 5 started
+- [77263 ms] **Check the BMC stored every report** (orchestrator): passed

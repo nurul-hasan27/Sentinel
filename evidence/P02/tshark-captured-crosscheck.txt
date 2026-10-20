@@ -1,0 +1,15 @@
+evidence/P02/final/e01-lane-a/serial-a.pcap: 8031 packets, 8031 agree
+evidence/P02/final/e02-lane-cut/serial-a.pcap: 158 packets, 158 agree
+evidence/P02/final/e02-lane-cut/serial-b.pcap: 2335 packets, 2335 agree
+evidence/P02/final/e03-switch-time/serial-a.pcap: 142 packets, 142 agree
+evidence/P02/final/e03-switch-time/serial-b.pcap: 135 packets, 135 agree
+evidence/P02/final/hbm-error-cable-cut/serial-a.pcap: 38 packets, 38 agree
+evidence/P02/final/hbm-error-cable-cut/serial-b.pcap: 23 packets, 23 agree
+evidence/P02/final/lane-i2c/i2c.pcap: 428 packets, 428 agree
+evidence/P02/final/lane-usb/usb.pcap: 1828 packets, 1828 agree
+evidence/P02/final/path-switch/i2c-b.pcap: 72 packets, 72 agree
+evidence/P02/final/path-switch/i2c.pcap: 48 packets, 48 agree
+evidence/P02/final/three-lane-failover/i2c.pcap: 94 packets, 94 agree
+evidence/P02/final/three-lane-failover/serial-a.pcap: 87 packets, 87 agree
+evidence/P02/final/three-lane-failover/usb.pcap: 219 packets, 219 agree
+TOTAL 13638 packets from 14 captures: tshark and our decoder agree on 13638; disagree on 0

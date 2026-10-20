@@ -1,0 +1,25 @@
+image: 67108864 bytes, sha256 b46feb4218026dc60db0ee744f4bb130718d871382c4afde4690a1a6cf5adf7d
+$ uname -r
+6.18.55-9da7a3f-patch-72ad9e0
+$ ls /dev/ttyS*
+/dev/ttyS0
+/dev/ttyS1
+/dev/ttyS2
+/dev/ttyS3
+/dev/ttyS4
+/dev/ttyS5
+$ systemctl is-active mctpd pldmd sentinel-mctp-serial@ttyS0 sentinel-mctp-serial@ttyS1
+active
+active
+active
+active
+$ systemctl show mctpd -p AmbientCapabilities
+AmbientCapabilities=cap_net_bind_service cap_net_admin cap_net_raw
+$ mctp link
+dev lo index 1 address 00:00:00:00:00:00 net 1 mtu 65536 up
+dev mctpi2c9 index 6 address 0x30 net 1 mtu 254 down
+dev mctpusb0 index 7 address none net 1 mtu 68 down
+dev mctpserial0 index 8 address none net 1 mtu 68 down
+dev mctpserial1 index 9 address none net 1 mtu 68 down
+$ journalctl -b --no-pager | grep -c 'ordering cycle'
+0

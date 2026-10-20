@@ -1,5 +1,5 @@
 # Sentinel Makefile — targets are added as phases create them.
-.PHONY: help lint test console console-build bench-up-local bench-down-local smoke-local bench-up bench-down smoke
+.PHONY: help lint test verify console console-build bench-up-local bench-down-local smoke-local bench-up bench-down smoke
 VM ?= sentinel-vm
 help:
 	@echo "Targets: lint, bench-up, bench-down, smoke (need the VM running). image: see bench/build-image.sh."
@@ -25,3 +25,6 @@ bench-down-local:
 	bench/qemu-local.sh down
 smoke-local:
 	bench/qemu-local.sh smoke
+verify:   ## make verify P=02 : unit tests + tshark cross-check of the captured lane traffic (needs tshark) 
+	$(MAKE) test
+	.venv/bin/python bench/crosscheck-pcaps.py evidence/P$(P)/final

@@ -18,12 +18,12 @@ Every component we depend on or chose not to use. Update before writing new code
 | 2026-10-20 | HTTP client for the Redfish probe | httpx | BSD-3 | reuse (accepted) | async, already pinned in requirements.lock | – | P01 |
 | 2026-10-20 | BMC health metrics | phosphor-health-monitor (xyz.openbmc_project.HealthMon, Metric.Value) | Apache-2.0 | reuse | present in image; read via busctl | – | P01 |
 | 2026-10-20 | MCTP serial framing, control, PLDM layers | pymctp 0.4.0 (jls5177) | MIT | dev-only oracle (framing NOT reused: no byte-stuffing/length; see P02 LOG T2) | avoids writing framing; FCS order to be golden-tested | – | P02 |
-| 2026-10-20 | PLDM CPER event encode (oracle) | libpldm (openbmc) | Apache-2.0 | reuse as test oracle on VM (proposed) | no Python bindings; macOS build needs shims | – | P02 |
-| 2026-10-20 | CPER generation | libcper cper-generate | Apache-2.0 | reuse (proposed) | standard sections; fix random seed | – | P02 |
-| 2026-10-20 | AMD CPER sample | Linux amd_cper.h, amdgpu_cper.c | MIT / GPL-2.0 | new builder from public layouts (proposed) | no public AMD CPER generator; libcper 75550 abandoned | – | P02 |
-| 2026-10-20 | BMC MCTP/PLDM stack | mctp tools + mctpd 2.6, pldm/pldmtool | GPL-2.0 / Apache-2.0 | integrate via IMAGE_INSTALL (proposed) | not in image today | patches/linux (UART DTS) | P02 |
-| 2026-10-20 | Packet cross-check | tshark (Wireshark 4.6.9, Mac brew) | GPL-2.0+ | reuse (proposed) | MCTP + PLDM header dissectors; no CPER | – | P02 |
-| 2026-10-20 | MCTP over I2C QEMU model | openbmc/qemu hw/misc/mctp-i2c-responder.c | GPL-2.0+ | evaluate (proposed) | only in OpenBMC QEMU fork | – | P02 |
+| 2026-10-20 | PLDM CPER event encode (oracle) | libpldm (openbmc) | Apache-2.0 | reuse as test oracle on VM (accepted) | no Python bindings; macOS build needs shims | – | P02 |
+| 2026-10-20 | CPER generation | libcper cper-generate | Apache-2.0 | not used (random fields); libcper used as decoder oracle instead (ADR 0008) | | – | P02 |
+| 2026-10-20 | AMD CPER sample | Linux amd_cper.h, amdgpu_cper.c | MIT / GPL-2.0 | new builder from public layouts (accepted) | no public AMD CPER generator; libcper 75550 abandoned | – | P02 |
+| 2026-10-20 | BMC MCTP/PLDM stack | mctp tools + mctpd 2.6, pldm/pldmtool | GPL-2.0 / Apache-2.0 | integrate via IMAGE_INSTALL (accepted) | not in image today | patches/linux (UART DTS) | P02 |
+| 2026-10-20 | Packet cross-check | tshark (Wireshark 4.6.9, Mac brew) | GPL-2.0+ | reuse (accepted) | MCTP + PLDM header dissectors; no CPER | – | P02 |
+| 2026-10-20 | MCTP over I2C QEMU model | openbmc/qemu hw/misc/mctp-i2c-responder.c | GPL-2.0+ | evaluate (accepted) | only in OpenBMC QEMU fork | – | P02 |
 | 2026-10-20 | MCTP-over-I2C QEMU model | openbmc/qemu hw/misc/mctp-i2c-responder.c (merged 2026-08) | GPL-2.0+ | modify (subtype `mctp-i2c-bridge` + small base patch) (accepted) | only OpenBMC's fork has it | patches/qemu/0001-mctp-i2c-bridge.patch | P02 |
 | 2026-10-20 | MCTP-over-USB QEMU device | none upstream; template qemu hw/usb/dev-serial.c | GPL-2.0+ | new (`usb-mctp`) (accepted) | DSP0283 interface per kernel mctp-usb.c | patches/qemu/0002-usb-mctp-device.patch | P02 |
 | 2026-10-20 | Packet decoding oracle | libcper cper-convert, tshark 4.6.9 | Apache-2.0 / GPL-2.0+ | reuse as test oracles (accepted) | independent checks | – | P02 |

@@ -104,7 +104,7 @@ Lane enum in `signal/accelerator`, `fault/cut-lane`, `fault/restore-lane`: `seri
 | Cost | COST-LEDGER | VM hours and $ vs estimate in §11 | ledger |
 
 ## 8. Demo story
-`stories/e03-hbm-error-cable-cut.yaml`: "An HBM error travels hop by hop; the cable is cut; the report takes the other lane." Steps: boot → attach accelerator (AMD sample) → send report (bytes → fields → file) → cut lane A → send again (retry → switch to lane B, time shown) → stored count matches sent. Runnable with `--step`; presenter pauses with plain-language talking points.
+`stories/hbm-error-cable-cut.yaml`: "An HBM error travels hop by hop; the cable is cut; the report takes the other lane." Steps: boot → attach accelerator (AMD sample) → send report (bytes → fields → file) → cut lane A → send again (retry → switch to lane B, time shown) → stored count matches sent. Runnable with `--step`; presenter pauses with plain-language talking points.
 
 ## 9. Documentation outputs
 Block READMEs (5), ADR-0007 lane strategy (serial + second serial; USB, I²C evaluation), ADR-0008 CPER sources (libcper + public AMD headers), ADR-0009 decode/cross-check scope, glossary (MCTP serial, lane, CPER section), reuse register, upstream-status notes for any patch (UART DTS), BACKLOG update (SSE removed from image wishlist), devlog.

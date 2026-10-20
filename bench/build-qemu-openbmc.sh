@@ -7,7 +7,11 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; C="$ROOT/bench/.cache"
 SRC="$C/qemu-openbmc"; BLD="$C/qemu-build"
-[[ -d "$SRC/.git" ]] || git clone -q --depth 1 https://github.com/openbmc/qemu.git "$SRC"
+QEMU_PIN="${QEMU_PIN:-bd409751e8363a3bf1af699b402de840a54677aa}"   # openbmc/qemu master of 2026-08-07; our patches are written against it
+if [[ ! -d "$SRC/.git" ]]; then
+  git init -q "$SRC" && git -C "$SRC" remote add origin https://github.com/openbmc/qemu.git
+  git -C "$SRC" fetch -q --depth 1 origin "$QEMU_PIN" && git -C "$SRC" checkout -q FETCH_HEAD
+fi
 "$ROOT/bench/build-libcper.sh" >/dev/null 2>&1 || true            # creates $C/bvenv (meson + ninja)
 export PATH="$C/bvenv/bin:$PATH"
 shopt -s nullglob

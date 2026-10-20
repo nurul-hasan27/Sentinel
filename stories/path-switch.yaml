@@ -1,0 +1,19 @@
+story: path-switch
+title: "One cable, two paths: switch without a second cable"
+audience_note: "On the I²C bus the accelerator is reachable at two addresses (two management endpoints on the same two wires). While reports stream we take the first endpoint away; the reports move to the second endpoint on the same bus and none are lost. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: all}
+  - use: signal/accelerator
+    with: {primary_lane: i2c, second_lane: i2c-b}
+  - pause: "One I²C bus, two endpoints on it. Reports use the first endpoint; mid-stream it goes silent."
+  - parallel:
+      - use: signal/cper-replay
+        with: {record: hbm_uncorrectable, count: 30, rate_hz: 20}
+        expect: [{key: switched, equals: true}, {key: active_lane, equals: i2c-b}]
+      - use: fault/cut-lane
+        with: {lane: i2c}
+        after_s: 1.0
+  - use: signal/cper-stored
+    expect: [{key: missing, equals: 0}]
+  - pause: "The first endpoint went silent, yet the wires were fine: the accelerator used the second path on the same bus."

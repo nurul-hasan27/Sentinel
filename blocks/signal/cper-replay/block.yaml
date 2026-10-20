@@ -15,6 +15,6 @@ params:
 outputs: [sent, acked, unconfirmed, switched, active_lane, attempts, switch_ms]
 requires: [device.accelerator]
 provides: [cper.sent]
-nodes: [emu-gpu, lane-a, lane-b, mctpd, pldmd]
+nodes: [emu-gpu, lane-a, lane-b, lane-i2c, lane-usb, mctpd, pldmd]
 probes: [wire, emulator]
 reuse: [CPER layout (UEFI), amd_cper.h (public), PLDM DSP0248]

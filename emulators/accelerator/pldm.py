@@ -82,7 +82,7 @@ class Terminus:
     """Answers the BMC's discovery commands. Unknown commands get UNSUPPORTED_PLDM_CMD and are recorded
     (so pldmd's real behaviour can be learned and implemented step by step).
     pdr_mode: "locator" (default; one valid Terminus Locator PDR), "empty" (valid but zero-length GetPDR response; makes the
-    P00 image's pldmd crash with SEGV, kept to reproduce the finding), "error" (INVALID_RECORD_HANDLE)."""
+    pldmd of the first P02 image (OpenBMC master of 2026-10-19, pldm 71b1b2b675) crash with SEGV, kept to reproduce the finding), "error" (INVALID_RECORD_HANDLE)."""
     def __init__(self, tid: int = 0x20, pdr_mode: str = "locator", eid: int = 9):
         self.tid, self.pdr_mode, self.eid = tid, pdr_mode, eid
         self.event_receiver: tuple[int, int] | None = None
