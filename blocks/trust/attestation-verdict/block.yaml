@@ -14,6 +14,7 @@ params:
   expect_mismatched: {type: string, default: ""}
   expect_verdicts: {type: string, default: ""}
   expect_verdict_set: {type: string, default: ""}
+  expect_max_trusted: {type: integer, minimum: -1, default: -1}
   expect_count: {type: integer, minimum: 0, default: 1}
   journal_contains: {type: string, default: ""}
   wait_s: {type: integer, minimum: 1, default: 60}

@@ -1,7 +1,7 @@
 {
-  "run_id": "20261020T232853-e10b-silent-device",
+  "run_id": "20261020T233153-e10b-silent-device",
   "story": "e10b-silent-device",
-  "ok": false,
+  "ok": true,
   "steps": [
     {
       "step": 1,
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 59.2,
+        "boot_seconds": 50.5,
         "redfish_ready": true
       }
     },
@@ -67,7 +67,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 11,
+          "serial-a": 6,
           "serial-b": 0
         },
         "lane_map": {
@@ -85,15 +85,58 @@
     {
       "step": 4,
       "block": "trust/attestation-verdict",
-      "ok": false,
+      "ok": true,
       "assertions": [
         {
-          "name": "block ran",
-          "ok": false,
-          "detail": "KeyError: 'VCA'"
+          "name": "the verdicts are ['rejected', 'trusted'] (any order)",
+          "ok": true,
+          "detail": "got ['rejected', 'trusted']"
         }
       ],
-      "outputs": {}
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_10",
+            "verdict": "rejected",
+            "rule": "attest-identity-failed",
+            "identity": "failed",
+            "measurements": "missing"
+          },
+          {
+            "device": "1_9",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
+            "identity": "success",
+            "measurements": "match"
+          }
+        ],
+        "failed_step": "",
+        "mismatched_blocks": [],
+        "hold": "device-untrusted:1_10",
+        "rule": "attest-trusted",
+        "ledger_index": 6,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 5,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 8,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "94f6a47389cd78b23758ab2127655cafd16f19078db705becbe345745f63b1be"
+      }
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T233000-e10u-two-endpoints-bind-bug",
+  "run_id": "20261020T233300-e10u-two-endpoints-bind-bug",
   "story": "e10u-two-endpoints-bind-bug",
   "ok": false,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 60.5,
+        "boot_seconds": 54.3,
         "redfish_ready": true
       }
     },
@@ -52,7 +52,7 @@
         {
           "name": "the BMC verified exactly one of the two devices",
           "ok": true,
-          "detail": "requests per lane: {'serial-a': 11, 'serial-b': 0}"
+          "detail": "requests per lane: {'serial-a': 0, 'serial-b': 10}"
         },
         {
           "name": "the other device was never asked (its socket could not be created)",
@@ -72,15 +72,15 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 11,
-          "serial-b": 0
+          "serial-a": 0,
+          "serial-b": 10
         },
         "lane_map": {
-          "serial-a": {
+          "serial-b": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 9
           },
-          "serial-b": {
+          "serial-a": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 10
           }
@@ -93,12 +93,40 @@
       "ok": false,
       "assertions": [
         {
-          "name": "block ran",
+          "name": "the verdicts are ['rejected', 'trusted'] (any order)",
           "ok": false,
-          "detail": "KeyError: 'TRANSPORT'"
+          "detail": "got ['quarantine', 'rejected']"
+        },
+        {
+          "name": "the BMC journal shows the expected line",
+          "ok": true,
+          "detail": "no journal line contains 'Failed to bind MCTP socket'"
         }
       ],
-      "outputs": {}
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "quarantine",
+            "rule": "attest-measurements-missing",
+            "identity": "success",
+            "measurements": "missing"
+          },
+          {
+            "device": "1_10",
+            "verdict": "rejected",
+            "rule": "attest-identity-failed",
+            "identity": "failed",
+            "measurements": "missing"
+          }
+        ],
+        "failed_step": "TRANSPORT",
+        "mismatched_blocks": [],
+        "hold": "device-untrusted:1_10",
+        "rule": "attest-identity-failed",
+        "ledger_index": 6,
+        "journal_hit": "spdmd[276]: Failed to bind MCTP socket (fd=9)"
+      }
     }
   ]
 }

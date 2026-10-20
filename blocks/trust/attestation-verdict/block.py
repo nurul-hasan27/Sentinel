@@ -76,6 +76,9 @@ class Impl(Block):
             a.append(Assertion(f"{p['expect_count']} verdict(s) arrived", len(o["verdicts"]) >= p["expect_count"], f"got {len(o['verdicts'])}"))
             last = [v["verdict"] for v in o["verdicts"]]
             a.append(Assertion(f"verdict is {ev}", bool(last) and all(v == ev for v in last[-p["expect_count"]:]), f"verdicts: {last}"))
+        if p["expect_max_trusted"] >= 0:
+            n = sum(1 for v in o["verdicts"] if v["verdict"] == "trusted")
+            a.append(Assertion(f"at most {p['expect_max_trusted']} device(s) trusted", n <= p["expect_max_trusted"], f"{n} trusted"))
         if p["expect_verdict_set"]:                    # order-free: which device the BMC reaches first depends on boot order
             got = sorted(v["verdict"] for v in o["verdicts"]); want = sorted(x.strip() for x in p["expect_verdict_set"].split(","))
             a.append(Assertion(f"the verdicts are {want} (any order)", got == want, f"got {got}"))

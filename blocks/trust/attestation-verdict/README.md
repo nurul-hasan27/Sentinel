@@ -17,6 +17,7 @@ Asks the BMC what it concluded about an attached device — trusted, rejected or
 | expect_mismatched | str | "" | comma list of measurement block indexes that must be named |
 | expect_count | int | 1 | how many verdicts to wait for (two devices = 2) |
 | expect_verdicts | str | "" | comma list in endpoint order, e.g. `trusted,rejected` for two devices |
+| expect_max_trusted | int | -1 | at most this many devices may be trusted (the buggy build must not verify both) |
 | expect_verdict_set | str | "" | the same list in any order (boot order decides which device is reached first) |
 | journal_contains | str | "" | a line that must appear in the BMC journal (used for the EADDRINUSE proof) |
 | wait_s | int | 60 | how long to wait |

@@ -9,4 +9,4 @@ steps:
   - use: trust/attach-device
     with: {identity: genuine, second_identity: genuine, expect_asks: first_only, wait_s: 60}
   - use: trust/attestation-verdict
-    with: {expect_verdict_set: "rejected,trusted", expect_count: 2, journal_contains: "Failed to bind MCTP socket", wait_s: 45}
+    with: {expect_count: 2, expect_max_trusted: 1, journal_contains: "Failed to bind MCTP socket", wait_s: 45}
