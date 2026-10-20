@@ -52,6 +52,7 @@ class Impl(Block):
             a.append(Assertion("exactly one verdict and one received entry for the record", o["verdict_count"] == 1 and o["received_count"] == 1, f"received={o['received_count']} verdicts={o['verdict_count']}"))
         if p["expect_recommendation"]: a.append(Assertion("recommendation", o["recommendation"] == p["expect_recommendation"], f"got {o['recommendation']!r}, wanted {p['expect_recommendation']!r}"))
         if p["expect_hold"]: a.append(Assertion("hold set", o["hold"] == p["expect_hold"], f"got {o['hold']!r}, wanted {p['expect_hold']!r}"))
+        if p["expect_holds_now"]: a.append(Assertion("hold is still open", p["expect_holds_now"] in o["holds_now"], f"open holds: {o['holds_now']}"))
         if p["expect_no_hold"]: a.append(Assertion("no hold", o["hold"] is None, f"unexpected hold {o['hold']!r}"))
         if p["expect_verdict"]: a.append(Assertion("verdict", o["verdict"] == p["expect_verdict"], f"got {o['verdict']!r}, wanted {p['expect_verdict']!r}"))
         return a

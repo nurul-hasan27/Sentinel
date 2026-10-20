@@ -1,0 +1,18 @@
+story: e07-hold-survives-restart
+title: "E07 · The Coordinator restarts and still remembers the open hold"
+audience_note: "After a fatal error the Coordinator holds risky actions. We restart it (as after a crash); the new instance rebuilds the hold from the evidence ledger, so firmware activation stays deferred. The signing key file is private. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial}
+  - use: signal/accelerator
+    with: {primary_lane: serial-a, second_lane: none}
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 1}
+  - use: core/coordinator-decision
+    with: {expect_recommendation: drain, expect_hold: drain-recommended}
+  - pause: "Now the Coordinator is restarted, as after a crash."
+  - use: fault/restart-coordinator
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: defer, expect_holds_now: drain-recommended}
+  - use: core/ledger-verify
+    with: {expect: ok}

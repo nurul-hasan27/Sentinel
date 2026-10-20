@@ -1,0 +1,17 @@
+id: fault/restart-coordinator
+version: 1
+plane: core
+kind: fault
+status: built
+features: [C2, C3]
+title_plain: "Restart the Safety Coordinator (as after a crash or an update)"
+summary_plain: "Stops and starts the Safety Coordinator service on the BMC, then reports what it remembers: which holds are still open and how the signing key file is protected."
+analogy: "Like the duty manager going off shift and a new one arriving: do they still know the lift is out of service?"
+summary_eng: "systemctl restart sentinel-coordinator over SSH (dev only); then Holds via D-Bus, the ledger tail (daemon_started entries_on_start) and stat of /var/lib/sentinel/ledger.key (mode must be 600)."
+params:
+  wait_s: {type: integer, minimum: 1, default: 20}
+outputs: [holds_after, key_mode, restarted_entries, ledger_ok_after]
+requires: [coordinator.decided]
+provides: [coordinator.restarted]
+nodes: [coord, ledger, bmc-ssh]
+probes: [ssh]
