@@ -80,6 +80,18 @@ def cmd_tui(a):
     return 0
 
 
+def cmd_corim(a):
+    from . import corim
+    if a.action == "keys":
+        print(json.dumps(corim.init_keys(), indent=1)); return 0
+    if a.action == "create":      # device maker: measurements.json {"1": "<hex>", ...} -> signed CoRIM
+        m = {int(k): v for k, v in json.loads(Path(a.input).read_text()).items()}
+        print(corim.create_corim(m, Path(a.output))); return 0
+    if a.action == "compile":     # operator: signed CoRIM -> signed reference values for the BMC
+        b = corim.compile_refvals(Path(a.input), Path(a.output))
+        print(f"wrote {a.output}: {len(b['measurements'])} reference values, source {b['source'][:24]}…"); return 0
+
+
 def cmd_serve(a):
     import uvicorn
     uvicorn.run("sentinel.server:app", host="127.0.0.1", port=a.port, log_level="warning")
@@ -99,6 +111,8 @@ def main(argv=None):
     t = sub.add_parser("tui"); t.add_argument("target", help="story.yaml (live) or run dir (with --replay)")
     t.add_argument("--replay", action="store_true"); t.add_argument("--set", action="append")
     t.add_argument("--step", action="store_true"); t.add_argument("--delay", type=float, default=0.15); t.set_defaults(fn=cmd_tui)
+    co = sub.add_parser("corim", help="reference values: create / compile a CoRIM (needs bench/.cache/go/bin/cocli)")
+    co.add_argument("action", choices=["keys", "create", "compile"]); co.add_argument("input", nargs="?"); co.add_argument("output", nargs="?"); co.set_defaults(fn=cmd_corim)
     sv = sub.add_parser("serve", help="web console API on localhost"); sv.add_argument("--port", type=int, default=8765); sv.set_defaults(fn=cmd_serve)
     a = ap.parse_args(argv)
     return a.fn(a)

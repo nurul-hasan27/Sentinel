@@ -35,6 +35,7 @@ executable(
     install: get_option('daemon').allowed(),
 )
 
+executable('sentinel-refvals-tool', 'src/refvals_tool.cpp', dependencies: [core_dep], install: get_option('daemon').allowed())
 executable('sentinel-cper-summary', 'src/summary_tool.cpp', dependencies: [core_dep])
 
 if get_option('tests').allowed()

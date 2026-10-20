@@ -45,6 +45,7 @@ class Result:
     challenge_ok: bool = False        # the device signed the fresh nonce with the key in its certificate
     measurements_ok: bool = False     # measurement signature verified
     first_measurement_hash: str = ""  # hex of the first measurement block's hash (what a reference value would hold)
+    measurements: dict = field(default_factory=dict)   # measurement block index -> hex value, from every MEASUREMENTS response seen
     failed_step: str = ""             # "", "GET_CERTIFICATE" or "CHALLENGE"
     error: str = ""
     log: str = field(default="", repr=False)
@@ -55,12 +56,20 @@ def parse(identity: str, log: str) -> Result:
     r.chain_ok = "verify_peer_cert_chain_buffer - PASS" in log and "VerifyCertificateChainBuffer - PASS" in log
     r.challenge_ok = "verify_challenge_signature - PASS" in log
     r.measurements_ok = "verify_measurement_signature - PASS" in log
-    m = re.search(r"msg SPDM_MEASUREMENTS\(0x60\), size \(0x79\):\s*\n((?:\d{4}: .*\n)+)", log)
-    if m:
+    for m in re.finditer(r"msg SPDM_MEASUREMENTS\(0x60\), size \(0x[0-9a-f]+\):\s*\n((?:\d{4}: .*\n)+)", log):
         raw = bytes(int(b, 16) for line in m.group(1).splitlines() for b in line.split(": ", 1)[1].split())
-        # response: header(4) numBlocks/rec_len(4) then one measurement block: index(1) spec(1) size(2) dmtf hdr(3) hash...
-        if len(raw) > 21:
-            r.first_measurement_hash = raw[15:15 + 48].hex()
+        # ver(1) code(1) p1(1) p2(1) | numBlocks(1) recordLen(3, LE) | record ...
+        if len(raw) < 8 or raw[4] == 0:
+            continue
+        rec = raw[8:8 + (raw[5] | raw[6] << 8 | raw[7] << 16)]
+        k = 0
+        while k + 7 <= len(rec):
+            idx, size = rec[k], rec[k + 2] | rec[k + 3] << 8
+            vsize = rec[k + 5] | rec[k + 6] << 8
+            r.measurements[idx] = rec[k + 7:k + 7 + vsize].hex()
+            k += 4 + size
+    if r.measurements:
+        r.first_measurement_hash = r.measurements[min(r.measurements)]
     if "verify_challenge_signature - FAIL" in log:
         r.failed_step = "CHALLENGE"; r.error = "challenge signature does not verify against the certificate"
     elif re.search(r"do_authentication_via_spdm - 8001000a", log) or ("do_authentication_via_spdm" in log and not r.chain_ok and not r.challenge_ok):

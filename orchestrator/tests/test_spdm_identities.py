@@ -17,7 +17,7 @@ def results():
 def test_genuine_passes_every_check(results):
     r = results["genuine"]
     assert r.chain_ok and r.challenge_ok and r.measurements_ok and r.failed_step == ""
-    assert len(r.first_measurement_hash) == 96
+    assert len(r.first_measurement_hash) == 128 and {1, 2, 3, 4} <= set(r.measurements)
 
 
 def test_stolen_certificate_has_a_good_chain_but_fails_the_challenge(results):

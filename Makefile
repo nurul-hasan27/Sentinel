@@ -34,7 +34,7 @@ cpp-sanitize: ## run the C++ tests (incl. 30,000 corrupted decoder inputs) under
 cpp-build:   ## native build + unit tests of the C++ daemons' core on this Mac
 	PATH=$$PWD/bench/.cache/bvenv/bin:$$PATH meson setup bench/.cache/daemons-build daemons -Dtests=enabled >/dev/null 2>&1 || true
 	PATH=$$PWD/bench/.cache/bvenv/bin:$$PATH ninja -C bench/.cache/daemons-build
-	mkdir -p bench/.cache/coord-build && cp bench/.cache/daemons-build/sentinel-coordinator/sentinel-ledger-tool bench/.cache/coord-build/
+	mkdir -p bench/.cache/coord-build && cp bench/.cache/daemons-build/sentinel-coordinator/sentinel-ledger-tool bench/.cache/daemons-build/sentinel-coordinator/sentinel-refvals-tool bench/.cache/coord-build/
 cpp-test: cpp-build
 	bench/.cache/daemons-build/sentinel-cper-amd/amd-decode-tests
 	bench/.cache/daemons-build/sentinel-coordinator/coordinator-tests

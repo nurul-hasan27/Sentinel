@@ -11,6 +11,9 @@
 #include <unistd.h>
 
 #include <array>
+#include <fstream>
+#include <random>
+#include <set>
 #include <chrono>
 #include <ctime>
 #include <iostream>
@@ -19,6 +22,7 @@
 
 #include "coordinator.hpp"
 #include "cper_summary.hpp"
+#include "refvals.hpp"
 
 using namespace sentinel;
 using nlohmann::json;
@@ -44,6 +48,37 @@ constexpr const char* kLogging = "xyz.openbmc_project.Logging";
 constexpr const char* kService = "xyz.openbmc_project.Sentinel.Coordinator";
 constexpr const char* kPath = "/xyz/openbmc_project/sentinel/coordinator";
 constexpr const char* kIface = "xyz.openbmc_project.Sentinel.Coordinator1";
+constexpr const char* kIdent = "xyz.openbmc_project.Attestation.IdentityAuthentication";
+constexpr const char* kMeasSet = "xyz.openbmc_project.Attestation.MeasurementSet";
+constexpr const char* kCiRoot = "/xyz/openbmc_project/component_integrity";
+
+Bytes fromB64(const std::string& s)
+{
+    static const std::string tbl = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    Bytes out;
+    unsigned buf = 0;
+    int bits = 0;
+    for (char c : s)
+    {
+        if (c == '=') break;
+        auto p = tbl.find(c);
+        if (p == std::string::npos) throw std::invalid_argument("not base64");
+        buf = (buf << 6) | static_cast<unsigned>(p);
+        bits += 6;
+        if (bits >= 8) { bits -= 8; out.push_back(static_cast<uint8_t>((buf >> bits) & 0xFF)); }
+    }
+    return out;
+}
+
+std::string randomNonceHex()   // 32 random bytes, fresh for every request, so a recorded answer cannot be replayed
+{
+    std::random_device rd;
+    Bytes b(32);
+    for (auto& x : b) x = static_cast<uint8_t>(rd());
+    return toHex(b);
+}
+
+std::string lastToken(const std::string& s) { return s.substr(s.find_last_of('.') + 1); }
 } // namespace
 
 int main(int argc, char** argv)
@@ -93,12 +128,107 @@ int main(int argc, char** argv)
         iface->register_method("LedgerPath", [&] { return ledgerPath; });
         if (debugSubmit)
         {
+            iface->register_method("ReportAttestation", [&](const std::string& inJson) {
+                auto r = coord.onAttestation(json::parse(inJson));
+                return std::make_tuple(r.verdict, r.ruleId, r.text, r.holdName, r.ledgerVerdict);
+            });
             iface->register_method("SubmitEvent", [&](const std::string& eventJson) {
                 auto r = coord.onCperEvent(json::parse(eventJson));
                 return std::make_tuple(r.recommendation, r.ruleId, r.text, r.holdName, r.ledgerVerdict);
             });
         }
         iface->initialize();
+
+        // Trust material provisioned on the BMC: the key that signs reference values, and the reference values themselves.
+        {
+            const std::string trustDir = "/etc/sentinel/trust";
+            std::ifstream pubf(trustDir + "/provisioning.pub");
+            std::string pubHex;
+            if (pubf >> pubHex)
+            {
+                try
+                {
+                    auto rv = loadRefValues(trustDir + "/refvals.json", fromHex(pubHex));
+                    ledger.append("refvals_loaded", {{"sha256", rv.bundleSha256}, {"source", rv.source}, {"device_class", rv.deviceClass}, {"count", rv.value.size()}});
+                    coord.setRefValues(std::move(rv));
+                }
+                catch (const std::exception& e)
+                {
+                    ledger.append("refvals_rejected", {{"reason", e.what()}});   // fail closed: no reference values => nothing is trusted
+                }
+            }
+            else
+            {
+                ledger.append("refvals_rejected", {{"reason", "no provisioning key at " + trustDir + "/provisioning.pub"}});
+            }
+        }
+
+        // Attestation: the SPDM daemon publishes one ComponentIntegrity object per device with IdentityAuthentication.
+        // When its ResponderVerificationStatus turns to Success or Failed we (for Success) fetch the measurements with a fresh
+        // nonce, then let the Coordinator compare them with the reference values and apply the attestation rules.
+        std::set<std::string> attested; // "<path>|<status>" already handled
+        auto handleStatus = [&, conn](const std::string& service, const std::string& path, const std::string& status) {
+            if (status != "Success" && status != "Failed") return;
+            if (!attested.insert(path + "|" + status).second) return;
+            std::string device = path.substr(path.find_last_of('/') + 1);
+            auto finish = [&, device, path, status](const std::string& measurementsHex) {
+                try
+                {
+                    json in = {{"device", device}, {"endpoint", path}, {"identity", status == "Success" ? "success" : "failed"}};
+                    if (!measurementsHex.empty()) in["measurements_hex"] = measurementsHex;
+                    coord.onAttestation(in);
+                }
+                catch (const std::exception& e)
+                {
+                    ledger.append("attestation_rejected", {{"device", device}, {"reason", e.what()}});
+                }
+            };
+            if (status == "Failed")
+            {
+                finish("");
+                return;
+            }
+            conn->async_method_call(
+                [&, finish](boost::system::error_code ec, std::tuple<sdbusplus::message::object_path, std::string, std::string, std::string, std::string, std::string> r) {
+                    if (ec)
+                    {
+                        finish(""); // identity fine, measurements unavailable => the rules decide (quarantine)
+                        return;
+                    }
+                    try { finish(toHex(fromB64(std::get<3>(r)))); }
+                    catch (const std::exception&) { finish(""); }
+                },
+                service, path, kMeasSet, "SPDMGetSignedMeasurements", std::vector<uint64_t>{255}, randomNonceHex(), uint64_t{0});
+        };
+        auto attMatch = std::make_unique<sdbusplus::bus::match_t>(
+            static_cast<sdbusplus::bus_t&>(*conn),
+            std::string("type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path_namespace='") + kCiRoot + "',arg0='" + kIdent + "'",
+            [&, conn](sdbusplus::message_t& m) {
+                try
+                {
+                    std::string iface;
+                    Props changed;
+                    m.read(iface, changed);
+                    auto it = changed.find("ResponderVerificationStatus");
+                    if (it != changed.end()) handleStatus(m.get_sender(), m.get_path(), lastToken(std::get<std::string>(it->second)));
+                }
+                catch (const std::exception& e) { ledger.append("attestation_rejected", {{"reason", e.what()}}); }
+            });
+        auto attAdded = std::make_unique<sdbusplus::bus::match_t>(
+            static_cast<sdbusplus::bus_t&>(*conn), sdbusplus::bus::match::rules::interfacesAdded(kCiRoot),
+            [&, conn](sdbusplus::message_t& m) {
+                try
+                {
+                    sdbusplus::object_path path;
+                    Interfaces ifs;
+                    m.read(path, ifs);
+                    auto it = ifs.find(kIdent);
+                    if (it == ifs.end()) return;
+                    auto p = it->second.find("ResponderVerificationStatus");
+                    if (p != it->second.end()) handleStatus(m.get_sender(), path.str, lastToken(std::get<std::string>(p->second)));
+                }
+                catch (const std::exception& e) { ledger.append("attestation_rejected", {{"reason", e.what()}}); }
+            });
 
         // New CPER log entries: the logging service announces each one with InterfacesAdded. The processed extension carries
         // the processor's own decoding (and our AMD plugin's fields) in its Oem property; the raw bytes are fetched with
