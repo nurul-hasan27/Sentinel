@@ -169,7 +169,7 @@ AttestationResult Coordinator::onAttestation(const json& in)
     res.measurements = measState;
     json received = {{"device", res.device}, {"endpoint", in.value("endpoint", "")}, {"identity", res.identity}, {"algorithm", in.value("algorithm", "")},
                      {"measurements", measState}, {"blocks", blocksJson}, {"mismatched_blocks", res.mismatchedBlocks},
-                     {"refvals_sha256", ref_.bundleSha256}, {"refvals_source", ref_.source}};
+                     {"refvals_sha256", ref_.bundleSha256}, {"refvals_source", ref_.source}, {"measurements_note", in.value("measurements_note", "")}};
     res.ledgerReceived = ledger_.append("attestation_received", received).index;
 
     // 2) rules

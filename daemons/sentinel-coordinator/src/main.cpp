@@ -171,11 +171,12 @@ int main(int argc, char** argv)
             if (status != "Success" && status != "Failed") return;
             if (!attested.insert(path + "|" + status).second) return;
             std::string device = path.substr(path.find_last_of('/') + 1);
-            auto finish = [&, device, path, status](const std::string& measurementsHex) {
+            auto finish = [&, device, path, status](const std::string& measurementsHex, const std::string& note) {
                 try
                 {
                     json in = {{"device", device}, {"endpoint", path}, {"identity", status == "Success" ? "success" : "failed"}};
                     if (!measurementsHex.empty()) in["measurements_hex"] = measurementsHex;
+                    if (!note.empty()) in["measurements_note"] = note;
                     coord.onAttestation(in);
                 }
                 catch (const std::exception& e)
@@ -185,18 +186,18 @@ int main(int argc, char** argv)
             };
             if (status == "Failed")
             {
-                finish("");
+                finish("", "identity failed: measurements not requested");
                 return;
             }
             conn->async_method_call(
                 [&, finish](boost::system::error_code ec, std::tuple<sdbusplus::object_path, std::string, std::string, std::string, std::string, std::string, std::vector<uint8_t>> r) {
                     if (ec)
                     {
-                        finish(""); // identity fine, measurements unavailable => the rules decide (quarantine)
+                        finish("", "SPDMGetSignedMeasurements failed: " + ec.message()); // identity fine, measurements unavailable => the rules decide (quarantine)
                         return;
                     }
-                    try { finish(toHex(fromB64(std::get<3>(r)))); }
-                    catch (const std::exception&) { finish(""); }
+                    try { finish(toHex(fromB64(std::get<3>(r))), ""); }
+                    catch (const std::exception& e) { finish("", std::string("measurements could not be decoded: ") + e.what()); }
                 },
                 service, path, kMeasSet, "SPDMGetSignedMeasurements", std::vector<size_t>{255}, randomNonceHex(), size_t{0});   // D-Bus "size" is size_t: u on 32-bit ARM
         };
