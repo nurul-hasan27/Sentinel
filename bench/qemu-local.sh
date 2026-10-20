@@ -6,7 +6,7 @@
 # Sockets live in /tmp/sentinel (macOS limits unix socket paths to ~100 bytes).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-IMG="${IMG:-$ROOT/bench/.cache/evb-ast2600.static.mtd}"
+IMG="${IMG:-$ROOT/bench/.cache/current.mtd}"   # symlink to the image in use (P00 image or P02 image with lanes)
 RUN=/tmp/sentinel; mkdir -p "$RUN"
 SSH_PORT="${SSH_PORT:-2222}"; HTTPS_PORT="${HTTPS_PORT:-2443}"
 XIP="${XIP:-off}"   # try XIP=on if boot is too slow

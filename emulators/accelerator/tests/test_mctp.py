@@ -46,3 +46,15 @@ def test_reassembly_drops_lost_fragment():
     pkts = M.fragment(8, 9, 1, True, bytes(150))
     r = M.Reassembler()
     assert r.add(pkts[0]) is None and r.add(pkts[2]) is None and r.dropped == 1
+
+
+def test_control_responder_set_get_eid_types():
+    c = M.ControlResponder()
+    r = c.handle(bytes([0x00, 0x80 | 3, M.CTRL_SET_EID, 0x00, 0x0A]))      # Set Endpoint ID 10
+    assert r == bytes([0x00, 3, 0x01, 0x00, 0x00, 0x0A, 0x00]) and c.eid == 10
+    assert c.handle(bytes([0x00, 0x80 | 4, M.CTRL_GET_EID])) == bytes([0x00, 4, 0x02, 0x00, 0x0A, 0x00, 0x00])
+    t = c.handle(bytes([0x00, 0x80 | 5, M.CTRL_GET_MSG_TYPES]))
+    assert t[-3:] == bytes([0x02, 0x00, 0x01])                               # control + PLDM
+    assert c.handle(bytes([0x00, 0x80 | 6, 0x7F]))[-1] == 0x05               # unknown -> unsupported
+    assert c.handle(bytes([0x00, 0x00 | 6, 0x02])) is None                   # responses are ignored
+    assert c.seen == [1, 2, 5, 0x7F]

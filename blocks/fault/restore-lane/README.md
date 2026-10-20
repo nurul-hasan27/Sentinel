@@ -1,5 +1,5 @@
 # Block · fault/restore-lane
-Status: prototype (becomes built after the live E01–E03 runs pass) · Features: S5 · Since: P02
+Status: built (proven live in E01–E03, 2026-10-20) · Features: S5 · Since: P02
 
 ## In plain words
 Repairs a cut lane so traffic can use it again. Like splicing the phone line back together.

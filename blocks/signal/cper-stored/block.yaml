@@ -2,7 +2,7 @@ id: signal/cper-stored
 version: 1
 plane: signal
 kind: check
-status: prototype  # becomes built only after the live E01-E03 runs pass (P02 tasks 9-12)
+status: built
 features: [S3]
 title_plain: "Check the BMC stored every report"
 summary_plain: "Looks inside the BMC and checks that every error report we sent is there, byte for byte."

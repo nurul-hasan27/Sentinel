@@ -62,11 +62,29 @@ def decode_platform_event_response(pldm: bytes) -> dict:
     return {"header": Header.decode(pldm), "completion_code": pldm[3], "status": pldm[4] if len(pldm) > 4 else None}
 
 
+def crc8(data: bytes) -> int:
+    """PLDM transfer CRC (CRC-8, poly 0x07, init 0)."""
+    crc = 0
+    for b in data:
+        crc ^= b
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x07) & 0xFF if crc & 0x80 else (crc << 1) & 0xFF
+    return crc
+
+
+def terminus_locator_pdr(tid: int, eid: int, handle: int = 1) -> bytes:
+    """Minimal PDR type 1 (Terminus Locator, MCTP EID locator): 10-byte PDR header + 9 data bytes (DSP0248 §28)."""
+    data = struct.pack("<HBBHBBB", 1, 1, tid, 0, 1, 1, eid)           # terminus handle, valid, TID, container, locator type MCTP, size 1, EID
+    return struct.pack("<IBBHH", handle, 1, 1, 0, len(data)) + data
+
+
 class Terminus:
     """Answers the BMC's discovery commands. Unknown commands get UNSUPPORTED_PLDM_CMD and are recorded
-    (so pldmd's real behaviour can be learned and implemented step by step)."""
-    def __init__(self, tid: int = 0x20):
-        self.tid = tid
+    (so pldmd's real behaviour can be learned and implemented step by step).
+    pdr_mode: "locator" (default; one valid Terminus Locator PDR), "empty" (valid but zero-length GetPDR response; makes the
+    P00 image's pldmd crash with SEGV, kept to reproduce the finding), "error" (INVALID_RECORD_HANDLE)."""
+    def __init__(self, tid: int = 0x20, pdr_mode: str = "locator", eid: int = 9):
+        self.tid, self.pdr_mode, self.eid = tid, pdr_mode, eid
         self.event_receiver: tuple[int, int] | None = None
         self.seen: list[tuple[int, int]] = []
 
@@ -96,8 +114,14 @@ class Terminus:
         if h.pldm_type == TYPE_PLATFORM:
             if h.command == 0x04 and len(body) >= 4:               # SetEventReceiver
                 self.event_receiver = (body[1], body[2]); return rh + bytes([CC_OK])
-            if h.command == 0x50:                                  # GetPDRRepositoryInfo: empty repository
-                return rh + bytes([CC_OK, 0]) + bytes(13) + bytes(13) + struct.pack("<III", 0, 0, 0) + bytes([0])
-            if h.command == 0x51:                                  # GetPDR on an empty repository
+            if h.command == 0x50:                                  # GetPDRRepositoryInfo
+                n, size = (1, len(terminus_locator_pdr(self.tid, self.eid))) if self.pdr_mode == "locator" else (0, 0)
+                return rh + bytes([CC_OK, 0]) + bytes(13) + bytes(13) + struct.pack("<III", n, size, size) + bytes([0])
+            if h.command == 0x51:                                  # GetPDR
+                if self.pdr_mode == "locator":
+                    rec = terminus_locator_pdr(self.tid, self.eid)
+                    return rh + bytes([CC_OK]) + struct.pack("<IIBH", 0, 0, 0x05, len(rec)) + rec + bytes([crc8(rec)])   # one part: START_AND_END + CRC
+                if self.pdr_mode == "empty":
+                    return rh + bytes([CC_OK]) + struct.pack("<IIBH", 0, 0, 0x05, 0) + bytes([0])
                 return rh + bytes([0x82])                          # ERROR_INVALID_RECORD_HANDLE
         return rh + bytes([CC_UNSUPPORTED_CMD])

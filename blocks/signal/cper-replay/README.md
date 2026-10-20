@@ -1,5 +1,5 @@
 # Block · signal/cper-replay
-Status: prototype (becomes built after the live E01–E03 runs pass) · Features: S3, S4, S5 · Since: P02
+Status: built (proven live in E01–E03, 2026-10-20) · Features: S3, S4, S5 · Since: P02
 
 ## In plain words
 The emulated accelerator sends a standard hardware-error report to the BMC and waits for confirmation; if the cable fails it retries and switches to the other cable. Like a smoke detector calling the night guard, then dialling the second line.
@@ -17,7 +17,7 @@ The emulated accelerator sends a standard hardware-error report to the BMC and w
 | rate_hz | number | 0 | Pace (0 = as fast as possible) |
 
 ## Requires / provides
-Requires `device.accelerator`; provides `cper.sent`. Outputs: sent, acked, lost, switched, active_lane, attempts, switch_ms.
+Requires `device.accelerator`; provides `cper.sent`. Outputs: sent, acked, unconfirmed (no acknowledgement seen; NOT the same as lost, see signal/cper-stored), switched, active_lane, attempts, switch_ms.
 
 ## Engineering detail
 `emulators/accelerator/cper.py` builds records (decoded and cross-checked with libcper); `lanemanager.py` implements retry/switch; switch time = first unanswered send → first acknowledgement on the new lane.

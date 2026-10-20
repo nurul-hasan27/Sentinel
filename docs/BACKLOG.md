@@ -12,6 +12,10 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 | Sensors and inventory (entity-manager config, dbus-sensors) so Redfish `Chassis` is not empty | `observe/sensor-read` currently reads only BMC health metrics | P05 (facility) or earlier if a story needs it | Emulated sensors via QEMU/gpio-sim, labelled as emulated |
 | `meta-sentinel` layer wired into the build | holds the bbappends above | P02 | Currently an empty placeholder |
 
+| mctpd.service drop-in `AmbientCapabilities=… CAP_NET_RAW` (bench installs it live today) | mctpd needs it for SetupEndpoint | P02 rebuild #2 | meta-sentinel bbappend; also report upstream as a packaging gap |
+| Serial unit ordering (ttyS1 after ttyS0) and link-up before mctpd starts; `sentinel-mctp-i2c.service` NOT enabled by default | deterministic bring-up | P02 rebuild #2 | |
+| Report pldmd SEGV (zero-length GetPDR response) through OpenBMC's security process | device-triggered crash | **before the repo goes public** (Nurul) | do not publish details; reproducer = Terminus(pdr_mode="empty") |
+
 ## Demo-system gaps (no rebuild needed)
 | Item | Owner phase |
 |---|---|

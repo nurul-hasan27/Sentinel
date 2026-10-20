@@ -1,0 +1,118 @@
+{
+  "run_id": "20261020T001507-e02-lane-cut",
+  "story": "e02-lane-cut",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 47.5,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "BMC discovered the accelerator",
+          "ok": true,
+          "detail": "the BMC never sent a PLDM request over the lane: check that the lane is up on the BMC (mctp link) and mctpd registered the endpoint"
+        }
+      ],
+      "outputs": {
+        "lanes": [
+          "serial-a",
+          "serial-b"
+        ],
+        "discovery_seen": true,
+        "requests_from_bmc": 21,
+        "lane_map": {
+          "serial-a": {
+            "iface": "mctpserial0",
+            "eid": 9
+          },
+          "serial-b": {
+            "iface": "mctpserial1",
+            "eid": 10
+          }
+        }
+      }
+    },
+    {
+      "step": "4.1",
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 300 of 300"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        }
+      ],
+      "outputs": {
+        "sent": 300,
+        "acked": 300,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "serial-b",
+        "attempts": 303,
+        "switch_ms": 2085
+      }
+    },
+    {
+      "step": "4.2",
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-a"
+      }
+    },
+    {
+      "step": 5,
+      "block": "signal/cper-stored",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "no report missing on the BMC",
+          "ok": true,
+          "detail": "0 of 300 reports not found in /var/cper"
+        },
+        {
+          "name": "expect missing == 0",
+          "ok": true,
+          "detail": "got 0"
+        }
+      ],
+      "outputs": {
+        "sent_unique": 300,
+        "stored_files": 302,
+        "stored_unique_matching": 300,
+        "missing": 0,
+        "duplicates": 2
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 # Block · signal/cper-stored
-Status: prototype (becomes built after the live E01–E03 runs pass) · Features: S3 · Since: P02
+Status: built (proven live in E01–E03, 2026-10-20) · Features: S3 · Since: P02
 
 ## In plain words
 Looks inside the BMC and checks that every error report we sent is there, byte for byte. Like asking the guard to show the logbook and checking each entry.

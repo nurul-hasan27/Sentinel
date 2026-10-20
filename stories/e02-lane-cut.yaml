@@ -1,6 +1,6 @@
 story: e02-lane-cut
 title: "E02 · Cut the cable mid-stream, lose nothing"
-audience_note: "Reports stream over lane A; we cut lane A part-way; the accelerator switches to lane B and resends. Zero reports may be lost. Emulated, not real hardware."
+audience_note: "Reports stream over lane A; we cut lane A part-way; the accelerator switches to lane B and resends. Every report must end up stored on the BMC (checked byte for byte). Emulated, not real hardware."
 vars:
   count: 300
 steps:
@@ -12,7 +12,7 @@ steps:
   - parallel:
       - use: signal/cper-replay
         with: {record: hbm_uncorrectable, count: "${count}", rate_hz: 100}
-        expect: [{key: lost, equals: 0}, {key: switched, equals: true}]
+        expect: [{key: switched, equals: true}]
       - use: fault/cut-lane
         with: {lane: serial-a}
         after_s: 1.0

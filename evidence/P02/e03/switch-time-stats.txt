@@ -1,0 +1,6 @@
+E03 switch time (ms) over 10 cable cuts, emulated bench on an M1 Mac (not hardware)
+values: [2262, 2091, 2081, 3730, 2251, 2372, 2411, 2094, 2100, 2092]
+min 2081  median 2176  max 3730
+Definition: from the first send that got no acknowledgement to the first acknowledgement on the other cable.
+Dominated by the configured detection time: ack_timeout 1.0 s x (1 try + 1 retry) = 2.0 s; the rest is BMC response time (80 ms - 1.7 s on the slow emulated BMC).
+Stored check at the end: {'sent_unique': 11, 'stored_files': 12, 'stored_unique_matching': 11, 'missing': 0, 'duplicates': 1}

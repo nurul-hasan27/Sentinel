@@ -63,6 +63,7 @@ class LaneManager:
             if nxt is None:
                 self.lost += 1; res.lane = self.active
                 self.notify("all_lanes_down", {"tried": sorted(self.failed)})
+                self.failed.clear()                 # a lane may recover: the next report tries again from scratch
                 return res
             self.switches.append({"from": self.active, "to": nxt, "at": time.time()})
             self.notify("switch", {"from": self.active, "to": nxt})

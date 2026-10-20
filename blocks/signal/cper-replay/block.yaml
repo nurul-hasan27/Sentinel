@@ -2,7 +2,7 @@ id: signal/cper-replay
 version: 1
 plane: signal
 kind: stimulus
-status: prototype  # becomes built only after the live E01-E03 runs pass (P02 tasks 9-12)
+status: built
 features: [S3, S4, S5]
 title_plain: "Make the accelerator report an error"
 summary_plain: "The fake accelerator sends a standard hardware-error report to the BMC and waits for the BMC to confirm; if the cable fails it retries and switches to the other cable."
@@ -12,7 +12,7 @@ params:
   record: {type: string, enum: [hbm_uncorrectable, pcie_aer, cache_corrected], default: hbm_uncorrectable}
   count: {type: integer, minimum: 1, default: 1}
   rate_hz: {type: number, minimum: 0, default: 0}
-outputs: [sent, acked, lost, switched, active_lane, attempts, switch_ms]
+outputs: [sent, acked, unconfirmed, switched, active_lane, attempts, switch_ms]
 requires: [device.accelerator]
 provides: [cper.sent]
 nodes: [emu-gpu, lane-a, lane-b, mctpd, pldmd]

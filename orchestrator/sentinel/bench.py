@@ -157,6 +157,7 @@ class LocalBench:
         from accelerator.device import Accelerator, Lane
         (self.run_dir / "wire").mkdir(exist_ok=True)
         self._W, self._pcaps, self._wire_n, self._msg_n = W, {}, 0, 0
+        self._reasm, self._cper_n, self._disc_n, self._lost_shown = {}, 0, 0, 0
         self._trace_first, self._trace_every = trace_first, trace_every
         self.accel = Accelerator(eid=9, bmc_eid=8, tap=self._wire_tap)
         self.accel.vendor = vendor
@@ -186,6 +187,48 @@ class LocalBench:
                              "source": {"probe": "emulator", "ref": f"lanemanager:{self._lm_n}"}, **({"plain": plain} if plain else {}),
                              "detail_eng": "Device-side lane manager (emulators/accelerator/lanemanager.py): retry, then switch lane and resend."}})
 
+    async def bring_up_serial_lanes(self, lane_names: list[str]) -> dict:
+        """BMC side of the serial lanes: links up, local address, restart mctpd so it sees them, then ask mctpd to set up
+        the remote endpoint on each interface. The interface <-> lane mapping is learned from which socket receives
+        the discovery traffic (interface numbering depends on boot order). Returns {lane: {iface, eid}}."""
+        import re
+        code, out = await self.ssh("mctp link")
+        ifaces = sorted(re.findall(r"dev (mctpserial\d+)", out))
+        if len(ifaces) < len(lane_names):
+            raise RuntimeError(f"BMC has {ifaces} but {len(lane_names)} serial lanes were requested: is the new image (UART1/UART2, sentinel-mctp-lanes) installed?")
+        # The image's I2C lane unit keeps probing a device that is not attached yet (each try blocks mctpd for seconds):
+        # stop it; the I2C lane is brought up on demand by its own block. (Image fix pending: not enabled by default.)
+        await self.ssh("systemctl stop sentinel-mctp-i2c 2>/dev/null; true")
+        for ifc in ifaces:
+            await self.ssh(f"mctp link set {ifc} up; mctp addr add 8 dev {ifc} 2>/dev/null; true")
+        # The stock mctpd unit lacks CAP_NET_RAW, which the kernel requires for direct-addressed MCTP sends
+        # (SetupEndpoint fails with "Request failed"). Our next image carries this drop-in (meta-sentinel, rebuild #2);
+        # until then the bench installs it live and says so in the trace.
+        code, caps = await self.ssh("systemctl show mctpd -p AmbientCapabilities")
+        if "cap_net_raw" not in caps.lower() and "CAP_NET_RAW" not in caps:
+            await self.ssh("mkdir -p /etc/systemd/system/mctpd.service.d; printf '[Service]\\nAmbientCapabilities=CAP_NET_BIND_SERVICE CAP_NET_ADMIN CAP_NET_RAW\\n' > /etc/systemd/system/mctpd.service.d/sentinel-cap.conf; systemctl daemon-reload")
+            self.sink({"probe": "ssh", "ref": "ssh.jsonl:mctpd-cap", "text": "installed mctpd CAP_NET_RAW drop-in (image fix pending)", "raw": {"before": caps.strip()},
+                       "event": {"plane": "signal", "block_id": "signal/accelerator", "from": "operator", "to": "mctpd", "kind": "process", "status": "ok",
+                                 "title_plain": "Bench fix: allow the BMC's network service to talk to the accelerator", "result": "mctpd gets CAP_NET_RAW (will be built into the next image)",
+                                 "plain": "The stock BMC service lacked one permission needed to introduce itself to a new device; the bench adds it now.",
+                                 "source": {"probe": "ssh", "ref": "ssh.jsonl:mctpd-cap"}}})
+        await self.ssh("systemctl restart mctpd")
+        await asyncio.sleep(3)
+        mapping, free = {}, list(lane_names)
+        for ifc in ifaces:
+            if not free: break
+            before = {n: self.accel.lanes[n].rx_frames for n in free}
+            code, out = await self.ssh(f"busctl call au.com.codeconstruct.MCTP1 /au/com/codeconstruct/mctp1/interfaces/{ifc} "
+                                       f"au.com.codeconstruct.MCTP.BusOwner1 SetupEndpoint ay 0 2>&1")
+            self.sink({"probe": "ssh", "ref": f"ssh.jsonl:setup:{ifc}", "text": f"SetupEndpoint {ifc} -> {out.strip()[:120]}", "raw": {"iface": ifc, "rc": code, "out": out}})
+            lane = next((n for n in free if self.accel.lanes[n].rx_frames > before[n]), None)
+            if code == 0 and lane:
+                m = re.match(r"yisb (\d+)", out.strip())
+                mapping[lane] = {"iface": ifc, "eid": int(m.group(1)) if m else None}; free.remove(lane)
+        if free:
+            raise RuntimeError(f"no discovery traffic seen on lane(s) {free}; mctpd could not set up the endpoint (see ssh.jsonl)")
+        return mapping
+
     def _wire_tap(self, rec: dict):
         """Every raw frame -> wire.jsonl (always) + pcap; selected frames -> trace events with decoded fields."""
         W = self._W
@@ -201,23 +244,47 @@ class LocalBench:
             pkt = decoded["packet"]; out["raw"]["decoded_ok"] = True
             if lane in self._pcaps:
                 self._pcaps[lane].write(pkt.encode(), rec["t"], rec["dir"] == "tx")
-            s = decoded["summary"]
-            starts_msg = pkt.som
-            if starts_msg and rec["dir"] == "tx":
-                self._msg_n += 1
-            show = starts_msg and (self._msg_n <= self._trace_first or self._msg_n % self._trace_every == 0 or rec.get("cut"))
-            if show:
-                node = LANE_NODE.get(lane, lane)
-                tx = rec["dir"] == "tx"
-                is_resp = s.get("pldm") and not s["pldm"]["request"]
-                title = (f"Accelerator → BMC on {lane}: " if tx and not is_resp else f"BMC ↔ accelerator on {lane}: ") + s["title"]
-                if rec.get("cut"):
-                    title = f"Frame sent on {lane} but the cable is cut"
-                out["event"] = {"plane": "signal", "block_id": "signal/accelerator", "from": "emu-gpu" if tx else node, "to": node if tx else "emu-gpu",
-                                "kind": "send" if tx else "result", "title_plain": title, "result": f"{len(raw)} bytes on the wire" + (" (LOST: cable cut)" if rec.get("cut") else ""),
-                                "status": "fail" if rec.get("cut") else "ok", "source": {"probe": "wire", "ref": out["ref"]},
-                                "plain": s["plain"], "bytes_hex": rec["bytes"], "fields": decoded["fields"],
-                                "correlation": ({"mctp_tag": pkt.tag, **({"pldm_instance": s["pldm"]["instance"]} if s.get("pldm") else {})})}
+            s = decoded["summary"]; node = LANE_NODE.get(lane, lane); tx = rec["dir"] == "tx"
+            key = (lane, rec["dir"], pkt.src, pkt.tag)
+            reasm = self._reasm.setdefault(key[:2], W.mctp.Reassembler())
+            whole = reasm.add(pkt)                                   # (src, tag, to, message) when the last piece arrives
+            ev = None
+            if whole:
+                msg = whole[3]
+                if tx and len(msg) > 6 and msg[0] & 0x7F == 1 and msg[1] & 0x80 and msg[2] & 0x3F == 2 and msg[3] == 0x0A and msg[6] == 7:
+                    self._cper_n += 1                                # a CPER error report, fully reassembled
+                    if self._cper_n <= self._trace_first or self._cper_n % self._trace_every == 0 or rec.get("cut"):
+                        try:
+                            cf = W.decode_message_cper(msg[1:])
+                            hdr = {f["name"]: f["value"] for f in cf}
+                            ev = {"plane": "signal", "block_id": "signal/cper-replay", "from": "emu-gpu", "to": node, "kind": "send",
+                                  "title_plain": f"Error report #{self._cper_n} sent on {lane}", "status": "fail" if rec.get("cut") else "ok",
+                                  "result": f"{hdr.get('cper.severity', '?')} · {hdr.get('cper.section[0].type', '?')} · {len(msg) - 10} bytes" + (" (LOST: cable cut)" if rec.get("cut") else ""),
+                                  "plain": "The accelerator reports a hardware error as a standard CPER incident record; the bytes below are decoded field by field.",
+                                  "detail_eng": "PLDM PlatformEventMessage, event class 0x07 (CPER), carried in 64-byte MCTP packets over MCTP-serial (DSP0253).",
+                                  "bytes_hex": msg[10:].hex(), "fields": cf, "source": {"probe": "wire", "ref": out["ref"]},
+                                  "correlation": {"pldm_instance": msg[1] & 0x1F, "mctp_tag": pkt.tag}}
+                        except Exception as e:
+                            out["raw"]["cper_decode_error"] = str(e)
+                elif not tx and len(msg) >= 5 and msg[0] & 0x7F == 1 and not msg[1] & 0x80 and msg[2] & 0x3F == 2 and msg[3] == 0x0A:
+                    if self._cper_n <= self._trace_first or self._cper_n % self._trace_every == 0:
+                        ev = {"plane": "signal", "block_id": "signal/cper-replay", "from": node, "to": "emu-gpu", "kind": "result", "status": "ok",
+                              "title_plain": f"The BMC confirmed the error report on {lane}", "result": f"PLDM completion code 0x{msg[4]:02x}",
+                              "plain": "The BMC acknowledged that it received the report.", "source": {"probe": "wire", "ref": out["ref"]},
+                              "correlation": {"pldm_instance": msg[1] & 0x1F, "mctp_tag": pkt.tag}}
+                elif self._disc_n < self._trace_first:
+                    self._disc_n += 1
+                    ev = {"plane": "signal", "block_id": "signal/accelerator", "from": "emu-gpu" if tx else node, "to": node if tx else "emu-gpu",
+                          "kind": "send" if tx else "result", "title_plain": ("Accelerator answers the BMC on " if tx else "BMC asks the accelerator on ") + lane,
+                          "result": f"{len(msg)}-byte {'MCTP control' if msg[0] & 0x7F == 0 else 'PLDM'} message", "status": "ok", "source": {"probe": "wire", "ref": out["ref"]},
+                          "plain": "Introductions between the BMC and the accelerator: who are you, what can you do.", "bytes_hex": rec["bytes"], "fields": decoded["fields"]}
+            if rec.get("cut") and tx and pkt.som and ev is None and self._lost_shown < 3:
+                self._lost_shown += 1
+                ev = {"plane": "signal", "block_id": "signal/cper-replay", "from": "emu-gpu", "to": node, "kind": "send", "status": "fail",
+                      "title_plain": f"Frame sent on {lane} but the cable is cut", "result": f"{len(raw)} bytes on the wire (LOST: cable cut)",
+                      "plain": "The bytes left the accelerator but never reached the BMC.", "source": {"probe": "wire", "ref": out["ref"]},
+                      "bytes_hex": rec["bytes"], "fields": decoded["fields"]}
+            if ev: out["event"] = ev
         elif rec["dir"] == "rx":
             out["raw"]["decoded_ok"] = False
         self.sink(out)
@@ -236,8 +303,8 @@ class LocalBench:
 
     # --- facts for env.json --------------------------------------------------
     def env(self) -> dict:
-        img = ROOT / "bench/.cache/evb-ast2600.static.mtd"
+        img = (ROOT / "bench/.cache/current.mtd").resolve()
         try: qv = subprocess.run(["qemu-system-arm", "--version"], capture_output=True, text=True).stdout.splitlines()[0]
         except Exception: qv = "unknown"
-        return {"image": img.name, "image_sha256": hashlib.sha256(img.read_bytes()).hexdigest() if img.exists() else None,
+        return {"image": img.name, "image_note": "bench/.cache/current.mtd", "image_sha256": hashlib.sha256(img.read_bytes()).hexdigest() if img.exists() else None,
                 "qemu": qv, "bench": "local (QEMU -M ast2600-evb, TCG)", "clock_offset_s": getattr(self, "clock_offset_s", None)}

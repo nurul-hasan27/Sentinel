@@ -53,7 +53,7 @@ async def test_all_lanes_down_counts_loss_honestly():
     for l in acc.lanes.values(): l.cut = True
     lm = LaneManager(acc, ["serial-a", "serial-b"], retries=0, ack_timeout_s=0.1)
     r = await lm.send(cper.build_record("pcie_aer", seq=1))
-    assert r.ok is False and lm.lost == 1 and lm.failed == {"serial-a", "serial-b"}
+    assert r.ok is False and lm.lost == 1 and lm.failed == set()      # loss counted; state reset so the next report tries every lane again
     acc.close(); [t.cancel() for t in tasks]
 
 async def test_lost_ack_gives_duplicate_not_loss():
@@ -64,4 +64,15 @@ async def test_lost_ack_gives_duplicate_not_loss():
     lm = LaneManager(acc, ["serial-a", "serial-b"], retries=0, ack_timeout_s=0.15)
     r = await lm.send(cper.build_record("cache_corrected", seq=5))
     assert r.ok and r.switched and store["serial-a"] == [5] and store["serial-b"] == [5]    # delivered twice, none lost
+    acc.close(); [t.cancel() for t in tasks]
+
+
+async def test_single_lane_recovers_after_all_down():
+    """With only one lane, a failure must not poison later reports: after the cable is restored the next report is delivered."""
+    acc, store, tasks, taps = setup_lanes(["serial-a"])
+    lm = LaneManager(acc, ["serial-a"], retries=0, ack_timeout_s=0.1)
+    acc.lanes["serial-a"].cut = True
+    r1 = await lm.send(cper.build_record("pcie_aer", seq=1)); assert not r1.ok and lm.lost == 1
+    acc.lanes["serial-a"].cut = False
+    r2 = await lm.send(cper.build_record("pcie_aer", seq=2)); assert r2.ok and store["serial-a"] == [2]
     acc.close(); [t.cancel() for t in tasks]

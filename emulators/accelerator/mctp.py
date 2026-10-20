@@ -152,3 +152,40 @@ class Reassembler:
             _, buf = self.parts.pop(key)
             return p.src, p.tag, p.to, bytes(buf)
         return None
+
+
+# ---- MCTP control messages (DSP0236 section 12): answered by every endpoint -----------------
+CTRL_SET_EID, CTRL_GET_EID, CTRL_GET_UUID, CTRL_GET_VERSION, CTRL_GET_MSG_TYPES = 0x01, 0x02, 0x03, 0x04, 0x05
+CTRL_PREPARE_DISCOVERY, CTRL_ENDPOINT_DISCOVERY = 0x0B, 0x0C
+
+
+class ControlResponder:
+    """Answers the control commands mctpd uses to find and number an endpoint. Unknown commands get
+    ERROR_UNSUPPORTED_CMD (0x05). `seen` records every command so real mctpd behaviour can be learned."""
+    def __init__(self, uuid_bytes: bytes = bytes(range(16))):
+        self.eid = 0; self.uuid = uuid_bytes; self.seen: list[int] = []
+
+    def handle(self, msg: bytes) -> bytes | None:
+        """msg = MCTP message body starting with the type byte (0x00). Returns the response body, or None for a response."""
+        if len(msg) < 3 or msg[0] & 0x7F != MSG_CONTROL:
+            return None
+        rq_d_inst, cmd = msg[1], msg[2]
+        if not rq_d_inst & 0x80:
+            return None                                         # a response, not a request
+        self.seen.append(cmd)
+        head = bytes([MSG_CONTROL, rq_d_inst & 0x1F, cmd])      # Rq=0, D=0, same instance and command
+        body = msg[3:]
+        if cmd == CTRL_SET_EID and len(body) >= 2:
+            self.eid = body[1]
+            return head + bytes([0x00, 0x00, self.eid, 0x00])     # cc ok, accepted, EID setting, pool size 0
+        if cmd == CTRL_GET_EID:
+            return head + bytes([0x00, self.eid, 0x00, 0x00])     # simple endpoint, dynamic EID, medium info 0
+        if cmd == CTRL_GET_UUID:
+            return head + bytes([0x00]) + self.uuid
+        if cmd == 0x04:                                        # Get MCTP Version Support: 1.3.1 for any type
+            return head + bytes([0x00, 0x01, 0xF1, 0xF3, 0xF1, 0x00])
+        if cmd == CTRL_GET_MSG_TYPES:
+            return head + bytes([0x00, 0x02, MSG_CONTROL, MSG_PLDM])
+        if cmd in (CTRL_PREPARE_DISCOVERY, CTRL_ENDPOINT_DISCOVERY):
+            return head + bytes([0x00])
+        return head + bytes([0x05])

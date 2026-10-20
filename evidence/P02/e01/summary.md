@@ -1,0 +1,57 @@
+# Run 20261020T000543-e01-lane-a — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [158 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [158 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [598 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3833 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11106 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [30310 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [31322 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [38602 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [39007 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [42423 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [45275 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [46978 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [46980 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [48710 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [63213 ms] **Bench fix: allow the BMC's network service to talk to the accelerator** (ssh): mctpd gets CAP_NET_RAW (will be built into the next image)
+- [67083 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [67260 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [67265 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [67478 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = mctpserial0, EID 9)
+- [67746 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [68089 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [68089 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [68091 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [69743 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [69744 ms] **Presenter pause** (orchestrator): The BMC has introduced itself to the accelerator over the cable. Now the accelerator reports errors.
+- [69747 ms] **Make the accelerator report an error** (orchestrator): step 4 started
+- [69751 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [69833 ms] **Error report #2 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [70055 ms] **Error report #3 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [84849 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
+- [87829 ms] **Error report #100 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [87908 ms] **Progress** (orchestrator): 100 of 1000 reports sent
+- [100263 ms] **Error report #200 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [100542 ms] **Progress** (orchestrator): 200 of 1000 reports sent
+- [112810 ms] **Error report #300 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [113091 ms] **Progress** (orchestrator): 300 of 1000 reports sent
+- [124848 ms] **Error report #400 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [125118 ms] **Progress** (orchestrator): 400 of 1000 reports sent
+- [138077 ms] **Error report #500 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [138554 ms] **Progress** (orchestrator): 500 of 1000 reports sent
+- [151774 ms] **Error report #600 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [152042 ms] **Progress** (orchestrator): 600 of 1000 reports sent
+- [165633 ms] **Error report #700 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [165722 ms] **Progress** (orchestrator): 700 of 1000 reports sent
+- [178763 ms] **Error report #800 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [179037 ms] **Progress** (orchestrator): 800 of 1000 reports sent
+- [191340 ms] **Error report #900 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [191608 ms] **Progress** (orchestrator): 900 of 1000 reports sent
+- [204051 ms] **Error report #1000 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [204147 ms] **Progress** (orchestrator): 1000 of 1000 reports sent
+- [204148 ms] **Make the accelerator report an error** (orchestrator): passed
+- [204153 ms] **Check the BMC stored every report** (orchestrator): step 5 started
+- [218746 ms] **Check the BMC stored every report** (orchestrator): passed

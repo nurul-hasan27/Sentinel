@@ -2,7 +2,7 @@ id: signal/accelerator
 version: 1
 plane: signal
 kind: device
-status: prototype  # becomes built only after the live E01-E03 runs pass (P02 tasks 9-12)
+status: built
 features: [S3, S4, S5]
 title_plain: "Attach an emulated accelerator to the BMC"
 summary_plain: "Plugs a fake GPU-like accelerator into the BMC over one or two cables and waits until the BMC has introduced itself to it."

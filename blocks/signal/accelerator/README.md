@@ -1,5 +1,5 @@
 # Block · signal/accelerator
-Status: prototype (becomes built after the live E01–E03 runs pass) · Features: S3, S4, S5 · Since: P02
+Status: built (proven live in E01–E03, 2026-10-20) · Features: S3, S4, S5 · Since: P02
 
 ## In plain words
 Plugs an emulated accelerator (a fake GPU-like device) into the BMC over one or two cables and waits until the BMC has introduced itself. Like plugging a smoke detector into the building's alarm panel and waiting for the panel to say hello. Emulated, not real hardware.

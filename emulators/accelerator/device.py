@@ -42,6 +42,7 @@ class Accelerator:
     def __init__(self, eid: int, bmc_eid: int, tap: Tap, tid: int = 0x20):
         self.eid, self.bmc_eid, self.tap = eid, bmc_eid, tap
         self.terminus = pldm.Terminus(tid)
+        self.controls: dict[str, mctp.ControlResponder] = {}   # per lane: mctpd numbers each link separately
         self.lanes: dict[str, Lane] = {}
         self.reasm: dict[str, mctp.Reassembler] = {}
         self.instance = 0
@@ -49,7 +50,7 @@ class Accelerator:
         self.tasks: list[asyncio.Task] = []
 
     def add_lane(self, lane: Lane):
-        self.lanes[lane.name] = lane; self.reasm[lane.name] = mctp.Reassembler()
+        self.lanes[lane.name] = lane; self.reasm[lane.name] = mctp.Reassembler(); self.controls[lane.name] = mctp.ControlResponder()
         self.tasks.append(asyncio.create_task(self._serve(lane)))
 
     async def _serve(self, lane: Lane):
@@ -58,8 +59,14 @@ class Accelerator:
             if not done:
                 continue
             src, tag, to, msg = done
+            if msg and msg[0] & 0x7F == mctp.MSG_CONTROL:
+                ctl = self.controls[lane.name]
+                resp = ctl.handle(msg)
+                if resp is not None:
+                    self._send(lane, src, False, tag, resp)
+                continue
             if not msg or msg[0] & 0x7F != mctp.MSG_PLDM:
-                continue                              # (MCTP control answered in a later task)
+                continue
             body = msg[1:]
             h = pldm.Header.decode(body)
             if h.request:
@@ -71,8 +78,12 @@ class Accelerator:
                 if fut and not fut.done():
                     fut.set_result((lane.name, body))
 
+    def eid_on(self, lane: Lane) -> int:
+        """Our endpoint ID on this lane: the one mctpd assigned there, else the default."""
+        return self.controls[lane.name].eid or self.eid
+
     def _send(self, lane: Lane, dest: int, to: bool, tag: int, message: bytes):
-        for p in mctp.fragment(dest, self.eid, tag, to, message):
+        for p in mctp.fragment(dest, self.eid_on(lane), tag, to, message):
             lane.send_packet(p)
 
     async def send_cper(self, lane_name: str, cper: bytes, timeout: float = 2.0) -> dict:

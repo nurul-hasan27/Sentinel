@@ -24,3 +24,12 @@
 - probe: dbus
   match: 'PropertiesChanged /xyz/openbmc_project/state/'
   event: {plane: core, block_id: system/bmc-boot, from_: dbus, to: dbus, kind: process, title_plain: "A state value changed", plain: "A power or health state inside the BMC changed.", detail_eng: "D-Bus: {text}"}
+- probe: journal
+  match: 'pldmd\[\d+\]: Adding Endpoint networkId .(\d+). and EID .(\d+).'
+  event: {plane: signal, block_id: signal/accelerator, from_: pldmd, to: emu-gpu, kind: process, title_plain: "The BMC found the accelerator", plain: "The BMC's PLDM service noticed a new device on the management network and starts talking to it.", detail_eng: "pldmd: new MCTP endpoint, network {g1}, EID {g2}.", result: "EID {g2} discovered"}
+- probe: journal
+  match: 'pldmd\[\d+\]: PLDM type (\d+) command (\d+) is supported by terminus (\d+)'
+  event: {plane: signal, block_id: signal/accelerator, from_: pldmd, to: emu-gpu, kind: process, title_plain: "The BMC learned what the accelerator can do", plain: "The BMC asked the device which commands it understands.", detail_eng: "pldmd: PLDM type {g1} command {g2} supported by terminus {g3}.", result: "type {g1} cmd {g2} supported"}
+- probe: journal
+  match: 'mctpd\[\d+\]: .*emitting endpoint add: (\S+)'
+  event: {plane: signal, block_id: signal/accelerator, from_: mctpd, to: dbus, kind: process, title_plain: "The BMC registered a new management endpoint", plain: "The BMC's network service gave the accelerator an address and published it.", detail_eng: "mctpd: {g1}", result: "{g1}"}

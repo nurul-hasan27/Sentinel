@@ -2,7 +2,7 @@ id: fault/cut-lane
 version: 1
 plane: signal
 kind: fault
-status: prototype  # becomes built only after the live E01-E03 runs pass (P02 tasks 9-12)
+status: built
 features: [S5]
 title_plain: "Cut a cable"
 summary_plain: "Breaks one lane between the accelerator and the BMC: bytes sent on it simply vanish."

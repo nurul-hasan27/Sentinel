@@ -59,3 +59,22 @@ async def test_cut_lane_times_out_and_records_loss():
     res = await acc.send_cper("serial-a", b"x" * 20, timeout=0.2)
     assert res == {**res, "ok": False, "reason": "timeout"} and taps[0]["cut"] is True
     acc.close()
+
+
+def test_getpdr_returns_one_valid_terminus_locator_pdr():
+    t = pldm.Terminus(0x20, eid=9)
+    info = t.handle(pldm.request(8, 2, 0x50))
+    n, size, largest = struct.unpack_from("<III", info, 3 + 1 + 1 + 26)
+    assert (n, size, largest) == (1, 19, 19)
+    r = t.handle(pldm.request(9, 2, 0x51, bytes(13)))
+    cc, nxt, xfer, flag, count = struct.unpack_from("<BIIBH", r, 3)
+    rec = r[3 + 12:3 + 12 + count]
+    assert cc == 0 and nxt == 0 and flag == 0x05 and count == 19 and len(rec) == 19
+    assert r[-1] == pldm.crc8(rec)
+    handle, ver, ptype, change, dlen = struct.unpack_from("<IBBHH", rec)
+    assert (ver, ptype, dlen) == (1, 1, 9) and rec[-1] == 9 and rec[10 + 3] == 0x20      # locator value = EID 9, TID 0x20
+
+def test_pdr_modes():
+    assert pldm.Terminus(pdr_mode="error").handle(pldm.request(1, 2, 0x51, bytes(13)))[3] == 0x82
+    e = pldm.Terminus(pdr_mode="empty").handle(pldm.request(1, 2, 0x51, bytes(13)))
+    assert struct.unpack_from("<H", e, 3 + 1 + 4 + 4 + 1)[0] == 0                              # zero-length record, the crash-reproducer

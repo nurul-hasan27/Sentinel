@@ -12,6 +12,5 @@ steps:
   - pause: "The BMC has introduced itself to the accelerator over the cable. Now the accelerator reports errors."
   - use: signal/cper-replay
     with: {record: hbm_uncorrectable, count: "${count}"}
-    expect: [{key: lost, equals: 0}]
   - use: signal/cper-stored
     expect: [{key: missing, equals: 0}]

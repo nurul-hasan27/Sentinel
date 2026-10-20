@@ -84,3 +84,22 @@ Type: discovery
 - VM session 22:52Z–23:26Z = 0.57 h ≈ $0.11 (estimate), far under the $0.4–0.6 estimate and the $1.2 cap. Image copied to `bench/.cache/evb-ast2600-p02.static.mtd` (hash verified); VM deallocated and confirmed.
 - Three of four attempts failed on Yocto QA rules (S/UNPACKDIR, Upstream-Status, unshipped template unit) within 30–60 s each; none cost real money. The `bitbake -n` dry run cannot catch them.
 Worth showing in "What it took"? yes (build cost vs estimate; QA lessons)
+
+## 2026-10-20 · T9–T12 the serial lanes work end to end (E01, E02, E03 pass live)
+Type: discovery + error + decision
+**Result:** an emulated accelerator on the Mac talks MCTP/PLDM over two emulated UARTs to the new OpenBMC image; error reports (CPER, AMD GPU section) are stored in /var/cper and match byte for byte.
+- E01: 1,000 reports over lane A: 1,000 sent, 1,000 acknowledged, 1,000 stored, 0 missing (1 duplicate from a late acknowledgement). 3 min 39 s.
+- E02: 300 reports, lane A cut after 1 s: switched to lane B in 2,085 ms; 300 sent, 300 acknowledged, 300 stored, 0 missing (2 duplicates).
+- E03: ten cuts, switch time min 2,081 / median 2,176 / max 3,730 ms (detection = 1 s timeout × 2 tries; rest is BMC response time); 11/11 stored.
+- Flagship story e03-hbm-error-cable-cut passes.
+Findings and fixes (each one a real obstacle; time lost ≈ 3 h):
+1. **mctpd cannot talk to a new device out of the box**: the stock `mctpd.service` runs as user `mctpd` without CAP_NET_RAW; the kernel requires it for direct-addressed MCTP sends, so SetupEndpoint fails with "Request failed". Fix: systemd drop-in adding CAP_NET_RAW. The bench installs it live and says so in the trace; **it goes into meta-sentinel for rebuild #2** (BACKLOG). Worth reporting upstream as a packaging gap (OpenBMC mctp recipes).
+2. **pldmd SEGV**: when a device answers GetPDR with a valid but zero-length record (flag START_AND_END, count 0), the P00 image's pldmd crashes (SEGV, core dumped) about 1 s after discovery; systemd restarts it after ~2 s, so the first reports are lost. A device-triggered crash is a robustness/DoS-class bug. **Handling: not published; to be reported through OpenBMC's security process by Nurul before this repo ever goes public.** Our emulator now answers with a valid Terminus Locator PDR (no crash); `Terminus(pdr_mode="empty")` reproduces it for the report.
+3. Interface numbering is boot-order dependent (UART1 became mctpserial0 in some boots and mctpserial1 in others): the bench learns the lane↔interface mapping from where discovery traffic arrives.
+4. The image's `sentinel-mctp-i2c.service` kept probing a device that was not attached, blocking mctpd for seconds and stalling pldmd; it is stopped by the bench and will not be enabled by default in rebuild #2.
+5. pldmd needs time to finish introducing itself before it accepts reports (first report ignored otherwise): the accelerator block now waits for a quiet period after discovery.
+6. "Lost" was a wrong word: with a slow emulated BMC an acknowledgement can arrive late, so the report is stored although the accelerator saw no answer (and resends → counted duplicate). Replay now reports `unconfirmed`; loss is judged by `signal/cper-stored` (what is really on the BMC). Single-lane failure no longer poisons later reports.
+7. Switch-time measurement originally started after the first timeout (under-reported); fixed and test-covered.
+- Blocks signal/accelerator, signal/cper-replay, signal/cper-stored, fault/cut-lane, fault/restore-lane are now `built` (proven live).
+- Remaining for P02: QEMU OpenBMC-fork build and the I²C lane, USB lane, single-lane path failover (T13–T16), rebuild #2 with the image fixes, verifier review and report.
+Worth showing in "What it took"? yes (mctpd capability, pldmd crash, interface numbering, false "lost")
