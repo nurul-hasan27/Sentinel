@@ -91,5 +91,5 @@ TEST(Rules, BadFilesAreRejectedWithTheRuleNamed)
     EXPECT_NE(whyBad(d).find("expected"), std::string::npos);
     d = good();
     d["rules"][0].erase("kind");
-    EXPECT_EQ(whyBad(d), "rule fatal-mem: kind must be 'event' or 'action'");
+    EXPECT_EQ(whyBad(d), "rule fatal-mem: kind must be 'event', 'action' or 'attestation'");
 }

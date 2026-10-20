@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "ledger.hpp"
+#include "refvals.hpp"
 #include "rules.hpp"
 
 namespace sentinel
@@ -28,6 +29,20 @@ struct EventResult
     uint64_t ledgerReceived = 0;
     uint64_t ledgerVerdict = 0;
     uint64_t ledgerHold = 0; // 0 if none (index 0 can never be a hold: "received" is written first)
+};
+
+struct AttestationResult
+{
+    std::string device;
+    std::string verdict;       // trusted | rejected | quarantine | pending
+    std::string ruleId;
+    std::string text;
+    std::string identity;      // success | failed | unknown (as reported)
+    std::string measurements;  // match | mismatch | missing | no-reference
+    std::vector<unsigned> mismatchedBlocks;
+    std::string holdName;      // empty if none
+    uint64_t ledgerReceived = 0;
+    uint64_t ledgerVerdict = 0;
 };
 
 struct Decision
@@ -56,6 +71,11 @@ class Coordinator
     /// redfish_uri (optional), fields (object, optional). Unknown keys are kept in the ledger entry as given.
     EventResult onCperEvent(const nlohmann::json& event);
     Decision decide(const std::string& action, const nlohmann::json& context = nlohmann::json::object());
+    /// `in` keys: device (required), identity ("success"|"failed"|"unknown"), endpoint (optional), measurements_hex (optional: the
+    /// device's measurement blocks as hex), algorithm (optional). Compares with the reference values and applies the attestation rules.
+    AttestationResult onAttestation(const nlohmann::json& in);
+    void setRefValues(RefValues rv) { ref_ = std::move(rv); }
+    const RefValues& refValues() const { return ref_; }
     /// Releases a hold; `who` must not be empty. Returns false if no such hold.
     bool release(const std::string& hold, const std::string& who);
     std::vector<HoldInfo> holds() const;
@@ -68,6 +88,7 @@ class Coordinator
     Ledger& ledger_;
     EpochClock now_;
     std::map<std::string, HoldInfo> holds_;
+    RefValues ref_;
     std::deque<std::tuple<int64_t, std::string, std::string>> recent_; // time, severity, section
 };
 

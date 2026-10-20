@@ -97,7 +97,8 @@ Decision Coordinator::decide(const std::string& action, const json& context)
     {
         active.insert(name);
     }
-    auto out = rules_.matchAction(ActionFacts{action, active});
+    std::string device = context.is_object() && context.contains("device") && context["device"].is_string() ? context["device"].get<std::string>() : "";
+    auto out = rules_.matchAction(ActionFacts{action, active, device});
     Decision d;
     d.action = action;
     if (!out)
@@ -119,6 +120,90 @@ Decision Coordinator::decide(const std::string& action, const json& context)
     }
     d.ledgerIndex = ledger_.append("decision", {{"action", action}, {"verdict", d.verdict}, {"rule", d.ruleId}, {"text", d.text}, {"holds", holdsNow}, {"context", context}}).index;
     return d;
+}
+
+static std::string replaceAll(std::string s, const std::string& from, const std::string& to)
+{
+    for (size_t p = s.find(from); p != std::string::npos; p = s.find(from, p + to.size())) s.replace(p, from.size(), to);
+    return s;
+}
+
+AttestationResult Coordinator::onAttestation(const json& in)
+{
+    AttestationResult res;
+    res.device = in.at("device").get<std::string>();
+    res.identity = in.value("identity", "unknown");
+    if (res.identity != "success" && res.identity != "failed") res.identity = "unknown";
+
+    // 1) what the device reported, compared with the reference values
+    json blocksJson = json::array();
+    std::map<unsigned, std::string> reported;
+    std::string measState = "missing";
+    if (!ref_.present())
+    {
+        measState = "no-reference";
+    }
+    if (in.contains("measurements_hex") && !in["measurements_hex"].get<std::string>().empty())
+    {
+        for (auto& b : parseMeasurementBlocks(fromHex(in["measurements_hex"].get<std::string>())))
+        {
+            reported[b.index] = toHex(b.value);
+            blocksJson.push_back({{"index", b.index}, {"value", toHex(b.value)}});
+        }
+    }
+    if (ref_.present() && !reported.empty())
+    {
+        measState = "match";
+        for (const auto& [idx, expected] : ref_.value)
+        {
+            auto it = reported.find(idx);
+            if (it == reported.end()) { measState = "missing"; break; }
+        }
+        if (measState == "match")
+        {
+            for (const auto& [idx, expected] : ref_.value)
+                if (reported[idx] != expected) res.mismatchedBlocks.push_back(idx);
+            if (!res.mismatchedBlocks.empty()) measState = "mismatch";
+        }
+    }
+    res.measurements = measState;
+    json received = {{"device", res.device}, {"endpoint", in.value("endpoint", "")}, {"identity", res.identity}, {"algorithm", in.value("algorithm", "")},
+                     {"measurements", measState}, {"blocks", blocksJson}, {"mismatched_blocks", res.mismatchedBlocks},
+                     {"refvals_sha256", ref_.bundleSha256}, {"refvals_source", ref_.source}};
+    res.ledgerReceived = ledger_.append("attestation_received", received).index;
+
+    // 2) rules
+    auto out = rules_.matchAttestation(AttestationFacts{res.identity, measState});
+    std::string holdName, holdText;
+    if (!out)
+    {
+        res.ruleId = "none";
+        res.verdict = "quarantine"; // fail closed: an attestation nobody has a rule for is not trusted
+        res.text = "No attestation rule matched; the device is not trusted.";
+        holdName = "device-untrusted:" + res.device;
+        holdText = "Device quarantined because no attestation rule matched.";
+    }
+    else
+    {
+        res.ruleId = out->ruleId;
+        res.verdict = out->verdict;
+        res.text = replaceAll(out->text, "{device}", res.device);
+        if (out->hold)
+        {
+            holdName = replaceAll(out->hold->name, "{device}", res.device);
+            holdText = replaceAll(out->hold->text, "{device}", res.device);
+        }
+    }
+    json verdict = {{"kind", "attestation"}, {"rule", res.ruleId}, {"recommendation", res.verdict}, {"text", res.text}, {"about", res.ledgerReceived},
+                    {"device", res.device}, {"identity", res.identity}, {"measurements", measState}};
+    res.ledgerVerdict = ledger_.append("verdict", verdict).index;
+    if (!holdName.empty() && !holds_.count(holdName))
+    {
+        auto e = ledger_.append("hold_set", {{"hold", holdName}, {"text", holdText}, {"rule", res.ruleId}, {"about", res.ledgerReceived}});
+        holds_[holdName] = HoldInfo{holdName, holdText, e.index};
+        res.holdName = holdName;
+    }
+    return res;
 }
 
 bool Coordinator::release(const std::string& hold, const std::string& who)

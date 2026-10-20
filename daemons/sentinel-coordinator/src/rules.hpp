@@ -32,6 +32,21 @@ struct ActionFacts
 {
     std::string action;                 // e.g. "firmware.activate"
     std::set<std::string> activeHolds;  // names of holds currently set
+    std::string device = "";            // optional: the device the action is about (matches 'device-untrusted:<device>' holds)
+};
+
+struct AttestationFacts
+{
+    std::string identity;     // success | failed | unknown   (the BMC's verdict on the certificate chain + CHALLENGE)
+    std::string measurements; // match | mismatch | missing | no-reference
+};
+
+struct AttestationOutcome
+{
+    std::string ruleId;
+    std::string verdict; // trusted | rejected | quarantine | pending
+    std::string text;
+    std::optional<HoldSpec> hold; // name may contain {device}
 };
 
 struct EventOutcome
@@ -52,7 +67,7 @@ struct ActionOutcome
 struct Rule
 {
     std::string id;
-    std::string kind; // event | action
+    std::string kind; // event | action | attestation
     nlohmann::json when;
     nlohmann::json then;
 };
@@ -70,6 +85,7 @@ class RuleSet
     template <class CountFn>
     std::optional<EventOutcome> matchEvent(const EventFacts& f, CountFn count) const;
     std::optional<ActionOutcome> matchAction(const ActionFacts& f) const;
+    std::optional<AttestationOutcome> matchAttestation(const AttestationFacts& f) const;
     const std::vector<Rule>& rules() const { return rules_; }
 
   private:

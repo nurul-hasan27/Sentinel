@@ -39,7 +39,7 @@ RuleSet RuleSet::parse(const json& doc)
         need(ids.insert(id).second, id, "duplicate id");
         onlyKeys(r, {"id", "kind", "when", "then", "note"}, id, "rule");
         std::string kind = r.value("kind", "");
-        need(kind == "event" || kind == "action", id, "kind must be 'event' or 'action'");
+        need(kind == "event" || kind == "action" || kind == "attestation", id, "kind must be 'event', 'action' or 'attestation'");
         need(r.contains("when") && r["when"].is_object(), id, "missing 'when' object");
         need(r.contains("then") && r["then"].is_object(), id, "missing 'then' object");
         const json& when = r["when"];
@@ -62,9 +62,27 @@ RuleSet RuleSet::parse(const json& doc)
                 need(!then["hold"].value("name", "").empty(), id, "hold needs a name");
             }
         }
+        else if (kind == "attestation")
+        {
+            onlyKeys(when, {"identity", "measurements"}, id, "when");
+            onlyKeys(then, {"verdict", "text", "hold"}, id, "then");
+            std::string v = then.value("verdict", "");
+            need(v == "trusted" || v == "rejected" || v == "quarantine" || v == "pending", id, "verdict must be trusted, rejected, quarantine or pending");
+            need(!then.value("text", "").empty(), id, "attestation rule needs text");
+            if (when.contains("identity"))
+                need(when["identity"] == "success" || when["identity"] == "failed" || when["identity"] == "unknown", id, "identity must be success, failed or unknown");
+            if (when.contains("measurements"))
+                need(when["measurements"] == "match" || when["measurements"] == "mismatch" || when["measurements"] == "missing" || when["measurements"] == "no-reference", id,
+                     "measurements must be match, mismatch, missing or no-reference");
+            if (then.contains("hold"))
+            {
+                onlyKeys(then["hold"], {"name", "text"}, id, "hold");
+                need(!then["hold"].value("name", "").empty(), id, "hold needs a name");
+            }
+        }
         else
         {
-            onlyKeys(when, {"action", "hold_active"}, id, "when");
+            onlyKeys(when, {"action", "hold_active", "device_hold"}, id, "when");
             onlyKeys(then, {"verdict", "text"}, id, "then");
             std::string v = then.value("verdict", "");
             need(v == "allow" || v == "defer" || v == "deny", id, "verdict must be allow, defer or deny");
@@ -127,7 +145,41 @@ std::optional<ActionOutcome> RuleSet::matchAction(const ActionFacts& f) const
         {
             continue;
         }
+        if (r.when.contains("device_hold") &&
+            (f.device.empty() || f.activeHolds.count(r.when["device_hold"].get<std::string>() + ":" + f.device) == 0))
+        {
+            continue;
+        }
         return ActionOutcome{r.id, r.then["verdict"].get<std::string>(), r.then["text"].get<std::string>()};
+    }
+    return std::nullopt;
+}
+
+std::optional<AttestationOutcome> RuleSet::matchAttestation(const AttestationFacts& f) const
+{
+    for (const auto& r : rules_)
+    {
+        if (r.kind != "attestation")
+        {
+            continue;
+        }
+        if (r.when.contains("identity") && r.when["identity"].get<std::string>() != f.identity)
+        {
+            continue;
+        }
+        if (r.when.contains("measurements") && r.when["measurements"].get<std::string>() != f.measurements)
+        {
+            continue;
+        }
+        AttestationOutcome o;
+        o.ruleId = r.id;
+        o.verdict = r.then["verdict"].get<std::string>();
+        o.text = r.then["text"].get<std::string>();
+        if (r.then.contains("hold"))
+        {
+            o.hold = HoldSpec{r.then["hold"].value("name", ""), r.then["hold"].value("text", "")};
+        }
+        return o;
     }
     return std::nullopt;
 }
