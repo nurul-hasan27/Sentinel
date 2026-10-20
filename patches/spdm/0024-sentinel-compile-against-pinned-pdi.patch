@@ -1,0 +1,61 @@
+From bb500a722d8d9d53b84ab09555580e1cd3cce95d Mon Sep 17 00:00:00 2001
+From: Sentinel <x@x>
+Date: Wed, 21 Oct 2026 00:51:31 +0530
+Subject: [PATCH] spdmd: compile against the pinned phosphor-dbus-interfaces
+ (7-value SPDMGetSignedMeasurements, object_path)
+
+Sentinel local compatibility patch (P04).
+Upstream-Status: Inappropriate [compatibility of an unmerged change with the pinned phosphor-dbus-interfaces; the upstream stack will resolve it when rebased]
+---
+ requester/component_integrity_dbus.cpp | 14 ++++++++++----
+ 1 file changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/requester/component_integrity_dbus.cpp b/requester/component_integrity_dbus.cpp
+index 01ae21c..0aba43c 100644
+--- a/requester/component_integrity_dbus.cpp
++++ b/requester/component_integrity_dbus.cpp
+@@ -20,6 +20,7 @@ extern "C"
+ #include <phosphor-logging/lg2.hpp>
+ 
+ #include <chrono>
++#include <format>
+ #include <set>
+ 
+ namespace spdm
+@@ -718,8 +719,11 @@ auto ComponentIntegrity::method_call(
+         auto versionStr = getNegotiatedVersion();
+         type_version(versionStr);
+ 
+-        co_return std::make_tuple(objectPath, hashAlgoStr, certPem, signedMeas,
+-                                  signAlgoStr, versionStr);
++        // Sentinel: the pinned phosphor-dbus-interfaces (4d2db8c) returns a 7th value, OpaqueData (array[byte]), and the
++        // certificate as an object_path; the carried change was written against an older interface.
++        co_return std::make_tuple(sdbusplus::object_path(objectPath),
++                                  hashAlgoStr, certPem, signedMeas, signAlgoStr,
++                                  versionStr, std::vector<uint8_t>{});
+     }
+     catch (const std::exception& e)
+     {
+@@ -727,7 +731,8 @@ auto ComponentIntegrity::method_call(
+         // Return empty tuple on error
+         co_return std::make_tuple(sdbusplus::object_path(path), std::string(""),
+                                   std::string(""), std::string(""),
+-                                  std::string(""), type_version());
++                                  std::string(""), type_version(),
++                                  std::vector<uint8_t>{});
+     }
+ }
+ 
+@@ -921,7 +926,8 @@ std::string ComponentIntegrity::getNegotiatedVersion()
+     std::string versionStr = std::to_string((version >> 4) & 0x0F) + "." +
+                              std::to_string(version & 0x0F);
+     lg2::debug("Negotiated SPDM version from libspdm: {VERSION} (raw={RAW})",
+-               "VERSION", versionStr, "RAW", hex0x(version, 2));
++               "VERSION", versionStr, "RAW",
++               std::format("0x{:02x}", static_cast<unsigned>(version)));
+     return versionStr;
+ }
+ 
+-- 
+2.56.0
+

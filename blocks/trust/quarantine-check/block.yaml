@@ -1,0 +1,20 @@
+id: trust/quarantine-check
+version: 1
+plane: trust
+kind: check
+status: built
+features: [C2, T5]
+title_plain: "Ask whether a quarantined device may be used or updated"
+summary_plain: "Asks the Safety Coordinator whether an action on the device (use it, update its firmware) may go ahead right now. A device that failed attestation is refused; a trusted one is not."
+analogy: "Like asking the guard: may this visitor go to the server room?"
+summary_eng: "Calls Coordinator1.Decide(action, {device}) over D-Bus (busctl via SSH). The action rules quarantine-blocks-use and quarantine-blocks-firmware deny when the hold device-untrusted:<device> is open. The device name is taken from the latest attestation verdict unless given."
+params:
+  action: {type: string, enum: [device.use, firmware.activate], default: device.use}
+  device: {type: string, default: ""}
+  expect: {type: string, enum: [allow, deny], default: deny}
+  release_hold: {type: boolean, default: false}
+outputs: [device, verdict, rule, holds]
+requires: [verdict.read]
+provides: [quarantine.checked]
+nodes: [coord, ledger]
+probes: [ssh]

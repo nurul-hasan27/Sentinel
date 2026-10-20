@@ -1,0 +1,33 @@
+"""trust/attach-device — plug in a pretend device with a chosen identity. Plain English: the visitor arrives at the door."""
+import asyncio, time
+from sentinel.sdk import Assertion, Block
+
+
+class Impl(Block):
+    async def run(self, ctx, p):
+        b = ctx.bench
+        devs = [(p["identity"], p["lane"])]
+        if p["second_identity"] != "none":
+            devs.append((p["second_identity"], p["second_lane"]))
+        if len({l for _, l in devs}) != len(devs):
+            raise RuntimeError("two devices need two different lanes")
+        accs = {}
+        for i, (ident, lane) in enumerate(devs):
+            accs[lane] = await b.start_spdm_device(ident, lane, eid=9 + i)
+        mapping = await b.bring_up_lanes([l for _, l in devs])
+        b.lane_map = mapping
+        ctx.emit(title_plain="Device(s) attached", result="; ".join(f"{ident} on {lane}" for ident, lane in devs), frm="emu-gpu", to="lane-a", kind="process", ref="trust-device:attached",
+                 plain="The pretend device is plugged in. Next the BMC introduces itself and starts asking who the device is.")
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < p["wait_s"]:
+            if all(a.spdm is not None and (a.spdm.requests > 0 or ident == "silent") for (ident, _), a in zip(devs, accs.values())):
+                break
+            await asyncio.sleep(0.5)
+        seen = {lane: (a.spdm.requests if a.spdm else 0) for lane, a in accs.items()}
+        return {"devices": [{"identity": i, "lane": l} for i, l in devs], "spdm_requests": seen, "lane_map": mapping}
+
+    async def verify(self, ctx, p):
+        o = ctx.outputs
+        silent = {d["lane"] for d in o["devices"] if d["identity"] == "silent"}
+        return [Assertion("the BMC started asking identity questions", all(n > 0 for l, n in o["spdm_requests"].items() if l not in silent),
+                          "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?")]

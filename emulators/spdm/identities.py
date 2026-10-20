@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EMU = ROOT / "bench/.cache/spdm/spdm-emu/build/bin"
 IDS = ROOT / "bench/.cache/spdm/identities"
-IDENTITIES = ("genuine", "stolen-cert", "tampered-fw", "unknown", "pqc")
+IDENTITIES = ("genuine", "stolen-cert", "tampered-fw", "unknown", "pqc", "silent")   # silent = never answers (no responder is started)
 TAMPER_XOR = "0x5a"
 
 

@@ -181,11 +181,12 @@ class LocalBench:
             raise RuntimeError("the SPDM emulator is not built: run bench/build-spdm-emu.sh and emulators/spdm/make-identities.sh")
         self._init_wire(W)
         port = I.free_port()
-        cmd, env, cwd = I.responder_cmd(identity, port, trans="MCTP")
-        proc = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **env}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-        self.__dict__.setdefault("_spdm_procs", []).append(proc)
-        await asyncio.sleep(1.0)
-        n = len(self._spdm_procs)
+        if identity != "silent":                 # 'silent' = a device that never answers SPDM: nothing listens, the bridge gets no reply
+            cmd, env, cwd = I.responder_cmd(identity, port, trans="MCTP")
+            proc = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **env}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            self.__dict__.setdefault("_spdm_procs", []).append(proc)
+            await asyncio.sleep(1.0)
+        n = len(self.__dict__.setdefault("_spdm_procs", [])) + len(getattr(self, "devices", {}))
         def spdm_tap(t: dict):
             self.sink({"probe": "emulator", "ref": f"spdm-bridge:{lane_name}:{n}:{self._wire_n}", "text": f"spdm {identity} {t['outcome']} {t['ms']} ms",
                        "raw": {**t, "lane": lane_name}})

@@ -1,0 +1,17 @@
+id: trust/provision-anchors
+version: 1
+plane: trust
+kind: system
+status: built
+features: [T3, T4]
+title_plain: "Show what the BMC has been told to trust"
+summary_plain: "Lists the trust anchors (the only certificate authorities the BMC will accept), the signed known-good firmware values, and the key that signs those values."
+analogy: "Like checking the guard's list of accepted badge issuers before the visitors arrive."
+summary_eng: "Reads /etc/sentinel/trust over SSH (dev only): anchors/*.der (SHA-256 each), provisioning.pub, and the Coordinator's ledger entries refvals_loaded / refvals_rejected. Provisioning itself happens at image build time (meta-sentinel sentinel-trust); a production system would provision per device over a secure channel."
+params:
+  expect: {type: string, enum: [provisioned, none], default: provisioned}
+outputs: [anchors, provisioning_key, refvals_loaded, refvals_sha256]
+requires: [bmc.running]
+provides: [trust.anchors]
+nodes: [trust-store, refvals, coord, bmc-ssh]
+probes: [ssh]

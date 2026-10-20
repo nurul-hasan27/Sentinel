@@ -1,0 +1,18 @@
+id: trust/component-integrity-in-redfish
+version: 1
+plane: trust
+kind: check
+status: prototype
+features: [T6]
+title_plain: "Look for the device in the BMC's standard ComponentIntegrity pages"
+summary_plain: "Looks in the BMC's web interface for the standard 'component integrity' entry of the attached device and reports what it says about the device's identity check."
+analogy: "Like looking for the visitor in the building's official visitor register."
+summary_eng: "GET /redfish/v1/ComponentIntegrity and each member (bmcweb change 88828, unmerged, carried as a patch). Reports ComponentIntegrityEnabled and the SPDM identity-authentication status. The upstream GET works end to end only when spdmd publishes the 'authenticating' association; if it is missing the block reports an empty collection honestly (require=false)."
+params:
+  require: {type: boolean, default: false}
+  expect_status: {type: string, default: ""}
+outputs: [available, members, statuses]
+requires: [verdict.read]
+provides: [redfish.integrity]
+nodes: [bmcweb, component-integrity, spdmd]
+probes: [redfish]

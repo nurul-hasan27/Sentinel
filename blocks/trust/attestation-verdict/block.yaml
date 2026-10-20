@@ -1,0 +1,22 @@
+id: trust/attestation-verdict
+version: 1
+plane: trust
+kind: check
+status: built
+features: [T1, T4, T5]
+title_plain: "Read the BMC's verdict on a device, and at which step it was refused"
+summary_plain: "Waits for the Safety Coordinator's conclusion about an attached device (trusted, rejected or quarantined), shows why in plain words, and works out from the real wire traffic exactly which identity step the device failed at."
+analogy: "Like asking the guard: did the visitor get in, and if not, at which checkpoint were they stopped?"
+summary_eng: "Polls the evidence ledger over SSH for attestation_received / verdict / hold_set entries written by the Coordinator (which fed on spdmd's ComponentIntegrity IdentityAuthentication status and signed measurements, compared with signed reference values). The failed step is derived from the wire probe: no GET_CERTIFICATE exchange completed => the certificate step; CHALLENGE sent but status Failed => the CHALLENGE step. expect_verdict none = no verdict arrived (the unfixed BMC cannot judge)."
+params:
+  expect_verdict: {type: string, enum: ["", trusted, rejected, quarantine, none], default: ""}
+  expect_failed_step: {type: string, enum: ["", GET_CERTIFICATE, CHALLENGE], default: ""}
+  expect_mismatched: {type: string, default: ""}
+  expect_count: {type: integer, minimum: 0, default: 1}
+  journal_contains: {type: string, default: ""}
+  wait_s: {type: integer, minimum: 1, default: 60}
+outputs: [verdicts, failed_step, mismatched_blocks, hold, rule, ledger_index, journal_hit]
+requires: [device.attached]
+provides: [verdict.read]
+nodes: [spdmd, coord, ledger, appraiser]
+probes: [ssh, wire, journal]

@@ -34,3 +34,5 @@ SENTINEL_SPDM_FIXES = " \
     "
 SRC_URI:append = "${SENTINEL_SPDM_BASE}"
 SRC_URI:append = "${@d.getVar('SENTINEL_SPDM_FIXES') if d.getVar('SENTINEL_SPDM_VARIANT') == 'fixed' else ''}"
+# always last, in both variants: makes the carried code compile against the pinned phosphor-dbus-interfaces
+SRC_URI:append = " file://0024-sentinel-compile-against-pinned-pdi.patch"
