@@ -35,4 +35,7 @@ SENTINEL_SPDM_FIXES = " \
 SRC_URI:append = "${SENTINEL_SPDM_BASE}"
 SRC_URI:append = "${@d.getVar('SENTINEL_SPDM_FIXES') if d.getVar('SENTINEL_SPDM_VARIANT') == 'fixed' else ''}"
 # always last, in both variants: makes the carried code compile against the pinned phosphor-dbus-interfaces
-SRC_URI:append = " file://0024-sentinel-compile-against-pinned-pdi.patch file://0025-sentinel-set-spdm-request-rtt.patch file://0026-sentinel-reject-unanchored-chain.patch"
+SRC_URI:append = " file://0024-sentinel-compile-against-pinned-pdi.patch file://0025-sentinel-set-spdm-request-rtt.patch"
+# fixed only, applied last: a chain without a provisioned authority is a failure (found by story E09)
+SENTINEL_SPDM_TAIL = " file://0026-sentinel-reject-unanchored-chain.patch"
+SRC_URI:append = "${@d.getVar('SENTINEL_SPDM_TAIL') if d.getVar('SENTINEL_SPDM_VARIANT') == 'fixed' else ''}"

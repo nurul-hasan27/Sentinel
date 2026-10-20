@@ -16,6 +16,7 @@ Asks the BMC what it concluded about an attached device — trusted, rejected or
 | expect_failed_step | enum | "" | GET_CERTIFICATE or CHALLENGE |
 | expect_mismatched | str | "" | comma list of measurement block indexes that must be named |
 | expect_count | int | 1 | how many verdicts to wait for (two devices = 2) |
+| expect_verdicts | str | "" | comma list in endpoint order, e.g. `trusted,rejected` for two devices |
 | journal_contains | str | "" | a line that must appear in the BMC journal (used for the EADDRINUSE proof) |
 | wait_s | int | 60 | how long to wait |
 

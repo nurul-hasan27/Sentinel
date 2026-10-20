@@ -1,18 +1,16 @@
-From d9c127e2fa83f831c8ddfca2dce6b32148ff3f26 Mon Sep 17 00:00:00 2001
-From: Sentinel <x@x>
-Date: Wed, 21 Oct 2026 00:36:14 +0530
-Subject: [PATCH] spdmd: provision operator-supplied trust anchors (no trust on
- first use)
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sentinel <sentinel@invalid>
+Subject: [PATCH] spdmd: provision operator-supplied trust anchors (no trust on first use)
 
-Sentinel local patch (P04, T3).
+libspdm only checks a responder's certificate chain against a root when a root has been provisioned. If
+/etc/sentinel/trust/anchors exists, every *.der in it is set as a peer root certificate and at least one valid anchor is
+required (fail closed). The bytes are kept alive for the life of the transport because libspdm stores the pointer.
+If the directory does not exist the stock behaviour is kept.
+
 Upstream-Status: Pending [local; the Policy has no truststore yet, a PDI change would be needed to upstream it; not posted]
 ---
- requester/libspdm_mctp_transport.cpp | 48 ++++++++++++++++++++++++++++
- requester/libspdm_mctp_transport.hpp |  1 +
- 2 files changed, 49 insertions(+)
-
 diff --git a/requester/libspdm_mctp_transport.cpp b/requester/libspdm_mctp_transport.cpp
-index 2180c5c..22c0747 100644
+index 2180c5c..7c5c221 100644
 --- a/requester/libspdm_mctp_transport.cpp
 +++ b/requester/libspdm_mctp_transport.cpp
 @@ -1,6 +1,8 @@
@@ -24,7 +22,7 @@ index 2180c5c..22c0747 100644
  #include "libspdm_mctp_transport.hpp"
  
  #include <phosphor-logging/lg2.hpp>
-@@ -138,6 +140,52 @@ bool SpdmMctpTransport::configureContext()
+@@ -138,6 +140,56 @@ bool SpdmMctpTransport::configureContext()
      libspdm_set_data(spdmContext.get(), LIBSPDM_DATA_BASE_HASH_ALGO, &parameter,
                       &data32, sizeof(data32));
  
@@ -58,11 +56,15 @@ index 2180c5c..22c0747 100644
 +        {
 +            continue;
 +        }
++        // libspdm keeps the POINTER to the root certificate, it does not copy it: the bytes must live as long as the
++        // context (a local vector here made the check pass or fail depending on what reused the freed memory).
++        anchorStore.push_back(std::move(der));
++        const auto& kept = anchorStore.back();
 +        libspdm_data_parameter_t anchorParam{};
 +        anchorParam.location = LIBSPDM_DATA_LOCATION_LOCAL;
 +        if (!LIBSPDM_STATUS_IS_ERROR(libspdm_set_data(
 +                spdmContext.get(), LIBSPDM_DATA_PEER_PUBLIC_ROOT_CERT,
-+                &anchorParam, der.data(), der.size())))
++                &anchorParam, const_cast<char*>(kept.data()), kept.size())))
 +        {
 +            ++loaded;
 +            lg2::info("Trust anchor provisioned: {FILE}", "FILE",
@@ -78,17 +80,24 @@ index 2180c5c..22c0747 100644
  }
  
 diff --git a/requester/libspdm_mctp_transport.hpp b/requester/libspdm_mctp_transport.hpp
-index 131d3e4..13665cb 100644
+index 131d3e4..b5b63cc 100644
 --- a/requester/libspdm_mctp_transport.hpp
 +++ b/requester/libspdm_mctp_transport.hpp
-@@ -74,6 +74,7 @@ class SpdmMctpTransport : public SpdmTransport
+@@ -3,6 +3,8 @@
+ 
+ #pragma once
+ 
++#include <vector>
++
+ #include "libspdm_transport.hpp"
+ #include "mctp_helper.hpp"
+ 
+@@ -74,6 +76,8 @@ class SpdmMctpTransport : public SpdmTransport
       * @brief Configure SPDM context parameters
       * @return true if successful, false otherwise
       */
 +    bool provisionTrustAnchors();
++    std::vector<std::vector<char>> anchorStore; // root certificates handed to libspdm by pointer; must outlive the context
      bool configureContext();
  
      /**
--- 
-2.56.0
-

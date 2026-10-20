@@ -63,6 +63,13 @@ class Impl(Block):
             a.append(Assertion(f"{p['expect_count']} verdict(s) arrived", len(o["verdicts"]) >= p["expect_count"], f"got {len(o['verdicts'])}"))
             last = [v["verdict"] for v in o["verdicts"]]
             a.append(Assertion(f"verdict is {ev}", bool(last) and all(v == ev for v in last[-p["expect_count"]:]), f"verdicts: {last}"))
+        if p["expect_verdicts"]:
+            def eid(v):                                   # device names look like "1_9": network_endpoint
+                try: return int(v["device"].rsplit("_", 1)[1])
+                except (IndexError, ValueError): return 0
+            got = [v["verdict"] for v in sorted(o["verdicts"], key=eid)]
+            want = [x.strip() for x in p["expect_verdicts"].split(",")]
+            a.append(Assertion(f"verdicts by endpoint are {want}", got == want, f"got {got}"))
         if p["expect_failed_step"]:
             a.append(Assertion(f"refused at {p['expect_failed_step']}", o["failed_step"] == p["expect_failed_step"], f"failed step: {o['failed_step'] or 'none'}"))
         if p["expect_mismatched"]:

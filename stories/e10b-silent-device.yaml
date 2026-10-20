@@ -1,6 +1,6 @@
 story: e10b-silent-device
 title: "E10b · A silent device times out without blocking the other"
-audience_note: "One device never answers. The BMC gives up on it within its timeout and still verifies the other device. Emulated; test certificates only."
+audience_note: "One device never answers. The BMC gives up on it within its timeout, treats it as not proven (quarantined), and still verifies the other device. Emulated; test certificates only."
 steps:
   - use: system/bmc-boot
     with: {lanes: serial}
@@ -9,6 +9,6 @@ steps:
   - use: trust/attach-device
     with: {identity: genuine, second_identity: silent}
   - use: trust/attestation-verdict
-    with: {expect_verdict: trusted, expect_count: 1}
+    with: {expect_verdicts: "trusted,rejected", expect_count: 2}
   - use: core/ledger-verify
     with: {expect: ok}

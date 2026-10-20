@@ -12,6 +12,7 @@ params:
   expect_verdict: {type: string, enum: ["", trusted, rejected, quarantine, none], default: ""}
   expect_failed_step: {type: string, enum: ["", GET_CERTIFICATE, CHALLENGE], default: ""}
   expect_mismatched: {type: string, default: ""}
+  expect_verdicts: {type: string, default: ""}
   expect_count: {type: integer, minimum: 0, default: 1}
   journal_contains: {type: string, default: ""}
   wait_s: {type: integer, minimum: 1, default: 60}
