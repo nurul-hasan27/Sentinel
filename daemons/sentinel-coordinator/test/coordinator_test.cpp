@@ -1,0 +1,104 @@
+#include <gtest/gtest.h>
+
+#include <filesystem>
+
+#include "coordinator.hpp"
+
+using namespace sentinel;
+using nlohmann::json;
+namespace fs = std::filesystem;
+
+struct Fixture : ::testing::Test
+{
+    fs::path file = fs::temp_directory_path() / "sentinel-coord-test.jsonl";
+    Ed25519Key key = Ed25519Key::generate();
+    int64_t now = 1000;
+    std::unique_ptr<Ledger> ledger;
+    std::unique_ptr<Coordinator> c;
+    void SetUp() override
+    {
+        fs::remove(file);
+        ledger = std::make_unique<Ledger>(file, &key, "sentinel-test", [] { return std::string("2026-10-20T10:00:00Z"); });
+        c = std::make_unique<Coordinator>(RuleSet::load(SENTINEL_RULES_JSON), *ledger, [this] { return now; });
+    }
+    static json fatalGpu() { return {{"severity", "fatal"}, {"section_type", "AMD GPU non-standard error"}, {"record_id", 1}}; }
+    static json corrected() { return {{"severity", "corrected"}, {"section_type", "AMD GPU non-standard error"}}; }
+};
+
+TEST_F(Fixture, FatalGpuErrorGivesOneDrainRecommendationOneHoldAndThreeLedgerEntries)
+{
+    auto r = c->onCperEvent(fatalGpu());
+    EXPECT_EQ(r.recommendation, "drain");
+    EXPECT_EQ(r.ruleId, "fatal-gpu-memory");
+    EXPECT_EQ(r.holdName, "drain-recommended");
+    ASSERT_EQ(ledger->size(), 3u);
+    EXPECT_EQ(ledger->entries()[0].type, "cper_received");
+    EXPECT_EQ(ledger->entries()[1].type, "verdict");
+    EXPECT_EQ(ledger->entries()[2].type, "hold_set");
+    EXPECT_EQ(ledger->entries()[1].body["about"], 0);
+    // a second fatal error does not create a second hold
+    auto r2 = c->onCperEvent(fatalGpu());
+    EXPECT_EQ(r2.holdName, "");
+    EXPECT_EQ(c->holds().size(), 1u);
+}
+
+TEST_F(Fixture, CorrectedErrorIsLogOnlyAndSetsNoHold)
+{
+    auto r = c->onCperEvent(corrected());
+    EXPECT_EQ(r.recommendation, "log-only");
+    EXPECT_TRUE(c->holds().empty());
+    EXPECT_EQ(ledger->size(), 2u);
+}
+
+TEST_F(Fixture, RepeatedCorrectedErrorsEscalateToWatchOnlyInsideTheWindow)
+{
+    for (int i = 0; i < 4; ++i)
+    {
+        now += 10;
+        EXPECT_EQ(c->onCperEvent(corrected()).recommendation, "log-only");
+    }
+    now += 10;
+    EXPECT_EQ(c->onCperEvent(corrected()).recommendation, "watch"); // 5th within 300 s
+    now += 1000;                                                    // far outside the window
+    EXPECT_EQ(c->onCperEvent(corrected()).recommendation, "log-only");
+}
+
+TEST_F(Fixture, HoldDefersFirmwareActivationAndPowerCycleUntilAcknowledged)
+{
+    EXPECT_EQ(c->decide("firmware.activate").verdict, "allow");
+    c->onCperEvent(fatalGpu());
+    auto d = c->decide("firmware.activate", {{"requester", "test"}});
+    EXPECT_EQ(d.verdict, "defer");
+    EXPECT_EQ(d.ruleId, "hold-blocks-firmware");
+    EXPECT_EQ(c->decide("host.power_cycle").verdict, "defer");
+    EXPECT_EQ(c->decide("sensor.read").verdict, "allow");
+    EXPECT_THROW(c->release("drain-recommended", ""), std::invalid_argument);
+    EXPECT_FALSE(c->release("no-such-hold", "nurul"));
+    EXPECT_TRUE(c->release("drain-recommended", "nurul"));
+    EXPECT_EQ(c->decide("firmware.activate").verdict, "allow");
+    EXPECT_EQ(ledger->entries().back().type, "decision");
+}
+
+TEST_F(Fixture, LedgerCanNeverBeCleared)
+{
+    EXPECT_EQ(c->decide("ledger.clear").verdict, "deny");
+}
+
+TEST_F(Fixture, NoRuleFailsClosed)
+{
+    json d = {{"version", 1}, {"rules", json::array()}};
+    Coordinator empty(RuleSet::parse(d), *ledger, [] { return int64_t{0}; });
+    auto x = empty.decide("anything");
+    EXPECT_EQ(x.verdict, "deny");
+    EXPECT_EQ(x.ruleId, "builtin-fail-closed");
+}
+
+TEST_F(Fixture, EveryDecisionAndStepIsInTheLedgerChain)
+{
+    c->onCperEvent(fatalGpu());
+    c->decide("firmware.activate");
+    c->release("drain-recommended", "nurul");
+    std::vector<std::string> types;
+    for (auto& e : ledger->entries()) types.push_back(e.type);
+    EXPECT_EQ(types, (std::vector<std::string>{"cper_received", "verdict", "hold_set", "decision", "hold_released"}));
+}

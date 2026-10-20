@@ -1,0 +1,72 @@
+// coordinator.hpp — the Safety Coordinator: one decision-maker for error events and for risky actions.
+// Plain English: when an error report arrives it concludes what it means and what to do (e.g. "drain this server"),
+// sets a hold, and writes everything to the evidence ledger. Other components ask it "may I do X now?" and it
+// answers allow, defer or deny with a reason. In P03 the answers are advice recorded in the ledger; real
+// enforcement hooks arrive with firmware update (P07) and power/cooling (P05).
+#pragma once
+#include <nlohmann/json.hpp>
+
+#include <deque>
+#include <functional>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "ledger.hpp"
+#include "rules.hpp"
+
+namespace sentinel
+{
+
+struct EventResult
+{
+    std::string ruleId;
+    std::string recommendation;
+    std::string text;
+    std::string holdName; // empty if no hold was set
+    uint64_t ledgerReceived = 0;
+    uint64_t ledgerVerdict = 0;
+    uint64_t ledgerHold = 0; // 0 if none (index 0 can never be a hold: "received" is written first)
+};
+
+struct Decision
+{
+    std::string action;
+    std::string verdict;
+    std::string ruleId;
+    std::string text;
+    uint64_t ledgerIndex = 0;
+};
+
+struct HoldInfo
+{
+    std::string name;
+    std::string text;
+    uint64_t setAt = 0; // ledger index
+};
+
+class Coordinator
+{
+  public:
+    using EpochClock = std::function<int64_t()>; // seconds
+    Coordinator(RuleSet rules, Ledger& ledger, EpochClock now) : rules_(std::move(rules)), ledger_(ledger), now_(std::move(now)) {}
+
+    /// `event` keys: severity, section_type, notification (optional), record_id (optional), raw_sha256 (optional),
+    /// redfish_uri (optional), fields (object, optional). Unknown keys are kept in the ledger entry as given.
+    EventResult onCperEvent(const nlohmann::json& event);
+    Decision decide(const std::string& action, const nlohmann::json& context = nlohmann::json::object());
+    /// Releases a hold; `who` must not be empty. Returns false if no such hold.
+    bool release(const std::string& hold, const std::string& who);
+    std::vector<HoldInfo> holds() const;
+    const RuleSet& rules() const { return rules_; }
+
+  private:
+    RuleSet rules_;
+    Ledger& ledger_;
+    EpochClock now_;
+    std::map<std::string, HoldInfo> holds_;
+    std::deque<std::tuple<int64_t, std::string, std::string>> recent_; // time, severity, section
+};
+
+} // namespace sentinel

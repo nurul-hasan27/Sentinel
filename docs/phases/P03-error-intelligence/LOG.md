@@ -6,3 +6,12 @@ Type: discovery
 - Learned: libcper's default branch is `main` (HEAD), not `master`; short commit ids cannot be fetched from GitHub, so clones fetch a depth of history and resolve the id; a script containing `rm -rf` is refused by the safety layer, so clones go into fresh folders.
 - Cost: none (Mac only; ~0.4 GB of clones in bench/.cache/p03/).
 Worth showing in "What it took"? no
+
+## 2026-10-20 · T2–T3 Coordinator, rules and ledger cores (C++), independent Python verifier
+Type: decision
+- `daemons/sentinel-coordinator/` (meson, C++23, OpenSSL, nlohmann_json): `crypto` (SHA-256, Ed25519 incl. RFC 8032 test vector), `ledger` (hash chain, RFC 9162 Merkle root, C2SP signed-note checkpoints), `rules` (JSON rules, first match wins, strict validation naming the rule), `coordinator` (event → verdict + hold; action → allow/defer/deny; fail-closed; every step a ledger entry). Daemon glue (`main.cpp`, sdbusplus) builds only on the BMC (`-Ddaemon=enabled`). `rules/rules.json` holds the demo rules (fatal GPU memory error → drain + hold; hold defers firmware activation and host power cycle; ledger can never be cleared).
+- 20 C++ unit tests pass natively on the Mac (`make cpp-test`): SHA-256 and Ed25519 known vectors, Merkle shapes, chain/reopen, tampered file refused, rules validation, hold/window behaviour.
+- `orchestrator/sentinel/ledger_verify.py` is written separately from the C++ writer. 10 cross-language tests (`pytest test_ledger_verify.py`): the ledger written by C++ verifies in Python; edit → flagged at that entry; delete → flagged at the gap; reorder → flagged; a forger who rewrites every hash is caught by the signed checkpoint; with the Mac-side witness, an edit AFTER the last checkpoint is located exactly even after a consistent rewrite, and truncation is detected.
+- Stated limit (kept in the docs): without a pinned witness, removing the last entries after the last checkpoint is NOT detectable.
+- Errors on the way: two compile errors (missing `<fcntl.h>`, an unsequenced `tick++` in a test) fixed in one round. Python `cryptography` wheel installed (lock file updated).
+Worth showing in "What it took"? no

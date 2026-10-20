@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "fatal-gpu-memory",
+      "kind": "event",
+      "note": "An uncorrectable memory error on the accelerator: the data may be wrong and the part is unreliable.",
+      "when": {"severity": "fatal", "section_type": "AMD GPU non-standard error"},
+      "then": {
+        "recommendation": "drain",
+        "text": "A memory error on the accelerator could not be repaired. Move work off this server (drain it) and have the part checked. Firmware activation and host power cycling are on hold until someone acknowledges.",
+        "hold": {"name": "drain-recommended", "text": "Drain recommended after an uncorrectable accelerator memory error; acknowledge to release."}
+      }
+    },
+    {
+      "id": "fatal-other",
+      "kind": "event",
+      "when": {"severity": "fatal"},
+      "then": {
+        "recommendation": "drain",
+        "text": "A fatal hardware error was reported. Move work off this server (drain it) and have it checked.",
+        "hold": {"name": "drain-recommended", "text": "Drain recommended after a fatal hardware error; acknowledge to release."}
+      }
+    },
+    {
+      "id": "corrected-repeating",
+      "kind": "event",
+      "when": {"severity": "corrected", "count_gte": 5, "window_s": 300},
+      "then": {
+        "recommendation": "watch",
+        "text": "Repairable errors keep repeating (5 or more in 5 minutes). The hardware fixed them itself, but this is an early warning: schedule a check."
+      }
+    },
+    {
+      "id": "corrected-once",
+      "kind": "event",
+      "when": {"severity": "corrected"},
+      "then": {"recommendation": "log-only", "text": "A hardware error was repaired by the hardware itself. Recorded; no action needed."}
+    },
+    {
+      "id": "recoverable",
+      "kind": "event",
+      "when": {"severity": "recoverable"},
+      "then": {"recommendation": "watch", "text": "A recoverable error was reported (the system kept running). Recorded; watch for repeats."}
+    },
+    {
+      "id": "hold-blocks-firmware",
+      "kind": "action",
+      "when": {"action": "firmware.activate", "hold_active": "drain-recommended"},
+      "then": {"verdict": "defer", "text": "Firmware activation is on hold: a drain recommendation after a serious hardware error is still open."}
+    },
+    {
+      "id": "hold-blocks-power-cycle",
+      "kind": "action",
+      "when": {"action": "host.power_cycle", "hold_active": "drain-recommended"},
+      "then": {"verdict": "defer", "text": "Power cycling the host is on hold: a drain recommendation is open; acknowledge it first so work is moved safely."}
+    },
+    {
+      "id": "never-clear-evidence",
+      "kind": "action",
+      "when": {"action": "ledger.clear"},
+      "then": {"verdict": "deny", "text": "The evidence ledger can never be cleared."}
+    },
+    {
+      "id": "default-allow",
+      "kind": "action",
+      "when": {"action": "*"},
+      "then": {"verdict": "allow", "text": "No rule objects to this action."}
+    }
+  ]
+}

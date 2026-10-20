@@ -1,5 +1,5 @@
 # Sentinel Makefile — targets are added as phases create them.
-.PHONY: help lint test verify console console-build bench-up-local bench-down-local smoke-local bench-up bench-down smoke
+.PHONY: help lint test verify cpp-build cpp-test console console-build bench-up-local bench-down-local smoke-local bench-up bench-down smoke
 VM ?= sentinel-vm
 help:
 	@echo "Targets: lint, bench-up, bench-down, smoke (need the VM running). image: see bench/build-image.sh."
@@ -28,3 +28,9 @@ smoke-local:
 verify:   ## make verify P=02 : unit tests + tshark cross-check of the captured lane traffic (needs tshark) 
 	$(MAKE) test
 	.venv/bin/python bench/crosscheck-pcaps.py evidence/P$(P)/final
+cpp-build:   ## native build + unit tests of the coordinator/ledger core on this Mac
+	PATH=$$PWD/bench/.cache/bvenv/bin:$$PATH meson setup bench/.cache/coord-build-meson daemons/sentinel-coordinator --reconfigure -Dtests=enabled >/dev/null 2>&1 || PATH=$$PWD/bench/.cache/bvenv/bin:$$PATH meson setup bench/.cache/coord-build-meson daemons/sentinel-coordinator -Dtests=enabled
+	PATH=$$PWD/bench/.cache/bvenv/bin:$$PATH ninja -C bench/.cache/coord-build-meson
+	mkdir -p bench/.cache/coord-build && cp bench/.cache/coord-build-meson/sentinel-ledger-tool bench/.cache/coord-build/
+cpp-test: cpp-build
+	bench/.cache/coord-build-meson/unit-tests
