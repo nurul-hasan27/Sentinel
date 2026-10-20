@@ -19,7 +19,7 @@ class Impl(Block):
         ctx.emit(title_plain="Device(s) attached", result="; ".join(f"{ident} on {lane}" for ident, lane in devs), frm="emu-gpu", to="lane-a", kind="process", ref="trust-device:attached",
                  plain="The pretend device is plugged in. Next the BMC introduces itself and starts asking who the device is.")
         t0 = time.monotonic()
-        patience = p["wait_s"] if p["expect_asks"] else min(p["wait_s"], 20)     # on a BMC that never asks, wait just long enough to be sure
+        patience = p["wait_s"] if p["expect_asks"] == "yes" else min(p["wait_s"], 20)     # on a BMC that never asks, wait just long enough to be sure
         while time.monotonic() - t0 < patience:
             if all(a.spdm is not None and (a.spdm.requests > 0 or ident == "silent") for (ident, _), a in zip(devs, accs.values())):
                 break
@@ -31,7 +31,7 @@ class Impl(Block):
         o = ctx.outputs
         silent = {d["lane"] for d in o["devices"] if d["identity"] == "silent"}
         asked = all(n > 0 for l, n in o["spdm_requests"].items() if l not in silent)
-        if not p["expect_asks"]:
+        if p["expect_asks"] == "no":
             return [Assertion("the BMC never asked the device a single identity question (the unfixed BMC does no attestation)", not any(o["spdm_requests"].values()),
                               f"the BMC did ask: {o['spdm_requests']}")]
         return [Assertion("the BMC started asking identity questions", asked,
