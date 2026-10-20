@@ -198,7 +198,7 @@ int main(int argc, char** argv)
                     try { finish(toHex(fromB64(std::get<3>(r)))); }
                     catch (const std::exception&) { finish(""); }
                 },
-                service, path, kMeasSet, "SPDMGetSignedMeasurements", std::vector<uint64_t>{255}, randomNonceHex(), uint64_t{0});
+                service, path, kMeasSet, "SPDMGetSignedMeasurements", std::vector<size_t>{255}, randomNonceHex(), size_t{0});   // D-Bus "size" is size_t: u on 32-bit ARM
         };
         auto attMatch = std::make_unique<sdbusplus::bus::match_t>(
             static_cast<sdbusplus::bus_t&>(*conn),
