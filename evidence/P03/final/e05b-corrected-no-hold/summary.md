@@ -1,0 +1,42 @@
+# Run 20261020T113912-e05b-corrected-no-hold — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [245 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [245 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [729 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [4152 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [12210 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [34779 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [35383 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [45082 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [45284 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [50720 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [50887 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [52301 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [52304 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [55549 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [62939 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [63122 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [63300 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [63360 ms] **The BMC set up the accelerator's endpoint on mctpserial0** (ssh): EID 9
+- [63360 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = mctpserial0, EID 9)
+- [63586 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [63940 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [63940 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [63944 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [65368 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [65374 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [65378 ms] **Error report #1 sent on serial-a** (wire): corrected · AMD GPU non-standard error · 473 bytes
+- [65490 ms] **Make the accelerator report an error** (orchestrator): passed
+- [65492 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): step 4 started
+- [65883 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Systems/system/LogServices/EventLog/Entries
+- [66054 ms] **Redfish shows the decoded report** (ssh): 8 AMD fields compared, all equal; original bytes identical
+- [66054 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): passed
+- [66057 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 5 started
+- [66105 ms] **Coordinator verdict: log-only** (ssh): A hardware error was repaired by the hardware itself. Recorded; no action needed.
+- [66180 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
+- [66244 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [66250 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 6 started
+- [66436 ms] **Ledger verified** (ssh): LEDGER OK: 5 entries, 1 signed checkpoint(s) verified, root a051ba76082245be…
+- [66436 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

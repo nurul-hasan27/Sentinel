@@ -1,0 +1,152 @@
+{
+  "run_id": "20261020T113912-e05b-corrected-no-hold",
+  "story": "e05b-corrected-no-hold",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 52.1,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "BMC discovered the accelerator",
+          "ok": true,
+          "detail": "the BMC never sent a PLDM request over the lane: check that the lane is up on the BMC (mctp link) and mctpd registered the endpoint"
+        }
+      ],
+      "outputs": {
+        "lanes": [
+          "serial-a"
+        ],
+        "discovery_seen": true,
+        "requests_from_bmc": 10,
+        "lane_map": {
+          "serial-a": {
+            "iface": "mctpserial0",
+            "eid": 9
+          }
+        }
+      }
+    },
+    {
+      "step": 3,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": false,
+        "active_lane": "serial-a",
+        "attempts": 1,
+        "switch_ms": null
+      }
+    },
+    {
+      "step": 4,
+      "block": "signal/cper-in-redfish",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "a Redfish log entry exists for the record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every decoded field equals the source",
+          "ok": true,
+          "detail": "decoded fields differ from the sent record"
+        },
+        {
+          "name": "original bytes are identical",
+          "ok": true,
+          "detail": "raw attachment differs from the sent record"
+        }
+      ],
+      "outputs": {
+        "entry_found": true,
+        "fields_compared": 8,
+        "fields_match": true,
+        "raw_identical": true,
+        "severity": "Warning",
+        "redfish_uri": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/2",
+        "raw_uri": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/2",
+        "raw_sha256": "f93dd2a46b2805b1"
+      }
+    },
+    {
+      "step": 5,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "recommendation",
+          "ok": true,
+          "detail": "got 'log-only', wanted 'log-only'"
+        },
+        {
+          "name": "no hold",
+          "ok": true,
+          "detail": "unexpected hold None"
+        },
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'allow', wanted 'allow'"
+        }
+      ],
+      "outputs": {
+        "recommendation": "log-only",
+        "rule": "corrected-once",
+        "hold": null,
+        "verdict": "allow",
+        "decision_rule": "default-allow",
+        "ledger_index": 3,
+        "holds_now": []
+      }
+    },
+    {
+      "step": 6,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 5,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "a051ba76082245bed93325adc4a9d458685450b045f8d2d8c254f1a6b25572d0"
+      }
+    }
+  ]
+}
