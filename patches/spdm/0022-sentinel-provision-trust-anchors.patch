@@ -1,0 +1,94 @@
+From d9c127e2fa83f831c8ddfca2dce6b32148ff3f26 Mon Sep 17 00:00:00 2001
+From: Sentinel <x@x>
+Date: Wed, 21 Oct 2026 00:36:14 +0530
+Subject: [PATCH] spdmd: provision operator-supplied trust anchors (no trust on
+ first use)
+
+Sentinel local patch (P04, T3).
+Upstream-Status: Pending [local; the Policy has no truststore yet, a PDI change would be needed to upstream it; not posted]
+---
+ requester/libspdm_mctp_transport.cpp | 48 ++++++++++++++++++++++++++++
+ requester/libspdm_mctp_transport.hpp |  1 +
+ 2 files changed, 49 insertions(+)
+
+diff --git a/requester/libspdm_mctp_transport.cpp b/requester/libspdm_mctp_transport.cpp
+index 2180c5c..22c0747 100644
+--- a/requester/libspdm_mctp_transport.cpp
++++ b/requester/libspdm_mctp_transport.cpp
+@@ -1,6 +1,8 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // SPDX-FileCopyrightText: Copyright OpenBMC Authors
+ 
++#include <filesystem>
++#include <fstream>
+ #include "libspdm_mctp_transport.hpp"
+ 
+ #include <phosphor-logging/lg2.hpp>
+@@ -138,6 +140,52 @@ bool SpdmMctpTransport::configureContext()
+     libspdm_set_data(spdmContext.get(), LIBSPDM_DATA_BASE_HASH_ALGO, &parameter,
+                      &data32, sizeof(data32));
+ 
++    return provisionTrustAnchors();
++}
++
++// Sentinel: trust anchors are provisioned by the operator, never learned from the device. libspdm only checks that a
++// responder's certificate chain leads to a root when a root has been set; with none set, any self-consistent chain passes
++// (trust on first use). If /etc/sentinel/trust/anchors exists, every *.der in it is set as a peer root certificate and
++// at least one valid anchor is required (fail closed). If the directory does not exist the stock behaviour is kept.
++bool SpdmMctpTransport::provisionTrustAnchors()
++{
++    namespace fs = std::filesystem;
++    const fs::path dir{"/etc/sentinel/trust/anchors"};
++    std::error_code ec;
++    if (!fs::is_directory(dir, ec))
++    {
++        return true;
++    }
++    size_t loaded = 0;
++    for (const auto& entry : fs::directory_iterator(dir, ec))
++    {
++        if (entry.path().extension() != ".der")
++        {
++            continue;
++        }
++        std::ifstream in(entry.path(), std::ios::binary);
++        std::vector<char> der((std::istreambuf_iterator<char>(in)),
++                              std::istreambuf_iterator<char>());
++        if (der.empty())
++        {
++            continue;
++        }
++        libspdm_data_parameter_t anchorParam{};
++        anchorParam.location = LIBSPDM_DATA_LOCATION_LOCAL;
++        if (!LIBSPDM_STATUS_IS_ERROR(libspdm_set_data(
++                spdmContext.get(), LIBSPDM_DATA_PEER_PUBLIC_ROOT_CERT,
++                &anchorParam, der.data(), der.size())))
++        {
++            ++loaded;
++            lg2::info("Trust anchor provisioned: {FILE}", "FILE",
++                      entry.path().filename().string());
++        }
++    }
++    if (loaded == 0)
++    {
++        lg2::error("Trust anchor directory exists but holds no usable anchor; refusing to talk to devices");
++        return false;
++    }
+     return true;
+ }
+ 
+diff --git a/requester/libspdm_mctp_transport.hpp b/requester/libspdm_mctp_transport.hpp
+index 131d3e4..13665cb 100644
+--- a/requester/libspdm_mctp_transport.hpp
++++ b/requester/libspdm_mctp_transport.hpp
+@@ -74,6 +74,7 @@ class SpdmMctpTransport : public SpdmTransport
+      * @brief Configure SPDM context parameters
+      * @return true if successful, false otherwise
+      */
++    bool provisionTrustAnchors();
+     bool configureContext();
+ 
+     /**
+-- 
+2.56.0
+
