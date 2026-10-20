@@ -12,4 +12,4 @@ Optional meson feature `sentinel-coordinator-gate`, enabled by our bbappend. Hos
 ## Consequences
 One more patch to carry (`Upstream-Status: Inappropriate` as written; a generic "transition guard" could be proposed later). Not covered: IPMI raw commands and direct systemd access as root. Firmware activation is enforced by the update service in P07. In emulation the BMC never reaches Ready, so "allowed" is judged by the ledger decision.
 ## Evidence and links
-Story E06 (503 + ledger `defer`, then `allow` after release), patches/phosphor-state-manager, image p03d.
+Story E05c (503 + ledger `defer`, then `allow` after release), patches/phosphor-state-manager, image p03d.

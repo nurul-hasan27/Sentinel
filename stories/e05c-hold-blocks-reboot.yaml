@@ -1,5 +1,5 @@
-story: e06-hold-blocks-reboot
-title: "E06 · While a drain hold is open, the BMC itself refuses a host restart"
+story: e05c-hold-blocks-reboot
+title: "E05c · While a drain hold is open, the BMC itself refuses a host restart"
 audience_note: "After a fatal accelerator error the Coordinator holds risky actions. The BMC's own power manager asks the Coordinator and refuses a host restart; after a person releases the hold the restart is accepted. Emulated, not real hardware."
 steps:
   - use: system/bmc-boot

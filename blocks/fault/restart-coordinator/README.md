@@ -24,7 +24,7 @@ Requires `coordinator.decided`; provides `coordinator.restarted`.
 New.
 
 ## How it is verified
-E07 story live; C++ test `OpenHoldsAndRecentEventsSurviveARestart` and `KeyFile.IsCreatedWithMode0600`.
+E05d story live; C++ test `OpenHoldsAndRecentEventsSurviveARestart` and `KeyFile.IsCreatedWithMode0600`.
 
 ## Known limits
 A hold released while the daemon is down cannot happen (release goes through the daemon). The ledger file itself is trusted to be intact on restart: a broken chain makes the daemon refuse to start (by design).

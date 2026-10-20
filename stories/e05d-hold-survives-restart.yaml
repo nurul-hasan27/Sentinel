@@ -1,5 +1,5 @@
-story: e07-hold-survives-restart
-title: "E07 · The Coordinator restarts and still remembers the open hold"
+story: e05d-hold-survives-restart
+title: "E05d · The Coordinator restarts and still remembers the open hold"
 audience_note: "After a fatal error the Coordinator holds risky actions. We restart it (as after a crash); the new instance rebuilds the hold from the evidence ledger, so firmware activation stays deferred. The signing key file is private. Emulated, not real hardware."
 steps:
   - use: system/bmc-boot

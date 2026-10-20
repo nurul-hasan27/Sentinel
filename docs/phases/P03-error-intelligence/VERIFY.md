@@ -13,8 +13,8 @@ Build: see git log (all runs recorded from a clean tree, env.json sentinel_git_d
 | 7 | C++ unit tests + fuzz under sanitizers | `make cpp-test`, `make cpp-sanitize` | 25 coordinator tests passed; 30,000 corrupted inputs, no crash | terminal output |
 | 8 | Wire cross-check | `make verify P=03` | tshark and our decoder agree on 198 of 198 packets (9 captures) | evidence/P03/final/*/serial-a.pcap |
 | 9 | Honesty labels | block.yaml status fields, audience notes | engine "built", enforcement "planned", software key, emulated; every event has a probe (validate-run VALID for all 7 runs) | runs |
-| 9b | E06: a host restart is refused by the BMC's own power manager while the hold is open | `…e06-hold-blocks-reboot.yaml` | PASS: HTTP 503 and ledger decision `defer`; after release ledger decision `allow` | evidence/P03/final/e06-hold-blocks-reboot |
-| 9c | E07: hold and key survive a Coordinator restart | `…e07-hold-survives-restart.yaml` | PASS: hold still open, firmware.activate deferred, key file mode 600, ledger verifies | evidence/P03/final/e07-hold-survives-restart |
+| 9b | E05c: a host restart is refused by the BMC's own power manager while the hold is open | `…e05c-hold-blocks-reboot.yaml` | PASS: HTTP 503 and ledger decision `defer`; after release ledger decision `allow` | evidence/P03/final/e05c-hold-blocks-reboot |
+| 9c | E05d: hold and key survive a Coordinator restart | `…e05d-hold-survives-restart.yaml` | PASS: hold still open, firmware.activate deferred, key file mode 600, ledger verifies | evidence/P03/final/e05d-hold-survives-restart |
 | 9d | P01/P02 stories re-run on the P03 image | 10 stories | PASS (E03 needed a 2 s timeout, see LOG: the BMC now takes ~0.24 s per report) | evidence/P03-regression/final |
 | 10 | Cost | docs/COST-LEDGER.md | ≈1.55 VM h ≈ $0.30 vs cap 6 h / $1.2 (estimate 2–4 h) | ledger |
 
