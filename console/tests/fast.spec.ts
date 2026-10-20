@@ -107,7 +107,7 @@ test("ledger view: a truncated ledger is not shown as verified (witness catches 
 });
 
 // --- P04: trust journey and bug vs fix, on recorded real runs ----------------------------------------
-test("bug vs fix: the forged part is refused on the fixed build and accepted on the unfixed build", async ({ page }) => {
+test("bug vs fix: the forged part is refused on the fixed build and not stopped on the unfixed build (which never checks)", async ({ page }) => {
   await page.goto(B + "#/compare");
   const fixed = page.getByTestId("compare-fixed"), unfixed = page.getByTestId("compare-unfixed");
   await expect(fixed.getByTestId("compare-outcome")).toContainText("DENY");
@@ -118,7 +118,7 @@ test("bug vs fix: the forged part is refused on the fixed build and accepted on 
 });
 
 test("trust journey: a stolen certificate shows the challenge and the refusal with their probes", async ({ page }) => {
-  await page.goto(B + "#/run/replay/20261020T205741-e07-stolen-cert");
+  await page.goto(B + "#/run/replay/20261020T231919-e07-stolen-cert");
   await expect(page.getByTestId("mode-badge")).toHaveText("REPLAY");
   await expect(page.getByTestId("hop").filter({ hasText: "The BMC asks the device: CHALLENGE" })).toHaveCount(1);
   await expect(page.getByTestId("hop").filter({ hasText: "REJECTED" })).toHaveCount(1);

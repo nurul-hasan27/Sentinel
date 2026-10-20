@@ -61,6 +61,7 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 | Show the BMC's own timestamps in the evidence view (probes batch differently) | P05 |
 
 ## Added by P04 (2026-10-21)
+| Items left from the P04 review: ledger `failed_step` field and a `deny-until-trusted` rule (P07); tests/ for the older P03/P02 blocks (P05); pqc check should read the post-negotiation algorithm; re-appraise a device swapped on the same EID (P07) | – |
 | Item | Phase |
 |---|---|
 | Reference values / CoRIM signature checked on the BMC (today on the laptop) and secure provisioning of anchors per device | P07 (with post-update attestation) |

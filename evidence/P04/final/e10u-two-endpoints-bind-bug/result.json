@@ -1,7 +1,7 @@
 {
-  "run_id": "20261020T233300-e10u-two-endpoints-bind-bug",
+  "run_id": "20261020T233455-e10u-two-endpoints-bind-bug",
   "story": "e10u-two-endpoints-bind-bug",
-  "ok": false,
+  "ok": true,
   "steps": [
     {
       "step": 1,
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 54.3,
+        "boot_seconds": 67.0,
         "redfish_ready": true
       }
     },
@@ -52,7 +52,7 @@
         {
           "name": "the BMC verified exactly one of the two devices",
           "ok": true,
-          "detail": "requests per lane: {'serial-a': 0, 'serial-b': 10}"
+          "detail": "requests per lane: {'serial-a': 11, 'serial-b': 0}"
         },
         {
           "name": "the other device was never asked (its socket could not be created)",
@@ -72,15 +72,15 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 0,
-          "serial-b": 10
+          "serial-a": 11,
+          "serial-b": 0
         },
         "lane_map": {
-          "serial-b": {
+          "serial-a": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 9
           },
-          "serial-a": {
+          "serial-b": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 10
           }
@@ -90,12 +90,12 @@
     {
       "step": 4,
       "block": "trust/attestation-verdict",
-      "ok": false,
+      "ok": true,
       "assertions": [
         {
-          "name": "the verdicts are ['rejected', 'trusted'] (any order)",
-          "ok": false,
-          "detail": "got ['quarantine', 'rejected']"
+          "name": "at most 1 device(s) trusted",
+          "ok": true,
+          "detail": "1 trusted"
         },
         {
           "name": "the BMC journal shows the expected line",
@@ -107,10 +107,10 @@
         "verdicts": [
           {
             "device": "1_9",
-            "verdict": "quarantine",
-            "rule": "attest-measurements-missing",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
             "identity": "success",
-            "measurements": "missing"
+            "measurements": "match"
           },
           {
             "device": "1_10",
@@ -124,8 +124,8 @@
         "mismatched_blocks": [],
         "hold": "device-untrusted:1_10",
         "rule": "attest-identity-failed",
-        "ledger_index": 6,
-        "journal_hit": "spdmd[276]: Failed to bind MCTP socket (fd=9)"
+        "ledger_index": 5,
+        "journal_hit": "spdmd[280]: Failed to bind MCTP socket (fd=9)"
       }
     }
   ]

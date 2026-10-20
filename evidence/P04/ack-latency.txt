@@ -1,0 +1,5 @@
+Time between consecutive CPER reports in story E01 (1,000 reports, emulator waits for each acknowledgement; its timeout is 1.0 s)
+columns: reports seen, median s, p99 s, max s, gaps over 0.95 s (= late acknowledgement, report resent)
+P02 image (before the CPER processor): (1002, 0.056, 0.262, 1.004, 4)
+P03 image: (1004, 0.235, 0.728, 1.008, 8)
+P04 image (final): (1012, 0.147, 1.003, 1.115, 20)
