@@ -33,7 +33,7 @@ def _git(*args: str) -> str:
 
 def env_info(bench) -> dict:
     return {
-        "sentinel_git_sha": _git("rev-parse", "HEAD"), "sentinel_git_dirty": bool(_git("status", "--porcelain")),
+        "sentinel_git_sha": _git("rev-parse", "HEAD"), "sentinel_git_dirty": bool(_git("status", "--porcelain", "--", ".", ":!evidence")),
         "python": sys.version.split()[0], "host": platform.platform(), "machine": platform.machine(),
         "emulated": True, **(bench.env() if hasattr(bench, "env") else {}),
     }

@@ -4,7 +4,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 STORY="$1"; PHASE="${PHASE:-P02}"; NAME="$(basename "$STORY" .yaml)"
-[[ -z "$(git status --porcelain)" ]] || { echo "refusing: working tree is not clean (commit first so the evidence names a real build)" >&2; exit 2; }
+[[ -z "$(git status --porcelain -- . ':!evidence')" ]] || { echo "refusing: working tree is not clean (commit first so the evidence names a real build)" >&2; exit 2; }
 "$ROOT/bench/qemu-local.sh" down >/dev/null 2>&1 || true
 .venv/bin/sentinel run "$STORY" > "/tmp/$NAME.out" 2>&1 || true
 RUN="$(ls -td runs/*-"$NAME" | head -1)"
