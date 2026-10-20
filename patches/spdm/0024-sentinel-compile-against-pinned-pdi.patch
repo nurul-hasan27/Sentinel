@@ -1,15 +1,43 @@
-From bb500a722d8d9d53b84ab09555580e1cd3cce95d Mon Sep 17 00:00:00 2001
+From b6e1675141aa16c9a9fad9e96b35d6b943fc8cbf Mon Sep 17 00:00:00 2001
 From: Sentinel <x@x>
 Date: Wed, 21 Oct 2026 00:51:31 +0530
 Subject: [PATCH] spdmd: compile against the pinned phosphor-dbus-interfaces
  (7-value SPDMGetSignedMeasurements, object_path)
 
 Sentinel local compatibility patch (P04).
-Upstream-Status: Inappropriate [compatibility of an unmerged change with the pinned phosphor-dbus-interfaces; the upstream stack will resolve it when rebased]
+Upstream-Status: Inappropriate [compatibility of an unmerged change with the pinned phosphor-dbus-interfaces and OpenSSL 4; the upstream stack will resolve it when rebased]
 ---
+ requester/certificate_dbus.cpp         |  2 +-
+ requester/certificate_dbus.hpp         |  2 +-
  requester/component_integrity_dbus.cpp | 14 ++++++++++----
- 1 file changed, 10 insertions(+), 4 deletions(-)
+ 3 files changed, 12 insertions(+), 6 deletions(-)
 
+diff --git a/requester/certificate_dbus.cpp b/requester/certificate_dbus.cpp
+index 7616054..31b4e71 100644
+--- a/requester/certificate_dbus.cpp
++++ b/requester/certificate_dbus.cpp
+@@ -35,7 +35,7 @@ Certificate::Certificate(sdbusplus::async::context& asyncCtx,
+     key_usage(keyUsage);
+ }
+ 
+-std::string Certificate::getNameOneline(X509_NAME* name)
++std::string Certificate::getNameOneline(const X509_NAME* name)
+ {
+     if (!name)
+         return "";
+diff --git a/requester/certificate_dbus.hpp b/requester/certificate_dbus.hpp
+index 692bf53..a167335 100644
+--- a/requester/certificate_dbus.hpp
++++ b/requester/certificate_dbus.hpp
+@@ -71,7 +71,7 @@ class Certificate :
+      * @param name Pointer to X509_NAME
+      * @return String representation of the name
+      */
+-    static std::string getNameOneline(X509_NAME* name);
++    static std::string getNameOneline(const X509_NAME* name);
+ 
+     /**
+      * @brief Convert ASN1_TIME to epoch time
 diff --git a/requester/component_integrity_dbus.cpp b/requester/component_integrity_dbus.cpp
 index 01ae21c..0aba43c 100644
 --- a/requester/component_integrity_dbus.cpp
