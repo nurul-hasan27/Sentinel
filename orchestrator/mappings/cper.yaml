@@ -1,0 +1,20 @@
+# P04: the hops between "the report reached pldmd" and "the Coordinator concluded" (probes: journal, dbus).
+# Plain words live here so the UI never invents text.
+- probe: journal
+  match: 'phosphor-cper-processor\[\d+\]: CPER Process request: source=(\S+) type=\S+ size=(\d+)'
+  event: {plane: signal, block_id: signal/cper-replay, from_: pldmd, to: cper-plugin, kind: process, title_plain: "The CPER processor received the report", plain: "The BMC's error-report service took the incoming report and starts to decode it.", detail_eng: "phosphor-cper-processor: Process request, {g2} bytes, source {g1}.", result: "{g2} bytes from {g1}"}
+- probe: dbus
+  match: 'method_call Create /xyz/openbmc_project/logging \["xyz\.openbmc_project\.State\.CPER\.(\w+)"'
+  event: {plane: signal, block_id: signal/cper-in-redfish, from_: cper-plugin, to: redfish-log, kind: process, title_plain: "A log entry is created for the report", plain: "The decoded report is filed as an entry in the BMC's event log.", detail_eng: "D-Bus Create on xyz.openbmc_project.Logging: message xyz.openbmc_project.State.CPER.{g1}.", result: "severity class {g1}"}
+- probe: dbus
+  match: 'signal InterfacesAdded /xyz/openbmc_project/logging \["/xyz/openbmc_project/logging/entry/(\d+)"'
+  event: {plane: signal, block_id: signal/cper-in-redfish, from_: redfish-log, to: bmcweb, kind: result, title_plain: "The log entry now exists", plain: "The event log announced a new entry, so the web interface can list it.", detail_eng: "D-Bus InterfacesAdded for /xyz/openbmc_project/logging/entry/{g1}.", result: "entry {g1}"}
+- probe: dbus
+  match: 'method_call GetFileHandle /xyz/openbmc_project/logging/entry/(\d+)'
+  event: {plane: signal, block_id: signal/cper-in-redfish, from_: bmcweb, to: cper-file, kind: process, title_plain: "The original report bytes are fetched", plain: "Someone asked the log for the untouched original report file (for the web interface, or for the Coordinator's fingerprint).", detail_eng: "D-Bus GetFileHandle on logging entry {g1} (CPER.Raw).", result: "entry {g1}"}
+- probe: dbus
+  match: 'method_call Decide /xyz/openbmc_project/sentinel/coordinator \["([^"]+)"'
+  event: {plane: core, block_id: core/coordinator-decision, from_: operator, to: coord, kind: decision, title_plain: "Someone asked the Safety Coordinator for a decision", plain: "A request to do something risky was sent to the Coordinator, which answers allow, defer or deny.", detail_eng: "D-Bus Decide({g1}) on xyz.openbmc_project.Sentinel.Coordinator1.", result: "action {g1}"}
+- probe: dbus
+  match: 'method_call Release /xyz/openbmc_project/sentinel/coordinator \["([^"]+)", "([^"]+)"'
+  event: {plane: core, block_id: core/coordinator-decision, from_: operator, to: coord, kind: decision, title_plain: "A hold was released by a person", plain: "A named person acknowledged the recommendation and asked to lift the hold.", detail_eng: "D-Bus Release({g1}, by {g2}).", result: "hold {g1} by {g2}"}
