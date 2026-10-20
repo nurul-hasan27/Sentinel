@@ -1,4 +1,4 @@
-import type { BlockInfo, Mode, NodeInfo, RunInfo, StoryInfo, TraceEvent } from "./types";
+import type { LedgerInfo, BlockInfo, Mode, NodeInfo, RunInfo, StoryInfo, TraceEvent } from "./types";
 
 async function j<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init);
@@ -12,6 +12,7 @@ export const api = {
   storyText: (f: string) => j<{ yaml_text: string }>(`/api/stories/${f}`),
   runs: () => j<RunInfo[]>("/api/runs"),
   trace: (id: string) => j<{ events: TraceEvent[] }>(`/api/runs/${id}/trace`),
+  ledger: (id: string) => j<LedgerInfo>(`/api/runs/${id}/ledger`),
   raw: (id: string, name: string, ref: string) => j<Record<string, unknown>>(`/api/runs/${id}/raw/${name}?ref=${encodeURIComponent(ref)}`),
   validate: (yaml_text: string) => j<{ ok: boolean; error?: string; steps?: number }>("/api/validate", post({ yaml_text, vars: {} })),
   save: (name: string, yaml_text: string) => j<{ saved: string }>("/api/stories", post({ name, yaml_text })),

@@ -132,6 +132,21 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
         if not (p / "trace.jsonl").exists(): raise HTTPException(404)
         return {"run_id": run_id, "mode": "replay", "events": list(load_events(p))}
 
+    @app.get("/api/runs/{run_id}/ledger")
+    def ledger(run_id: str):
+        """Evidence ledger copied into a run: the chain, plus an independent verification of it (fixture-free: real files only)."""
+        from . import ledger_verify as LV
+        p = runs_dir / safe(run_id)
+        if not (p / "ledger.jsonl").exists() or not (p / "ledger.pub").exists(): raise HTTPException(404)
+        lines = [l for l in (p / "ledger.jsonl").read_text().splitlines() if l.strip()]
+        r = LV.verify(lines, (p / "ledger.pub").read_text().strip())
+        entries = []
+        for l in lines:
+            try: e = json.loads(l)
+            except ValueError: e = {"index": None, "type": "unreadable", "hash": "", "body": {}}
+            entries.append({"index": e.get("index"), "type": e.get("type"), "ts": e.get("ts"), "hash": str(e.get("hash", ""))[:16], "prev": str(e.get("prev", ""))[:16], "body": e.get("body", {})})
+        return {"ok": r.ok, "summary": r.summary(), "first_bad_index": r.first_bad_index, "reason": r.reason, "entries": entries}
+
     @app.get("/api/runs/{run_id}/raw/{name}")
     def raw(run_id: str, name: str, ref: str):
         """Source drawer: the raw probe record a hop came from."""

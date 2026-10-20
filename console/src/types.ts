@@ -17,3 +17,6 @@ export interface StoryInfo { file: string; story: string; title: string; audienc
 export interface RunInfo { run_id: string; story: string; ok: boolean; date: string }
 export interface NodeInfo { label: string; plane: Plane; where: "bmc" | "host" | "external"; icon: string }
 export type Mode = "live" | "replay";
+
+export interface LedgerInfo { ok: boolean; summary: string; first_bad_index: number | null; reason: string | null;
+  entries: { index: number | null; type: string; ts?: string; hash: string; prev: string; body: Record<string, unknown> }[] }

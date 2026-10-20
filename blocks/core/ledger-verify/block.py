@@ -12,6 +12,7 @@ class Impl(Block):
             await b.coord_call("Checkpoint")                      # a fresh signed checkpoint over everything so far
         lines = await b.ledger_lines()
         (ctx.run_dir / "ledger.jsonl").write_text("\n".join(lines) + "\n")
+        (ctx.run_dir / "ledger.pub").write_text(pub + "\n")
         wpath = ctx.run_dir / "ledger.witness.json"
         witness = json.loads(wpath.read_text()) if wpath.exists() else None
         r = LV.verify(lines, pub, witness)
