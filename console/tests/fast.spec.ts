@@ -61,3 +61,21 @@ test("picker: run button exists per story; composer saves nothing when invalid",
   await page.getByTestId("story-yaml").fill("story: x\ntitle: X\nsteps:\n  - use: observe/redfish-get\n");
   await expect(page.getByTestId("run")).toBeDisabled();
 });
+
+test("P02 flagship replay: raw CPER bytes are shown with decoded fields and cable-cut events", async ({ page }) => {
+  await page.goto(B + "#/run/replay/p02-flagship");
+  await expect(page.getByTestId("mode-badge")).toHaveText("REPLAY");
+  await expect(page.getByTestId("stream-state")).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId("hop").filter({ hasText: "Error report #1 sent on" }).first().click();
+  await expect(page.getByTestId("bytes-view")).toBeVisible();
+  await expect(page.getByTestId("hex-dump")).toContainText("43 50 45 52");                  // "CPER" signature bytes
+  const table = page.getByTestId("field-table");
+  await expect(table).toContainText("AMD GPU non-standard error");
+  await expect(table).toContainText("cper.severity");
+  await expect(table).toContainText("fatal");
+  await table.getByText("cper.severity").click();                                           // click a field: its bytes are emphasised
+  await page.screenshot({ path: "../evidence/P02/shots/bytes-to-fields.png", fullPage: true });
+  await page.getByTestId("hop").filter({ hasText: "Cable cut" }).first().click();
+  await expect(page.getByTestId("detail")).toContainText("cut");
+  await expect(page.getByTestId("hops")).toContainText("Switching to the other cable");
+});

@@ -74,6 +74,10 @@ class SentinelApp(App):
              Text(f"result: {ev['result'][:120]}"), Text(f"source: {ev['source']['probe']} @ {ev['source']['ref'][:60]}")]
         if ev.get("detail_eng"): d.append(Text(f"eng: {ev['detail_eng'][:200]}"))
         if ev.get("analogy"): d.append(Text(f"like: {ev['analogy']}"))
+        if ev.get("fields"):
+            d.append(Text("decoded fields (byte range):", style="bold"))
+            for f in ev["fields"][:14]:
+                br = f["byte_range"]; d.append(Text(f"  {f['name']} = {f['value']}  [{br[0]}-{br[1]}]" if br else f"  {f['name']} = {f['value']}"))
         self.query_one("#detail", Static).update(Text("\n").join(d))
 
     async def step_gate(self, i: int, step: dict):

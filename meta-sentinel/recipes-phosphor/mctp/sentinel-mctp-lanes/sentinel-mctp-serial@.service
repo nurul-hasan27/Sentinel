@@ -1,7 +1,6 @@
 [Unit]
 Description=Sentinel MCTP serial lane on /dev/%i
-After=mctpd.service
-Wants=mctpd.service
+# No ordering against mctpd here: mctpd.service is ordered AFTER these units (drop-in), and the reverse would be a cycle.
 
 [Service]
 # `mctp link serial` attaches the MCTP line discipline and keeps the tty open.

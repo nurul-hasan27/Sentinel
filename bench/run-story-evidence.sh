@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# run-story-evidence.sh <story> — run one story live on the Mac bench and copy its curated bundle to evidence/<phase>/.
+# Plain English: runs a story, checks the run is valid, and keeps the small, useful files as evidence.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
+STORY="$1"; PHASE="${PHASE:-P02}"; NAME="$(basename "$STORY" .yaml)"
+"$ROOT/bench/qemu-local.sh" down >/dev/null 2>&1 || true
+.venv/bin/sentinel run "$STORY" > "/tmp/$NAME.out" 2>&1 || true
+RUN="$(ls -td runs/*-"$NAME" | head -1)"
+OK="$(jq -r .ok "$RUN/result.json")"
+.venv/bin/sentinel validate-run "$RUN" | tail -1
+D="evidence/$PHASE/final/$NAME"; mkdir -p "$D"
+for f in trace.jsonl result.json env.json summary.md terminal.cast; do [[ -f "$RUN/$f" ]] && cp "$RUN/$f" "$D/"; done
+cp "$RUN"/wire/*.pcap "$D/" 2>/dev/null || true
+echo "$NAME ok=$OK run=$RUN image=$(jq -r .image_sha256 "$RUN/env.json" | cut -c1-12)"
+"$ROOT/bench/qemu-local.sh" down >/dev/null 2>&1 || true
+[[ "$OK" == "true" ]]

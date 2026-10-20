@@ -103,3 +103,10 @@ Findings and fixes (each one a real obstacle; time lost ≈ 3 h):
 - Blocks signal/accelerator, signal/cper-replay, signal/cper-stored, fault/cut-lane, fault/restore-lane are now `built` (proven live).
 - Remaining for P02: QEMU OpenBMC-fork build and the I²C lane, USB lane, single-lane path failover (T13–T16), rebuild #2 with the image fixes, verifier review and report.
 Worth showing in "What it took"? yes (mctpd capability, pldmd crash, interface numbering, false "lost")
+
+## 2026-10-20 · T16 rebuild #2: three fixes into the image, one ordering cycle found
+Type: error
+- Rebuild #2 (BitBake 1 min 47 s, VM ≈ 8 min ≈ $0.03): mctpd CAP_NET_RAW drop-in, serial lane B ordered after lane A, no default-enabled I2C unit.
+- Bug in my own change: the lane template unit still had `After=mctpd.service` while the new mctpd drop-in says `After=sentinel-mctp-serial@…`. systemd logged `Found ordering cycle … Job mctpd.service/start deleted to break ordering cycle`, so **mctpd did not start at all** and bring-up could not find its links in time. Fix: remove the old ordering from the template (mctpd now waits for the lanes, not the reverse); rebuild #3.
+- Lesson: after any systemd ordering change, grep the BMC journal for "ordering cycle".
+Worth showing in "What it took"? yes

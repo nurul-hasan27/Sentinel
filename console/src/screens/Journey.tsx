@@ -8,6 +8,37 @@ const RAW: Record<string, string> = { emulator: "serial.jsonl", journal: "journa
 const colour = (p: Plane) => `var(--p-${p})`;
 const WHERE_X: Record<string, number> = { host: 0, external: 0, bmc: 380 };
 
+const PALETTE = ["#0a6fd6", "#6d4fe8", "#e89d01", "#22b573", "#e03a22", "#0b8aa6", "#946450"];
+
+/** Raw bytes with each decoded field's byte range coloured, plus the field table. Hover/click a field to emphasise its bytes. */
+function BytesView({ hex, fields }: { hex: string; fields: NonNullable<TraceEvent["fields"]> }) {
+  const [sel, setSel] = useState<number | null>(null);
+  const bytes = hex.match(/.{2}/g) ?? [];
+  const owner: (number | null)[] = bytes.map(() => null);
+  fields.forEach((f, i) => { if (f.byte_range) for (let k = f.byte_range[0]; k <= f.byte_range[1] && k < bytes.length; k++) owner[k] = i; });
+  return (
+    <div data-testid="bytes-view" style={{ marginTop: 12 }}>
+      <dt>Raw bytes → decoded fields</dt>
+      <pre data-testid="hex-dump" style={{ whiteSpace: "pre-wrap", lineHeight: 1.7 }}>
+        {bytes.map((b, k) => {
+          const o = owner[k];
+          const on = o !== null && (sel === null || sel === o);
+          return <span key={k} style={{ background: o !== null ? PALETTE[o % PALETTE.length] + (on ? "55" : "18") : "transparent", borderRadius: 3, padding: "0 1px" }}>{b} </span>;
+        })}
+      </pre>
+      <table data-testid="field-table"><tbody>
+        {fields.map((f, i) => (
+          <tr key={i} onClick={() => setSel(sel === i ? null : i)} style={{ cursor: "pointer", fontWeight: sel === i ? 700 : 400 }}>
+            <td><span className="dot" style={{ background: PALETTE[i % PALETTE.length] }} /></td>
+            <td className="mono">{f.name}</td><td>{String(f.value)}</td>
+            <td className="mono">{f.byte_range ? (f.byte_range[0] === f.byte_range[1] ? `byte ${f.byte_range[0]}` : `bytes ${f.byte_range[0]}–${f.byte_range[1]}`) : "—"}</td>
+          </tr>
+        ))}
+      </tbody></table>
+    </div>
+  );
+}
+
 export default function Journey({ mode, runId }: { mode: Mode; runId: string }) {
   const [events, setEvents] = useState<TraceEvent[]>([]);
   const [done, setDone] = useState<string | null | undefined>(undefined);
@@ -94,6 +125,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
               <dd><span className="mono">{cur.source.probe} @ {cur.source.ref}</span><br /><button onClick={() => openDrawer(cur)} data-testid="open-source">Show raw record</button></dd>
             </dl>
           )}
+          {cur?.bytes_hex && cur.fields && <BytesView hex={cur.bytes_hex} fields={cur.fields} />}
           {raw !== null && <pre data-testid="source-drawer">{JSON.stringify(raw, null, 2)}</pre>}
         </aside>
       </div>

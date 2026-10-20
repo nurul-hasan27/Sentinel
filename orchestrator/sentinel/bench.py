@@ -193,9 +193,14 @@ class LocalBench:
         interface mapping is learned from which socket receives the discovery traffic. I2C uses mctpi2c9 (device at 0x20),
         USB uses mctpusb0. Returns {lane: {iface, eid}}."""
         import re
-        code, out = await self.ssh("mctp link")
-        serial_ifs = sorted(re.findall(r"dev (mctpserial\d+)", out))
         want_serial = [l for l in lane_names if l.startswith("serial-")]
+        deadline = asyncio.get_running_loop().time() + 90           # the lane units start late in boot (about when Redfish comes up)
+        while True:
+            code, out = await self.ssh("mctp link")
+            serial_ifs = sorted(re.findall(r"dev (mctpserial\d+)", out))
+            if len(serial_ifs) >= len(want_serial) or asyncio.get_running_loop().time() > deadline:
+                break
+            await asyncio.sleep(2)
         if len(serial_ifs) < len(want_serial):
             raise RuntimeError(f"BMC has {serial_ifs} but {len(want_serial)} serial lanes were requested: is the new image (UART1/UART2, sentinel-mctp-lanes) installed?")
         fixed = {"i2c": ("mctpi2c9", ["0x20"]), "i2c-b": ("mctpi2c9", ["0x21"]), "usb": ("mctpusb0", [])}
@@ -288,7 +293,7 @@ class LocalBench:
                                   "result": f"{hdr.get('cper.severity', '?')} · {hdr.get('cper.section[0].type', '?')} · {len(msg) - 10} bytes" + (" (LOST: cable cut)" if rec.get("cut") else ""),
                                   "plain": "The accelerator reports a hardware error as a standard CPER incident record; the bytes below are decoded field by field.",
                                   "detail_eng": "PLDM PlatformEventMessage, event class 0x07 (CPER), carried in 64-byte MCTP packets over MCTP-serial (DSP0253).",
-                                  "bytes_hex": msg[10:].hex(), "fields": cf, "source": {"probe": "wire", "ref": out["ref"]},
+                                  "bytes_hex": msg[1:].hex(), "fields": cf, "source": {"probe": "wire", "ref": out["ref"]},
                                   "correlation": {"pldm_instance": msg[1] & 0x1F, "mctp_tag": pkt.tag}}
                         except Exception as e:
                             out["raw"]["cper_decode_error"] = str(e)
@@ -330,7 +335,9 @@ class LocalBench:
     # --- facts for env.json --------------------------------------------------
     def env(self) -> dict:
         img = (ROOT / "bench/.cache/current.mtd").resolve()
-        try: qv = subprocess.run(["qemu-system-arm", "--version"], capture_output=True, text=True).stdout.splitlines()[0]
+        # which QEMU actually ran: the patched OpenBMC fork when the I2C/USB lanes were requested, else Homebrew's
+        binary = str(ROOT / "bench/.cache/qemu-build/out/qemu-system-arm") if getattr(self, "_lanes_env", "0") == "all" else "qemu-system-arm"
+        try: qv = subprocess.run([binary, "--version"], capture_output=True, text=True).stdout.splitlines()[0] + (" (OpenBMC fork + Sentinel patches)" if getattr(self, "_lanes_env", "0") == "all" else " (Homebrew)")
         except Exception: qv = "unknown"
         return {"image": img.name, "image_note": "bench/.cache/current.mtd", "image_sha256": hashlib.sha256(img.read_bytes()).hexdigest() if img.exists() else None,
                 "qemu": qv, "bench": "local (QEMU -M ast2600-evb, TCG)", "clock_offset_s": getattr(self, "clock_offset_s", None)}

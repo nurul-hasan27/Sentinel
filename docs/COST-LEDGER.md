@@ -12,3 +12,5 @@ Azure pricing calculator for the chosen region.
 Budget lines: alert at 50/80/100% of a $60 budget; cut line — if >70% of the credit is used before P05, stop builds and demo from recorded run bundles.
 | 2026-10-19 21:03Z → 21:04Z | VM started to copy image to Mac, then deallocated | D4s_v4 | 0.03 | ≈0.01 | – | P01 T1 |
 | 2026-10-19 22:52Z → 23:26Z | P02 batched image rebuild (kernel DTS patch, pldm, pldmtool, mctpd, lane units): 3 quick QA failures (~2 min each) then success in 17 min; image copied to Mac; deallocated | D4s_v4 | 0.57 | ≈0.11 | – | P02 T7-T8; estimate was 2-3 h / $0.4-0.6, cap 6 h / $1.2 |
+| 2026-10-20 00:44Z → ~00:52Z | P02 rebuild #2 (image fixes: mctpd CAP_NET_RAW drop-in, serial unit ordering, no default I2C unit): BitBake 1 min 47 s; image copied to Mac; deallocated | D4s_v4 | ≈0.15 | ≈0.03 | – | P02 T16 |
+| 2026-10-20 00:57Z → 01:01Z | P02 rebuild #3 (ordering-cycle fix): BitBake 1 min 38 s; image copied; deallocated | D4s_v4 | ≈0.07 | ≈0.01 | – | P02 T16 |

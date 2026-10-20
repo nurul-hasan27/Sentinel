@@ -1,0 +1,14 @@
+
+Running 9 tests using 1 worker
+
+  ✓  1 tests/fast.spec.ts:4:1 › banner and nav on every screen; planned screens are labelled (605ms)
+  ✓  2 tests/fast.spec.ts:13:1 › picker lists stories and recorded runs (285ms)
+  ✓  3 tests/fast.spec.ts:19:1 › replay journey: badge, 30 hops, plain/engineering toggle, source drawer (2.3s)
+  ✓  4 tests/fast.spec.ts:31:1 › sample fixtures show a SAMPLE watermark; real runs never do (2.1s)
+  ✓  5 tests/fast.spec.ts:39:1 › composer rejects an impossible story live and accepts a valid one (1.9s)
+  ✓  6 tests/fast.spec.ts:48:1 › evidence screen shows probe mix of a recorded run (288ms)
+  ✓  7 tests/fast.spec.ts:57:1 › picker: run button exists per story; composer saves nothing when invalid (288ms)
+  ✓  8 tests/fast.spec.ts:65:1 › P02 flagship replay: raw CPER bytes are shown with decoded fields and cable-cut events (3.6s)
+  ✓  9 tests/live.spec.ts:8:1 › hello-bmc live, then replay: same journey on screen (1.1m)
+
+  9 passed (1.3m)

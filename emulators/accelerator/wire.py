@@ -57,8 +57,10 @@ def decode_frame(raw: bytes, lane_kind: str = "serial") -> dict:
 def decode_message_cper(message: bytes) -> list[dict]:
     """Decode a fully reassembled PLDM CPER event message (after the MCTP type byte) into CPER fields."""
     ev = pldm.decode_platform_event_request(message)
-    out = [{"name": "pldm.cper_format_type", "value": ev["cper_format_type"], "byte_range": [8, 8]},
-           {"name": "pldm.cper_length", "value": ev["cper_length"], "byte_range": [9, 10]}]
+    # offsets are into `message` (PLDM header 0-2, event header 3-5, CPER event: version 6, format type 7, length 8-9, CPER from 10)
+    out = [{"name": "pldm.event_class", "value": f"0x{message[5]:02x} (CPER)", "byte_range": [5, 5]},
+           {"name": "pldm.cper_format_type", "value": ev["cper_format_type"], "byte_range": [7, 7]},
+           {"name": "pldm.cper_length", "value": ev["cper_length"], "byte_range": [8, 9]}]
     for f in cper.decode_record(ev["cper"]):
         out.append({"name": f"cper.{f.name}", "value": f.value, "byte_range": [10 + f.byte_range[0], 10 + f.byte_range[1]]})
     return out
