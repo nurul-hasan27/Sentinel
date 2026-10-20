@@ -190,7 +190,8 @@ class LocalBench:
         port = I.free_port()
         if identity != "silent":                 # 'silent' = a device that never answers SPDM: nothing listens, the bridge gets no reply
             cmd, env, cwd = I.responder_cmd(identity, port, trans="MCTP")
-            proc = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **env}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            logf = open(self.run_dir / f"spdm-responder-{lane_name}-{identity}.log", "w")      # the pretend device's own log, kept in the run bundle
+            proc = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **env}, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
             self.__dict__.setdefault("_spdm_procs", []).append(proc)
             await asyncio.sleep(1.0)
         n = len(self.__dict__.setdefault("_spdm_procs", [])) + len(getattr(self, "devices", {}))

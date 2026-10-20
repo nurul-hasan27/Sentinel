@@ -51,9 +51,10 @@ class Lane:
             if self.cut:
                 continue                              # cable cut: bytes are lost
             if self.kind == "serial":
-                self.tap({"dir": "rx", "lane": self.name, "kind": self.kind, "t": time.time(), "bytes": data.hex(), "cut": False})
+                # one tap per decoded MCTP packet (re-framed), so the wire trace and the pcap show what the BMC sent, not raw chunks
                 for b in self.dec.feed(data):
                     self.rx_frames += 1
+                    self.tap({"dir": "rx", "lane": self.name, "kind": self.kind, "t": time.time(), "bytes": mctp.encode_frame(b).hex(), "cut": False})
                     yield mctp.Packet.decode(b)
                 continue
             self._buf += data

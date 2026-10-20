@@ -9,7 +9,7 @@ STEP_PLAIN = {"GET_CERTIFICATE": "the certificate check (the maker is not one th
 class Impl(Block):
     def _failed_step(self, b, lane: str) -> str:
         seen = getattr(b, "_spdm_seen", set())
-        if (lane, False, 0x83) in seen:       # the BMC sent CHALLENGE => the certificate chain was accepted; failure was at the challenge
+        if (lane, False, 0x83) in seen or (lane, True, 0x03) in seen:   # the BMC sent CHALLENGE (or the device answered CHALLENGE_AUTH) => the chain was accepted; failure was at the challenge
             return "CHALLENGE"
         return "GET_CERTIFICATE"
 
