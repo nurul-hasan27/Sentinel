@@ -23,3 +23,11 @@ Type: decision
 - Robustness (lesson from the pldmd finding): 30,000 randomly corrupted/truncated records through the decoder under AddressSanitizer + UBSan (`make cpp-sanitize`): no crash and no out-of-bounds read; only the two documented exceptions occur. Bounds checks use 64-bit arithmetic (the offset+length overflow case is a unit test).
 - Not yet exercised: the plugin inside the real CPER processor (needs the image, VM session A).
 Worth showing in "What it took"? no
+
+## 2026-10-20 · T5/T7-prep: daemon glue, recipes, one merged C++ project (reordered before blocks)
+Type: decision
+- Order change (no plan change): the BMC-side recipes and daemon glue were written before the blocks, because the VM build is the critical path and the blocks need real live behaviour to be meaningful.
+- The two C++ projects were merged under `daemons/meson.build` (the coordinator uses the AMD decoder library); one Yocto recipe `sentinel-daemons` builds the Coordinator daemon, ledger tool and the phosphor-logging plugin. `cper_summary` (raw bytes → the event the Coordinator sees: severity, section type, notification, record id, sha256, AMD fields) has CLI + Python parity tests (3 record kinds).
+- Daemon design (main.cpp, sdbusplus::asio): own name `xyz.openbmc_project.Sentinel.Coordinator`; methods Decide/Holds/Release/Checkpoint/PublicKey/LedgerPath; watches `InterfacesAdded` under /xyz/openbmc_project/logging for the `…Extension.CPER.Raw` interface and judges each new CPER log entry from its raw bytes (independent of how the processor formats its Oem output); `SubmitEvent` exists only with `--debug-submit`; a malformed record is recorded as `cper_rejected`, never crashes the daemon.
+- bbappends written: libcper (94085, bindings-cxx), phosphor-logging (94825–94911, `-Dcper-processor=enabled`), pldm (our PDR fix + 94552), bmcweb (93952 + `redfish-dbus-log`), image (+ sentinel-daemons). Not compiled yet: the first real compile of main.cpp, plugin.cpp and the patched chain happens in VM session A.
+Worth showing in "What it took"? no

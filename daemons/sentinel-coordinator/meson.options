@@ -1,2 +1,0 @@
-option('daemon', type: 'feature', value: 'disabled', description: 'Build the D-Bus daemon (BMC only)')
-option('tests', type: 'feature', value: 'enabled', description: 'Build unit tests')

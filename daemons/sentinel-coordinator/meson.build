@@ -1,36 +1,30 @@
-project(
-    'sentinel-coordinator',
-    'cpp',
-    version: '0.1',
-    meson_version: '>=1.2.0',
-    default_options: ['cpp_std=c++23', 'warning_level=3', 'werror=true'],
-)
-
-json_dep = dependency('nlohmann_json', include_type: 'system')
 ssl_dep = dependency('openssl')
 
-core_src = files('src/ledger.cpp', 'src/rules.cpp', 'src/coordinator.cpp', 'src/crypto.cpp')
+core_src = files('src/ledger.cpp', 'src/rules.cpp', 'src/coordinator.cpp', 'src/crypto.cpp', 'src/cper_summary.cpp')
 core = static_library(
     'sentinel-core',
     core_src,
-    dependencies: [json_dep, ssl_dep],
+    dependencies: [json_dep, ssl_dep, decode_dep],
     include_directories: include_directories('src'),
 )
 core_dep = declare_dependency(
     link_with: core,
     include_directories: include_directories('src'),
-    dependencies: [json_dep, ssl_dep],
+    dependencies: [json_dep, ssl_dep, decode_dep],
 )
 
 # The D-Bus daemon only builds on the BMC (Yocto): sdbusplus is Linux-only.
 if get_option('daemon').allowed()
     sdbus_dep = dependency('sdbusplus')
+    boost_dep = dependency('boost')
     executable(
         'sentinel-coordinator',
         'src/main.cpp',
-        dependencies: [core_dep, sdbus_dep],
+        dependencies: [core_dep, sdbus_dep, boost_dep],
         install: true,
     )
+    install_data('dbus/xyz.openbmc_project.Sentinel.Coordinator.conf', install_dir: get_option('datadir') / 'dbus-1' / 'system.d')
+    install_data('systemd/sentinel-coordinator.service', install_dir: dependency('systemd').get_variable('systemd_system_unit_dir'))
     install_data('rules/rules.json', install_dir: get_option('sysconfdir') / 'sentinel')
 endif
 
@@ -41,12 +35,14 @@ executable(
     install: get_option('daemon').allowed(),
 )
 
+executable('sentinel-cper-summary', 'src/summary_tool.cpp', dependencies: [core_dep])
+
 if get_option('tests').allowed()
     gtest_dep = dependency('gtest', main: true)
     test(
-        'unit',
+        'coordinator',
         executable(
-            'unit-tests',
+            'coordinator-tests',
             'test/ledger_test.cpp',
             'test/rules_test.cpp',
             'test/coordinator_test.cpp',

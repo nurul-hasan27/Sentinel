@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "emulators"))
 from accelerator import cper
 
 ROOT = Path(__file__).resolve().parents[2]
-TOOL = ROOT / "bench/.cache/amd-build-meson/sentinel-amd-decode"
+TOOL = ROOT / "bench/.cache/daemons-build/sentinel-cper-amd/sentinel-amd-decode"
 pytestmark = pytest.mark.skipif(not TOOL.exists(), reason="build the C++ decoder first: make cpp-build")
 
 MAP = {"firmware_id": "FirmwareId", "aca_status": "AcaStatus", "status.valid": "StatusValid", "status.uncorrected": "StatusUncorrected",

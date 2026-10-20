@@ -1,0 +1,15 @@
+[Unit]
+Description=Sentinel Safety Coordinator and evidence ledger
+After=dbus.service
+Wants=dbus.service
+
+[Service]
+Type=dbus
+BusName=xyz.openbmc_project.Sentinel.Coordinator
+ExecStart=/usr/bin/sentinel-coordinator --rules /etc/sentinel/rules.json --ledger /var/lib/sentinel/ledger.jsonl --key /var/lib/sentinel/ledger.key
+Restart=on-failure
+RestartSec=2
+StateDirectory=sentinel
+
+[Install]
+WantedBy=multi-user.target
