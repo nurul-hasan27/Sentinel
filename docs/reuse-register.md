@@ -27,3 +27,4 @@ Every component we depend on or chose not to use. Update before writing new code
 | 2026-10-20 | MCTP-over-I2C QEMU model | openbmc/qemu hw/misc/mctp-i2c-responder.c (merged 2026-08) | GPL-2.0+ | modify (subtype `mctp-i2c-bridge` + small base patch) (accepted) | only OpenBMC's fork has it | patches/qemu/0001-mctp-i2c-bridge.patch | P02 |
 | 2026-10-20 | MCTP-over-USB QEMU device | none upstream; template qemu hw/usb/dev-serial.c | GPL-2.0+ | new (`usb-mctp`) (accepted) | DSP0283 interface per kernel mctp-usb.c | patches/qemu/0002-usb-mctp-device.patch | P02 |
 | 2026-10-20 | Packet decoding oracle | libcper cper-convert, tshark 4.6.9 | Apache-2.0 / GPL-2.0+ | reuse as test oracles (accepted) | independent checks | – | P02 |
+| 2026-10-20 | pldm robustness | openbmc/pldm 71b1b2b675 | Apache-2.0 | modify (2 bounds checks) (accepted) | crash on malformed GetPDR answer | patches/pldm/0001-platform-mc-reject-short-pdr-records.patch | P02 |

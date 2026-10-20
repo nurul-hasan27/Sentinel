@@ -7,3 +7,4 @@ Added to image vs P00 (manifest): libpldm, pldm, pldmtool (1.0+git71b1b2b675), m
 d1cf34a1e28377e99a5b8c8e53b1af37d900f45159d57d90de247629e1b7f578  /srv/sentinel/build/evb-ast2600/tmp/deploy/images/evb-ast2600/obmc-phosphor-image-evb-ast2600.static.mtd
 b46feb4218026dc60db0ee744f4bb130718d871382c4afde4690a1a6cf5adf7d  /srv/sentinel/build/evb-ast2600/tmp/deploy/images/evb-ast2600/obmc-phosphor-image-evb-ast2600.static.mtd
 Rebuild #2 (mctpd drop-in, serial ordering, no default I2C unit): BitBake 1 min 47 s. Rebuild #3 (ordering-cycle fix): 1 min 38 s, image b46feb42…cf7b8 (final). First rebuild after P00: 17 min 19 s. Boot facts of the final image: image-boot-facts.txt.
+2d6e537d31f6762e2e385c8c5034c3d597a8ba31c9badb3296fa09fb30a4c410  /srv/sentinel/build/evb-ast2600/tmp/deploy/images/evb-ast2600/obmc-phosphor-image-evb-ast2600.static.mtd

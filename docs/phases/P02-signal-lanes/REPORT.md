@@ -26,7 +26,7 @@ evidence/P02/README.md (table of all 8 stories on the final image: all PASS, 0 r
 - Our own CPER encoder had two bugs that an independent decoder (libcper) caught on day one.
 - Systemd ordering bug in our own fix (cycle that silently dropped mctpd), found in the BMC journal.
 - "Lost" was the wrong word: with a slow emulated BMC an acknowledgement can arrive late. We now report "unconfirmed" (accelerator's view) separately from "missing" (what is really stored), plus counted duplicates.
-- A device-triggered crash of the BMC's PLDM daemon was found (private finding, see below).
+- A malformed device answer could crash the BMC's PLDM daemon. We traced the cause, wrote a two-check fix, and proved before/after on the emulated bench (crash → no crash, all reports still delivered). Our image includes the fix; the upstream report is pending (details withheld on purpose).
 
 ## Deviations from the plan
 - USB and I²C became core goals (Amendment A, Nurul), implemented by writing two QEMU devices; the planned 2-day checkpoints were not needed.
@@ -39,7 +39,7 @@ evidence/P02/README.md (table of all 8 stories on the final image: all PASS, 0 r
 - All lanes emulated. Serial A/B built; I²C built (QEMU model); USB built (QEMU model); path switch built. Not hardware; timings are emulated (switch time ≈ 2.1 s, dominated by the configured 2 × 1 s detection time).
 - The BMC side of every lane is brought up by the bench over SSH (dev only); the image attaches serial lanes and carries the capability fix.
 - tshark verifies MCTP/PLDM headers only; CPER payload is verified by libcper and our own tests.
-- **Security finding (private):** the BMC's PLDM daemon crashes on a malformed-but-valid device response. Not reported upstream yet. **Please report it via OpenBMC's security process before this repository becomes public, and confirm it is private before the next push.**
+- **Robustness finding, fixed here, upstream report pending:** the BMC's PLDM daemon crashed on a malformed device response. Fixed in our image (patch in patches/pldm/); evidence evidence/P02/pldm-fix-BEFORE.txt and -AFTER.txt. **Please send the private report to OpenBMC's security team (draft in docs/private/, not committed) and confirm the repo is private before pushing.**
 - Nothing pushed to GitHub by Claude; Gerrit/CLA status unknown; evidence runs from a dirty tree.
 
 ## Next phase preview

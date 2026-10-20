@@ -29,7 +29,7 @@ Tests: `make test` → 77 passed, 1 skipped; Playwright 9 passed (8 fixture-back
 - The 2-day checkpoints for I²C and USB were not needed: both lanes carried reports within one working session each (LOG T14–T15).
 - Evidence runs came from a dirty git tree (see evidence/P02/README.md); QEMU runs with `-snapshot` so every run starts with an empty /var/cper.
 - tshark cannot decode PLDM CPER events or MCTP-serial framing; those layers are verified by other oracles (libcper, kernel semantics, pymctp FCS).
-- Security finding: pldmd crashes (SEGV) on a zero-length GetPDR response. **Not yet reported upstream; repo is private; Nurul to report via OpenBMC's security process before it goes public.**
+- Robustness finding: pldmd crashed (SEGV) on a zero-length GetPDR response. **Fixed in our image (patches/pldm/, before/after evidence in evidence/P02/); not yet reported upstream; repo is private; Nurul to report via OpenBMC's security process before it goes public.** The fixed image (2d6e537d…) post-dates the final-evidence image (b46feb42…); failover stories were re-run on it (evidence/P02/after-pldm-fix/).
 - Nothing is pushed to GitHub by Claude; Gerrit/CLA status still unknown.
 
 ## Verifier subagent review

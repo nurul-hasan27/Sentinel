@@ -1,0 +1,6 @@
+send 0 {'ok': True, 'lane': 'serial-a', 'instance': 1, 'completion_code': 0, 'ms': 499}
+send 1 {'ok': True, 'lane': 'serial-a', 'instance': 2, 'completion_code': 0, 'ms': 10}
+send 2 {'ok': True, 'lane': 'serial-a', 'instance': 3, 'completion_code': 0, 'ms': 20}
+Result=success
+NRestarts=1
+Oct 20 08:36:35 evb-ast2600 systemd[1]: pldmd.service: Main process exited, code=dumped, status=11/SEGV

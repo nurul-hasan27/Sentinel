@@ -1,0 +1,5 @@
+send 0 {'ok': True, 'lane': 'serial-a', 'instance': 1, 'completion_code': 0, 'ms': 81}
+send 1 {'ok': True, 'lane': 'serial-a', 'instance': 2, 'completion_code': 0, 'ms': 44}
+send 2 {'ok': True, 'lane': 'serial-a', 'instance': 3, 'completion_code': 0, 'ms': 261}
+Result=success
+NRestarts=0

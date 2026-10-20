@@ -14,7 +14,7 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 
 | ~~mctpd CAP_NET_RAW drop-in~~ DONE (image since rebuild #2). Still to do: report the packaging gap upstream | mctpd needs it for SetupEndpoint | Nurul / P02 close | |
 | ~~Serial unit ordering; no default I2C unit~~ DONE (rebuild #2/#3) | – | closed | |
-| Report pldmd SEGV (zero-length GetPDR response; pldm 71b1b2b675, OpenBMC master of 2026-10-19) through OpenBMC's security process | device-triggered crash | **before the repo goes public** (Nurul) | do not publish details; reproducer = Terminus(pdr_mode="empty") |
+| ~~Fix~~ pldmd SEGV fixed in our image (patches/pldm). Still: report it (zero-length GetPDR response; pldm 71b1b2b675, OpenBMC master of 2026-10-19) through OpenBMC's security process | device-triggered crash | **before the repo goes public** (Nurul) | do not publish details; reproducer = Terminus(pdr_mode="empty") |
 
 ## Demo-system gaps (no rebuild needed)
 | Item | Owner phase |

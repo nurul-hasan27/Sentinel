@@ -1,0 +1,52 @@
+Subject: [PATCH] platform-mc: reject PDR records shorter than the PDR header
+
+A terminus that answers GetPDR with a zero-length (or header-short) record
+made pldmd store an empty record and later dereference data() of an empty
+vector in Terminus::parseTerminusPDRs, crashing pldmd (SIGSEGV).
+Validate the received size when fetching and again when parsing.
+
+Upstream-Status: Pending [security report in progress; not yet proposed]
+Signed-off-by: Nurul Hasan <mdnurulhasan361@gmail.com>
+---
+diff --git a/platform-mc/platform_manager.cpp b/platform-mc/platform_manager.cpp
+index c5ef1c3..9ff20c3 100644
+--- a/platform-mc/platform_manager.cpp
++++ b/platform-mc/platform_manager.cpp
+@@ -348,6 +348,17 @@ exec::task<int> PlatformManager::getPDRs(std::shared_ptr<Terminus> terminus)
+             co_return rc;
+         }
+ 
++        if (responseCnt < sizeof(pldm_pdr_hdr))
++        {
++            // Not even a complete PDR header: the terminus sent a malformed
++            // record, stop discovery instead of parsing stale/empty data.
++            lg2::error(
++                "GetPDR response of {CNT} bytes from terminus {TID} is shorter than a PDR header",
++                "CNT", responseCnt, "TID", tid);
++            terminus->pdrs.clear();
++            co_return PLDM_ERROR_INVALID_LENGTH;
++        }
++
+         if (transferFlag == PLDM_PLATFORM_TRANSFER_START_AND_END)
+         {
+             // single-part
+diff --git a/platform-mc/terminus.cpp b/platform-mc/terminus.cpp
+index 2d3555e..f0625ac 100644
+--- a/platform-mc/terminus.cpp
++++ b/platform-mc/terminus.cpp
+@@ -143,6 +143,15 @@ void Terminus::parseTerminusPDRs()
+ {
+     for (auto& pdr : pdrs)
+     {
++        // A device may return a record shorter than a PDR header (even empty);
++        // never read the header past the end of the data we actually received.
++        if (pdr.size() < sizeof(pldm_pdr_hdr))
++        {
++            lg2::error(
++                "Ignoring PDR record of {SIZE} bytes, shorter than the {HDR} byte PDR header",
++                "SIZE", pdr.size(), "HDR", sizeof(pldm_pdr_hdr));
++            continue;
++        }
+         auto pdrHdr = std::start_lifetime_as<pldm_pdr_hdr>(pdr.data());
+         switch (pdrHdr->type)
+         {

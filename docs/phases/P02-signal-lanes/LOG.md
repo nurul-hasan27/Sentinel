@@ -134,3 +134,12 @@ Type: decision
 - Verifier review (2 blocking, 9 should-fix): fixed — failover stories now cut mid-stream on every lane (three-lane-failover, path-switch use a parallel cut; the old cut-between-batches runs are in interim evidence only); tshark is now checked against 13,638 CAPTURED packets from 14 run captures (`make verify P=02`), 0 disagreements; story names no longer reuse E04–E07 (reserved for P03/P04); correct image attribution of the pldmd crash; LOG, ADR, BACKLOG, registers and STATUS updated; bring-up now appears as trace events; QEMU clone pinned.
 - Final evidence: evidence/P02/README.md (8 stories PASS on the final image).
 Worth showing in "What it took"? no
+
+## 2026-10-20 · pldmd crash: root cause found, fixed in our image, upstream report pending
+Type: discovery + decision
+- Root cause (pldm 71b1b2b675): `PlatformManager::getPDRs` stored a zero-length record; `Terminus::parseTerminusPDRs` then read a PDR header from `pdr.data()` of an empty vector (null) and crashed. Not an attacker-reachable-from-network bug: a device on the management bus must send the malformed answer.
+- Fix (2 small bounds checks, patches/pldm/0001-…patch, applied by meta-sentinel/recipes-phosphor/pldm/pldm_%.bbappend): reject records shorter than a PDR header when fetching, and skip them when parsing.
+- Proof: with `SENTINEL_PDR_MODE=empty` the old image shows `Main process exited, code=dumped, status=11/SEGV` and NRestarts=1 (evidence/P02/pldm-fix-BEFORE.txt); the fixed image (sha256 2d6e537d…) shows NRestarts=0 and every report acknowledged at once (pldm-fix-AFTER.txt). Failover stories e02 and three-lane-failover still pass on the fixed image (evidence/P02/after-pldm-fix/), 0 reports missing.
+- Rebuild: BitBake 7 min 4 s; VM ≈ 0.2 h ≈ $0.04.
+- Still to do by Nurul: send the private report (docs/private/pldmd-crash-report-DRAFT.md, gitignored) and, once the security team agrees, offer the patch upstream.
+Worth showing in "What it took"? yes at a summary level: "found and fixed a robustness bug in the BMC's PLDM daemon; reported upstream". No trigger details until upstream fixes it.
