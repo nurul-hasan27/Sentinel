@@ -1,0 +1,47 @@
+Upstream-Status: Inappropriate [local macOS build of the emulator on the demo laptop; the Linux build is unchanged]
+Subject: spdm-emu: allow a native macOS build (TOOLCHAIN=NONE)
+
+Treats Darwin like Linux in the top-level CMake and drops the GNU-ld-only link group/static flags in the NONE toolchain block. Used only by bench/build-spdm-emu.sh.
+---
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -83,7 +83,7 @@
+     message(FATAL_ERROR "Unknown ARCH")
+ endif()
+ 
+-if(CMAKE_SYSTEM_NAME MATCHES "Linux")
++if(CMAKE_SYSTEM_NAME MATCHES "Linux|Darwin")
+     if(TOOLCHAIN STREQUAL "GCC")
+         message("TOOLCHAIN = GCC")
+     elseif(TOOLCHAIN STREQUAL "CLANG")
+@@ -195,7 +195,7 @@
+     message("ENABLE_BINARY_BUILD=0; Building ${CRYPTO} library from source.")
+ endif()
+ 
+-if(CMAKE_SYSTEM_NAME MATCHES "Linux")
++if(CMAKE_SYSTEM_NAME MATCHES "Linux|Darwin")
+     set(CMAKE_EXE_EXPORTS_C_FLAG "")
+ 
+     if(TOOLCHAIN STREQUAL "GCC")
+@@ -457,10 +457,10 @@
+             # Link the system libspdm and its dependencies (OpenSSL, TSS2, libc).
+             # Don't force -static: the system generally has no static archives
+             # for those, so a fully-static link would fail.
+-            set(CMAKE_C_LINK_EXECUTABLE   "<CMAKE_C_COMPILER> <FLAGS> <CMAKE_C_LINK_FLAGS> <LINK_FLAGS> <OBJECTS> -o <TARGET> -Wl,--start-group <LINK_LIBRARIES> -Wl,--end-group")
++            set(CMAKE_C_LINK_EXECUTABLE   "<CMAKE_C_COMPILER> <FLAGS> <CMAKE_C_LINK_FLAGS> <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES>")
+         else()
+             # When using submodule libspdm, use static linking
+-            set(CMAKE_C_LINK_EXECUTABLE   "<CMAKE_C_COMPILER> <FLAGS> <CMAKE_C_LINK_FLAGS> <LINK_FLAGS> <OBJECTS> -o <TARGET> -static -Wl,--start-group <LINK_LIBRARIES> -Wl,--end-group")
++            set(CMAKE_C_LINK_EXECUTABLE   "<CMAKE_C_COMPILER> <FLAGS> <CMAKE_C_LINK_FLAGS> <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES>")
+         endif()
+ 
+     endif()
+@@ -658,7 +658,7 @@
+ add_custom_target(copy_sample_key)
+ 
+ if(NOT USE_SYSTEM_LIBSPDM)
+-    if(CMAKE_SYSTEM_NAME MATCHES "Linux")
++    if(CMAKE_SYSTEM_NAME MATCHES "Linux|Darwin")
+         add_custom_command(TARGET copy_sample_key
+                         PRE_BUILD
+                         COMMAND cp -r -f ${LIBSPDM_DIR}/unit_test/sample_key/* ${EXECUTABLE_OUTPUT_PATH})
