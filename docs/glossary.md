@@ -23,3 +23,11 @@
 | Verdict | The Safety Coordinator's conclusion about an error report (for example "drain recommended"). |
 | Hold | A block on risky actions (firmware update, power cycle) that stays until a named person releases it. |
 | Witness | A copy of the entry fingerprints kept on the laptop, which also reveals entries cut off the end of the ledger. |
+| SPDM | Security Protocol and Data Model (DMTF): the standard conversation in which a device proves who it is and reports what firmware it runs. |
+| Certificate chain / trust anchor | The device's badge (certificate) and the chain of authorities that issued it; the trust anchor is the one authority the BMC was told in advance to believe. |
+| CHALLENGE | The BMC sends a fresh random number and the device must sign it with the secret key behind its certificate: proves the device holds the key, not just a copy of the certificate. |
+| Measurement | A fingerprint (hash) of a piece of the device's firmware, reported by the device. |
+| Reference value / CoRIM | The known-good fingerprint for each piece of firmware; a CoRIM is the standard signed file format for such a list. |
+| Appraisal | Comparing the device's reported fingerprints with the reference values and deciding trusted, rejected or quarantine. |
+| Quarantine | A hold on one device: it may not be used and its firmware may not be updated until a person releases it. |
+| Trust on first use | Believing the first certificate a device shows. The weakness this phase removes by provisioning the trust anchors in advance. |
