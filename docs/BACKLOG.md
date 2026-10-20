@@ -49,6 +49,7 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 | Console ledger screen: "Verify" button, tamper highlight test, Playwright test on recorded fixtures | Playwright passes on E05 (intact) and E27/E27c (tampered) fixtures |
 | Trace events for the processor → log-entry hop and for Coordinator D-Bus calls | DONE in P04 (Redfish SSE push events: **P05**, with rsyslog `/var/log/redfish` rule + event source) |
 | Lane bring-up inside the image (no SSH from the bench) — decision Q6 revisited | image brings lanes up by itself or ADR says why not |
+| (P04 finished: TUI live run, Verify button + Playwright, trace hops, lane start-up in image — all DONE, see VERIFY) |
 | Firmware-activation enforcement (hold blocks the update service); host reboot/power-cycle enforcement is DONE (ADR 0014) | P07 (needs the updater); the Coordinator already answers `firmware.activate` |
 | Hardware-backed signing key (TPM) | P06 attestation phase; software key stays labelled until then |
 
@@ -58,3 +59,12 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 | Redfish push events (SSE) for new log entries and Coordinator verdicts: rsyslog rule feeding `/var/log/redfish`, journal messages with `REDFISH_MESSAGE_ID`, registered message ids | P05 (with leak events) |
 | spdmd-level PQC (change 95216 + 93245, 92689, 85916 + libspdm 4.0 bump) | when those changes merge, or P09 if time remains |
 | Show the BMC's own timestamps in the evidence view (probes batch differently) | P05 |
+
+## Added by P04 (2026-10-21)
+| Item | Phase |
+|---|---|
+| Reference values / CoRIM signature checked on the BMC (today on the laptop) and secure provisioning of anchors per device | P07 (with post-update attestation) |
+| spdmd-level ML-DSA once 95216 and its parents merge; ComponentIntegrity association so the Redfish page fills | when merged upstream |
+| Ack-latency spikes (2 % of reports over 1 s in emulation): make failover stories insensitive (longer ack timeout by default) or find the source | P05 |
+| Hot-plug re-discovery after a cable cut (today bench-driven for I²C/USB; serial starts by itself) | P05/P08 |
+| `Release(who)` records a name given by a root caller, not an authenticated identity | P07 |

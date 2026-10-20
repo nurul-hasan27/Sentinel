@@ -15,3 +15,10 @@
 | bmcweb CPER LogEntry (93952) | openbmc/bmcweb | Gerrit 93952 | carried, patchset 6 | Sandeep Kumar | in review |
 | libcper C++ binding fails `-Werror=unused-function` with json-c headers on the Yocto toolchain | openbmc/libcper | – | not posted (candidate); we build with `-Dwerror=false` | – | needs Gerrit/CLA first |
 | state manager veto for the Coordinator | openbmc/phosphor-state-manager | – | local only (`Upstream-Status: Inappropriate`; a generic transition-guard idea could be proposed later) | – | patches/phosphor-state-manager/0001 |
+| SPDM requester chain: 93555, 80264, 92880, 80272, 80274, 80267, 80311, 80355, 80358, 82350, 81123, 83058, 83094, 84019, 94240, 94632–94634 (CHALLENGE), 95770, 95257, 95247 | openbmc/spdm | Gerrit (all open) | carried as patches/spdm 0001–0020, 0023 (`Upstream-Status: Submitted`) | NVIDIA/IBM/Qualcomm/Arm/AMI authors | nothing posted or commented by us |
+| bmcweb Redfish ComponentIntegrity 88828 (ps15) | openbmc/bmcweb | Gerrit 88828 | carried as patches/bmcweb/0002 | Gary Beihl | needs the `authenticating` association spdmd does not publish |
+| spdmd: second endpoint `bind()` → EADDRINUSE | openbmc/spdm | – | local fix patches/spdm/0021, proven (E10 vs E10u); **not posted**, private note | – | raise only on the existing 80355 thread, with Nurul's go |
+| spdmd: chain without a provisioned authority accepted (VERIF_NO_AUTHORITY warning ignored) | openbmc/spdm | – | local fix 0026, proven by E09; **not posted**, private note | – | |
+| spdmd: trust-anchor provisioning | openbmc/spdm | – | local 0022; a PDI truststore property would be needed to upstream | – | |
+| spdmd: `SPDMGetSignedMeasurements` does not request a signature | openbmc/spdm | 84019 | observation only, private note | – | follow-ups 95272/95995 exist |
+| spdmd: PQC (95216) needs 93245, 92689, 85916 | openbmc/spdm | 95216 | not carried (E11 is emulator level) | Jino Abraham | |

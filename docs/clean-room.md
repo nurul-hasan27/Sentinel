@@ -27,3 +27,5 @@ No Dell internal code, documents, names, register maps or data.
 | 2026-10-20 | RFC 9162 (Certificate Transparency v2); C2SP tlog-checkpoint and signed-note specs; DMTF LogEntry v1_22_0 schema | spec | ledger format; Redfish fields |
 
 - RFC 8032 (Ed25519): public test vector used in the ledger crypto unit test (P03).
+
+- P04 sources (all public): DMTF SPDM specs (DSP0274, DSP0275 transport mapping DSP0275/DSP0237 for MCTP), libspdm 3.8.2 / 4.0.0-rc3 and its sample certificates (BSD-3), DMTF spdm-emu f7fa183, IETF draft-ietf-rats-corim-11, Veraison corim/cocli (Apache-2.0), OpenBMC Gerrit changes listed in docs/phases/P04-trust/PATCH-FIT.md (read-only), OpenSSL 3.5.9. Test certificates only; no vendor material.

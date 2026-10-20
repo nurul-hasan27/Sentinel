@@ -38,11 +38,14 @@ Every component we depend on or chose not to use. Update before writing new code
 | 2026-10-20 | Ledger verifier crypto | Python `cryptography` (Ed25519) | Apache-2.0/BSD | reuse (accepted) | independent of the C++ writer | orchestrator/sentinel/ledger_verify.py | P03 |
 | 2026-10-20 | C++ unit tests | GoogleTest | BSD-3 | reuse (accepted) | standard | daemons/*/test | P03 |
 | 2026-10-20 | Host power veto | phosphor-state-manager pre-transition check pattern | Apache-2.0 | modify (small patch) (accepted) | enforcement point already exists upstream | patches/phosphor-state-manager/ | P03 |
-| 2026-10-20 | SPDM requester daemon + flows | openbmc/spdm 25bb961 + NVIDIA chain (80264…84019), 94634 CHALLENGE, 95257/95258 timeouts | Apache-2.0 | integrate: carry as patches (proposed) | only implementation; do not write a competing spdmd | patches/spdm/ | P04 |
-| 2026-10-20 | Endpoint bind fix | Matt Johnston's advice on list 038554 | Apache-2.0 | modify: local patch (proposed) | second endpoint gets EADDRINUSE | patches/spdm/ | P04 |
-| 2026-10-20 | Trust anchors | libspdm `PEER_PUBLIC_ROOT_CERT`; 92689 loader idea | BSD-3 / Apache-2.0 | new (small) (proposed) | Policy has no truststore | meta-sentinel | P04 |
-| 2026-10-20 | Reference values | veraison cocli / corim, IETF corim draft | Apache-2.0 | reuse on host + new compiled form (proposed) | too large for BMC | tools/ | P04 |
-| 2026-10-20 | Appraiser | Veraison da-spdm concepts | Apache-2.0 | new (inside Coordinator) (proposed) | one decision-maker | daemons/ | P04 |
-| 2026-10-20 | ComponentIntegrity | bmcweb 88828 (+95995) | Apache-2.0 | integrate: carry (proposed) | in review | patches/bmcweb/ | P04 |
-| 2026-10-20 | SPDM responder | DMTF spdm-emu, libspdm 4.0.0-rc3 | BSD-3 | reuse (proposed) | identities via cert dirs | emulators/spdm | P04 |
-| 2026-10-20 | PQC | libspdm 4.0.0-rc3 ML-DSA, spdmd 95216 | BSD-3 / Apache-2.0 | integrate (proposed) | only route to ML-DSA | patches/spdm/ | P04 |
+| 2026-10-20 | SPDM requester daemon + flows | openbmc/spdm 25bb961 + NVIDIA chain (80264…84019), 94634 CHALLENGE, 95257/95258 timeouts | Apache-2.0 | integrate: carry as patches (accepted) | only implementation; do not write a competing spdmd | patches/spdm/ | P04 |
+| 2026-10-20 | Endpoint bind fix | Matt Johnston's advice on list 038554 | Apache-2.0 | modify: local patch (accepted) | second endpoint gets EADDRINUSE | patches/spdm/ | P04 |
+| 2026-10-20 | Trust anchors | libspdm `PEER_PUBLIC_ROOT_CERT`; 92689 loader idea | BSD-3 / Apache-2.0 | new (small) (accepted) | Policy has no truststore | meta-sentinel | P04 |
+| 2026-10-20 | Reference values | veraison cocli / corim, IETF corim draft | Apache-2.0 | reuse on host + new compiled form (accepted) | too large for BMC | tools/ | P04 |
+| 2026-10-20 | Appraiser | Veraison da-spdm concepts | Apache-2.0 | new (inside Coordinator) (accepted) | one decision-maker | daemons/ | P04 |
+| 2026-10-20 | ComponentIntegrity | bmcweb 88828 (+95995) | Apache-2.0 | integrate: carry (accepted) | in review | patches/bmcweb/ | P04 |
+| 2026-10-20 | SPDM responder | DMTF spdm-emu, libspdm 4.0.0-rc3 | BSD-3 | reuse (accepted) | identities via cert dirs | emulators/spdm | P04 |
+| 2026-10-20 | PQC | libspdm 4.0.0-rc3 ML-DSA, spdmd 95216 | BSD-3 / Apache-2.0 | integrate (accepted) | only route to ML-DSA | patches/spdm/ | P04 |
+| 2026-10-21 | SPDM test devices | DMTF spdm-emu + libspdm sample certificates | BSD-3 | reuse; two small patches (accepted) | identities for genuine/stolen/tampered/unknown | emulators/spdm, patches/spdm-emu | P04 |
+| 2026-10-21 | CoRIM tooling | Veraison cocli 0.1.0 (go install) | Apache-2.0 | reuse (accepted) | build/verify CoRIM on the host | orchestrator/sentinel/corim.py | P04 |
+| 2026-10-21 | Pre-CHALLENGE and no-bind-fix image variants | the same carried patches, subsets | – | new build switch (accepted) | honest "bug vs fix" | meta-sentinel spdm bbappend | P04 |
