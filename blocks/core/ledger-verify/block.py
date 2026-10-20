@@ -22,7 +22,7 @@ class Impl(Block):
         b.ssh_event(f"ledger-verify:{r.entries}", "Ledger verified" if r.ok else f"LEDGER TAMPERING FOUND at entry {r.first_bad_index}", r.summary(),
                     plain=("Every fingerprint, link and signed checkpoint checks out: nothing was changed." if r.ok else
                            f"The independent checker found that entry {r.first_bad_index} is not what was originally recorded: {r.reason}"),
-                    eng="verifier: hash chain + RFC 9162 Merkle root + Ed25519 signed checkpoints" + ("; witness compared" if witness else "; first check, witness pinned" if r.ok else ""),
+                    eng="(files read over SSH, checked on this computer) verifier: hash chain + RFC 9162 Merkle root + Ed25519 signed checkpoints" + ("; witness compared" if witness else "; first check, witness pinned" if r.ok else ""),
                     status="ok" if r.ok else "fail", frm="verifier", to="operator", kind="result" if r.ok else "error", block="core/ledger-verify",
                     corr={"ledger_index": r.first_bad_index} if r.first_bad_index is not None else {"ledger_hash": r.root[:16]}, raw=out)
         return out

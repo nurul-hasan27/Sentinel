@@ -173,14 +173,14 @@ class LocalBench:
 
     # --- P03: coordinator, ledger and Redfish log entries -----------------------------------------------------
     def ssh_event(self, ref: str, title: str, result: str, *, plain: str = "", eng: str = "", status: str = "ok", kind: str = "result",
-                  frm: str = "bmc-ssh", to: str = "operator", plane: str = "core", block: str = "core/coordinator-decision", corr: dict | None = None, raw: dict | None = None):
+                  frm: str = "bmc-ssh", to: str = "operator", plane: str = "core", block: str = "core/coordinator-decision", corr: dict | None = None, raw: dict | None = None, probe: str = "ssh"):
         """Something read from the BMC over SSH (dev only) becomes a trace event with probe 'ssh' and the raw record kept."""
         ev = {"plane": plane, "block_id": block, "from": frm, "to": to, "kind": kind, "title_plain": title, "result": result, "status": status,
-              "source": {"probe": "ssh", "ref": f"ssh.jsonl:{ref}"}}
+              "source": {"probe": probe, "ref": f"{RAW_FILES[probe]}:{ref}"}}
         if plain: ev["plain"] = plain
         if eng: ev["detail_eng"] = eng
         if corr: ev["correlation"] = corr
-        self.sink({"probe": "ssh", "ref": f"ssh.jsonl:{ref}", "text": f"{title}: {result}"[:300], "raw": raw or {}, "event": ev})
+        self.sink({"probe": probe, "ref": f"{RAW_FILES[probe]}:{ref}", "text": f"{title}: {result}"[:300], "raw": raw or {}, "event": ev})
 
     COORD = ("busctl --json=short call xyz.openbmc_project.Sentinel.Coordinator /xyz/openbmc_project/sentinel/coordinator "
              "xyz.openbmc_project.Sentinel.Coordinator1")

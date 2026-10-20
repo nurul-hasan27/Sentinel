@@ -25,3 +25,5 @@ No Dell internal code, documents, names, register maps or data.
 | 2026-10-20 | github.com/CodeConstruct/mctp v2.6 (mctpd.c) | code | read to understand SetupEndpoint errors |
 | 2026-10-20 | Gerrit changes: phosphor-logging 94825–94828/94911/94409–94411, libcper 94085, pldm 94552, bmcweb 93952, openbmc-test-automation 95198; docs 93615 (cper-event-logs.md) | code review / design | integration plan (read only) |
 | 2026-10-20 | RFC 9162 (Certificate Transparency v2); C2SP tlog-checkpoint and signed-note specs; DMTF LogEntry v1_22_0 schema | spec | ledger format; Redfish fields |
+
+- RFC 8032 (Ed25519): public test vector used in the ledger crypto unit test (P03).

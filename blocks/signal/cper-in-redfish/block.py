@@ -21,11 +21,15 @@ class Impl(Block):
                 if (oem.get("OpenBMC", {}).get("header", {}).get("recordID")) == seq:
                     entry = m; break
             if entry is None: await asyncio.sleep(1)
-        out = {"entry_found": entry is not None, "fields_compared": 0, "fields_match": False, "raw_identical": False,
+        out = {"entry_found": entry is not None, "severity_match": False, "header_record_id_match": False, "fields_compared": 0, "fields_match": False, "raw_identical": False,
                "severity": None, "redfish_uri": None, "raw_uri": None}
         if entry is None:
             return out
         out["redfish_uri"] = entry["@odata.id"]; out["severity"] = entry.get("Severity")
+        SEV = {"fatal": "Critical", "recoverable": "Warning", "corrected": "OK", "informational": "OK"}
+        out["severity_match"] = SEV.get(py.get("severity")) == out["severity"]
+        out["header_record_id_match"] = entry["CPER"]["Oem"]["OpenBMC"]["header"]["recordID"] == py.get("record_id")
+        out["entry_json"] = entry
         sections = (entry["CPER"]["Oem"].get("SentinelAmd") or {}).get("Sections") or []
         bad = []
         if sections:
@@ -33,18 +37,19 @@ class Impl(Block):
             for ck, pk in MAP.items():
                 out["fields_compared"] += 1
                 if s.get(ck) != py.get(f"section[0].{pk}"): bad.append((ck, s.get(ck), py.get(f"section[0].{pk}")))
-        out["fields_match"] = bool(sections) and not bad
+        out["fields_match"] = bool(sections) and not bad and out["severity_match"] and out["header_record_id_match"]
+        out["fields_compared"] += 2
         rel = ((entry.get("Links") or {}).get("RelatedLogEntries") or [{}])[0].get("@odata.id")
         out["raw_uri"] = rel
         if rel:
             resp = await b.redfish.client.get(rel + "/attachment")
             out["raw_identical"] = resp.status_code == 200 and hashlib.sha256(resp.content).hexdigest() == hashlib.sha256(rec).hexdigest()
-            out["raw_sha256"] = hashlib.sha256(resp.content).hexdigest()[:16]
+            out["raw_sha256"] = hashlib.sha256(resp.content).hexdigest()
         b.ssh_event(f"redfish-entry:{seq}", "Redfish shows the decoded report", f"{out['fields_compared']} AMD fields compared, {'all equal' if out['fields_match'] else 'MISMATCH ' + str(bad)}; original bytes {'identical' if out['raw_identical'] else 'NOT identical'}",
                     plain="The BMC's standard web interface lists the error as a log entry with the decoded fields, and keeps the original report bytes, unchanged.",
                     eng=f"GET {out['redfish_uri']} (CPER.Oem.SentinelAmd) vs Python decoder; GET {rel}/attachment sha256 vs sent record",
                     status="ok" if out["fields_match"] and out["raw_identical"] else "fail", frm="bmcweb", to="operator", plane="signal",
-                    block="signal/cper-in-redfish", corr={"cper_record_id": seq, "log_entry": out["redfish_uri"]}, raw=out)
+                    block="signal/cper-in-redfish", probe="redfish", corr={"cper_record_id": seq, "log_entry": out["redfish_uri"]}, raw=out)
         return out
 
     async def verify(self, ctx, p):

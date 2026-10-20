@@ -63,3 +63,9 @@ Format per entry: date · decision · why · alternatives · cost/impact · evid
 - **Fix:** two bounds checks, carried as a patch in our image; proven before/after on the emulated bench (crash → no crash). Tested for this one trigger only; not fuzzed.
 - **Decision (Nurul):** report upstream (OpenBMC security team, privately) after the project is complete and the manager has been asked. Gates until then: repo stays private; no details in slides or demos; drafted report kept in docs/private/ (not committed).
 - **Risk accepted:** a delay leaves the upstream bug unfixed longer; the repo history already contains the trigger, so it must not become public before the report is sent.
+
+## 2026-10-20 · D-011 · Safety Coordinator and tamper-evident evidence ledger (P03)
+- **What:** an emulated accelerator error becomes a decoded Redfish log entry with the original bytes kept. A rule-based Coordinator recommends "drain" for an unrepairable memory error and holds firmware updates until a person releases the hold. Every step is written to a hash-chained ledger that an independent program verifies; edit, delete and truncate attacks are each caught and the exact entry is named.
+- **Reuse:** the CPER-to-Redfish chain is upstream work still in review, carried as patches (ADR 0011); we posted nothing upstream. New: AMD decoder plugin, rules engine, ledger, verifier.
+- **Honest limits:** the Coordinator only answers, nothing obeys it yet; software signing key (ADR 0013); emulated, not real hardware.
+- **Cost:** about 0.95 VM hours, roughly $0.18 of a $1.2 cap.

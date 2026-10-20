@@ -9,7 +9,7 @@ pytestmark = pytest.mark.skipif(not (EV / "e27-ledger-tamper/ledger.jsonl").exis
 
 
 def _client(tmp_path):
-    for n in ("e05-fatal-drain", "e27-ledger-tamper"):
+    for n in ("e05-fatal-drain", "e27-ledger-tamper", "e27c-ledger-truncate"):
         (tmp_path / n).symlink_to(EV / n)
     return TestClient(create_app(runs_dir=tmp_path, stories_dir=tmp_path))
 
@@ -26,3 +26,13 @@ def test_tampered_ledger_names_entry(tmp_path):
 
 def test_no_ledger_is_404(tmp_path):
     assert _client(tmp_path).get("/api/runs/nope/ledger").status_code == 404
+
+
+def test_truncation_is_not_shown_as_verified(tmp_path):
+    r = _client(tmp_path).get("/api/runs/e27c-ledger-truncate/ledger").json()
+    assert not r["ok"] and "truncat" in r["reason"]
+
+
+def test_chain_view_has_previous_hashes(tmp_path):
+    e = _client(tmp_path).get("/api/runs/e05-fatal-drain/ledger").json()["entries"]
+    assert e[1]["prev"] == e[0]["hash"]

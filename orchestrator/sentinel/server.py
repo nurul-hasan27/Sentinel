@@ -139,12 +139,13 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
         p = runs_dir / safe(run_id)
         if not (p / "ledger.jsonl").exists() or not (p / "ledger.pub").exists(): raise HTTPException(404)
         lines = [l for l in (p / "ledger.jsonl").read_text().splitlines() if l.strip()]
-        r = LV.verify(lines, (p / "ledger.pub").read_text().strip())
+        w = p / "ledger.witness.json"
+        r = LV.verify(lines, (p / "ledger.pub").read_text().strip(), json.loads(w.read_text()) if w.exists() else None)
         entries = []
         for l in lines:
             try: e = json.loads(l)
             except ValueError: e = {"index": None, "type": "unreadable", "hash": "", "body": {}}
-            entries.append({"index": e.get("index"), "type": e.get("type"), "ts": e.get("ts"), "hash": str(e.get("hash", ""))[:16], "prev": str(e.get("prev", ""))[:16], "body": e.get("body", {})})
+            entries.append({"index": e.get("index"), "type": e.get("type"), "ts": e.get("ts"), "hash": str(e.get("hash", ""))[:16], "prev": str(e.get("prev_hash", ""))[:16], "body": e.get("body", {})})
         return {"ok": r.ok, "summary": r.summary(), "first_bad_index": r.first_bad_index, "reason": r.reason, "entries": entries}
 
     @app.get("/api/runs/{run_id}/raw/{name}")

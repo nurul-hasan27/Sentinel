@@ -33,3 +33,11 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 | Commit before evidence runs (env.json says dirty tree) | every phase |
 | Report mctpd packaging gap (CAP_NET_RAW) upstream | Nurul after Gerrit/CLA check |
 | Propose `mctp-i2c-bridge` and `usb-mctp` QEMU devices to the OpenBMC QEMU fork authors | later, optional |
+| TUI live run end to end (`sentinel tui stories/e05-fatal-drain.yaml`) in an interactive terminal | P04 |
+| Playwright test of the console ledger view; "verify" button in the console | P04 |
+| Add dbus/journal/SSE events to the trace for the processor → log entry hop (normalizer mappings) | P04 |
+| Coordinator should rebuild open holds from the ledger on restart (today an in-memory hold is lost if the daemon restarts) | P04/P05 |
+| Create the key file with mode 0600 from the start (today chmod after write) | next image build |
+| Re-run P01/P02 stories on the P03 image (bmcweb `redfish-dbus-log` changed) | P04 |
+| Per-block `tests/` folders for all blocks | P04 |
+| Record the p03b image manifest/BitBake log in evidence/P03 | next VM session |

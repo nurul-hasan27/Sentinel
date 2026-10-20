@@ -27,7 +27,7 @@ Requires `cper.sent`; provides `coordinator.decided`.
 Code: `blocks/core/coordinator-decision/block.py`, bench helpers in `orchestrator/sentinel/bench.py` (`ssh_event`, `coord_call`, `ledger_lines`). Coordinator D-Bus: `xyz.openbmc_project.Sentinel.Coordinator1`.
 
 ## Reused vs new code
-Reuses nothing upstream (new rules engine, ADR-0012 to come). Uses busctl on the BMC.
+Reuses nothing upstream (new rules engine, ADR 0012). Uses busctl on the BMC.
 
 ## How it is verified
 E05 story; C++ rules tests (20) and coordinator tests; live Decide returns defer while the hold is open and allow after release.

@@ -9,3 +9,8 @@
 | QEMU `mctp-i2c-bridge` device | openbmc/qemu | – | not proposed (candidate) | Cédric Le Goater / Jian Zhang authored the base model | patches/qemu/0001-… |
 | QEMU `usb-mctp` device | openbmc/qemu | – | not proposed (candidate) | – | patches/qemu/0002-… |
 
+| CPER processor + OEM plugin API (phosphor-logging 94825–94828, 94911) | openbmc/phosphor-logging | Gerrit 94825… | carried as patches 0001–0005, `Upstream-Status: Submitted` | Patrick Williams | in review; not posted or commented by us |
+| libcper C++ binding (94085) | openbmc/libcper | Gerrit 94085 | carried (tests/ir-tests.c hunk dropped) | Patrick Williams | in review |
+| pldm CPER submit (94552) | openbmc/pldm | Gerrit 94552 | carried as patches/pldm/0002 | Jayanth Othayoth | in review |
+| bmcweb CPER LogEntry (93952) | openbmc/bmcweb | Gerrit 93952 | carried, patchset 6 | Sandeep Kumar | in review |
+| libcper C++ binding fails `-Werror=unused-function` with json-c headers on the Yocto toolchain | openbmc/libcper | – | not posted (candidate); we build with `-Dwerror=false` | – | needs Gerrit/CLA first |

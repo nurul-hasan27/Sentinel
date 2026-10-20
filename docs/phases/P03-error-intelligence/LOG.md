@@ -28,7 +28,7 @@ Worth showing in "What it took"? no
 Type: decision
 - Order change (no plan change): the BMC-side recipes and daemon glue were written before the blocks, because the VM build is the critical path and the blocks need real live behaviour to be meaningful.
 - The two C++ projects were merged under `daemons/meson.build` (the coordinator uses the AMD decoder library); one Yocto recipe `sentinel-daemons` builds the Coordinator daemon, ledger tool and the phosphor-logging plugin. `cper_summary` (raw bytes → the event the Coordinator sees: severity, section type, notification, record id, sha256, AMD fields) has CLI + Python parity tests (3 record kinds).
-- Daemon design (main.cpp, sdbusplus::asio): own name `xyz.openbmc_project.Sentinel.Coordinator`; methods Decide/Holds/Release/Checkpoint/PublicKey/LedgerPath; watches `InterfacesAdded` under /xyz/openbmc_project/logging for the `…Extension.CPER.Raw` interface and judges each new CPER log entry from its raw bytes (independent of how the processor formats its Oem output); `SubmitEvent` exists only with `--debug-submit`; a malformed record is recorded as `cper_rejected`, never crashes the daemon.
+- Daemon design (main.cpp, sdbusplus::asio): own name `xyz.openbmc_project.Sentinel.Coordinator`; methods Decide/Holds/Release/Checkpoint/PublicKey/LedgerPath; watches `InterfacesAdded` under /xyz/openbmc_project/logging for the `…Extension.CPER.Raw` interface and (corrected 2026-10-20: it first judged from raw bytes; the final design judges from the processor's Oem output and only hashes the raw bytes); `SubmitEvent` exists only with `--debug-submit`; a malformed record is recorded as `cper_rejected`, never crashes the daemon.
 - bbappends written: libcper (94085, bindings-cxx), phosphor-logging (94825–94911, `-Dcper-processor=enabled`), pldm (our PDR fix + 94552), bmcweb (93952 + `redfish-dbus-log`), image (+ sentinel-daemons). Not compiled yet: the first real compile of main.cpp, plugin.cpp and the patched chain happens in VM session A.
 Worth showing in "What it took"? no
 
@@ -38,3 +38,12 @@ Exact error: `json-c/linkhash.h: error: 'lh_entry_prev' defined but not used [-W
 Cause: strict warnings-as-errors in the carried upstream change on the Yocto toolchain.
 Fix: `-Dwerror=false` for libcper in our bbappend (upstream may want to fix by marking the include as system). Good news in the same run: **bmcweb with patch 93952 built successfully**. Time lost ≈ 6 min VM.
 Worth showing in "What it took"? no
+
+## 2026-10-20 · VM session A attempts 2–4 and B1; live bring-up on the Mac
+Type: error
+- Attempt 2: BitBake `ParseError: unparsed line` — a trailing comment on an `EXTRA_OEMESON +=` line in the libcper bbappend. Fix: comment on its own line.
+- Attempts 3–4: our daemon failed to compile: `v1::Type::Record` does not exist (it is `v1::Type::CPER`), and `sdbusplus::message::object_path` is `sdbusplus::object_path`. Image then built in 3 min 15 s.
+- Live: the Coordinator reacted to nothing. Cause: on this image the raw CPER interface is `xyz.openbmc_project.Logging.CPER.Raw` with a `GetFileHandle` method, no data property. Fix: trigger on the `…Extension.CPER.Processed` Oem output and fetch the raw bytes by file handle. Rebuild B1: 2 min 35 s. Time lost ≈ 1 h of session time.
+- Mac: blocks, stories E04/E05/E05b/E27/E27b/E27c and the flagship ran live; one story failed once because a previous QEMU was still up (bring the bench down first — the evidence script does).
+- Verifier review (subagent) found 20 points; fixed: console showed a truncated ledger as verified (witness not loaded) and an empty previous-hash column; the flagship lacked the "break it" part; verdict-count assertion; duplicate trace events; silent no-op tamper; evidence script now refuses a dirty tree; doc corrections.
+Worth showing in "What it took"? yes

@@ -20,3 +20,6 @@ journal:     {label: "BMC journal (logs)", plane: core, where: bmc, icon: scroll
 bmc-ssh:     {label: "BMC shell (SSH, dev only)", plane: system, where: bmc, icon: terminal}
 lane-b:      {label: "Lane B · MCTP serial (second link)", plane: signal, where: host, icon: cable}
 cper-file:   {label: "Stored CPER file (/var/cper)", plane: signal, where: bmc, icon: file-text}
+verifier:    {label: "Independent ledger verifier (laptop)", plane: core, where: external, icon: shield-check}
+redfish-log: {label: "Redfish log entry", plane: core, where: bmc, icon: scroll-text}
+cper-plugin: {label: "AMD CPER decoder plugin", plane: signal, where: bmc, icon: puzzle}

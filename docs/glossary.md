@@ -18,3 +18,8 @@
 | Switch time | From the first unanswered send to the first acknowledgement on the other lane. Emulated timing. |
 | CPER | Common Platform Error Record: the standard hardware-incident report format. |
 | MCTP / PLDM | The courier (MCTP) and the standard message formats (PLDM) used between management controllers and devices. |
+| Evidence ledger | The BMC's tamper-evident logbook: each entry carries a fingerprint (hash) of itself and of the entry before it. |
+| Checkpoint | A signed summary of the whole ledger at one moment, so a later change to earlier entries can be proven. |
+| Verdict | The Safety Coordinator's conclusion about an error report (for example "drain recommended"). |
+| Hold | A block on risky actions (firmware update, power cycle) that stays until a named person releases it. |
+| Witness | A copy of the entry fingerprints kept on the laptop, which also reveals entries cut off the end of the ledger. |

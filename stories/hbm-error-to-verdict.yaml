@@ -16,3 +16,8 @@ steps:
     with: {release_hold: drain-recommended, released_by: operator, action: firmware.activate, expect_verdict: allow}
   - use: core/ledger-verify
     with: {expect: ok}
+  - pause: "The ledger is intact. Now someone edits one entry in the stored file."
+  - use: fault/ledger-tamper
+    with: {mode: edit_entry, index: 1}
+  - use: core/ledger-verify
+    with: {expect: broken, expect_index: 1, checkpoint: false}
