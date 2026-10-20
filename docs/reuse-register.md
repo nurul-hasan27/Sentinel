@@ -37,3 +37,4 @@ Every component we depend on or chose not to use. Update before writing new code
 | 2026-10-20 | AMD GPU CPER section decoder | public `amd_cper.h` layout; phosphor-logging OEM plugin API | Apache-2.0 / spec | new plugin (accepted) | no upstream AMD decoder in OpenBMC | daemons/sentinel-cper-amd | P03 |
 | 2026-10-20 | Ledger verifier crypto | Python `cryptography` (Ed25519) | Apache-2.0/BSD | reuse (accepted) | independent of the C++ writer | orchestrator/sentinel/ledger_verify.py | P03 |
 | 2026-10-20 | C++ unit tests | GoogleTest | BSD-3 | reuse (accepted) | standard | daemons/*/test | P03 |
+| 2026-10-20 | Host power veto | phosphor-state-manager pre-transition check pattern | Apache-2.0 | modify (small patch) (accepted) | enforcement point already exists upstream | patches/phosphor-state-manager/ | P03 |

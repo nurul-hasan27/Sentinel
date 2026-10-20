@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T124852-three-lane-failover",
+  "run_id": "20261020T155608-three-lane-failover",
   "story": "three-lane-failover",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 63.1,
+        "boot_seconds": 64.8,
         "redfish_ready": true
       }
     },
@@ -82,7 +82,7 @@
         "switched": true,
         "active_lane": "i2c",
         "attempts": 32,
-        "switch_ms": 2116
+        "switch_ms": 2130
       }
     },
     {
@@ -127,8 +127,8 @@
         "unconfirmed": 0,
         "switched": true,
         "active_lane": "usb",
-        "attempts": 32,
-        "switch_ms": 2125
+        "attempts": 33,
+        "switch_ms": 2112
       }
     },
     {
@@ -164,10 +164,10 @@
       ],
       "outputs": {
         "sent_unique": 60,
-        "stored_files": 61,
+        "stored_files": 62,
         "stored_unique_matching": 60,
         "missing": 0,
-        "duplicates": 1
+        "duplicates": 2
       }
     }
   ]

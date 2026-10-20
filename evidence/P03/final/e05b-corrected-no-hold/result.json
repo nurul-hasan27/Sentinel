@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T120307-e05b-corrected-no-hold",
+  "run_id": "20261020T152838-e05b-corrected-no-hold",
   "story": "e05b-corrected-no-hold",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 58.1,
+        "boot_seconds": 49.7,
         "redfish_ready": true
       }
     },
@@ -184,7 +184,7 @@
               }
             }
           },
-          "Created": "2026-10-20T12:04:20.873+00:00",
+          "Created": "2026-10-20T15:29:39.051+00:00",
           "DiagnosticDataType": "CPER",
           "EntryType": "Event",
           "Id": "2",
@@ -197,7 +197,7 @@
             "RelatedLogEntries@odata.count": 1
           },
           "Message": "xyz.openbmc_project.State.CPER.Corrected",
-          "Modified": "2026-10-20T12:04:20.873+00:00",
+          "Modified": "2026-10-20T15:29:39.051+00:00",
           "Name": "System Event Log Entry",
           "Resolved": false,
           "Severity": "Warning"
@@ -261,7 +261,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "fad9df6a129f95a8612605956eef8cc299e869193f621a028b238fd70304d8e3"
+        "root": "0f3a1469b0a1c2f7fad0469e89b9fbc2294ca80fdff2ef52ee1b6c2ab0145eb4"
       }
     }
   ]

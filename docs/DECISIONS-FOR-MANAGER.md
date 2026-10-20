@@ -69,3 +69,4 @@ Format per entry: date · decision · why · alternatives · cost/impact · evid
 - **Reuse:** the CPER-to-Redfish chain is upstream work still in review, carried as patches (ADR 0011); we posted nothing upstream. New: AMD decoder plugin, rules engine, ledger, verifier.
 - **Honest limits:** the Coordinator only answers, nothing obeys it yet; software signing key (ADR 0013); emulated, not real hardware.
 - **Cost:** about 0.95 VM hours, roughly $0.18 of a $1.2 cap.
+- **Update (same day):** the BMC's own power manager now asks the Coordinator and refuses a host restart while a hold is open (ADR 0014); holds survive a Coordinator restart; the signing key file is created private. All 10 earlier demo stories were re-run on the new image and pass. Still open and stated: software key (hardware key in P06), firmware-update enforcement (P07), fail-open if the Coordinator is down.

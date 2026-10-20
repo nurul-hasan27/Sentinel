@@ -49,5 +49,5 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 | Console ledger screen: "Verify" button, tamper highlight test, Playwright test on recorded fixtures | Playwright passes on E05 (intact) and E27/E27c (tampered) fixtures |
 | Trace events for the processor → log-entry hop (journal lines of phosphor-cper-processor, logging InterfacesAdded) and for Coordinator D-Bus calls; Redfish SSE event for the new entry | the flagship trace shows these hops with their probes; E04 asserts an SSE event arrived or the plan narrows S7 |
 | Lane bring-up inside the image (no SSH from the bench) — decision Q6 revisited | image brings lanes up by itself or ADR says why not |
-| Firmware-activation enforcement (hold blocks the update service) | P07 (needs the updater); the Coordinator already answers `firmware.activate` |
+| Firmware-activation enforcement (hold blocks the update service); host reboot/power-cycle enforcement is DONE (ADR 0014) | P07 (needs the updater); the Coordinator already answers `firmware.activate` |
 | Hardware-backed signing key (TPM) | P06 attestation phase; software key stays labelled until then |

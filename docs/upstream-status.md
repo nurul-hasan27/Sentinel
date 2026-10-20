@@ -14,3 +14,4 @@
 | pldm CPER submit (94552) | openbmc/pldm | Gerrit 94552 | carried as patches/pldm/0002 | Jayanth Othayoth | in review |
 | bmcweb CPER LogEntry (93952) | openbmc/bmcweb | Gerrit 93952 | carried, patchset 6 | Sandeep Kumar | in review |
 | libcper C++ binding fails `-Werror=unused-function` with json-c headers on the Yocto toolchain | openbmc/libcper | – | not posted (candidate); we build with `-Dwerror=false` | – | needs Gerrit/CLA first |
+| state manager veto for the Coordinator | openbmc/phosphor-state-manager | – | local only (`Upstream-Status: Inappropriate`; a generic transition-guard idea could be proposed later) | – | patches/phosphor-state-manager/0001 |

@@ -1,56 +1,56 @@
-# Run 20261020T124304-hbm-error-cable-cut — PASSED
+# Run 20261020T154958-hbm-error-cable-cut — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [112 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [113 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [361 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
-- [3785 ms] **Linux kernel starts** (emulator): Starting kernel ...
-- [11233 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
-- [30552 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
-- [31357 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
-- [39810 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
-- [40012 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
-- [41075 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [45044 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
-- [50275 ms] **Login prompt reached** (emulator): evb-ast2600 login:
-- [54456 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [54458 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
-- [58427 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [58433 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [58436 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [58639 ms] **The BMC set up the accelerator's endpoint on mctpserial0** (ssh): EID 9
-- [58851 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [58920 ms] **The BMC set up the accelerator's endpoint on mctpserial1** (ssh): EID 10
-- [58921 ms] **Accelerator attached** (orchestrator): lanes: serial-a, serial-b (serial-a = mctpserial0, EID 9) (serial-b = mctpserial1, EID 10)
-- [59348 ms] **The BMC found the accelerator** (journal): EID 10 discovered
-- [59353 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [59353 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [59359 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [59361 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [59362 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [59756 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [61180 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
-- [61182 ms] **Presenter pause** (orchestrator): The accelerator is connected by two cables. We make it report a memory (HBM) error that cannot be repaired.
-- [61186 ms] **Make the accelerator report an error** (orchestrator): step 4 started
-- [61190 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [61304 ms] **Make the accelerator report an error** (orchestrator): passed
-- [61305 ms] **Check the BMC stored every report** (orchestrator): step 5 started
-- [61410 ms] **Check the BMC stored every report** (orchestrator): passed
-- [61410 ms] **Presenter pause** (orchestrator): The report arrived and is stored on the BMC. Now we cut cable A.
-- [61411 ms] **Cut a cable** (orchestrator): step 7 started
-- [61411 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
-- [61411 ms] **Cut a cable** (orchestrator): passed
-- [61412 ms] **Make the accelerator report an error** (orchestrator): step 8 started
-- [61412 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
-- [61414 ms] **Error report #2 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [62416 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
-- [62418 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
-- [62423 ms] **Error report #3 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [63427 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
-- [63428 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
-- [63527 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=2114
-- [63527 ms] **Make the accelerator report an error** (orchestrator): passed
-- [63528 ms] **Check the BMC stored every report** (orchestrator): step 9 started
-- [63619 ms] **Check the BMC stored every report** (orchestrator): passed
-- [63619 ms] **Presenter pause** (orchestrator): The second report took cable B. Nothing was lost.
+- [109 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [109 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [355 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3791 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11696 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [33325 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [34134 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [43030 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [43030 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [47477 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [48215 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [49341 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [49343 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [53330 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [61856 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [61862 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [62031 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [62073 ms] **The BMC set up the accelerator's endpoint on mctpserial0** (ssh): EID 9
+- [62286 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [62339 ms] **The BMC set up the accelerator's endpoint on mctpserial1** (ssh): EID 10
+- [62339 ms] **Accelerator attached** (orchestrator): lanes: serial-a, serial-b (serial-a = mctpserial0, EID 9) (serial-b = mctpserial1, EID 10)
+- [62717 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [62717 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [62726 ms] **The BMC found the accelerator** (journal): EID 10 discovered
+- [62736 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [63078 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [63078 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [63086 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [64348 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [64348 ms] **Presenter pause** (orchestrator): The accelerator is connected by two cables. We make it report a memory (HBM) error that cannot be repaired.
+- [64351 ms] **Make the accelerator report an error** (orchestrator): step 4 started
+- [64353 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [64464 ms] **Make the accelerator report an error** (orchestrator): passed
+- [64465 ms] **Check the BMC stored every report** (orchestrator): step 5 started
+- [64540 ms] **Check the BMC stored every report** (orchestrator): passed
+- [64541 ms] **Presenter pause** (orchestrator): The report arrived and is stored on the BMC. Now we cut cable A.
+- [64541 ms] **Cut a cable** (orchestrator): step 7 started
+- [64541 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
+- [64542 ms] **Cut a cable** (orchestrator): passed
+- [64542 ms] **Make the accelerator report an error** (orchestrator): step 8 started
+- [64543 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
+- [64544 ms] **Error report #2 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [65547 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
+- [65549 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
+- [65555 ms] **Error report #3 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [66559 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
+- [66560 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
+- [66679 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=2136
+- [66679 ms] **Make the accelerator report an error** (orchestrator): passed
+- [66680 ms] **Check the BMC stored every report** (orchestrator): step 9 started
+- [66771 ms] **Check the BMC stored every report** (orchestrator): passed
+- [66771 ms] **Presenter pause** (orchestrator): The second report took cable B. Nothing was lost.
