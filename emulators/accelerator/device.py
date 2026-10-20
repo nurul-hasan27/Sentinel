@@ -2,7 +2,7 @@
 and sends error reports. Plain English: the fake GPU's brain. Every raw frame in or out is reported to
 a `tap` callback so the wire probe can record the exact bytes. Emulated, not real hardware."""
 from __future__ import annotations
-import asyncio, time
+import asyncio, struct, time
 from typing import Callable
 from . import mctp, pldm
 
@@ -10,32 +10,76 @@ Tap = Callable[[dict], None]
 
 
 class Lane:
-    """One transport: send/receive MCTP packets over an asyncio stream pair (serial socket today)."""
+    """One transport. kind:
+       serial - MCTP packets in DSP0253 frames over a UART socket (we fragment/reassemble);
+       i2c    - whole MCTP messages in records over a socket to the QEMU mctp-i2c-bridge (QEMU does the I2C framing);
+       usb    - MCTP packets wrapped in DSP0283 transfers [id 0x1ab4, rsvd, len] over a socket to the QEMU usb-mctp device."""
     def __init__(self, name: str, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, tap: Tap, kind: str = "serial"):
         self.name, self.reader, self.writer, self.tap, self.kind = name, reader, writer, tap, kind
         self.dec = mctp.FrameDecoder(); self.cut = False
         self.tx_frames = 0; self.rx_frames = 0
+        self._buf = bytearray()
+
+    def _write(self, raw_for_tap: bytes, wire: bytes):
+        self.tx_frames += 1
+        self.tap({"dir": "tx", "lane": self.name, "kind": self.kind, "t": time.time(), "bytes": raw_for_tap.hex(), "cut": self.cut})
+        if not self.cut:                              # cable cut: bytes go nowhere
+            self.writer.write(wire)
 
     def send_packet(self, p: mctp.Packet):
-        raw = mctp.encode_frame(p.encode()) if self.kind == "serial" else p.encode()
-        self.tx_frames += 1
-        self.tap({"dir": "tx", "lane": self.name, "t": time.time(), "bytes": raw.hex(), "cut": self.cut})
-        if self.cut:
-            return                                   # cable cut: bytes go nowhere
-        self.writer.write(raw)
+        pkt = p.encode()
+        if self.kind == "serial":
+            raw = mctp.encode_frame(pkt); self._write(raw, raw)
+        elif self.kind == "usb":
+            xfer = bytes([0x1A, 0xB4, 0x00, len(pkt) + 4]) + pkt
+            self._write(pkt, struct.pack(">H", len(xfer)) + xfer)
+        else:
+            raise RuntimeError("i2c lanes send whole messages: use send_message")
+
+    def send_message(self, dest: int, src: int, to: bool, tag: int, message: bytes):
+        """i2c lane: one record per MCTP message; the QEMU model fragments it and adds I2C framing/PEC."""
+        flags = (0x08 if to else 0) | (tag & 7)
+        rec = bytes([0xA5]) + struct.pack(">H", 3 + len(message)) + bytes([dest, src, flags]) + message
+        self._write(mctp.Packet(dest, src, True, True, 0, to, tag, message).encode(), rec)
 
     async def read_packets(self):
         while True:
-            data = await self.reader.read(256)
+            data = await self.reader.read(1024)
             if not data:
                 return
             if self.cut:
-                continue                             # cable cut: bytes are lost
-            self.tap({"dir": "rx", "lane": self.name, "t": time.time(), "bytes": data.hex(), "cut": False})
-            pkts = self.dec.feed(data) if self.kind == "serial" else [data]
-            for b in pkts:
-                self.rx_frames += 1
-                yield mctp.Packet.decode(b)
+                continue                              # cable cut: bytes are lost
+            if self.kind == "serial":
+                self.tap({"dir": "rx", "lane": self.name, "kind": self.kind, "t": time.time(), "bytes": data.hex(), "cut": False})
+                for b in self.dec.feed(data):
+                    self.rx_frames += 1
+                    yield mctp.Packet.decode(b)
+                continue
+            self._buf += data
+            while True:
+                if self.kind == "i2c":
+                    if len(self._buf) < 3: break
+                    if self._buf[0] != 0xA5: del self._buf[0]; continue
+                    rl = (self._buf[1] << 8) | self._buf[2]
+                    if len(self._buf) < 3 + rl: break
+                    peer, own, flags = self._buf[3], self._buf[4], self._buf[5]
+                    msg = bytes(self._buf[6:3 + rl]); del self._buf[:3 + rl]
+                    pkt = mctp.Packet(own, peer, True, True, 0, bool(flags & 0x08), flags & 7, msg)
+                    self.tap({"dir": "rx", "lane": self.name, "kind": self.kind, "t": time.time(), "bytes": pkt.encode().hex(), "cut": False})
+                    self.rx_frames += 1
+                    yield pkt
+                else:                                   # usb: [len16][transfer]; a transfer may carry several packets
+                    if len(self._buf) < 2: break
+                    ln = (self._buf[0] << 8) | self._buf[1]
+                    if len(self._buf) < 2 + ln: break
+                    xfer = bytes(self._buf[2:2 + ln]); del self._buf[:2 + ln]
+                    while len(xfer) >= 4 and xfer[0] == 0x1A and xfer[1] == 0xB4:
+                        plen = xfer[3] - 4
+                        if plen < 4 or plen > len(xfer) - 4: break
+                        raw = xfer[4:4 + plen]; xfer = xfer[4 + plen:]
+                        self.tap({"dir": "rx", "lane": self.name, "kind": self.kind, "t": time.time(), "bytes": raw.hex(), "cut": False})
+                        self.rx_frames += 1
+                        yield mctp.Packet.decode(raw)
 
 
 class Accelerator:
@@ -83,6 +127,8 @@ class Accelerator:
         return self.controls[lane.name].eid or self.eid
 
     def _send(self, lane: Lane, dest: int, to: bool, tag: int, message: bytes):
+        if lane.kind == "i2c":
+            lane.send_message(dest, self.eid_on(lane), to, tag, message); return
         for p in mctp.fragment(dest, self.eid_on(lane), tag, to, message):
             lane.send_packet(p)
 

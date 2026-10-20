@@ -10,8 +10,7 @@ class Impl(Block):
         from accelerator.lanemanager import LaneManager
         ctx.bench.lane_manager = LaneManager(acc, lanes, retries=p["retries"], ack_timeout_s=p["ack_timeout_s"],
                                              notify=ctx.bench.lane_notify)
-        serial = [l for l in lanes if l.startswith("serial-")]
-        mapping = await ctx.bench.bring_up_serial_lanes(serial) if serial else {}
+        mapping = await ctx.bench.bring_up_lanes(lanes)
         ctx.bench.lane_map = mapping
         ctx.emit(title_plain="Accelerator attached", result=f"lanes: {', '.join(lanes)}" + "".join(f" ({k} = {v['iface']}, EID {v['eid']})" for k, v in mapping.items()), frm="emu-gpu", to="lane-a", kind="process", ref="accelerator:attached",
                  plain="The fake accelerator is plugged into the BMC; now we wait for the BMC to introduce itself.")

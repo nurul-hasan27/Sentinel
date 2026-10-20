@@ -5,7 +5,7 @@ vars:
   count: 300
 steps:
   - use: system/bmc-boot
-    with: {lanes: true}
+    with: {lanes: serial}
   - use: signal/accelerator
     with: {primary_lane: serial-a, second_lane: serial-b}
   - pause: "Two cables connect the accelerator to the BMC. Reports will flow on cable A. Watch what happens when it is cut."

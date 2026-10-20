@@ -78,3 +78,35 @@ def test_pdr_modes():
     assert pldm.Terminus(pdr_mode="error").handle(pldm.request(1, 2, 0x51, bytes(13)))[3] == 0x82
     e = pldm.Terminus(pdr_mode="empty").handle(pldm.request(1, 2, 0x51, bytes(13)))
     assert struct.unpack_from("<H", e, 3 + 1 + 4 + 4 + 1)[0] == 0                              # zero-length record, the crash-reproducer
+
+
+async def _loop_lane(kind):
+    """Lane over in-memory pipes; returns (lane, bmc_side_reader, feed_to_lane)."""
+    class Pipe:
+        def __init__(self): self.r = asyncio.StreamReader()
+        def write(self, d): self.r.feed_data(d)
+    to_bmc, to_dev = Pipe(), Pipe(); taps = []
+    return Lane("x", to_dev.r, to_bmc, taps.append, kind=kind), to_bmc, to_dev, taps
+
+async def test_i2c_lane_sends_whole_message_record_and_reads_records():
+    lane, to_bmc, to_dev, taps = await _loop_lane("i2c")
+    msg = bytes([0x01]) + bytes(range(150))
+    lane.send_message(8, 9, True, 3, msg)
+    rec = await to_bmc.r.read(500)
+    assert rec[0] == 0xA5 and int.from_bytes(rec[1:3], "big") == 3 + len(msg) and rec[3:6] == bytes([8, 9, 0x0B]) and rec[6:] == msg
+    to_dev.write(bytes([0xA5]) + (3 + 4).to_bytes(2, "big") + bytes([8, 9, 0x03]) + b"\x01abc")     # BMC -> device (tag 3, owner clear)
+    it = lane.read_packets(); p = await asyncio.wait_for(it.__anext__(), 2)
+    assert (p.src, p.dest, p.tag, p.to, p.som, p.eom, p.payload) == (8, 9, 3, False, True, True, b"\x01abc")
+
+async def test_usb_lane_wraps_packets_in_dsp0283_transfers_and_splits_multi_packet_transfers():
+    lane, to_bmc, to_dev, taps = await _loop_lane("usb")
+    pkts = mctp.fragment(8, 9, 2, True, bytes(100))
+    for p in pkts: lane.send_packet(p)
+    raw = await to_bmc.r.read(500); first = pkts[0].encode()
+    assert int.from_bytes(raw[:2], "big") == len(first) + 4 and raw[2:6] == bytes([0x1A, 0xB4, 0x00, len(first) + 4]) and raw[6:6 + len(first)] == first
+    a, b = mctp.Packet(9, 8, True, False, 0, False, 1, b"AAAA"), mctp.Packet(9, 8, False, True, 1, False, 1, b"BB")
+    xfer = b"".join(bytes([0x1A, 0xB4, 0, len(q.encode()) + 4]) + q.encode() for q in (a, b))     # two packets in ONE transfer
+    to_dev.write(len(xfer).to_bytes(2, "big") + xfer)
+    it = lane.read_packets()
+    got = [await asyncio.wait_for(it.__anext__(), 2) for _ in range(2)]
+    assert [g.payload for g in got] == [b"AAAA", b"BB"] and got[0].som and got[1].eom

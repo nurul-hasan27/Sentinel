@@ -3,7 +3,7 @@ title: "E03 · How long does the switch take? (10 cable cuts)"
 audience_note: "Ten times: cut the active cable, send a report, measure the time from the first unanswered send to delivery on the other cable, then reconnect. Emulated timings, not hardware."
 steps:
   - use: system/bmc-boot
-    with: {lanes: true}
+    with: {lanes: serial}
   - use: signal/accelerator
     with: {primary_lane: serial-a, second_lane: serial-b, ack_timeout_s: 1.0, retries: 1}
   - use: signal/cper-replay

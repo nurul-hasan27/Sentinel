@@ -53,7 +53,7 @@ class LocalBench:
 
     # --- bench control -----------------------------------------------------
     async def start_qemu(self, xip: str = "off", lanes: bool = False) -> None:
-        self._lanes_env = "1" if lanes else "0"
+        self._lanes_env = {True: "1", False: "0", "off": "0", "serial": "1", "all": "all"}[lanes]
         for p in (SerialProbe(RUN / "serial.log"),):
             self.probes.append(p)
         # the serial log is recreated by qemu-local.sh up; watcher polls until it exists
@@ -168,7 +168,7 @@ class LocalBench:
                 await asyncio.sleep(0.2)
             reader, writer = await asyncio.open_unix_connection(str(path))
             self._pcaps[name] = W.PcapWriter(self.run_dir / "wire" / f"{name}.pcap")
-            self.accel.add_lane(Lane(name, reader, writer, self._wire_tap, kind="serial"))
+            self.accel.add_lane(Lane(name, reader, writer, self._wire_tap, kind="serial" if name.startswith("serial-") else name))
         return self.accel
 
     def lane_notify(self, kind: str, info: dict):
@@ -187,18 +187,25 @@ class LocalBench:
                              "source": {"probe": "emulator", "ref": f"lanemanager:{self._lm_n}"}, **({"plain": plain} if plain else {}),
                              "detail_eng": "Device-side lane manager (emulators/accelerator/lanemanager.py): retry, then switch lane and resend."}})
 
-    async def bring_up_serial_lanes(self, lane_names: list[str]) -> dict:
-        """BMC side of the serial lanes: links up, local address, restart mctpd so it sees them, then ask mctpd to set up
-        the remote endpoint on each interface. The interface <-> lane mapping is learned from which socket receives
-        the discovery traffic (interface numbering depends on boot order). Returns {lane: {iface, eid}}."""
+    async def bring_up_lanes(self, lane_names: list[str]) -> dict:
+        """BMC side of the lanes: links up, local address, restart mctpd so it sees them, then ask mctpd to set up the
+        remote endpoint on each interface. Serial interface numbering depends on boot order, so the serial lane <->
+        interface mapping is learned from which socket receives the discovery traffic. I2C uses mctpi2c9 (device at 0x20),
+        USB uses mctpusb0. Returns {lane: {iface, eid}}."""
         import re
         code, out = await self.ssh("mctp link")
-        ifaces = sorted(re.findall(r"dev (mctpserial\d+)", out))
-        if len(ifaces) < len(lane_names):
-            raise RuntimeError(f"BMC has {ifaces} but {len(lane_names)} serial lanes were requested: is the new image (UART1/UART2, sentinel-mctp-lanes) installed?")
+        serial_ifs = sorted(re.findall(r"dev (mctpserial\d+)", out))
+        want_serial = [l for l in lane_names if l.startswith("serial-")]
+        if len(serial_ifs) < len(want_serial):
+            raise RuntimeError(f"BMC has {serial_ifs} but {len(want_serial)} serial lanes were requested: is the new image (UART1/UART2, sentinel-mctp-lanes) installed?")
+        fixed = {"i2c": ("mctpi2c9", ["0x20"]), "usb": ("mctpusb0", [])}
+        for l in lane_names:
+            if l in fixed and f"dev {fixed[l][0]} " not in out:
+                raise RuntimeError(f"BMC has no {fixed[l][0]} for lane {l}: needs the I2C/USB-capable QEMU (LANES=all) and the P02 kernel")
         # The image's I2C lane unit keeps probing a device that is not attached yet (each try blocks mctpd for seconds):
-        # stop it; the I2C lane is brought up on demand by its own block. (Image fix pending: not enabled by default.)
+        # stop it; lanes are brought up on demand here. (Image fix pending: not enabled by default.)
         await self.ssh("systemctl stop sentinel-mctp-i2c 2>/dev/null; true")
+        ifaces = serial_ifs + [fixed[l][0] for l in lane_names if l in fixed]
         for ifc in ifaces:
             await self.ssh(f"mctp link set {ifc} up; mctp addr add 8 dev {ifc} 2>/dev/null; true")
         # The stock mctpd unit lacks CAP_NET_RAW, which the kernel requires for direct-addressed MCTP sends
@@ -214,20 +221,39 @@ class LocalBench:
                                  "source": {"probe": "ssh", "ref": "ssh.jsonl:mctpd-cap"}}})
         await self.ssh("systemctl restart mctpd")
         await asyncio.sleep(3)
-        mapping, free = {}, list(lane_names)
-        for ifc in ifaces:
+
+        async def setup(ifc: str, phys: list[str]):
+            args = f"ay {len(phys)} " + " ".join(phys) if phys else "ay 0"
+            code, out = await self.ssh(f"busctl call au.com.codeconstruct.MCTP1 /au/com/codeconstruct/mctp1/interfaces/{ifc} "
+                                       f"au.com.codeconstruct.MCTP.BusOwner1 SetupEndpoint {args} 2>&1")
+            self.sink({"probe": "ssh", "ref": f"ssh.jsonl:setup:{ifc}", "text": f"SetupEndpoint {ifc} -> {out.strip()[:120]}", "raw": {"iface": ifc, "rc": code, "out": out}})
+            m = re.match(r"yisb (\d+)", out.strip())
+            return code, (int(m.group(1)) if m else None)
+
+        mapping: dict = {}
+        for l in lane_names:                                   # fixed-interface lanes first
+            if l in fixed:
+                ifc, phys = fixed[l]
+                before = self.accel.lanes[l].rx_frames
+                code, eid = await setup(ifc, phys)
+                if code != 0 or self.accel.lanes[l].rx_frames <= before:
+                    raise RuntimeError(f"no discovery traffic seen on lane {l} via {ifc}: mctpd could not set up the endpoint (see ssh.jsonl)")
+                mapping[l] = {"iface": ifc, "eid": eid}
+        free = list(want_serial)
+        for ifc in serial_ifs:                                 # serial lanes: learn the mapping by observation
             if not free: break
             before = {n: self.accel.lanes[n].rx_frames for n in free}
-            code, out = await self.ssh(f"busctl call au.com.codeconstruct.MCTP1 /au/com/codeconstruct/mctp1/interfaces/{ifc} "
-                                       f"au.com.codeconstruct.MCTP.BusOwner1 SetupEndpoint ay 0 2>&1")
-            self.sink({"probe": "ssh", "ref": f"ssh.jsonl:setup:{ifc}", "text": f"SetupEndpoint {ifc} -> {out.strip()[:120]}", "raw": {"iface": ifc, "rc": code, "out": out}})
+            code, eid = await setup(ifc, [])
             lane = next((n for n in free if self.accel.lanes[n].rx_frames > before[n]), None)
             if code == 0 and lane:
-                m = re.match(r"yisb (\d+)", out.strip())
-                mapping[lane] = {"iface": ifc, "eid": int(m.group(1)) if m else None}; free.remove(lane)
+                mapping[lane] = {"iface": ifc, "eid": eid}; free.remove(lane)
         if free:
             raise RuntimeError(f"no discovery traffic seen on lane(s) {free}; mctpd could not set up the endpoint (see ssh.jsonl)")
         return mapping
+
+    # kept for older callers
+    async def bring_up_serial_lanes(self, lane_names: list[str]) -> dict:
+        return await self.bring_up_lanes(lane_names)
 
     def _wire_tap(self, rec: dict):
         """Every raw frame -> wire.jsonl (always) + pcap; selected frames -> trace events with decoded fields."""
@@ -237,7 +263,7 @@ class LocalBench:
         out = {"probe": "wire", "ref": f"wire.jsonl:{self._wire_n}", "text": f"{rec['dir']} {lane} {len(raw)} bytes", "raw": {**rec, "decoded_ok": None}}
         decoded = None
         try:
-            decoded = W.decode_frame(raw, "serial")
+            decoded = W.decode_frame(raw, rec.get("kind", "serial"))
         except Exception as e:                      # garbage on the wire is data, not a crash
             out["raw"]["decode_error"] = str(e)
         if decoded and decoded.get("ok"):
