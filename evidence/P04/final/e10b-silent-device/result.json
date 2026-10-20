@@ -1,7 +1,7 @@
 {
-  "run_id": "20261020T215627-e10b-silent-device",
+  "run_id": "20261020T232418-e10b-silent-device",
   "story": "e10b-silent-device",
-  "ok": true,
+  "ok": false,
   "steps": [
     {
       "step": 1,
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 67.7,
+        "boot_seconds": 56.4,
         "redfish_ready": true
       }
     },
@@ -71,11 +71,11 @@
           "serial-b": 0
         },
         "lane_map": {
-          "serial-a": {
+          "serial-b": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 9
           },
-          "serial-b": {
+          "serial-a": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 10
           }
@@ -85,25 +85,25 @@
     {
       "step": 4,
       "block": "trust/attestation-verdict",
-      "ok": true,
+      "ok": false,
       "assertions": [
         {
           "name": "verdicts by endpoint are ['trusted', 'rejected']",
-          "ok": true,
-          "detail": "got ['trusted', 'rejected']"
+          "ok": false,
+          "detail": "got ['rejected', 'trusted']"
         }
       ],
       "outputs": {
         "verdicts": [
           {
-            "device": "1_10",
+            "device": "1_9",
             "verdict": "rejected",
             "rule": "attest-identity-failed",
             "identity": "failed",
             "measurements": "missing"
           },
           {
-            "device": "1_9",
+            "device": "1_10",
             "verdict": "trusted",
             "rule": "attest-trusted",
             "identity": "success",
@@ -112,30 +112,10 @@
         ],
         "failed_step": "",
         "mismatched_blocks": [],
-        "hold": "device-untrusted:1_10",
+        "hold": "device-untrusted:1_9",
         "rule": "attest-trusted",
         "ledger_index": 6,
         "journal_hit": null
-      }
-    },
-    {
-      "step": 5,
-      "block": "core/ledger-verify",
-      "ok": true,
-      "assertions": [
-        {
-          "name": "ledger verifies",
-          "ok": true,
-          "detail": "ledger broken at entry None: "
-        }
-      ],
-      "outputs": {
-        "ok": true,
-        "entries": 8,
-        "first_bad_index": null,
-        "reason": "",
-        "checkpoints_ok": 1,
-        "root": "0d45bd93c20311a4139202344301a84b88c814e2b20b133bc3f3a7ea3b2e7d12"
       }
     }
   ]

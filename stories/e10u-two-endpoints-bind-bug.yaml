@@ -1,6 +1,6 @@
 story: e10u-two-endpoints-bind-bug
 title: "E10u · Without the fix, the second device cannot be verified (its socket cannot be created)"
-audience_note: "Run on the build that has everything except our bind fix: two devices are attached, but the BMC's SPDM daemon can only talk to one of them because both ask the operating system for the same address (the operating system refuses the second socket; the log says "Failed to bind", the error code is not logged). Emulated; test certificates only."
+audience_note: "Run on the build that has everything except our bind fix: two devices are attached, but the BMC's SPDM daemon can only talk to one of them because both ask the operating system for the same address (the operating system refuses the second socket; the log says Failed to bind; the error code is not logged). Emulated; test certificates only."
 steps:
   - use: system/bmc-boot
     with: {lanes: serial}

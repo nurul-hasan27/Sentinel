@@ -1,71 +1,72 @@
-# Run 20261020T215511-e10-two-endpoints — PASSED
+# Run 20261020T232308-e10-two-endpoints — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [117 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [117 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [566 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
-- [3787 ms] **Linux kernel starts** (emulator): Starting kernel ...
-- [12444 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
-- [36810 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
-- [37818 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
-- [49908 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
-- [50310 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
-- [53837 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [57158 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
-- [59934 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [59940 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
-- [60780 ms] **Login prompt reached** (emulator): evb-ast2600 login:
-- [63626 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
-- [63626 ms] **Show what the BMC has been told to trust** (orchestrator): passed
-- [63628 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 3 started
-- [71737 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
-- [71739 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [71747 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
-- [72017 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
-- [72021 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
-- [72079 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
-- [72079 ms] **The BMC set up the device's endpoint on serial-b by itself** (emulator): EID 10
-- [72091 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
-- [72093 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
-- [72103 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
-- [72131 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
-- [72139 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
-- [72141 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
-- [72178 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
-- [72182 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
-- [72453 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
-- [72459 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
-- [72482 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [72515 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [72515 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [72527 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [72527 ms] **The BMC found the accelerator** (journal): EID 10 discovered
-- [72530 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
-- [72533 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
-- [72536 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
-- [72537 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
-- [72539 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
-- [72549 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
-- [72551 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
-- [72553 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
-- [72557 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
-- [72561 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
-- [72580 ms] **Device(s) attached** (orchestrator): genuine on serial-a; genuine on serial-b
-- [72581 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
-- [72584 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 4 started
-- [72659 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
-- [72663 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
-- [72894 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [72894 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [72895 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [73133 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
-- [73136 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
-- [73433 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
-- [73436 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
-- [74567 ms] **BMC verdict on 1_9: TRUSTED** (ssh): 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
-- [74567 ms] **BMC verdict on 1_10: TRUSTED** (ssh): 1_10 proved who it is and its firmware fingerprints match the signed known-good values.
-- [74568 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
-- [74574 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 5 started
-- [74796 ms] **Ledger verified** (ssh): LEDGER OK: 7 entries, 1 signed checkpoint(s) verified, root 0da8423ba0a48968…
-- [74796 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [112 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [113 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [359 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3780 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11630 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [34685 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [35490 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [45998 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [46200 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [51837 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [52128 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [53293 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [53296 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [54049 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [54050 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [54052 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 3 started
+- [54892 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [55968 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [55969 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [56478 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [57086 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [57177 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [57182 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [57749 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [57752 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [57968 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [58860 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [58882 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [58891 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [58893 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [58926 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [58931 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [60196 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [60196 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [60311 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [60311 ms] **The BMC set up the device's endpoint on serial-b by itself** (emulator): EID 10
+- [60635 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [60812 ms] **Device(s) attached** (orchestrator): genuine on serial-a; genuine on serial-b
+- [61299 ms] **The BMC found the accelerator** (journal): EID 10 discovered
+- [61377 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [61388 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [61576 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [61576 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [61641 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [61644 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [61646 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [61648 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [61650 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [61662 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [61670 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [61672 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [61675 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [61679 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [61814 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
+- [61818 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 4 started
+- [62327 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [62606 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [62610 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [64406 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
+- [64411 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
+- [67522 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
+- [67526 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
+- [68992 ms] **BMC verdict on 1_9: TRUSTED** (ssh): 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
+- [68993 ms] **BMC verdict on 1_10: TRUSTED** (ssh): 1_10 proved who it is and its firmware fingerprints match the signed known-good values.
+- [68993 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
+- [68998 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 5 started
+- [69176 ms] **Ledger verified** (ssh): LEDGER OK: 7 entries, 1 signed checkpoint(s) verified, root 2837ca5b2905e883…
+- [69176 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

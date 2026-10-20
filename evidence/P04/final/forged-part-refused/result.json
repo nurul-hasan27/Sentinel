@@ -1,5 +1,5 @@
 {
-  "run_id": "20261020T215755-forged-part-refused",
+  "run_id": "20261020T232534-forged-part-refused",
   "story": "forged-part-refused",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 57.5,
+        "boot_seconds": 65.1,
         "redfish_ready": true
       }
     },
@@ -149,7 +149,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "a82a2c1dc2e4c1f6d82dacbb38f44945a725d52c52707617acad404f7dfb1658"
+        "root": "9eddaad62c76cb8206778242539e912c682b3632896366f24a7df3486961844a"
       }
     },
     {

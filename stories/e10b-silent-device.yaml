@@ -9,6 +9,6 @@ steps:
   - use: trust/attach-device
     with: {identity: genuine, second_identity: silent}
   - use: trust/attestation-verdict
-    with: {expect_verdicts: "trusted,rejected", expect_count: 2}
+    with: {expect_verdict_set: "rejected,trusted", expect_count: 2}
   - use: core/ledger-verify
     with: {expect: ok}
