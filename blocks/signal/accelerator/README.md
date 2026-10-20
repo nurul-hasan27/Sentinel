@@ -13,7 +13,7 @@ Plugs an emulated accelerator (a fake GPU-like device) into the BMC over one or 
 | Name | Type | Default | Effect |
 |---|---|---|---|
 | vendor | amd/generic | amd | Sample record family |
-| primary_lane, second_lane | serial-a/serial-b/i2c/usb/none | serial-a, serial-b | Lanes to attach; i2c/usb arrive later in P02 |
+| primary_lane, second_lane, third_lane | serial-a / serial-b / i2c / i2c-b / usb / none | serial-a, serial-b, none | Lanes to attach, in failover order. `i2c-b` is a second endpoint on the same I²C bus (path switch). I²C and USB need the patched OpenBMC QEMU (`bmc-boot` with `lanes: all`) |
 | retries, ack_timeout_s | int, number | 1, 1.0 | Failover tuning |
 | require_discovery | bool | true | Fail if the BMC never asks us anything |
 
@@ -27,10 +27,10 @@ Requires `bmc.running` (booted with `lanes: true`); provides `device.accelerator
 Reuses the Linux mctp-serial driver, mctpd, pldmd. New: the whole host-side endpoint (framing written from kernel semantics; see LOG T2).
 
 ## How it is verified
-Unit tests (framing vs kernel semantics and pymctp FCS oracle, PLDM layouts, loopback) pass. Live behaviour with the new image: pending P02 tasks 9–12.
+Unit tests (framing vs kernel semantics and pymctp FCS oracle, PLDM layouts, loopback) pass. Live: E01–E07 (evidence/P02/).
 
 ## Known limits
-Needs the rebuilt image. Only the two serial lanes exist until the I²C/USB tasks.
+Needs the P02 image (UART1/UART2, mctpd, pldmd). Lanes are emulated: serial = QEMU UART sockets; I²C and USB = QEMU devices we added (patches/qemu/), verified in E04–E07.
 
 ## History
 pymctp's serial framing did not match the kernel (no byte-stuffing), so framing was written from the kernel source (LOG T2).
