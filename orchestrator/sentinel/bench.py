@@ -277,6 +277,10 @@ class LocalBench:
         interface mapping is learned from which socket receives the discovery traffic. I2C uses mctpi2c9 (device at 0x20),
         USB uses mctpusb0. Returns {lane: {iface, eid}}."""
         import re
+        if all(l.startswith("serial-") for l in lane_names):
+            code, _ = await self.ssh("systemctl is-enabled sentinel-mctp-auto 2>&1")
+            if code == 0:                                   # P04 image: the BMC brings up and discovers serial lanes by itself (ADR 0018)
+                return await self._wait_for_auto_lanes(lane_names)
         want_serial = [l for l in lane_names if l.startswith("serial-")]
         deadline = asyncio.get_running_loop().time() + 90           # the lane units start late in boot (about when Redfish comes up)
         while True:
@@ -348,6 +352,32 @@ class LocalBench:
         return mapping
 
     # kept for older callers
+    async def _wait_for_auto_lanes(self, lane_names: list[str], timeout: float = 120.0) -> dict:
+        """The image's sentinel-mctp-auto unit does link up, address and SetupEndpoint. We only watch: a lane is up when the BMC
+        has sent its MCTP SetEndpointID to the device on it (the device records the EID it was given). No SSH, no mctpd restart."""
+        import time
+        owners = {}
+        for acc in ([self.accel] if getattr(self, "accel", None) else []) + list(getattr(self, "devices", {}).values()):
+            for name in acc.lanes:
+                owners[name] = acc
+        t0 = time.monotonic(); mapping: dict = {}
+        while time.monotonic() - t0 < timeout and len(mapping) < len(lane_names):
+            for l in lane_names:
+                acc = owners.get(l)
+                eid = acc.controls[l].eid if acc else 0
+                if eid and l not in mapping:
+                    mapping[l] = {"iface": "set up by the BMC itself (sentinel-mctp-auto)", "eid": eid}
+                    self.sink({"probe": "emulator", "ref": f"auto-lane:{l}", "text": f"BMC gave the device on {l} EID {eid}", "raw": mapping[l],
+                               "event": {"plane": "signal", "block_id": "signal/accelerator", "from": "mctpd", "to": "emu-gpu", "kind": "process", "status": "ok",
+                                         "title_plain": f"The BMC set up the device's endpoint on {l} by itself", "result": f"EID {eid}",
+                                         "plain": "The BMC found the device and gave it an address without anyone logging in: the lane starts at boot.",
+                                         "detail_eng": "sentinel-mctp-auto.service: link up, local EID 8, mctpd SetupEndpoint; seen here as the MCTP SetEndpointID the device received.",
+                                         "source": {"probe": "emulator", "ref": f"auto-lane:{l}"}}})
+            await asyncio.sleep(0.5)
+        if len(mapping) < len(lane_names):
+            raise RuntimeError(f"the BMC did not set up lane(s) {[l for l in lane_names if l not in mapping]} by itself within {int(timeout)} s (journal: sentinel-mctp-auto)")
+        return mapping
+
     async def bring_up_serial_lanes(self, lane_names: list[str]) -> dict:
         return await self.bring_up_lanes(lane_names)
 
