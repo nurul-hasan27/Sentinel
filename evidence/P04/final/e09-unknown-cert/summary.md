@@ -1,0 +1,51 @@
+# Run 20261020T210018-e09-unknown-cert — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [164 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [165 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [613 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3833 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11887 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [35755 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [36763 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [47861 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [48063 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [54506 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [56153 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [58935 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [71678 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [71683 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [71855 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [71855 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [71856 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 3 started
+- [79175 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [79178 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [79359 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [79439 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [79443 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [79451 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [79453 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [79460 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [79484 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [79492 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [79494 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [79523 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [79527 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [79545 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [79676 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [79676 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [79676 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [80046 ms] **Device(s) attached** (orchestrator): unknown on serial-a
+- [80047 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
+- [80053 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 4 started
+- [80275 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [80933 ms] **BMC verdict on 1_9: REJECTED** (ssh): 1_9 could not prove its identity (the certificate chain is not trusted, or the device could not sign the fresh challenge). It is refused and quarantined.
+- [80934 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
+- [80936 ms] **Ask whether a quarantined device may be used or updated** (orchestrator): step 5 started
+- [81021 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action device.use
+- [81095 ms] **device.use on 1_9 is DENY** (ssh): This device is quarantined (it failed attestation); it may not be used.
+- [81096 ms] **Ask whether a quarantined device may be used or updated** (orchestrator): passed
+- [81100 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 6 started
+- [81316 ms] **Ledger verified** (ssh): LEDGER OK: 7 entries, 1 signed checkpoint(s) verified, root b3c4ad24e8d9f35d…
+- [81316 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

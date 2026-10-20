@@ -1,0 +1,156 @@
+{
+  "run_id": "20261020T205741-e07-stolen-cert",
+  "story": "e07-stolen-cert",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 67.0,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "16da73aefa01d038"
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "stolen-cert",
+            "lane": "serial-a"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 7
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        }
+      }
+    },
+    {
+      "step": 5,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "1 verdict(s) arrived",
+          "ok": true,
+          "detail": "got 1"
+        },
+        {
+          "name": "verdict is rejected",
+          "ok": true,
+          "detail": "verdicts: ['rejected']"
+        },
+        {
+          "name": "refused at CHALLENGE",
+          "ok": true,
+          "detail": "failed step: CHALLENGE"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "rejected",
+            "rule": "attest-identity-failed",
+            "identity": "failed",
+            "measurements": "missing"
+          }
+        ],
+        "failed_step": "CHALLENGE",
+        "mismatched_blocks": [],
+        "hold": "device-untrusted:1_9",
+        "rule": "attest-identity-failed",
+        "ledger_index": 3,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 6,
+      "block": "trust/quarantine-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "device.use on 1_9 is deny",
+          "ok": true,
+          "detail": "got 'deny' by rule quarantine-blocks-use"
+        }
+      ],
+      "outputs": {
+        "device": "1_9",
+        "verdict": "deny",
+        "rule": "quarantine-blocks-use",
+        "holds": [
+          "device-untrusted:1_9"
+        ]
+      }
+    },
+    {
+      "step": 7,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 7,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "73893515ca038849bf1f00b569e8e82a64334e521ef7b08a82916076217acbf1"
+      }
+    }
+  ]
+}
