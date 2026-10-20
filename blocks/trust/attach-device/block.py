@@ -19,9 +19,9 @@ class Impl(Block):
         ctx.emit(title_plain="Device(s) attached", result="; ".join(f"{ident} on {lane}" for ident, lane in devs), frm="emu-gpu", to="lane-a", kind="process", ref="trust-device:attached",
                  plain="The pretend device is plugged in. Next the BMC introduces itself and starts asking who the device is.")
         t0 = time.monotonic()
-        patience = p["wait_s"] if p["expect_asks"] == "yes" else min(p["wait_s"], 20)     # on a BMC that never asks, wait just long enough to be sure
+        patience = p["wait_s"] if p["expect_asks"] == "yes" else min(p["wait_s"], 25)     # on a BMC that never asks, wait just long enough to be sure
         while time.monotonic() - t0 < patience:
-            if all(a.spdm is not None and (a.spdm.requests > 0 or ident == "silent") for (ident, _), a in zip(devs, accs.values())):
+            if p["expect_asks"] != "no" and all(a.spdm is not None and (a.spdm.requests > 0 or ident == "silent" or (p["expect_asks"] == "first_only" and i > 0)) for i, ((ident, _), a) in enumerate(zip(devs, accs.values()))):
                 break
             await asyncio.sleep(0.5)
         seen = {lane: (a.spdm.requests if a.spdm else 0) for lane, a in accs.items()}
@@ -31,6 +31,11 @@ class Impl(Block):
         o = ctx.outputs
         silent = {d["lane"] for d in o["devices"] if d["identity"] == "silent"}
         asked = all(n > 0 for l, n in o["spdm_requests"].items() if l not in silent)
+        if p["expect_asks"] == "first_only":
+            lanes = [d["lane"] for d in o["devices"]]
+            return [Assertion("the BMC verified the first device", o["spdm_requests"][lanes[0]] > 0),
+                    Assertion("the BMC never got to ask the second device (its socket could not be created)", all(o["spdm_requests"][l] == 0 for l in lanes[1:]),
+                              f"requests per lane: {o['spdm_requests']}")]
         if p["expect_asks"] == "no":
             return [Assertion("the BMC never asked the device a single identity question (the unfixed BMC does no attestation)", not any(o["spdm_requests"].values()),
                               f"the BMC did ask: {o['spdm_requests']}")]
