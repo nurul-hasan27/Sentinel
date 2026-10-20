@@ -21,14 +21,16 @@ class Impl(Block):
                 if (oem.get("OpenBMC", {}).get("header", {}).get("recordID")) == seq:
                     entry = m; break
             if entry is None: await asyncio.sleep(1)
-        out = {"entry_found": entry is not None, "severity_match": False, "header_record_id_match": False, "fields_compared": 0, "fields_match": False, "raw_identical": False,
+        out = {"entry_found": entry is not None, "severity_match": False, "header_record_id_match": False, "header_match": False, "fields_compared": 0, "fields_match": False, "raw_identical": False,
                "severity": None, "redfish_uri": None, "raw_uri": None}
         if entry is None:
             return out
         out["redfish_uri"] = entry["@odata.id"]; out["severity"] = entry.get("Severity")
-        SEV = {"fatal": "Critical", "recoverable": "Warning", "corrected": "OK", "informational": "OK"}
+        SEV = {"fatal": "Critical", "recoverable": "Warning", "corrected": "Warning", "informational": "OK"}
         out["severity_match"] = SEV.get(py.get("severity")) == out["severity"]
         out["header_record_id_match"] = entry["CPER"]["Oem"]["OpenBMC"]["header"]["recordID"] == py.get("record_id")
+        hd = entry["CPER"]["Oem"]["OpenBMC"]["header"]
+        out["header_match"] = hd.get("notificationType", {}).get("type") == py.get("notification_type") and hd.get("recordLength") == py.get("record_length")
         out["entry_json"] = entry
         sections = (entry["CPER"]["Oem"].get("SentinelAmd") or {}).get("Sections") or []
         bad = []
@@ -37,8 +39,8 @@ class Impl(Block):
             for ck, pk in MAP.items():
                 out["fields_compared"] += 1
                 if s.get(ck) != py.get(f"section[0].{pk}"): bad.append((ck, s.get(ck), py.get(f"section[0].{pk}")))
-        out["fields_match"] = bool(sections) and not bad and out["severity_match"] and out["header_record_id_match"]
-        out["fields_compared"] += 2
+        out["fields_match"] = bool(sections) and not bad and out["severity_match"] and out["header_record_id_match"] and out["header_match"]
+        out["fields_compared"] += 4
         rel = ((entry.get("Links") or {}).get("RelatedLogEntries") or [{}])[0].get("@odata.id")
         out["raw_uri"] = rel
         if rel:
