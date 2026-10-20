@@ -36,3 +36,10 @@ def test_truncation_is_not_shown_as_verified(tmp_path):
 def test_chain_view_has_previous_hashes(tmp_path):
     e = _client(tmp_path).get("/api/runs/e05-fatal-drain/ledger").json()["entries"]
     assert e[1]["prev"] == e[0]["hash"]
+
+
+def test_verify_button_endpoint_rechecks_and_reports_time_and_file_hash(tmp_path):
+    c = _client(tmp_path)
+    r = c.post("/api/runs/e27-ledger-tamper/ledger/verify").json()
+    assert not r["ok"] and r["first_bad_index"] == 1 and r["checked_at"].endswith("Z") and len(r["file_sha256"]) == 64
+    assert c.post("/api/runs/e05-fatal-drain/ledger/verify").json()["ok"]

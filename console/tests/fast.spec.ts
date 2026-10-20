@@ -79,3 +79,29 @@ test("P02 flagship replay: raw CPER bytes are shown with decoded fields and cabl
   await expect(page.getByTestId("detail")).toContainText("cut");
   await expect(page.getByTestId("hops")).toContainText("Switching to the other cable");
 });
+
+// --- ledger view on recorded P03 runs (real evidence copied as fixtures) -------------------------
+test("ledger view: intact ledger verifies, Verify button re-checks", async ({ page }) => {
+  await page.goto(B + "#/evidence/20261020T171532-e05-fatal-drain");
+  await expect(page.getByTestId("ledger-status")).toHaveText("LEDGER VERIFIED");
+  await expect(page.getByTestId("ledger-row-0")).toBeVisible();
+  await page.getByTestId("ledger-verify").click();
+  const r = page.getByTestId("ledger-verify-result");
+  await expect(r).toContainText("VERIFIED");
+  await expect(r).toContainText("witness used");
+});
+
+test("ledger view: an edited entry is highlighted and named", async ({ page }) => {
+  await page.goto(B + "#/evidence/20261020T153210-e27-ledger-tamper");
+  await expect(page.getByTestId("ledger-status")).toHaveText("TAMPERING AT ENTRY 1");
+  await expect(page.getByTestId("ledger-row-1")).toHaveCSS("background-color", "rgb(255, 221, 221)");
+  await expect(page.getByTestId("ledger-row-0")).not.toHaveCSS("background-color", "rgb(255, 221, 221)");
+  await page.getByTestId("ledger-verify").click();
+  await expect(page.getByTestId("ledger-verify-result")).toContainText("BROKEN AT ENTRY 1");
+});
+
+test("ledger view: a truncated ledger is not shown as verified (witness catches it)", async ({ page }) => {
+  await page.goto(B + "#/evidence/20261020T153430-e27c-ledger-truncate");
+  await expect(page.getByTestId("ledger-status")).toContainText("TAMPERING");
+  await expect(page.getByTestId("ledger-status")).not.toHaveText("LEDGER VERIFIED");
+});

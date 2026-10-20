@@ -13,6 +13,7 @@ export const api = {
   runs: () => j<RunInfo[]>("/api/runs"),
   trace: (id: string) => j<{ events: TraceEvent[] }>(`/api/runs/${id}/trace`),
   ledger: (id: string) => j<LedgerInfo>(`/api/runs/${id}/ledger`),
+  verifyLedger: (id: string) => j<LedgerInfo>(`/api/runs/${id}/ledger/verify`, { method: "POST" }),
   raw: (id: string, name: string, ref: string) => j<Record<string, unknown>>(`/api/runs/${id}/raw/${name}?ref=${encodeURIComponent(ref)}`),
   validate: (yaml_text: string) => j<{ ok: boolean; error?: string; steps?: number }>("/api/validate", post({ yaml_text, vars: {} })),
   save: (name: string, yaml_text: string) => j<{ saved: string }>("/api/stories", post({ name, yaml_text })),

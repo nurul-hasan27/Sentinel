@@ -1,0 +1,164 @@
+{
+  "run_id": "20261020T153210-e27-ledger-tamper",
+  "story": "e27-ledger-tamper",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 49.2,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "BMC discovered the accelerator",
+          "ok": true,
+          "detail": "the BMC never sent a PLDM request over the lane: check that the lane is up on the BMC (mctp link) and mctpd registered the endpoint"
+        }
+      ],
+      "outputs": {
+        "lanes": [
+          "serial-a"
+        ],
+        "discovery_seen": true,
+        "requests_from_bmc": 10,
+        "lane_map": {
+          "serial-a": {
+            "iface": "mctpserial0",
+            "eid": 9
+          }
+        }
+      }
+    },
+    {
+      "step": 3,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": false,
+        "active_lane": "serial-a",
+        "attempts": 1,
+        "switch_ms": null
+      }
+    },
+    {
+      "step": 4,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "exactly one verdict and one received entry for the record",
+          "ok": true,
+          "detail": "received=1 verdicts=1"
+        },
+        {
+          "name": "recommendation",
+          "ok": true,
+          "detail": "got 'drain', wanted 'drain'"
+        }
+      ],
+      "outputs": {
+        "recommendation": "drain",
+        "rule": "fatal-gpu-memory",
+        "hold": "drain-recommended",
+        "verdict": null,
+        "decision_rule": null,
+        "ledger_index": 2,
+        "holds_now": [
+          "drain-recommended"
+        ],
+        "received_count": 1,
+        "verdict_count": 1,
+        "hold_count": 1
+      }
+    },
+    {
+      "step": 5,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 5,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "99558e95c1008314d4ab908bc8b3a711fab3a61fc9abeedd3dbba91ce35b2862"
+      }
+    },
+    {
+      "step": 7,
+      "block": "fault/ledger-tamper",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the file really changed",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "mode": "edit_entry",
+        "index": 1,
+        "entries_before": 5,
+        "entries_after": 5,
+        "changed": true
+      }
+    },
+    {
+      "step": 8,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "tampering is detected",
+          "ok": true,
+          "detail": "the verifier accepted a tampered ledger"
+        },
+        {
+          "name": "the exact entry is named",
+          "ok": true,
+          "detail": "named entry 1, expected 1"
+        }
+      ],
+      "outputs": {
+        "ok": false,
+        "entries": 5,
+        "first_bad_index": 1,
+        "reason": "the entry's content does not match its hash (this entry was edited)",
+        "checkpoints_ok": 0,
+        "root": ""
+      }
+    }
+  ]
+}

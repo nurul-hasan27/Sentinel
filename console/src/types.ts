@@ -18,5 +18,7 @@ export interface RunInfo { run_id: string; story: string; ok: boolean; date: str
 export interface NodeInfo { label: string; plane: Plane; where: "bmc" | "host" | "external"; icon: string }
 export type Mode = "live" | "replay";
 
-export interface LedgerInfo { ok: boolean; summary: string; first_bad_index: number | null; reason: string | null;
+export interface LedgerInfo { checked_at?: string; file_sha256?: string; witness_used?: boolean; ok: boolean; summary: string; first_bad_index: number | null; reason: string | null;
   entries: { index: number | null; type: string; ts?: string; hash: string; prev: string; body: Record<string, unknown> }[] }
+
+export interface LedgerVerified extends LedgerInfo { checked_at: string; file_sha256: string; witness_used: boolean }

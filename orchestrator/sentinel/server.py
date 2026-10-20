@@ -132,8 +132,7 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
         if not (p / "trace.jsonl").exists(): raise HTTPException(404)
         return {"run_id": run_id, "mode": "replay", "events": list(load_events(p))}
 
-    @app.get("/api/runs/{run_id}/ledger")
-    def ledger(run_id: str):
+    def _ledger_view(run_id: str):
         """Evidence ledger copied into a run: the chain, plus an independent verification of it (fixture-free: real files only)."""
         from . import ledger_verify as LV
         p = runs_dir / safe(run_id)
@@ -146,7 +145,19 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
             try: e = json.loads(l)
             except ValueError: e = {"index": None, "type": "unreadable", "hash": "", "body": {}}
             entries.append({"index": e.get("index"), "type": e.get("type"), "ts": e.get("ts"), "hash": str(e.get("hash", ""))[:16], "prev": str(e.get("prev_hash", ""))[:16], "body": e.get("body", {})})
-        return {"ok": r.ok, "summary": r.summary(), "first_bad_index": r.first_bad_index, "reason": r.reason, "entries": entries}
+        import hashlib
+        return {"ok": r.ok, "summary": r.summary(), "first_bad_index": r.first_bad_index, "reason": r.reason, "entries": entries,
+                "file_sha256": hashlib.sha256((p / "ledger.jsonl").read_bytes()).hexdigest(), "witness_used": w.exists()}
+
+    @app.get("/api/runs/{run_id}/ledger")
+    def ledger(run_id: str): return _ledger_view(run_id)
+
+    @app.post("/api/runs/{run_id}/ledger/verify")
+    def ledger_verify(run_id: str):
+        """Re-runs the independent verifier on the stored ledger right now (the Verify button)."""
+        out = _ledger_view(run_id)
+        out["checked_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        return out
 
     @app.get("/api/runs/{run_id}/raw/{name}")
     def raw(run_id: str, name: str, ref: str):
