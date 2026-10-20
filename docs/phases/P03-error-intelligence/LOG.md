@@ -15,3 +15,11 @@ Type: decision
 - Stated limit (kept in the docs): without a pinned witness, removing the last entries after the last checkpoint is NOT detectable.
 - Errors on the way: two compile errors (missing `<fcntl.h>`, an unsequenced `tick++` in a test) fixed in one round. Python `cryptography` wheel installed (lock file updated).
 Worth showing in "What it took"? no
+
+## 2026-10-20 · T4 AMD GPU section decoder (plugin logic), proven equal to the Python decoder and fuzz-hardened
+Type: decision
+- `daemons/sentinel-cper-amd/`: `amd_decode` (pure function, no phosphor dependencies, layout from the public `amd_cper.h`), a CLI (`sentinel-amd-decode`), and the phosphor-logging plugin glue (`plugin.cpp`, built only in the BMC image, registers GUID 32AC0C78-…-81A2-… and contributes Oem key `SentinelAmd`).
+- Parity: C++ output equals our Python decoder for all fields on 6 sample records (2 AMD record kinds × 3 record ids), `make test`.
+- Robustness (lesson from the pldmd finding): 30,000 randomly corrupted/truncated records through the decoder under AddressSanitizer + UBSan (`make cpp-sanitize`): no crash and no out-of-bounds read; only the two documented exceptions occur. Bounds checks use 64-bit arithmetic (the offset+length overflow case is a unit test).
+- Not yet exercised: the plugin inside the real CPER processor (needs the image, VM session A).
+Worth showing in "What it took"? no
