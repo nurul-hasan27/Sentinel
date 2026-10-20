@@ -1,0 +1,15 @@
+story: e05b-corrected-no-hold
+title: "E05b · A corrected (repaired) error is logged but sets no hold"
+audience_note: "A memory error the hardware repaired by itself is only noted; the Coordinator sets no hold and firmware activation stays allowed. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial}
+  - use: signal/accelerator
+    with: {primary_lane: serial-a, second_lane: none}
+  - use: signal/cper-replay
+    with: {record: cache_corrected, count: 1}
+  - use: signal/cper-in-redfish
+  - use: core/coordinator-decision
+    with: {expect_recommendation: log-only, expect_no_hold: true, action: firmware.activate, expect_verdict: allow}
+  - use: core/ledger-verify
+    with: {expect: ok}
