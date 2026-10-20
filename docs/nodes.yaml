@@ -23,3 +23,9 @@ cper-file:   {label: "Stored CPER file (/var/cper)", plane: signal, where: bmc, 
 verifier:    {label: "Independent ledger verifier (laptop)", plane: core, where: external, icon: shield-check}
 redfish-log: {label: "Redfish log entry", plane: core, where: bmc, icon: scroll-text}
 cper-plugin: {label: "AMD CPER decoder plugin", plane: signal, where: bmc, icon: puzzle}
+spdmd:              {label: "SPDM daemon (spdmd)", plane: trust, where: bmc, icon: shield-check}
+spdm-responder:     {label: "Pretend device's SPDM brain (DMTF spdm-emu)", plane: trust, where: host, icon: cpu}
+trust-store:        {label: "Provisioned trust anchors", plane: trust, where: bmc, icon: key}
+refvals:            {label: "Signed known-good firmware values", plane: trust, where: bmc, icon: file-check}
+appraiser:          {label: "Appraiser (in the Safety Coordinator)", plane: trust, where: bmc, icon: scale}
+component-integrity: {label: "Redfish ComponentIntegrity", plane: trust, where: bmc, icon: globe}
