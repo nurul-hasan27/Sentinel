@@ -36,8 +36,18 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 | TUI live run end to end (`sentinel tui stories/e05-fatal-drain.yaml`) in an interactive terminal | P04 |
 | Playwright test of the console ledger view; "verify" button in the console | P04 |
 | Add dbus/journal/SSE events to the trace for the processor → log entry hop (normalizer mappings) | P04 |
-| Coordinator should rebuild open holds from the ledger on restart (today an in-memory hold is lost if the daemon restarts) | P04/P05 |
-| Create the key file with mode 0600 from the start (today chmod after write) | next image build |
-| Re-run P01/P02 stories on the P03 image (bmcweb `redfish-dbus-log` changed) | P04 |
-| Per-block `tests/` folders for all blocks | P04 |
+| ~~Coordinator rebuilds open holds from the ledger on restart~~ DONE in source (P03 follow-up; goes into the next image) | – |
+| ~~Key file created with mode 0600 from the start~~ DONE in source (next image) | – |
+| ~~Re-run P01/P02 stories on the P03 image~~ DONE: all 10 pass (evidence/P03-regression); E03 needed a 2 s timeout, see LOG | – |
+| ~~Block contract + honesty-label test for every block~~ DONE (test_block_contract.py). Per-block unit tests: new blocks only (enforcement-check) | P04 for the older blocks |
 | Record the p03b image manifest/BitBake log in evidence/P03 | next VM session |
+
+## MUST be finished in P04 (carried out of P03 with Nurul's agreement, 2026-10-20 — not optional)
+| Item | Done when |
+|---|---|
+| TUI live run end to end (`sentinel tui <story>`), incl. step mode | a recorded TUI run of E05 and the flagship, with a test that drives the TUI headlessly |
+| Console ledger screen: "Verify" button, tamper highlight test, Playwright test on recorded fixtures | Playwright passes on E05 (intact) and E27/E27c (tampered) fixtures |
+| Trace events for the processor → log-entry hop (journal lines of phosphor-cper-processor, logging InterfacesAdded) and for Coordinator D-Bus calls; Redfish SSE event for the new entry | the flagship trace shows these hops with their probes; E04 asserts an SSE event arrived or the plan narrows S7 |
+| Lane bring-up inside the image (no SSH from the bench) — decision Q6 revisited | image brings lanes up by itself or ADR says why not |
+| Firmware-activation enforcement (hold blocks the update service) | P07 (needs the updater); the Coordinator already answers `firmware.activate` |
+| Hardware-backed signing key (TPM) | P06 attestation phase; software key stays labelled until then |

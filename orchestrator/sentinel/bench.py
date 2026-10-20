@@ -141,6 +141,14 @@ class LocalBench:
             raise TimeoutError("BMC did not come back")
         await self.open_ssh_probes()
 
+    async def redfish_post(self, uri: str, body: dict) -> dict:
+        """A POST to Redfish that is recorded as a real probe exchange."""
+        r = await self.redfish.client.post(uri, json=body)
+        self.redfish.n += 1
+        self.sink({"probe": "redfish", "ref": f"redfish.jsonl:post:{self.redfish.n}", "text": f"POST {uri} {body} -> {r.status_code}",
+                   "raw": {"uri": uri, "request": body, "status": r.status_code, "body": r.text[:500]}})
+        return {"status": r.status_code, "text": r.text[:500]}
+
     async def submit_test_event(self) -> dict:
         """POST the standard Redfish SubmitTestEvent (a clearly labelled TEST event, not a fault)."""
         r = await self.redfish.client.post("/redfish/v1/EventService/Actions/EventService.SubmitTestEvent",

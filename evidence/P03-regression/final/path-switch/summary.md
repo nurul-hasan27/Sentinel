@@ -1,0 +1,54 @@
+# Run 20261020T124737-path-switch — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [132 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [132 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [376 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [4202 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [12659 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [34193 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [34998 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [44658 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [44859 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [50093 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [52167 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [55324 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [57736 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [57738 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [65364 ms] **BMC asks the accelerator on i2c** (wire): 4-byte MCTP control message
+- [65365 ms] **Accelerator answers the BMC on i2c** (wire): 7-byte MCTP control message
+- [65379 ms] **BMC asks the accelerator on i2c** (wire): 6-byte MCTP control message
+- [65452 ms] **The BMC set up the accelerator's endpoint on mctpi2c9** (ssh): EID 9
+- [66198 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [66208 ms] **The BMC set up the accelerator's endpoint on mctpi2c9** (ssh): EID 10
+- [66208 ms] **Accelerator attached** (orchestrator): lanes: i2c, i2c-b (i2c = mctpi2c9, EID 9) (i2c-b = mctpi2c9, EID 10)
+- [66354 ms] **The BMC found the accelerator** (journal): EID 10 discovered
+- [66356 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [66357 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [66847 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [66864 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [66864 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [66880 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [68217 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [68217 ms] **Presenter pause** (orchestrator): One I²C bus, two endpoints on it. Reports use the first endpoint; mid-stream it goes silent.
+- [68220 ms] **Make the accelerator report an error** (orchestrator): step 4 started
+- [68221 ms] **Error report #1 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [68349 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [68400 ms] **Error report #2 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [68477 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [68528 ms] **Error report #3 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [68586 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [69220 ms] **Cut a cable** (orchestrator): step 4 started
+- [69220 ms] **Cable cut: i2c** (orchestrator): frames on this lane are now lost
+- [69220 ms] **Cut a cable** (orchestrator): passed
+- [69226 ms] **Error report #8 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [70228 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [70229 ms] **Error report #9 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [71232 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
+- [71233 ms] **Switching to the other cable** (emulator): from=i2c, to=i2c-b
+- [71334 ms] **Traffic resumed on the new cable** (emulator): lane=i2c-b, switch_ms=2108
+- [74272 ms] **Make the accelerator report an error** (orchestrator): passed
+- [74274 ms] **Check the BMC stored every report** (orchestrator): step 5 started
+- [74714 ms] **Check the BMC stored every report** (orchestrator): passed
+- [74714 ms] **Presenter pause** (orchestrator): The first endpoint went silent, yet the wires were fine: the accelerator used the second path on the same bus.

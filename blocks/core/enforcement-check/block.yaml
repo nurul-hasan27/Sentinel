@@ -1,0 +1,18 @@
+id: core/enforcement-check
+version: 1
+plane: core
+kind: check
+status: prototype
+features: [C2]
+title_plain: "Try a risky action and see whether the BMC itself refuses it"
+summary_plain: "Asks the BMC (through its standard web interface) to restart the host and shows whether it was refused because the Safety Coordinator has a hold, or allowed."
+analogy: "Like pressing the lift button while the duty manager has put the lift out of service: the lift itself must refuse, not just a sign saying so."
+summary_eng: "POSTs ComputerSystem.Reset (GracefulRestart) to bmcweb. With the carried phosphor-state-manager patch (feature sentinel-coordinator-gate) the host-state manager calls Coordinator Decide('host.power_cycle') before acting and throws Unavailable on defer/deny. Enforcement covers host reboot and chassis power cycle only; firmware activation enforcement belongs to the update service (P07). Fails open if the Coordinator is down."
+params:
+  expect: {type: string, enum: [blocked, allowed], default: blocked}
+outputs: [http_status, blocked, ledger_decision]
+requires: [coordinator.decided]
+provides: [enforcement.checked]
+nodes: [bmcweb, coord, ledger]
+probes: [redfish, ssh]
+reuse: [phosphor-state-manager (patched, patches/phosphor-state-manager)]

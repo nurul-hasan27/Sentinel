@@ -1,172 +1,192 @@
-# Run 20261020T123422-e03-switch-time — FAILED
+# Run 20261020T124120-e03-switch-time — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [108 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [109 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [354 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
-- [3775 ms] **Linux kernel starts** (emulator): Starting kernel ...
-- [11628 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
-- [34374 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
-- [35181 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
-- [45043 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
-- [45447 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
-- [51485 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
-- [51740 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [55308 ms] **Login prompt reached** (emulator): evb-ast2600 login:
-- [59323 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [59325 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
-- [64085 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [64103 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [64106 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [64315 ms] **The BMC set up the accelerator's endpoint on mctpserial0** (ssh): EID 9
-- [64412 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [64736 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [64737 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [64744 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [64779 ms] **The BMC set up the accelerator's endpoint on mctpserial1** (ssh): EID 10
-- [64779 ms] **Accelerator attached** (orchestrator): lanes: serial-a, serial-b (serial-a = mctpserial0, EID 9) (serial-b = mctpserial1, EID 10)
-- [65325 ms] **The BMC found the accelerator** (journal): EID 10 discovered
-- [65333 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [65333 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [65339 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [66786 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
-- [66790 ms] **Make the accelerator report an error** (orchestrator): step 3 started
-- [66794 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [66905 ms] **Make the accelerator report an error** (orchestrator): passed
-- [66906 ms] **Cut a cable** (orchestrator): step 4 started
-- [66906 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
-- [66906 ms] **Cut a cable** (orchestrator): passed
-- [66907 ms] **Make the accelerator report an error** (orchestrator): step 5 started
-- [66907 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
-- [66909 ms] **Error report #2 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [67912 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
-- [67913 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
-- [67919 ms] **Error report #3 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [68923 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
-- [68924 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
-- [69010 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=2102
-- [69010 ms] **Make the accelerator report an error** (orchestrator): passed
-- [69011 ms] **Reconnect a cable** (orchestrator): step 6 started
-- [69011 ms] **Lane manager: cable available again** (emulator): lane=serial-a
-- [69011 ms] **Cable reconnected: serial-a** (orchestrator): lane usable again
-- [69011 ms] **Reconnect a cable** (orchestrator): passed
-- [69012 ms] **Cut a cable** (orchestrator): step 7 started
-- [69012 ms] **Cable cut: serial-b** (orchestrator): frames on this lane are now lost
-- [69012 ms] **Cut a cable** (orchestrator): passed
-- [69013 ms] **Make the accelerator report an error** (orchestrator): step 8 started
-- [69013 ms] **Frame sent on serial-b but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
-- [69014 ms] **Error report #5 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [70017 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=1, reason=timeout
-- [70022 ms] **Error report #6 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [71027 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=2, reason=timeout
-- [71028 ms] **Switching to the other cable** (emulator): from=serial-b, to=serial-a
-- [71143 ms] **Traffic resumed on the new cable** (emulator): lane=serial-a, switch_ms=2130
-- [71144 ms] **Make the accelerator report an error** (orchestrator): passed
-- [71145 ms] **Reconnect a cable** (orchestrator): step 9 started
-- [71145 ms] **Lane manager: cable available again** (emulator): lane=serial-b
-- [71145 ms] **Cable reconnected: serial-b** (orchestrator): lane usable again
-- [71145 ms] **Reconnect a cable** (orchestrator): passed
-- [71146 ms] **Cut a cable** (orchestrator): step 10 started
-- [71146 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
-- [71146 ms] **Cut a cable** (orchestrator): passed
-- [71146 ms] **Make the accelerator report an error** (orchestrator): step 11 started
-- [71148 ms] **Error report #8 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [72150 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
-- [72153 ms] **Error report #9 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [73158 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
-- [73159 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
-- [73260 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=2113
-- [73261 ms] **Make the accelerator report an error** (orchestrator): passed
-- [73261 ms] **Reconnect a cable** (orchestrator): step 12 started
-- [73262 ms] **Lane manager: cable available again** (emulator): lane=serial-a
-- [73262 ms] **Cable reconnected: serial-a** (orchestrator): lane usable again
-- [73262 ms] **Reconnect a cable** (orchestrator): passed
-- [73262 ms] **Cut a cable** (orchestrator): step 13 started
-- [73262 ms] **Cable cut: serial-b** (orchestrator): frames on this lane are now lost
-- [73262 ms] **Cut a cable** (orchestrator): passed
-- [73263 ms] **Make the accelerator report an error** (orchestrator): step 14 started
-- [73264 ms] **Error report #11 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [74266 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=1, reason=timeout
-- [74269 ms] **Error report #12 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [75274 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=2, reason=timeout
-- [75275 ms] **Switching to the other cable** (emulator): from=serial-b, to=serial-a
-- [75417 ms] **Traffic resumed on the new cable** (emulator): lane=serial-a, switch_ms=2153
-- [75417 ms] **Make the accelerator report an error** (orchestrator): passed
-- [75418 ms] **Reconnect a cable** (orchestrator): step 15 started
-- [75418 ms] **Lane manager: cable available again** (emulator): lane=serial-b
-- [75418 ms] **Cable reconnected: serial-b** (orchestrator): lane usable again
-- [75419 ms] **Reconnect a cable** (orchestrator): passed
-- [75419 ms] **Cut a cable** (orchestrator): step 16 started
-- [75419 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
-- [75419 ms] **Cut a cable** (orchestrator): passed
-- [75420 ms] **Make the accelerator report an error** (orchestrator): step 17 started
-- [75421 ms] **Error report #14 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [76423 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
-- [76425 ms] **Error report #15 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [77429 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
-- [77430 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
-- [77531 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=2111
-- [77532 ms] **Make the accelerator report an error** (orchestrator): passed
-- [77532 ms] **Reconnect a cable** (orchestrator): step 18 started
-- [77532 ms] **Lane manager: cable available again** (emulator): lane=serial-a
-- [77532 ms] **Cable reconnected: serial-a** (orchestrator): lane usable again
-- [77532 ms] **Reconnect a cable** (orchestrator): passed
-- [77533 ms] **Cut a cable** (orchestrator): step 19 started
-- [77533 ms] **Cable cut: serial-b** (orchestrator): frames on this lane are now lost
-- [77533 ms] **Cut a cable** (orchestrator): passed
-- [77534 ms] **Make the accelerator report an error** (orchestrator): step 20 started
-- [77535 ms] **Error report #17 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [78537 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=1, reason=timeout
-- [78539 ms] **Error report #18 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [79543 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=2, reason=timeout
-- [79543 ms] **Switching to the other cable** (emulator): from=serial-b, to=serial-a
-- [79832 ms] **Traffic resumed on the new cable** (emulator): lane=serial-a, switch_ms=2298
-- [79832 ms] **Make the accelerator report an error** (orchestrator): passed
-- [79833 ms] **Reconnect a cable** (orchestrator): step 21 started
-- [79833 ms] **Lane manager: cable available again** (emulator): lane=serial-b
-- [79833 ms] **Cable reconnected: serial-b** (orchestrator): lane usable again
-- [79833 ms] **Reconnect a cable** (orchestrator): passed
-- [79834 ms] **Cut a cable** (orchestrator): step 22 started
-- [79834 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
-- [79834 ms] **Cut a cable** (orchestrator): passed
-- [79834 ms] **Make the accelerator report an error** (orchestrator): step 23 started
-- [79835 ms] **Error report #20 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [80838 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
-- [80839 ms] **Error report #21 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [81842 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
-- [81843 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
-- [81945 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=2110
-- [81945 ms] **Make the accelerator report an error** (orchestrator): passed
-- [81946 ms] **Reconnect a cable** (orchestrator): step 24 started
-- [81946 ms] **Lane manager: cable available again** (emulator): lane=serial-a
-- [81946 ms] **Cable reconnected: serial-a** (orchestrator): lane usable again
-- [81946 ms] **Reconnect a cable** (orchestrator): passed
-- [81947 ms] **Cut a cable** (orchestrator): step 25 started
-- [81947 ms] **Cable cut: serial-b** (orchestrator): frames on this lane are now lost
-- [81947 ms] **Cut a cable** (orchestrator): passed
-- [81948 ms] **Make the accelerator report an error** (orchestrator): step 26 started
-- [81949 ms] **Error report #23 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [82951 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=1, reason=timeout
-- [82954 ms] **Error report #24 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [83960 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=2, reason=timeout
-- [83961 ms] **Switching to the other cable** (emulator): from=serial-b, to=serial-a
-- [84114 ms] **Traffic resumed on the new cable** (emulator): lane=serial-a, switch_ms=2165
-- [84114 ms] **Make the accelerator report an error** (orchestrator): passed
-- [84115 ms] **Reconnect a cable** (orchestrator): step 27 started
-- [84116 ms] **Lane manager: cable available again** (emulator): lane=serial-b
-- [84116 ms] **Cable reconnected: serial-b** (orchestrator): lane usable again
-- [84116 ms] **Reconnect a cable** (orchestrator): passed
-- [84116 ms] **Cut a cable** (orchestrator): step 28 started
-- [84116 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
-- [84117 ms] **Cut a cable** (orchestrator): passed
-- [84117 ms] **Make the accelerator report an error** (orchestrator): step 29 started
-- [84118 ms] **Error report #26 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [85121 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
-- [85124 ms] **Error report #27 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [86127 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
-- [86127 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
-- [87129 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=1, reason=timeout
-- [88130 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=2, reason=timeout
-- [88130 ms] **Every cable is down: report not delivered** (emulator): tried=['serial-a', 'serial-b']
-- [88130 ms] **Make the accelerator report an error** (orchestrator): got None
+- [168 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [169 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [630 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3876 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11324 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [31657 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [32463 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [41117 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [41520 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [45144 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [46132 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [47123 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [47126 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [53189 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [56463 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [56476 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [56646 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [56674 ms] **The BMC set up the accelerator's endpoint on mctpserial0** (ssh): EID 9
+- [56907 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [57114 ms] **The BMC set up the accelerator's endpoint on mctpserial1** (ssh): EID 10
+- [57114 ms] **Accelerator attached** (orchestrator): lanes: serial-a, serial-b (serial-a = mctpserial0, EID 9) (serial-b = mctpserial1, EID 10)
+- [57286 ms] **The BMC found the accelerator** (journal): EID 10 discovered
+- [57290 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [57652 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [57655 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [58247 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [58247 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [58254 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [59375 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [59380 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [59384 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [59507 ms] **Make the accelerator report an error** (orchestrator): passed
+- [59509 ms] **Cut a cable** (orchestrator): step 4 started
+- [59509 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
+- [59510 ms] **Cut a cable** (orchestrator): passed
+- [59511 ms] **Make the accelerator report an error** (orchestrator): step 5 started
+- [59511 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
+- [59512 ms] **Error report #2 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [61515 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
+- [61516 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
+- [61519 ms] **Error report #3 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [63522 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
+- [63523 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
+- [63656 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=4145
+- [63656 ms] **Make the accelerator report an error** (orchestrator): passed
+- [63658 ms] **Reconnect a cable** (orchestrator): step 6 started
+- [63658 ms] **Lane manager: cable available again** (emulator): lane=serial-a
+- [63658 ms] **Cable reconnected: serial-a** (orchestrator): lane usable again
+- [63658 ms] **Reconnect a cable** (orchestrator): passed
+- [63659 ms] **Cut a cable** (orchestrator): step 7 started
+- [63659 ms] **Cable cut: serial-b** (orchestrator): frames on this lane are now lost
+- [63659 ms] **Cut a cable** (orchestrator): passed
+- [63660 ms] **Make the accelerator report an error** (orchestrator): step 8 started
+- [63661 ms] **Frame sent on serial-b but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
+- [63662 ms] **Error report #5 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [65664 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=1, reason=timeout
+- [65668 ms] **Error report #6 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [67672 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=2, reason=timeout
+- [67673 ms] **Switching to the other cable** (emulator): from=serial-b, to=serial-a
+- [67785 ms] **Traffic resumed on the new cable** (emulator): lane=serial-a, switch_ms=4124
+- [67785 ms] **Make the accelerator report an error** (orchestrator): passed
+- [67786 ms] **Reconnect a cable** (orchestrator): step 9 started
+- [67786 ms] **Lane manager: cable available again** (emulator): lane=serial-b
+- [67786 ms] **Cable reconnected: serial-b** (orchestrator): lane usable again
+- [67786 ms] **Reconnect a cable** (orchestrator): passed
+- [67786 ms] **Cut a cable** (orchestrator): step 10 started
+- [67787 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
+- [67787 ms] **Cut a cable** (orchestrator): passed
+- [67787 ms] **Make the accelerator report an error** (orchestrator): step 11 started
+- [67788 ms] **Error report #8 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [69791 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
+- [69795 ms] **Error report #9 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [71800 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
+- [71801 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
+- [71918 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=4130
+- [71918 ms] **Make the accelerator report an error** (orchestrator): passed
+- [71919 ms] **Reconnect a cable** (orchestrator): step 12 started
+- [71919 ms] **Lane manager: cable available again** (emulator): lane=serial-a
+- [71919 ms] **Cable reconnected: serial-a** (orchestrator): lane usable again
+- [71919 ms] **Reconnect a cable** (orchestrator): passed
+- [71919 ms] **Cut a cable** (orchestrator): step 13 started
+- [71920 ms] **Cable cut: serial-b** (orchestrator): frames on this lane are now lost
+- [71920 ms] **Cut a cable** (orchestrator): passed
+- [71920 ms] **Make the accelerator report an error** (orchestrator): step 14 started
+- [71921 ms] **Error report #11 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [73924 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=1, reason=timeout
+- [73928 ms] **Error report #12 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [75932 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=2, reason=timeout
+- [75933 ms] **Switching to the other cable** (emulator): from=serial-b, to=serial-a
+- [76029 ms] **Traffic resumed on the new cable** (emulator): lane=serial-a, switch_ms=4108
+- [76030 ms] **Make the accelerator report an error** (orchestrator): passed
+- [76031 ms] **Reconnect a cable** (orchestrator): step 15 started
+- [76031 ms] **Lane manager: cable available again** (emulator): lane=serial-b
+- [76031 ms] **Cable reconnected: serial-b** (orchestrator): lane usable again
+- [76031 ms] **Reconnect a cable** (orchestrator): passed
+- [76032 ms] **Cut a cable** (orchestrator): step 16 started
+- [76032 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
+- [76032 ms] **Cut a cable** (orchestrator): passed
+- [76033 ms] **Make the accelerator report an error** (orchestrator): step 17 started
+- [76034 ms] **Error report #14 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [78036 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
+- [78040 ms] **Error report #15 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [80044 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
+- [80044 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
+- [82048 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=1, reason=timeout
+- [82736 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=6702
+- [82736 ms] **Make the accelerator report an error** (orchestrator): passed
+- [82736 ms] **Reconnect a cable** (orchestrator): step 18 started
+- [82737 ms] **Lane manager: cable available again** (emulator): lane=serial-a
+- [82737 ms] **Cable reconnected: serial-a** (orchestrator): lane usable again
+- [82737 ms] **Reconnect a cable** (orchestrator): passed
+- [82737 ms] **Cut a cable** (orchestrator): step 19 started
+- [82737 ms] **Cable cut: serial-b** (orchestrator): frames on this lane are now lost
+- [82737 ms] **Cut a cable** (orchestrator): passed
+- [82738 ms] **Make the accelerator report an error** (orchestrator): step 20 started
+- [82739 ms] **Error report #18 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [84741 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=1, reason=timeout
+- [84742 ms] **Error report #19 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [86743 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=2, reason=timeout
+- [86744 ms] **Switching to the other cable** (emulator): from=serial-b, to=serial-a
+- [86840 ms] **Traffic resumed on the new cable** (emulator): lane=serial-a, switch_ms=4101
+- [86840 ms] **Make the accelerator report an error** (orchestrator): passed
+- [86840 ms] **Reconnect a cable** (orchestrator): step 21 started
+- [86840 ms] **Lane manager: cable available again** (emulator): lane=serial-b
+- [86841 ms] **Cable reconnected: serial-b** (orchestrator): lane usable again
+- [86841 ms] **Reconnect a cable** (orchestrator): passed
+- [86841 ms] **Cut a cable** (orchestrator): step 22 started
+- [86841 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
+- [86841 ms] **Cut a cable** (orchestrator): passed
+- [86842 ms] **Make the accelerator report an error** (orchestrator): step 23 started
+- [86843 ms] **Error report #21 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [88844 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
+- [88848 ms] **Error report #22 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [90853 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
+- [90853 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
+- [90964 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=4121
+- [90964 ms] **Make the accelerator report an error** (orchestrator): passed
+- [90964 ms] **Reconnect a cable** (orchestrator): step 24 started
+- [90965 ms] **Lane manager: cable available again** (emulator): lane=serial-a
+- [90965 ms] **Cable reconnected: serial-a** (orchestrator): lane usable again
+- [90965 ms] **Reconnect a cable** (orchestrator): passed
+- [90965 ms] **Cut a cable** (orchestrator): step 25 started
+- [90965 ms] **Cable cut: serial-b** (orchestrator): frames on this lane are now lost
+- [90965 ms] **Cut a cable** (orchestrator): passed
+- [90966 ms] **Make the accelerator report an error** (orchestrator): step 26 started
+- [90967 ms] **Error report #24 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [92976 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=1, reason=timeout
+- [92981 ms] **Error report #25 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [94986 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=2, reason=timeout
+- [94987 ms] **Switching to the other cable** (emulator): from=serial-b, to=serial-a
+- [95098 ms] **Traffic resumed on the new cable** (emulator): lane=serial-a, switch_ms=4131
+- [95098 ms] **Make the accelerator report an error** (orchestrator): passed
+- [95098 ms] **Reconnect a cable** (orchestrator): step 27 started
+- [95098 ms] **Lane manager: cable available again** (emulator): lane=serial-b
+- [95099 ms] **Cable reconnected: serial-b** (orchestrator): lane usable again
+- [95099 ms] **Reconnect a cable** (orchestrator): passed
+- [95099 ms] **Cut a cable** (orchestrator): step 28 started
+- [95099 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
+- [95099 ms] **Cut a cable** (orchestrator): passed
+- [95100 ms] **Make the accelerator report an error** (orchestrator): step 29 started
+- [95101 ms] **Error report #27 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [97102 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
+- [97106 ms] **Error report #28 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [99110 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
+- [99111 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
+- [99238 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=4138
+- [99238 ms] **Make the accelerator report an error** (orchestrator): passed
+- [99239 ms] **Reconnect a cable** (orchestrator): step 30 started
+- [99239 ms] **Lane manager: cable available again** (emulator): lane=serial-a
+- [99239 ms] **Cable reconnected: serial-a** (orchestrator): lane usable again
+- [99239 ms] **Reconnect a cable** (orchestrator): passed
+- [99240 ms] **Cut a cable** (orchestrator): step 31 started
+- [99240 ms] **Cable cut: serial-b** (orchestrator): frames on this lane are now lost
+- [99240 ms] **Cut a cable** (orchestrator): passed
+- [99240 ms] **Make the accelerator report an error** (orchestrator): step 32 started
+- [99241 ms] **Error report #30 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [101244 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=1, reason=timeout
+- [101248 ms] **Error report #31 sent on serial-b** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [103252 ms] **No answer from the BMC** (emulator): lane=serial-b, attempt=2, reason=timeout
+- [103252 ms] **Switching to the other cable** (emulator): from=serial-b, to=serial-a
+- [103347 ms] **Traffic resumed on the new cable** (emulator): lane=serial-a, switch_ms=4106
+- [103348 ms] **Make the accelerator report an error** (orchestrator): passed
+- [103348 ms] **Reconnect a cable** (orchestrator): step 33 started
+- [103348 ms] **Lane manager: cable available again** (emulator): lane=serial-b
+- [103348 ms] **Cable reconnected: serial-b** (orchestrator): lane usable again
+- [103349 ms] **Reconnect a cable** (orchestrator): passed
+- [103350 ms] **Check the BMC stored every report** (orchestrator): step 34 started
+- [103589 ms] **Check the BMC stored every report** (orchestrator): passed

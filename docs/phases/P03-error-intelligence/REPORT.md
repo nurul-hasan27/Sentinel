@@ -21,7 +21,7 @@ See VERIFY.md and evidence/P03/final/ (7 runs, all passed; tshark 154/154).
 Image build needed four attempts on the VM (libcper -Werror, a BitBake comment, two type names in our daemon), then a second small rebuild because this image exposes the raw CPER through a file-handle method rather than a property. Full detail in LOG.md. Total ≈0.95 VM h, ≈$0.18.
 
 ## Deviations from the plan
-Daemon glue and recipes were written before the blocks (order only). **Dropped from scope without yet being re-approved (needs Nurul):** TUI live run end to end, Playwright test and "verify" button for the console ledger view, and trace events for the processor→log-entry hop. They are in docs/BACKLOG.md for P04. Extra stories e05b, e27b, e27c added to cover every PLAN §7 mode.
+Daemon glue and recipes were written before the blocks (order only). **Dropped from scope without yet being re-approved (needs Nurul):** TUI live run end to end, Playwright test and "verify" button for the console ledger view, and trace events for the processor→log-entry hop. They are in docs/BACKLOG.md under 'MUST be finished in P04' (agreed with Nurul 2026-10-20). Extra stories e05b, e27b, e27c added to cover every PLAN §7 mode.
 
 ## Known limits and honest labels
 Decision engine built; enforcement by firmware/power components planned (P05/P07). Software signing key: someone with root on the BMC could forge a consistent ledger; cutting entries after the last checkpoint is only caught with the laptop-side witness. Dev SSH is used by the bench to read the ledger. Upstream patches are not yet merged upstream; nothing posted upstream. TUI live run and a Playwright test of the ledger view remain open.

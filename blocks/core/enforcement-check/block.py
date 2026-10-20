@@ -1,0 +1,30 @@
+"""core/enforcement-check — does the BMC itself refuse a risky action while a hold is open? Plain English: press the lift button."""
+import json
+from sentinel.sdk import Assertion, Block
+
+RESET = "/redfish/v1/Systems/system/Actions/ComputerSystem.Reset"
+
+
+class Impl(Block):
+    async def run(self, ctx, p):
+        b = ctx.bench
+        before = len(await b.ledger_lines())
+        r = await b.redfish_post(RESET, {"ResetType": "GracefulRestart"})
+        blocked = r["status"] >= 400
+        lines = [json.loads(l) for l in (await b.ledger_lines())[before:]]
+        dec = next((e for e in lines if e["type"] == "decision" and e["body"].get("action") == "host.power_cycle"), None)
+        out = {"http_status": r["status"], "blocked": blocked, "ledger_decision": dec["body"]["verdict"] if dec else None}
+        b.ssh_event(f"enforce:{r['status']}", "Host restart REFUSED by the BMC" if blocked else "Host restart accepted by the BMC",
+                    f"Redfish answered HTTP {r['status']}; Coordinator ledger says {out['ledger_decision']}",
+                    plain=("The BMC's own power manager asked the Safety Coordinator first and refused, because a hold is open." if blocked else
+                           "No hold is open, so the BMC's power manager went ahead."),
+                    eng=f"POST ComputerSystem.Reset -> {r['status']}; ledger decision entry: {dec['index'] if dec else 'none'}",
+                    status="ok", frm="operator", to="bmcweb", kind="decision", probe="redfish", block="core/enforcement-check",
+                    corr={"ledger_index": dec["index"], "ledger_hash": dec["hash"][:16]} if dec else None, raw=out | {"response": r["text"]})
+        return out
+
+    async def verify(self, ctx, p):
+        o = ctx.outputs
+        want = p["expect"] == "blocked"
+        return [Assertion(f"the restart is {p['expect']}", o["blocked"] == want, f"HTTP {o['http_status']}"),
+                Assertion("the decision is in the evidence ledger", o["ledger_decision"] == ("defer" if want else "allow"), f"ledger says {o['ledger_decision']!r}")]

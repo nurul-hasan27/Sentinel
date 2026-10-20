@@ -1,0 +1,47 @@
+# Run 20261020T124552-lane-usb — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [139 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [140 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [385 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [4209 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [13087 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [36229 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [37034 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [46290 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [50919 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [51926 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [53301 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [55949 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [65486 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [65488 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [70271 ms] **BMC asks the accelerator on usb** (wire): 3-byte MCTP control message
+- [70271 ms] **Accelerator answers the BMC on usb** (wire): 7-byte MCTP control message
+- [70277 ms] **BMC asks the accelerator on usb** (wire): 5-byte MCTP control message
+- [70306 ms] **The BMC set up the accelerator's endpoint on mctpusb0** (ssh): EID 9
+- [70306 ms] **Accelerator attached** (orchestrator): lanes: usb (usb = mctpusb0, EID 9)
+- [70721 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [70733 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [70734 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [70743 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [72313 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [72313 ms] **Presenter pause** (orchestrator): The accelerator is connected by a USB cable. Now it reports errors.
+- [72317 ms] **Make the accelerator report an error** (orchestrator): step 4 started
+- [72318 ms] **Error report #1 sent on usb** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [72428 ms] **The BMC confirmed the error report on usb** (wire): PLDM completion code 0x00
+- [72428 ms] **Error report #2 sent on usb** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [72547 ms] **The BMC confirmed the error report on usb** (wire): PLDM completion code 0x00
+- [72548 ms] **Error report #3 sent on usb** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [72626 ms] **The BMC confirmed the error report on usb** (wire): PLDM completion code 0x00
+- [81915 ms] **Error report #100 sent on usb** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [82033 ms] **The BMC confirmed the error report on usb** (wire): PLDM completion code 0x00
+- [82033 ms] **Progress** (orchestrator): 100 of 200 reports sent
+- [89254 ms] **No answer from the BMC** (emulator): lane=usb, attempt=1, reason=timeout
+- [92331 ms] **No answer from the BMC** (emulator): lane=usb, attempt=1, reason=timeout
+- [100117 ms] **Error report #200 sent on usb** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [100201 ms] **The BMC confirmed the error report on usb** (wire): PLDM completion code 0x00
+- [100405 ms] **Progress** (orchestrator): 200 of 200 reports sent
+- [100405 ms] **Make the accelerator report an error** (orchestrator): passed
+- [100407 ms] **Check the BMC stored every report** (orchestrator): step 5 started
+- [103693 ms] **Check the BMC stored every report** (orchestrator): passed

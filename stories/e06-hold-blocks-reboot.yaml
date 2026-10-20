@@ -1,0 +1,21 @@
+story: e06-hold-blocks-reboot
+title: "E06 · While a drain hold is open, the BMC itself refuses a host restart"
+audience_note: "After a fatal accelerator error the Coordinator holds risky actions. The BMC's own power manager asks the Coordinator and refuses a host restart; after a person releases the hold the restart is accepted. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial}
+  - use: signal/accelerator
+    with: {primary_lane: serial-a, second_lane: none}
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 1}
+  - use: core/coordinator-decision
+    with: {expect_recommendation: drain, expect_hold: drain-recommended}
+  - use: core/enforcement-check
+    with: {expect: blocked}
+  - pause: "The restart was refused. Now a person acknowledges the recommendation and releases the hold."
+  - use: core/coordinator-decision
+    with: {release_hold: drain-recommended, released_by: operator}
+  - use: core/enforcement-check
+    with: {expect: allowed}
+  - use: core/ledger-verify
+    with: {expect: ok}
