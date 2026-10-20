@@ -1,0 +1,173 @@
+{
+  "run_id": "20261020T210554-forged-part-refused",
+  "story": "forged-part-refused",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 71.3,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "no trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [],
+        "provisioning_key": "",
+        "refvals_loaded": false,
+        "refvals_sha256": ""
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC never asked the device a single identity question (the unfixed BMC does no attestation)",
+          "ok": true,
+          "detail": "the BMC did ask: {'serial-a': 0}"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "stolen-cert",
+            "lane": "serial-a"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 0
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        }
+      }
+    },
+    {
+      "step": 5,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC reached no verdict (it cannot judge this device)",
+          "ok": true,
+          "detail": "unexpected verdicts: []"
+        }
+      ],
+      "outputs": {
+        "verdicts": [],
+        "failed_step": "",
+        "mismatched_blocks": [],
+        "hold": null,
+        "rule": null,
+        "ledger_index": null,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 6,
+      "block": "trust/quarantine-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "device.use on  is allow",
+          "ok": true,
+          "detail": "got 'allow' by rule default-allow"
+        }
+      ],
+      "outputs": {
+        "device": "",
+        "verdict": "allow",
+        "rule": "default-allow",
+        "holds": []
+      }
+    },
+    {
+      "step": 8,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 4,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "05ce8f78f85d82a9064191d213a5482ec4e6ef17d1e49d2d5f92a82531ee5071"
+      }
+    },
+    {
+      "step": 9,
+      "block": "fault/ledger-tamper",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the file really changed",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "mode": "edit_entry",
+        "index": 1,
+        "entries_before": 4,
+        "entries_after": 4,
+        "changed": true
+      }
+    },
+    {
+      "step": 10,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "tampering is detected",
+          "ok": true,
+          "detail": "the verifier accepted a tampered ledger"
+        },
+        {
+          "name": "the exact entry is named",
+          "ok": true,
+          "detail": "named entry 1, expected 1"
+        }
+      ],
+      "outputs": {
+        "ok": false,
+        "entries": 4,
+        "first_bad_index": 1,
+        "reason": "the entry's content does not match its hash (this entry was edited)",
+        "checkpoints_ok": 0,
+        "root": ""
+      }
+    }
+  ]
+}
