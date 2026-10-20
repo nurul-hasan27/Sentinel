@@ -1,11 +1,41 @@
 #include "coordinator.hpp"
 
+#include <ctime>
 #include <stdexcept>
 
 namespace sentinel
 {
 
 using nlohmann::json;
+
+void Coordinator::restore()
+{
+    const int64_t horizon = static_cast<int64_t>(rules_.maxWindowSeconds());
+    int64_t nowT = now_();
+    for (const auto& e : ledger_.entries())
+    {
+        if (e.type == "hold_set")
+        {
+            holds_[e.body.value("hold", "")] = HoldInfo{e.body.value("hold", ""), e.body.value("text", ""), e.index};
+        }
+        else if (e.type == "hold_released")
+        {
+            holds_.erase(e.body.value("hold", ""));
+        }
+        else if (e.type == "cper_received" && e.body.contains("severity") && e.body.contains("section_type"))
+        {
+            std::tm tm{};
+            if (strptime(e.ts.c_str(), "%Y-%m-%dT%H:%M:%SZ", &tm))
+            {
+                int64_t ts = static_cast<int64_t>(timegm(&tm));
+                if (ts >= nowT - horizon)
+                {
+                    recent_.emplace_back(ts, e.body.at("severity").get<std::string>(), e.body.at("section_type").get<std::string>());
+                }
+            }
+        }
+    }
+}
 
 EventResult Coordinator::onCperEvent(const json& event)
 {

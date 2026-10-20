@@ -4,12 +4,12 @@
     {
       "id": "fatal-gpu-memory",
       "kind": "event",
-      "note": "An uncorrectable memory error on the accelerator: the data may be wrong and the part is unreliable.",
+      "note": "A fatal (uncorrectable) error record from the accelerator: results may be wrong and the part is unreliable.",
       "when": {"severity": "fatal", "section_type": "AMD GPU non-standard error"},
       "then": {
         "recommendation": "drain",
-        "text": "A memory error on the accelerator could not be repaired. Move work off this server (drain it) and have the part checked. Firmware activation and host power cycling are on hold until someone acknowledges.",
-        "hold": {"name": "drain-recommended", "text": "Drain recommended after an uncorrectable accelerator memory error; acknowledge to release."}
+        "text": "The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.",
+        "hold": {"name": "drain-recommended", "text": "Drain recommended after a fatal accelerator error; acknowledge to release."}
       }
     },
     {

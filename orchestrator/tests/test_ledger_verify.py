@@ -119,3 +119,18 @@ def test_wrong_public_key_is_rejected(ledger):
     other = "00" * 32
     r = LV.verify(lines(f), other)
     assert not r.ok and r.first_bad_index == 3
+
+
+@pytest.mark.parametrize("bad", ['[1,2]', '"text"', '{"index":2}', '{"index":2,"prev_hash":null}', '5'])
+def test_malformed_lines_name_the_entry_instead_of_crashing(ledger, bad):
+    f, pub = ledger
+    ls = lines(f); ls[2] = bad; write(f, ls)
+    r = LV.verify(lines(f), pub)
+    assert not r.ok and r.first_bad_index == 2
+
+
+def test_checkpoint_with_garbage_note_is_flagged_not_a_crash(ledger):
+    f, pub = ledger
+    ls = lines(f); e = json.loads(ls[3]); e["body"]["note"] = "x\n\ny"; ls[3] = json.dumps(e); write(f, ls)
+    r = LV.verify(lines(f), pub)
+    assert not r.ok and r.first_bad_index == 3

@@ -6,7 +6,9 @@
 #include <fstream>
 #include <memory>
 #include <stdexcept>
+#include <fcntl.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 namespace sentinel
 {
@@ -126,10 +128,20 @@ Ed25519Key Ed25519Key::loadOrCreate(const std::filesystem::path& file)
         std::filesystem::create_directories(file.parent_path());
     }
     {
-        std::ofstream out(file);
-        out << toHex(key.seed()) << "\n";
+        // created with mode 0600 from the start (no moment when other users could read it), and never over an existing file
+        int fd = ::open(file.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0600);
+        if (fd < 0)
+        {
+            throw std::runtime_error("cannot create ledger key file " + file.string());
+        }
+        std::string text = toHex(key.seed()) + "\n";
+        ssize_t n = ::write(fd, text.data(), text.size());
+        ::close(fd);
+        if (n != static_cast<ssize_t>(text.size()))
+        {
+            throw std::runtime_error("cannot write ledger key file");
+        }
     }
-    ::chmod(file.c_str(), 0600);
     return key;
 }
 

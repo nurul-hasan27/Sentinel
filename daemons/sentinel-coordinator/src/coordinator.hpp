@@ -50,7 +50,7 @@ class Coordinator
 {
   public:
     using EpochClock = std::function<int64_t()>; // seconds
-    Coordinator(RuleSet rules, Ledger& ledger, EpochClock now) : rules_(std::move(rules)), ledger_(ledger), now_(std::move(now)) {}
+    Coordinator(RuleSet rules, Ledger& ledger, EpochClock now) : rules_(std::move(rules)), ledger_(ledger), now_(std::move(now)) { restore(); }
 
     /// `event` keys: severity, section_type, notification (optional), record_id (optional), raw_sha256 (optional),
     /// redfish_uri (optional), fields (object, optional). Unknown keys are kept in the ledger entry as given.
@@ -62,6 +62,8 @@ class Coordinator
     const RuleSet& rules() const { return rules_; }
 
   private:
+    /// Rebuilds open holds and the recent-event window from the ledger, so a restart (crash, update) forgets nothing.
+    void restore();
     RuleSet rules_;
     Ledger& ledger_;
     EpochClock now_;

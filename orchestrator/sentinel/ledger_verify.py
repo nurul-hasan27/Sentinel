@@ -90,24 +90,42 @@ def verify(ledger_lines: list[str], pub_hex: str, witness: dict | None = None) -
     cps = 0
     prev = ZERO
     for i, e in enumerate(entries):
-        if e.get("index") != i:
-            return Result(False, len(entries), i, f"index is {e.get('index')!r}, expected {i} (an entry was removed, added or reordered before this point)")
-        if e.get("prev_hash") != prev:
-            return Result(False, len(entries), i, "prev_hash does not match the previous entry (the entry before this one was changed or removed)")
-        if entry_hash(e) != e.get("hash"):
-            return Result(False, len(entries), i, "the entry's content does not match its hash (this entry was edited)")
-        if e["type"] == "checkpoint":
-            b = e["body"]
-            ok, why, size, root = check_signed_note(b["note"], pub)
-            if not ok:
-                return Result(False, len(entries), i, f"checkpoint: {why}")
-            if size != b["size"] or root != b["root"] or size > len(leaves):
-                return Result(False, len(entries), i, "checkpoint body disagrees with its signed note")
-            if merkle_root(leaves[:size]).hex() != root:
-                return Result(False, len(entries), i, f"the signed checkpoint covers {size} entries but they no longer hash to the signed root")
-            cps += 1
+        if not isinstance(e, dict):
+            return Result(False, len(entries), i, "line is valid JSON but not a ledger entry")
+        try:
+            return_early = _check_entry(e, i, prev, entries, leaves, pub)
+        except (KeyError, TypeError, ValueError, AttributeError, IndexError) as exc:
+            return Result(False, len(entries), i, f"entry is malformed ({type(exc).__name__}: {exc})")
+        if isinstance(return_early, Result):
+            return return_early
+        cps += return_early
         leaves.append(bytes.fromhex(e["hash"]))
         prev = e["hash"]
+    return _finish(entries, leaves, cps, witness)
+
+
+def _check_entry(e, i, prev, entries, leaves, pub):
+    """Checks one entry; returns 1 if it was a valid checkpoint, 0 otherwise, or a failing Result."""
+    if e.get("index") != i:
+        return Result(False, len(entries), i, f"index is {e.get('index')!r}, expected {i} (an entry was removed, added or reordered before this point)")
+    if e.get("prev_hash") != prev:
+        return Result(False, len(entries), i, "prev_hash does not match the previous entry (the entry before this one was changed or removed)")
+    if entry_hash(e) != e.get("hash"):
+        return Result(False, len(entries), i, "the entry's content does not match its hash (this entry was edited)")
+    if e["type"] == "checkpoint":
+        b = e["body"]
+        ok, why, size, root = check_signed_note(b["note"], pub)
+        if not ok:
+            return Result(False, len(entries), i, f"checkpoint: {why}")
+        if size != b["size"] or root != b["root"] or size > len(leaves):
+            return Result(False, len(entries), i, "checkpoint body disagrees with its signed note")
+        if merkle_root(leaves[:size]).hex() != root:
+            return Result(False, len(entries), i, f"the signed checkpoint covers {size} entries but they no longer hash to the signed root")
+        return 1
+    return 0
+
+
+def _finish(entries, leaves, cps, witness):
     root = merkle_root(leaves).hex()
     if witness:
         wh = witness["hashes"]

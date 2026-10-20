@@ -1,5 +1,5 @@
 # Block · observe/redfish-test-event
-Status: built · Features: C4 · Since: P02
+Status: built · Features: C4 · Since: P02 · Emulated, not real hardware
 
 ## In plain words
 Sends one harmless TEST message to the BMC and watches it come back on the BMC's live event stream. Like pressing a doorbell once to check the intercom works.

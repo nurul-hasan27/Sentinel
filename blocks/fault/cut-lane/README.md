@@ -1,5 +1,5 @@
 # Block · fault/cut-lane
-Status: built (proven live in E01–E03, 2026-10-20) · Features: S5 · Since: P02
+Status: built (proven live in E01–E03, 2026-10-20) · Features: S5 · Since: P02 · Emulated, not real hardware
 
 ## In plain words
 Breaks one lane between the accelerator and the BMC: bytes sent on it vanish. Like cutting one of two phone lines to the night guard.

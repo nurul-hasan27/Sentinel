@@ -102,3 +102,32 @@ TEST_F(Fixture, EveryDecisionAndStepIsInTheLedgerChain)
     for (auto& e : ledger->entries()) types.push_back(e.type);
     EXPECT_EQ(types, (std::vector<std::string>{"cper_received", "verdict", "hold_set", "decision", "hold_released"}));
 }
+
+TEST_F(Fixture, OpenHoldsAndRecentEventsSurviveARestart)
+{
+    c->onCperEvent(fatalGpu());
+    for (int i = 0; i < 4; ++i) c->onCperEvent(corrected());
+    EXPECT_EQ(c->decide("firmware.activate").verdict, "defer");
+    // "restart": a new Ledger object reads the same file, a new Coordinator is built on it
+    c.reset();
+    ledger = std::make_unique<Ledger>(file, &key, "sentinel-test", [] { return std::string("2026-10-20T10:00:00Z"); });
+    c = std::make_unique<Coordinator>(RuleSet::load(SENTINEL_RULES_JSON), *ledger, [this] { return now; });
+    EXPECT_EQ(c->holds().size(), 1u);
+    EXPECT_EQ(c->decide("firmware.activate").verdict, "defer");
+    EXPECT_TRUE(c->release("drain-recommended", "nurul"));
+    // after a release and another restart the hold stays gone
+    c.reset();
+    ledger = std::make_unique<Ledger>(file, &key, "sentinel-test", [] { return std::string("2026-10-20T10:00:00Z"); });
+    c = std::make_unique<Coordinator>(RuleSet::load(SENTINEL_RULES_JSON), *ledger, [this] { return now; });
+    EXPECT_TRUE(c->holds().empty());
+}
+
+TEST(KeyFile, IsCreatedWithMode0600)
+{
+    auto f = fs::temp_directory_path() / "sentinel-key-mode-test";
+    fs::remove(f);
+    Ed25519Key::loadOrCreate(f);
+    EXPECT_EQ(fs::status(f).permissions() & (fs::perms::group_all | fs::perms::others_all), fs::perms::none);
+    EXPECT_NO_THROW(Ed25519Key::loadOrCreate(f)); // second call loads
+    fs::remove(f);
+}
