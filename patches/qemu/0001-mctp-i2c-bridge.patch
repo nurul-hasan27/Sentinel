@@ -1,0 +1,251 @@
+diff --git b/hw/misc/mctp-i2c-bridge.c b/hw/misc/mctp-i2c-bridge.c
+new file mode 100644
+index 0000000..c1f9292
+--- /dev/null
++++ b/hw/misc/mctp-i2c-bridge.c
+@@ -0,0 +1,139 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++/*
++ * Sentinel: MCTP-over-I2C bridge device.
++ *
++ * Plain English: a QEMU I2C device that carries MCTP traffic between the emulated
++ * BMC and an outside program (the Sentinel accelerator emulator) over a socket,
++ * so the BMC sees a real MCTP-over-I2C endpoint. The base model handles the I2C
++ * framing, fragmentation (MTU 64) and PEC; this subtype forwards whole MCTP
++ * messages (control and PLDM) both ways.
++ *
++ * Socket record format (both directions):
++ *   0xA5, len_hi, len_lo, peer_eid, own_eid, flags, message...
++ *   len  = 3 + message length (bytes after the length field)
++ *   flags: bit 3 = Tag Owner, bits 2..0 = message tag
++ *   QEMU -> program: peer_eid = EID of the BMC, own_eid = EID the BMC addressed
++ *   program -> QEMU: peer_eid = destination EID, own_eid = our EID to use
++ */
++
++#include "qemu/osdep.h"
++#include "qemu/log.h"
++#include "qemu/module.h"
++#include "chardev/char-fe.h"
++#include "hw/core/qdev-properties.h"
++#include "hw/core/qdev-properties-system.h"
++#include "hw/misc/mctp-i2c-responder.h"
++
++#define TYPE_MCTP_I2C_BRIDGE "mctp-i2c-bridge"
++OBJECT_DECLARE_SIMPLE_TYPE(MctpI2cBridge, MCTP_I2C_BRIDGE)
++
++#define BRIDGE_MAGIC 0xA5
++#define BRIDGE_MAX 1024
++
++struct MctpI2cBridge {
++    MctpI2cResponder parent_obj;
++    CharFrontend chr;
++    uint8_t rx[BRIDGE_MAX];
++    size_t rxlen;
++};
++
++static void bridge_forward(MctpI2cResponder *s)
++{
++    MctpI2cBridge *b = MCTP_I2C_BRIDGE(s);
++    size_t len = 0;
++    const uint8_t *msg = mctp_i2c_responder_get_rx_buf(s, &len);
++    uint8_t hdr[6];
++
++    if (!msg || !len || len > BRIDGE_MAX - 8) {
++        return;
++    }
++    uint16_t rl = 3 + len;
++    hdr[0] = BRIDGE_MAGIC;
++    hdr[1] = rl >> 8;
++    hdr[2] = rl & 0xff;
++    hdr[3] = s->mctp_package.metadata.src;
++    hdr[4] = s->mctp_package.metadata.dest;
++    hdr[5] = (s->mctp_package.metadata.rx_to ? 0x08 : 0) |
++             (s->mctp_package.metadata.msg_tag & 0x07);
++    qemu_chr_fe_write_all(&b->chr, hdr, sizeof(hdr));
++    qemu_chr_fe_write_all(&b->chr, msg, len);
++}
++
++static void bridge_init_handlers(MctpI2cResponder *s)
++{
++    mctp_i2c_responder_register_msg_handler(s, MCTP_MSG_TYPE_CTRL, bridge_forward);
++    mctp_i2c_responder_register_msg_handler(s, MCTP_MSG_TYPE_PLDM, bridge_forward);
++}
++
++static int bridge_can_read(void *opaque)
++{
++    MctpI2cBridge *b = opaque;
++    return BRIDGE_MAX - b->rxlen;
++}
++
++static void bridge_consume(MctpI2cBridge *b)
++{
++    while (b->rxlen >= 3) {
++        if (b->rx[0] != BRIDGE_MAGIC) {              /* resync */
++            memmove(b->rx, b->rx + 1, --b->rxlen);
++            continue;
++        }
++        size_t rl = (b->rx[1] << 8) | b->rx[2];
++        if (rl < 4 || rl + 3 > BRIDGE_MAX) {
++            memmove(b->rx, b->rx + 1, --b->rxlen);
++            continue;
++        }
++        if (b->rxlen < rl + 3) {
++            return;                                  /* wait for the rest */
++        }
++        uint8_t peer = b->rx[3], own = b->rx[4], flags = b->rx[5];
++        mctp_i2c_responder_push_msg(MCTP_I2C_RESPONDER(b), own, peer,
++                                    flags & 0x07, !!(flags & 0x08),
++                                    b->rx + 6, rl - 3);
++        memmove(b->rx, b->rx + rl + 3, b->rxlen - (rl + 3));
++        b->rxlen -= rl + 3;
++    }
++}
++
++static void bridge_read(void *opaque, const uint8_t *buf, int size)
++{
++    MctpI2cBridge *b = opaque;
++    int n = MIN(size, (int)(BRIDGE_MAX - b->rxlen));
++    memcpy(b->rx + b->rxlen, buf, n);
++    b->rxlen += n;
++    bridge_consume(b);
++}
++
++static void bridge_realize(DeviceState *dev, Error **errp)
++{
++    MctpI2cBridge *b = MCTP_I2C_BRIDGE(dev);
++    qemu_chr_fe_set_handlers(&b->chr, bridge_can_read, bridge_read, NULL, NULL,
++                             b, NULL, true);
++}
++
++static const Property bridge_props[] = {
++    DEFINE_PROP_CHR("chardev", MctpI2cBridge, chr),
++};
++
++static void bridge_class_init(ObjectClass *oc, const void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(oc);
++    MctpI2cResponderClass *mc = MCTP_I2C_RESPONDER_CLASS(oc);
++
++    dc->realize = bridge_realize;
++    device_class_set_props(dc, bridge_props);
++    mc->init_handlers = bridge_init_handlers;
++}
++
++static const TypeInfo bridge_info = {
++    .name = TYPE_MCTP_I2C_BRIDGE,
++    .parent = TYPE_MCTP_I2C_RESPONDER,
++    .instance_size = sizeof(MctpI2cBridge),
++    .class_init = bridge_class_init,
++};
++
++static void bridge_register_types(void)
++{
++    type_register_static(&bridge_info);
++}
++type_init(bridge_register_types)
+diff --git a/hw/misc/mctp-i2c-responder.c b/hw/misc/mctp-i2c-responder.c
+index ff23b03..e084cea 100644
+--- a/hw/misc/mctp-i2c-responder.c
++++ b/hw/misc/mctp-i2c-responder.c
+@@ -55,6 +55,29 @@ struct mctp_payload {
+ };
+ 
+ static void mctp_i2c_init_handlers_default(MctpI2cResponder *s);
++static void mctp_package_response(MctpI2cResponder *s);
++
++bool mctp_i2c_responder_push_msg(MctpI2cResponder *s, uint8_t own_eid,
++                                 uint8_t dest_eid, uint8_t tag, bool to_owner,
++                                 const uint8_t *msg, size_t len)
++{
++    if (!s->mctp_package.metadata.peer_valid || !msg || !len) {
++        qemu_log_mask(LOG_GUEST_ERROR,
++                      "mctp: push_msg dropped (no peer yet or empty message)\n");
++        return false;
++    }
++    s->eid = own_eid;
++    s->mctp_package.metadata.src = dest_eid;      /* becomes the destination EID */
++    s->mctp_package.metadata.msg_tag = tag & MCTP_HDR_TAG_MASK;
++    s->mctp_package.metadata.to_owner = to_owner;
++    if (!s->mctp_package.tx_buf) {
++        s->mctp_package.tx_buf = g_array_new(false, false, sizeof(uint8_t));
++    }
++    g_array_set_size(s->mctp_package.tx_buf, 0);
++    g_array_append_vals(s->mctp_package.tx_buf, msg, len);
++    mctp_package_response(s);
++    return true;
++}
+ 
+ void mctp_i2c_responder_register_msg_handler(
+     MctpI2cResponder *s, uint8_t msg_type,
+@@ -297,6 +320,9 @@ static bool mctp_i2c_build_tx(MctpI2cResponder *s)
+             mctp_hdr.flags_seq_tag |= MCTP_HDR_FLAG_EOM;
+         }
+ 
++        if (s->mctp_package.metadata.to_owner) {
++            mctp_hdr.flags_seq_tag |= MCTP_HDR_FLAG_TO;
++        }
+         mctp_hdr.flags_seq_tag |= s->mctp_package.metadata.msg_tag;
+         mctp_hdr.flags_seq_tag |=
+             ((seq & MCTP_HDR_SEQ_MASK) << MCTP_HDR_SEQ_SHIFT);
+@@ -404,7 +430,9 @@ static void mctp_package_response(MctpI2cResponder *s)
+ 
+     mctp_i2c_build_tx(s);
+ 
+-    if (!g_queue_is_empty(s->tx_queue)) {
++    /* Sentinel: only start the master transfer if none is running; otherwise
++     * mctp_i2c_master_bh() picks the queued packets up when it finishes. */
++    if (!s->active_tx && !g_queue_is_empty(s->tx_queue)) {
+         s->active_tx = g_queue_pop_head(s->tx_queue);
+         i2c_bus_master(bus, s->bh);
+         i2c_schedule_pending_master(bus);
+@@ -501,6 +529,10 @@ static int mctp_package_do_frame(MctpI2cResponder *s)
+         s->mctp_package.metadata.src = hdr->src;
+         s->mctp_package.metadata.msg_tag =
+             hdr->flags_seq_tag & MCTP_HDR_TAG_MASK;
++        s->mctp_package.metadata.rx_to =
++            !!(hdr->flags_seq_tag & MCTP_HDR_FLAG_TO);
++        s->mctp_package.metadata.to_owner = false;   /* replies: Tag Owner clear */
++        s->mctp_package.metadata.peer_valid = true;
+     }
+ 
+     if (hdr->flags_seq_tag & MCTP_HDR_FLAG_EOM) {
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index d704e49..fc5ca2e 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -157,6 +157,7 @@ system_ss.add(when: 'CONFIG_I2C_ECHO', if_true: files('i2c-echo.c'))
+ system_ss.add(when: 'CONFIG_MCTP_I2C_RESPONDER', if_true: files(
+   'mctp-i2c-responder.c',
+   'mctp-i2c-responder-ncsi.c',
++  'mctp-i2c-bridge.c',
+ ))
+ 
+ specific_ss.add(when: 'CONFIG_AVR_POWER', if_true: files('avr_power.c'))
+diff --git a/include/hw/misc/mctp-i2c-responder.h b/include/hw/misc/mctp-i2c-responder.h
+index 828185b..bedf2ae 100644
+--- a/include/hw/misc/mctp-i2c-responder.h
++++ b/include/hw/misc/mctp-i2c-responder.h
+@@ -44,6 +44,9 @@ struct mctp_metadata {
+     uint8_t msg_tag;
+     uint8_t dest_slave;
+     uint8_t source_slave;
++    bool to_owner;     /* TX: set the Tag Owner bit (we start a request) */
++    bool rx_to;        /* RX: Tag Owner bit of the received request */
++    bool peer_valid;   /* a packet from the peer has been seen (slave addresses known) */
+ };
+ 
+ struct mctp_package {
+@@ -113,4 +116,13 @@ bool mctp_i2c_responder_tx_begin(MctpI2cResponder *s, uint8_t msg_type);
+ bool mctp_i2c_responder_tx_append(MctpI2cResponder *s,
+                                   const void *buf, size_t len);
+ 
++/*
++ * Sentinel: send a complete MCTP message (type byte first) to the peer that last
++ * spoke to us, without being asked (device-initiated request or late reply).
++ * Needs at least one received packet (the peer's I2C addresses are learned from it).
++ */
++bool mctp_i2c_responder_push_msg(MctpI2cResponder *s, uint8_t own_eid,
++                                 uint8_t dest_eid, uint8_t tag, bool to_owner,
++                                 const uint8_t *msg, size_t len);
++
+ #endif /* HW_MISC_MCTP_I2C_RESPONDER_H */

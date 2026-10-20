@@ -1,0 +1,274 @@
+diff --git b/hw/usb/dev-mctp.c b/hw/usb/dev-mctp.c
+new file mode 100644
+index 0000000..818dca9
+--- /dev/null
++++ b/hw/usb/dev-mctp.c
+@@ -0,0 +1,256 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++/*
++ * Sentinel: USB MCTP device (DMTF DSP0283, MCTP over USB) bridged to a socket.
++ *
++ * Plain English: a pretend USB device that the emulated BMC's Linux "mctp-usb"
++ * driver recognises as an MCTP management device. Whatever the BMC sends is passed
++ * out of QEMU over a socket, and whatever an outside program (the Sentinel
++ * accelerator emulator) sends in is delivered to the BMC. Emulated, not hardware.
++ *
++ * USB interface (as required by the Linux mctp-usb driver, drivers/net/mctp/mctp-usb.c):
++ *   class 0x14, subclass 0x00, protocol 0x01; one bulk IN and one bulk OUT endpoint.
++ * Each transfer: id 0x1ab4 (big endian), rsvd 0, len (header + packet), then the MCTP packet.
++ *
++ * Socket framing (both directions): 2-byte big-endian length, then one USB transfer
++ * (the header above plus the MCTP packet), so transfer boundaries are preserved.
++ */
++
++#include "qemu/osdep.h"
++#include "qapi/error.h"
++#include "qemu/module.h"
++#include "hw/core/qdev-properties.h"
++#include "hw/core/qdev-properties-system.h"
++#include "hw/usb/usb.h"
++#include "migration/vmstate.h"
++#include "desc.h"
++#include "chardev/char-fe.h"
++#include "qom/object.h"
++
++#define TYPE_USB_MCTP "usb-mctp"
++OBJECT_DECLARE_SIMPLE_TYPE(USBMctpState, USB_MCTP)
++
++#define MCTP_XFER_MAX 512
++#define IN_QUEUE_MAX 64
++
++typedef struct MctpXfer {
++    uint16_t len;
++    uint8_t data[MCTP_XFER_MAX];
++} MctpXfer;
++
++struct USBMctpState {
++    USBDevice dev;
++    USBEndpoint *ep_in;
++    CharFrontend cs;
++    GQueue *inq;              /* MctpXfer* waiting for the host to read */
++    uint8_t rx[2 + MCTP_XFER_MAX];
++    size_t rxlen;
++};
++
++enum { STR_MANUFACTURER = 1, STR_PRODUCT, STR_SERIALNUMBER };
++
++static const USBDescStrings desc_strings = {
++    [STR_MANUFACTURER] = "Sentinel",
++    [STR_PRODUCT]      = "Sentinel MCTP over USB (emulated)",
++    [STR_SERIALNUMBER] = "SENTINEL-MCTP-1",
++};
++
++#define MCTP_IFACE(maxpkt)                                                  \
++    {                                                                       \
++        .bInterfaceNumber   = 0,                                            \
++        .bNumEndpoints      = 2,                                            \
++        .bInterfaceClass    = 0x14,   /* USB_CLASS_MCTP */                  \
++        .bInterfaceSubClass = 0x00,                                         \
++        .bInterfaceProtocol = 0x01,                                         \
++        .eps = (USBDescEndpoint[]) {                                        \
++            { .bEndpointAddress = USB_DIR_IN  | 0x01,                       \
++              .bmAttributes = USB_ENDPOINT_XFER_BULK,                       \
++              .wMaxPacketSize = (maxpkt) },                                 \
++            { .bEndpointAddress = USB_DIR_OUT | 0x02,                       \
++              .bmAttributes = USB_ENDPOINT_XFER_BULK,                       \
++              .wMaxPacketSize = (maxpkt) },                                 \
++        },                                                                  \
++    }
++
++static const USBDescIface desc_iface_full = MCTP_IFACE(64);
++static const USBDescIface desc_iface_high = MCTP_IFACE(512);
++
++static const USBDescDevice desc_device_full = {
++    .bcdUSB = 0x0200, .bMaxPacketSize0 = 8, .bNumConfigurations = 1,
++    .confs = (USBDescConfig[]) {
++        { .bNumInterfaces = 1, .bConfigurationValue = 1,
++          .bmAttributes = USB_CFG_ATT_ONE | USB_CFG_ATT_SELFPOWER,
++          .bMaxPower = 50, .nif = 1, .ifs = &desc_iface_full },
++    },
++};
++
++static const USBDescDevice desc_device_high = {
++    .bcdUSB = 0x0200, .bMaxPacketSize0 = 64, .bNumConfigurations = 1,
++    .confs = (USBDescConfig[]) {
++        { .bNumInterfaces = 1, .bConfigurationValue = 1,
++          .bmAttributes = USB_CFG_ATT_ONE | USB_CFG_ATT_SELFPOWER,
++          .bMaxPower = 50, .nif = 1, .ifs = &desc_iface_high },
++    },
++};
++
++static const USBDesc desc_mctp = {
++    .id = {
++        .idVendor = 0x46f4,          /* QEMU's vendor id (test devices) */
++        .idProduct = 0x0014,
++        .bcdDevice = 0x0100,
++        .iManufacturer = STR_MANUFACTURER,
++        .iProduct = STR_PRODUCT,
++        .iSerialNumber = STR_SERIALNUMBER,
++    },
++    .full = &desc_device_full,
++    .high = &desc_device_high,
++    .str = desc_strings,
++};
++
++static void usb_mctp_handle_reset(USBDevice *dev)
++{
++    USBMctpState *s = USB_MCTP(dev);
++    while (!g_queue_is_empty(s->inq)) {
++        g_free(g_queue_pop_head(s->inq));
++    }
++}
++
++static void usb_mctp_handle_control(USBDevice *dev, USBPacket *p, int request,
++                                    int value, int index, int length,
++                                    uint8_t *data)
++{
++    if (usb_desc_handle_control(dev, p, request, value, index, length, data) < 0) {
++        p->status = USB_RET_STALL;
++    }
++}
++
++static void usb_mctp_handle_data(USBDevice *dev, USBPacket *p)
++{
++    USBMctpState *s = USB_MCTP(dev);
++
++    switch (p->pid) {
++    case USB_TOKEN_OUT: {                       /* BMC -> outside program */
++        uint8_t buf[2 + MCTP_XFER_MAX];
++        size_t n = MIN(p->iov.size, (size_t)MCTP_XFER_MAX);
++        usb_packet_copy(p, buf + 2, n);
++        buf[0] = n >> 8;
++        buf[1] = n & 0xff;
++        qemu_chr_fe_write_all(&s->cs, buf, 2 + n);
++        break;
++    }
++    case USB_TOKEN_IN: {                        /* outside program -> BMC */
++        MctpXfer *x = g_queue_peek_head(s->inq);
++        if (!x) {
++            p->status = USB_RET_NAK;
++            break;
++        }
++        size_t n = MIN((size_t)x->len, p->iov.size);
++        usb_packet_copy(p, x->data, n);
++        g_free(g_queue_pop_head(s->inq));
++        break;
++    }
++    default:
++        p->status = USB_RET_STALL;
++        break;
++    }
++}
++
++static int usb_mctp_can_read(void *opaque)
++{
++    USBMctpState *s = opaque;
++    return sizeof(s->rx) - s->rxlen;
++}
++
++static void usb_mctp_read(void *opaque, const uint8_t *buf, int size)
++{
++    USBMctpState *s = opaque;
++    int n = MIN(size, (int)(sizeof(s->rx) - s->rxlen));
++    bool queued = false;
++
++    memcpy(s->rx + s->rxlen, buf, n);
++    s->rxlen += n;
++    while (s->rxlen >= 2) {
++        size_t len = (s->rx[0] << 8) | s->rx[1];
++        if (len == 0 || len > MCTP_XFER_MAX) {   /* bad length: drop one byte and resync */
++            memmove(s->rx, s->rx + 1, --s->rxlen);
++            continue;
++        }
++        if (s->rxlen < 2 + len) {
++            break;
++        }
++        if (g_queue_get_length(s->inq) < IN_QUEUE_MAX) {
++            MctpXfer *x = g_new0(MctpXfer, 1);
++            x->len = len;
++            memcpy(x->data, s->rx + 2, len);
++            g_queue_push_tail(s->inq, x);
++            queued = true;
++        }
++        memmove(s->rx, s->rx + 2 + len, s->rxlen - (2 + len));
++        s->rxlen -= 2 + len;
++    }
++    if (queued) {
++        usb_wakeup(s->ep_in, 0);                 /* retry an IN transfer that was NAKed */
++    }
++}
++
++static void usb_mctp_realize(USBDevice *dev, Error **errp)
++{
++    USBMctpState *s = USB_MCTP(dev);
++
++    if (!qemu_chr_fe_backend_connected(&s->cs)) {
++        error_setg(errp, "Property chardev is required");
++        return;
++    }
++    usb_desc_create_serial(dev);
++    usb_desc_init(dev);
++    s->inq = g_queue_new();
++    s->ep_in = usb_ep_get(dev, USB_TOKEN_IN, 1);
++    qemu_chr_fe_set_handlers(&s->cs, usb_mctp_can_read, usb_mctp_read, NULL, NULL,
++                             s, NULL, true);
++}
++
++static void usb_mctp_unrealize(USBDevice *dev)
++{
++    USBMctpState *s = USB_MCTP(dev);
++    usb_mctp_handle_reset(dev);
++    g_queue_free(s->inq);
++}
++
++static const VMStateDescription vmstate_usb_mctp = {
++    .name = "usb-mctp",
++    .unmigratable = 1,
++};
++
++static const Property usb_mctp_properties[] = {
++    DEFINE_PROP_CHR("chardev", USBMctpState, cs),
++};
++
++static void usb_mctp_class_init(ObjectClass *klass, const void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(klass);
++    USBDeviceClass *uc = USB_DEVICE_CLASS(klass);
++
++    uc->realize        = usb_mctp_realize;
++    uc->unrealize      = usb_mctp_unrealize;
++    uc->product_desc   = "Sentinel MCTP over USB";
++    uc->usb_desc       = &desc_mctp;
++    uc->handle_reset   = usb_mctp_handle_reset;
++    uc->handle_attach  = usb_desc_attach;     /* pick full/high-speed descriptors for the negotiated speed */
++    uc->handle_control = usb_mctp_handle_control;
++    uc->handle_data    = usb_mctp_handle_data;
++    dc->vmsd = &vmstate_usb_mctp;
++    device_class_set_props(dc, usb_mctp_properties);
++    set_bit(DEVICE_CATEGORY_MISC, dc->categories);
++}
++
++static const TypeInfo usb_mctp_info = {
++    .name          = TYPE_USB_MCTP,
++    .parent        = TYPE_USB_DEVICE,
++    .instance_size = sizeof(USBMctpState),
++    .class_init    = usb_mctp_class_init,
++};
++
++static void usb_mctp_register_types(void)
++{
++    type_register_static(&usb_mctp_info);
++}
++type_init(usb_mctp_register_types)
+diff --git a/hw/usb/meson.build b/hw/usb/meson.build
+index ba55c28..1d5b3c1 100644
+--- a/hw/usb/meson.build
++++ b/hw/usb/meson.build
+@@ -43,6 +43,7 @@ system_ss.add(when: 'CONFIG_USB_STORAGE_CLASSIC', if_true: files('dev-storage-cl
+ system_ss.add(when: 'CONFIG_USB_STORAGE_UAS', if_true: files('dev-uas.c'))
+ system_ss.add(when: 'CONFIG_USB_AUDIO', if_true: files('dev-audio.c'))
+ system_ss.add(when: 'CONFIG_USB_SERIAL', if_true: files('dev-serial.c'))
++system_ss.add(when: 'CONFIG_USB', if_true: files('dev-mctp.c'))
+ system_ss.add(when: 'CONFIG_USB_NETWORK', if_true: files('dev-network.c'))
+ if host_os != 'windows'
+   system_ss.add(when: 'CONFIG_USB_STORAGE_MTP', if_true: files('dev-mtp.c'))
