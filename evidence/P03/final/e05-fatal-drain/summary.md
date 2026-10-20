@@ -1,0 +1,50 @@
+# Run 20261020T113434-e05-fatal-drain — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [110 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [111 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [357 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3777 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11249 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [31394 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [31999 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [41056 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [41056 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [44314 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [46292 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [52936 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [56653 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [56656 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [60631 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [60644 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [60648 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [60854 ms] **The BMC set up the accelerator's endpoint on mctpserial0** (ssh): EID 9
+- [60854 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = mctpserial0, EID 9)
+- [61081 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [61525 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [61525 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [61534 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [62862 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [62866 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [62870 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [62987 ms] **Make the accelerator report an error** (orchestrator): passed
+- [62989 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): step 4 started
+- [63275 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Systems/system/LogServices/EventLog/Entries
+- [63403 ms] **Redfish shows the decoded report** (ssh): 8 AMD fields compared, all equal; original bytes identical
+- [63403 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): passed
+- [63405 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 5 started
+- [63441 ms] **Coordinator verdict: drain** (ssh): A memory error on the accelerator could not be repaired. Move work off this server (drain it) and have the part checked. Firmware activation and host power cycling are on hold until someone acknowledges.
+- [63441 ms] **Hold set: drain-recommended** (ssh): Drain recommended after an uncorrectable accelerator memory error; acknowledge to release.
+- [63507 ms] **Coordinator: firmware.activate is DEFER** (ssh): Firmware activation is on hold: a drain recommendation after a serious hardware error is still open.
+- [63567 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [63567 ms] **Presenter pause** (orchestrator): A firmware update was asked for and deferred. Now a person acknowledges and releases the hold.
+- [63569 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 7 started
+- [63607 ms] **Coordinator verdict: drain** (ssh): A memory error on the accelerator could not be repaired. Move work off this server (drain it) and have the part checked. Firmware activation and host power cycling are on hold until someone acknowledges.
+- [63607 ms] **Hold set: drain-recommended** (ssh): Drain recommended after an uncorrectable accelerator memory error; acknowledge to release.
+- [63669 ms] **Hold released: drain-recommended** (ssh): by operator
+- [63730 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
+- [63792 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [63796 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 8 started
+- [63977 ms] **Ledger verified** (ssh): LEDGER OK: 8 entries, 1 signed checkpoint(s) verified, root 3f1e8b28eab0954f…
+- [63977 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

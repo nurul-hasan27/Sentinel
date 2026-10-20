@@ -1,0 +1,28 @@
+"""Ledger endpoint, tested against the real recorded E05 (intact) and E27 (tampered) evidence runs — no invented data."""
+from pathlib import Path
+import pytest
+from fastapi.testclient import TestClient
+from sentinel.server import create_app
+
+EV = Path(__file__).resolve().parents[2] / "evidence/P03/final"
+pytestmark = pytest.mark.skipif(not (EV / "e27-ledger-tamper/ledger.jsonl").exists(), reason="P03 evidence not recorded yet")
+
+
+def _client(tmp_path):
+    for n in ("e05-fatal-drain", "e27-ledger-tamper"):
+        (tmp_path / n).symlink_to(EV / n)
+    return TestClient(create_app(runs_dir=tmp_path, stories_dir=tmp_path))
+
+
+def test_intact_ledger_verifies(tmp_path):
+    r = _client(tmp_path).get("/api/runs/e05-fatal-drain/ledger").json()
+    assert r["ok"] and r["entries"][0]["index"] == 0
+
+
+def test_tampered_ledger_names_entry(tmp_path):
+    r = _client(tmp_path).get("/api/runs/e27-ledger-tamper/ledger").json()
+    assert not r["ok"] and r["first_bad_index"] == 1
+
+
+def test_no_ledger_is_404(tmp_path):
+    assert _client(tmp_path).get("/api/runs/nope/ledger").status_code == 404

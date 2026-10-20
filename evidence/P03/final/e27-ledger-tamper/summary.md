@@ -1,0 +1,44 @@
+# Run 20261020T113539-e27-ledger-tamper — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [104 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [105 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [349 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3568 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11428 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [30949 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [31755 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [42632 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [43041 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [52615 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [53421 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [57968 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [57972 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [68171 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [68179 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [68182 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [68393 ms] **The BMC set up the accelerator's endpoint on mctpserial0** (ssh): EID 9
+- [68393 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = mctpserial0, EID 9)
+- [68724 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [69324 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [69324 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [69330 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [70400 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [70405 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [70409 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [70524 ms] **Make the accelerator report an error** (orchestrator): passed
+- [70527 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 4 started
+- [71650 ms] **Coordinator verdict: drain** (ssh): A memory error on the accelerator could not be repaired. Move work off this server (drain it) and have the part checked. Firmware activation and host power cycling are on hold until someone acknowledges.
+- [71650 ms] **Hold set: drain-recommended** (ssh): Drain recommended after an uncorrectable accelerator memory error; acknowledge to release.
+- [71714 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [71718 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 5 started
+- [71885 ms] **Ledger verified** (ssh): LEDGER OK: 5 entries, 1 signed checkpoint(s) verified, root 047ef18fc428957f…
+- [71885 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [71885 ms] **Presenter pause** (orchestrator): The ledger is intact. Now someone edits one entry in the stored file.
+- [71887 ms] **Tamper with the evidence ledger** (orchestrator): step 7 started
+- [72001 ms] **Ledger tampered: edit entry at entry 1** (ssh): 5 entries before, 5 after
+- [72002 ms] **Tamper with the evidence ledger** (orchestrator): passed
+- [72003 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 8 started
+- [72097 ms] **LEDGER TAMPERING FOUND at entry 1** (ssh): LEDGER BROKEN at entry 1: the entry's content does not match its hash (this entry was edited)
+- [72097 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
