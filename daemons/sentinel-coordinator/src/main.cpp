@@ -189,17 +189,38 @@ int main(int argc, char** argv)
                 finish("", "identity failed: measurements not requested");
                 return;
             }
-            conn->async_method_call(
-                [&, finish](boost::system::error_code ec, std::tuple<sdbusplus::object_path, std::string, std::string, std::string, std::string, std::string, std::vector<uint8_t>> r) {
+            // Raw call and manual reply parsing, so a failure says exactly why (error name or signature) instead of just EINVAL.
+            auto call = conn->new_method_call(service.c_str(), path.c_str(), kMeasSet, "SPDMGetSignedMeasurements");
+            call.append(std::vector<size_t>{255}, randomNonceHex(), size_t{0}); // D-Bus "size" is size_t: u on 32-bit ARM
+            conn->async_send(
+                call,
+                [&, finish](boost::system::error_code ec, sdbusplus::message_t& reply) {
                     if (ec)
                     {
-                        finish("", "SPDMGetSignedMeasurements failed: " + ec.message()); // identity fine, measurements unavailable => the rules decide (quarantine)
+                        finish("", "SPDMGetSignedMeasurements failed: " + ec.message());
                         return;
                     }
-                    try { finish(toHex(fromB64(std::get<3>(r))), ""); }
-                    catch (const std::exception& e) { finish("", std::string("measurements could not be decoded: ") + e.what()); }
+                    try
+                    {
+                        if (reply.is_method_error())
+                        {
+                            const sd_bus_error* err = reply.get_error();
+                            finish("", std::string("SPDMGetSignedMeasurements returned ") + (err && err->name ? err->name : "an error") + ": " +
+                                           (err && err->message ? err->message : ""));
+                            return;
+                        }
+                        sdbusplus::object_path cert;
+                        std::string hashAlg, pubKey, signedMeas, signAlg, version;
+                        std::vector<uint8_t> opaque;
+                        reply.read(cert, hashAlg, pubKey, signedMeas, signAlg, version, opaque);
+                        finish(toHex(fromB64(signedMeas)), "");
+                    }
+                    catch (const std::exception& e)
+                    {
+                        finish("", std::string("measurements could not be read (reply signature ") + (reply.get_signature() ? reply.get_signature() : "?") + "): " + e.what());
+                    }
                 },
-                service, path, kMeasSet, "SPDMGetSignedMeasurements", std::vector<size_t>{255}, randomNonceHex(), size_t{0});   // D-Bus "size" is size_t: u on 32-bit ARM
+                30'000'000);
         };
         auto attMatch = std::make_unique<sdbusplus::bus::match_t>(
             static_cast<sdbusplus::bus_t&>(*conn),

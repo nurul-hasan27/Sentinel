@@ -43,7 +43,7 @@ class Impl(Block):
             r = next((e for e in recs if e["index"] == v["body"]["about"]), None)
             b.ssh_event(f"attest-verdict:{v['index']}", f"BMC verdict on {v['body']['device']}: {v['body']['recommendation'].upper()}", v["body"]["text"],
                         plain=v["body"]["text"] + (f" It was stopped at {STEP_PLAIN[out['failed_step']]}." if out["failed_step"] and v is vers[-1] else ""),
-                        eng=f"rule {v['body']['rule']}; identity={v['body']['identity']}; measurements={v['body']['measurements']}" + (f"; refvals {r['body'].get('refvals_sha256', '')[:12]}" if r else ""),
+                        eng=f"rule {v['body']['rule']}; identity={v['body']['identity']}; measurements={v['body']['measurements']}" + (f"; refvals {r['body'].get('refvals_sha256', '')[:12]}" if r else "") + (f"; note: {r['body']['measurements_note']}" if r and r['body'].get('measurements_note') else ""),
                         status="ok" if v["body"]["recommendation"] == "trusted" else "fail", kind="decision", frm="appraiser", to="ledger", plane="trust", block="trust/attestation-verdict",
                         corr={"ledger_index": v["index"], "ledger_hash": v["hash"][:16]}, raw=v)
         if p["journal_contains"]:
