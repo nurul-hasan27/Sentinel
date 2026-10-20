@@ -1,0 +1,25 @@
+SUMMARY = "Sentinel test trust material: provisioned trust anchor, reference values and the key that signs them"
+DESCRIPTION = "TEST artifacts for the emulated bench (public data only): the DMTF libspdm sample CA as the one provisioned trust anchor, signed \
+reference values for the sample accelerator, and the public half of the provisioning key. In the 'unfixed' variant nothing is installed, \
+which reproduces a BMC with no provisioned anchors (trust on first use)."
+LICENSE = "Apache-2.0"
+LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/Apache-2.0;md5=89aea4e17d99a7cacdbeed46a0096b10"
+
+SRC_URI = " \
+    file://provisioning.pub \
+    file://refvals.json \
+    file://anchors/test-dmtf-sample-ca.der \
+    "
+S = "${UNPACKDIR}"
+SENTINEL_SPDM_VARIANT ?= "fixed"
+FILES:${PN} = "${sysconfdir}/sentinel/trust"
+
+do_install() {
+    if [ "${SENTINEL_SPDM_VARIANT}" = "fixed" ]; then
+        install -d ${D}${sysconfdir}/sentinel/trust/anchors
+        install -m 0644 ${UNPACKDIR}/provisioning.pub ${D}${sysconfdir}/sentinel/trust/provisioning.pub
+        install -m 0644 ${UNPACKDIR}/refvals.json ${D}${sysconfdir}/sentinel/trust/refvals.json
+        install -m 0644 ${UNPACKDIR}/anchors/test-dmtf-sample-ca.der ${D}${sysconfdir}/sentinel/trust/anchors/
+    fi
+}
+ALLOW_EMPTY:${PN} = "1"
