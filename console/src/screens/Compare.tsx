@@ -56,7 +56,7 @@ export default function Compare({ fixedRun, unfixedRun }: { fixedRun?: string; u
   return (
     <>
       <h1>Bug vs fix</h1>
-      <p>The same story, the same forged part, two builds of the BMC software. Left: with the fixes. Right: the open-source chain as it stood before CHALLENGE existed and without trust anchors.</p>
+      <p>The same story, the same forged part, two builds of the BMC software. Left: with the fixes. Right: the open-source chain as it stood before identity checking existed, without trust anchors. On the right the BMC never asks the device who it is, so nothing stops the part (its "allow" is the absence of any check, not a decision about this device).</p>
       {(!fixedRun && auto && (!auto.fixed || !auto.unfixed)) ? <p data-testid="compare-missing">Needs one recorded run of the flagship story on each build.</p> : (!a || !b || !fx || !un) ? <p>Loading…</p> : (
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           <Column title="Fixed build" runId={fx} events={a} />

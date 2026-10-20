@@ -1,6 +1,6 @@
 story: e10u-two-endpoints-bind-bug
-title: "E10u · Without the fix, the second device cannot be verified (address already in use)"
-audience_note: "Run on the build that has everything except our bind fix: two devices are attached, but the BMC's SPDM daemon can only talk to one of them because both ask the operating system for the same address (EADDRINUSE). Emulated; test certificates only."
+title: "E10u · Without the fix, the second device cannot be verified (its socket cannot be created)"
+audience_note: "Run on the build that has everything except our bind fix: two devices are attached, but the BMC's SPDM daemon can only talk to one of them because both ask the operating system for the same address (the operating system refuses the second socket; the log says "Failed to bind", the error code is not logged). Emulated; test certificates only."
 steps:
   - use: system/bmc-boot
     with: {lanes: serial}
@@ -9,4 +9,4 @@ steps:
   - use: trust/attach-device
     with: {identity: genuine, second_identity: genuine, expect_asks: first_only, wait_s: 60}
   - use: trust/attestation-verdict
-    with: {expect_verdict: trusted, expect_count: 1, journal_contains: "Failed to bind MCTP socket", wait_s: 45}
+    with: {expect_verdict_set: "rejected,trusted", expect_count: 2, journal_contains: "Failed to bind MCTP socket", wait_s: 45}

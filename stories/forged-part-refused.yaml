@@ -1,6 +1,6 @@
 story: forged-part-refused
-title: "A forged part is refused at the step that used to be skipped"
-audience_note: "Flagship P04 story. A device with a stolen certificate is attached to the BMC. With the fixes it is refused at the challenge and quarantined; run it again on the unfixed build (--set anchors=none --set verdict=none --set step= --set q=allow --set asks=no) and the same forged part is waved through. Emulated; test certificates only."
+title: "A forged part is refused: with the fixes the BMC checks it, without them the BMC never checks it"
+audience_note: "Flagship P04 story. A device with a stolen certificate is attached to the BMC. With the fixes it is refused at the challenge and quarantined; run it again on the unfixed build (--set anchors=none --set verdict=none --set step= --set q=allow --set asks=no): that BMC never asks the device a single identity question, so the Coordinator has nothing to object to and does not stop the part. Emulated; test certificates only."
 vars:
   anchors: provisioned
   verdict: rejected

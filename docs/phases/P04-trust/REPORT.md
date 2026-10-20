@@ -1,7 +1,7 @@
 # P04 · Trust (T1–T7) + carried items — REPORT
 
 ## For a manager (plain words)
-The BMC no longer believes a device just because it says hello. A device must show a certificate from an authority the operator chose in advance, sign a fresh random challenge (so a copied certificate is useless), and report fingerprints of its firmware that match a signed list of known-good values. Failing any of these, the Safety Coordinator quarantines the device: it may not be used or updated, and every step is in the tamper-evident ledger. Shown live on the emulated bench (test certificates): a genuine device is trusted; a stolen certificate is refused at the challenge; changed firmware is quarantined; an unknown maker is refused at the certificate step; two devices work at once. The same forged part is waved through on the old build. Running it also exposed three real problems in the open-source chain (an unknown maker was trusted even with an anchor, the second device could not be verified, deadlines were microseconds); each is fixed locally and proven, and nothing was posted upstream. Post-quantum signatures work on the laptop only (prototype); the Redfish "component integrity" page is still empty (prototype).
+The BMC no longer treats every device it finds as genuine. A device that is attested must show a certificate from an authority the operator chose in advance, sign a fresh random challenge (so a copied certificate is useless), and report fingerprints of its firmware that match a signed list of known-good values. Failing any of these, the Safety Coordinator quarantines the device: it may not be used or updated, and every step is in the tamper-evident ledger. Shown live on the emulated bench (test certificates): a genuine device is trusted; a stolen certificate is refused at the challenge; changed firmware is quarantined; an unknown maker is refused at the certificate step; two devices work at once. On the old build the BMC never asks the device who it is, so the same forged part is simply not stopped (the Coordinator has nothing to object to). Running it also exposed three real problems in the open-source chain (an unknown maker was trusted even with an anchor, the second device could not be verified, deadlines were microseconds); each is fixed locally and proven, and nothing was posted upstream. Post-quantum signatures work on the laptop only (prototype); the Redfish "component integrity" page is still empty (prototype).
 
 ## What was built vs reused
 | Item | Status | Where |
@@ -25,6 +25,7 @@ The unmerged upstream stack did not compile against our pinned image (five cause
 Amendment 1 (S7 narrowed to LogEntry, E11 emulator-level, no Linux guest) and amendment 2 (no `fault/skip-challenge` block — image variants instead; extra blocks/stories; ComponentIntegrity stays prototype and empty). **Amendment 2 needs your re-approval.**
 
 ## Known limits and honest labels
+Unattested devices are not blocked (only failing ones are quarantined); see VERIFY.md.
 See VERIFY.md "Known limits". Emulated, not real hardware; test certificates; CoRIM checked on the laptop; no enforcement of device-quarantine by firmware update yet (P07).
 
 ## Next phase preview

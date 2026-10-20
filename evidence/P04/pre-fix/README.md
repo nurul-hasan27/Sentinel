@@ -1,0 +1,3 @@
+# Runs that FAILED before a fix (kept on purpose)
+- `e09-before-0026/`: story E09 (unknown maker) on a build that had the trust anchor provisioned but not patch 0026: the BMC **trusted** the unknown maker ("verdict TRUSTED"). Recorded during development from a working tree with uncommitted changes (`sentinel_git_dirty` true in env.json), image `50c6ac…` (not kept). With 0026 the same story is rejected at GET_CERTIFICATE (evidence/P04/final/e09-unknown-cert).
+- Patches 0022 (anchor bytes kept alive) and 0025 (receive deadlines): the failures were seen while developing (see LOG.md) but no bundle was kept; they are described, not proven here.

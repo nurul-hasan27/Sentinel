@@ -7,7 +7,7 @@ Asks the BMC what it concluded about an attached device — trusted, rejected or
 ## What happens inside (step by step)
 1. spdmd (the BMC's SPDM daemon) verifies the device: certificate chain against the provisioned anchor, then the CHALLENGE. Its D-Bus object reports `ResponderVerificationStatus` = Success or Failed.
 2. The Coordinator watches that status. On Success it fetches the signed measurements with a fresh nonce, compares them with the signed reference values, applies the attestation rules, writes `attestation_received`, `verdict` and (if needed) `hold_set` into the evidence ledger.
-3. This block reads those ledger entries, emits one trace event per verdict (probe `ssh`, with ledger index and hash), and derives the failed step from the wire probe (no CHALLENGE request seen = refused at the certificate step).
+3. This block reads those ledger entries, emits one trace event per verdict (probe `ssh`, with ledger index and hash), and takes the failed step from spdmd's own journal lines (wire traffic only as a fallback). The ledger itself does not yet carry the failed step (backlog).
 
 ## Parameters
 | Name | Type | Default | Effect |
@@ -17,6 +17,7 @@ Asks the BMC what it concluded about an attached device — trusted, rejected or
 | expect_mismatched | str | "" | comma list of measurement block indexes that must be named |
 | expect_count | int | 1 | how many verdicts to wait for (two devices = 2) |
 | expect_verdicts | str | "" | comma list in endpoint order, e.g. `trusted,rejected` for two devices |
+| expect_verdict_set | str | "" | the same list in any order (boot order decides which device is reached first) |
 | journal_contains | str | "" | a line that must appear in the BMC journal (used for the EADDRINUSE proof) |
 | wait_s | int | 60 | how long to wait |
 

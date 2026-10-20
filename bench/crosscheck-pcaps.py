@@ -35,6 +35,7 @@ if __name__ == "__main__":
     tot = badtot = 0
     for f in files:
         n, bad, note = check(f); tot += n; badtot += bad
+        if n == 0: badtot += 1; note = (note + "; " if note else "") + "EMPTY capture (a lost or unflushed file counts as a failure)"
         print(f"{f}: {n} packets, {n - bad} agree{(' — ' + note) if note else ''}")
     print(f"TOTAL {tot} packets from {len(files)} captures: tshark and our decoder agree on {tot - badtot}; disagree on {badtot}")
     sys.exit(1 if badtot else 0)

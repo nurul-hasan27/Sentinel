@@ -20,7 +20,7 @@ class FakeBench:
 
 
 def run(ledger, params, seen=(), devices=("serial-a",), tmp=Path("/tmp")):
-    p = {"expect_verdict": "", "expect_failed_step": "", "expect_mismatched": "", "expect_count": 1, "expect_verdicts": "", "journal_contains": "", "wait_s": 2}
+    p = {"expect_verdict": "", "expect_failed_step": "", "expect_mismatched": "", "expect_count": 1, "expect_verdicts": "", "expect_verdict_set": "", "journal_contains": "", "wait_s": 2}
     p.update(params)
     ctx = SimpleNamespace(bench=FakeBench(ledger, seen, devices), run_dir=tmp)
     blk = m.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, p))

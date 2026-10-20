@@ -7,9 +7,20 @@ STEP_PLAIN = {"GET_CERTIFICATE": "the certificate check (the maker is not one th
 
 
 class Impl(Block):
-    def _failed_step(self, b, lane: str) -> str:
+    def _failed_step(self, ctx, b, lane: str) -> str:
+        """Where the BMC says it stopped: spdmd's own journal lines first (they name the step); the wire is only the fallback."""
+        jp = ctx.run_dir / "journal.jsonl"
+        if jp.exists():
+            for line in jp.read_text().splitlines():
+                try: t = json.loads(line)["text"]
+                except (ValueError, KeyError): continue
+                if "spdmd" not in t: continue
+                if "does not lead to a provisioned trust anchor" in t or "GET_CERTIFICATE failed before challenge" in t: return "GET_CERTIFICATE"
+                if "libspdm_challenge_ex failed" in t: return "CHALLENGE"
+                if "SPDM VCA failed" in t or "Failed to initialize SPDM connection" in t: return "VCA"
+                if "transport not initialized" in t: return "TRANSPORT"
         seen = getattr(b, "_spdm_seen", set())
-        if (lane, False, 0x83) in seen or (lane, True, 0x03) in seen:   # the BMC sent CHALLENGE (or the device answered CHALLENGE_AUTH) => the chain was accepted; failure was at the challenge
+        if (lane, False, 0x83) in seen or (lane, True, 0x03) in seen:     # fallback: the device answered CHALLENGE_AUTH, so the chain had been accepted
             return "CHALLENGE"
         return "GET_CERTIFICATE"
 
@@ -38,7 +49,7 @@ class Impl(Block):
         lanes = list(getattr(b, "devices", {}).keys())
         if vers and vers[-1]["body"]["identity"] == "failed" and lanes:
             # the device whose identity failed: with one device it is that lane; otherwise the first lane (stories with two devices name the expected step per device)
-            out["failed_step"] = self._failed_step(b, lanes[0])
+            out["failed_step"] = self._failed_step(ctx, b, lanes[0])
         for v in vers:
             r = next((e for e in recs if e["index"] == v["body"]["about"]), None)
             b.ssh_event(f"attest-verdict:{v['index']}", f"BMC verdict on {v['body']['device']}: {v['body']['recommendation'].upper()}", v["body"]["text"],
@@ -63,6 +74,9 @@ class Impl(Block):
             a.append(Assertion(f"{p['expect_count']} verdict(s) arrived", len(o["verdicts"]) >= p["expect_count"], f"got {len(o['verdicts'])}"))
             last = [v["verdict"] for v in o["verdicts"]]
             a.append(Assertion(f"verdict is {ev}", bool(last) and all(v == ev for v in last[-p["expect_count"]:]), f"verdicts: {last}"))
+        if p["expect_verdict_set"]:                    # order-free: which device the BMC reaches first depends on boot order
+            got = sorted(v["verdict"] for v in o["verdicts"]); want = sorted(x.strip() for x in p["expect_verdict_set"].split(","))
+            a.append(Assertion(f"the verdicts are {want} (any order)", got == want, f"got {got}"))
         if p["expect_verdicts"]:
             def eid(v):                                   # device names look like "1_9": network_endpoint
                 try: return int(v["device"].rsplit("_", 1)[1])

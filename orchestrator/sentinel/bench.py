@@ -473,6 +473,9 @@ class LocalBench:
                 except Exception: pass
             if acc.spdm: await acc.spdm.close()
         self.devices = {}
+        for pc in getattr(self, "_pcaps", {}).values():
+            try: pc.close()
+            except Exception: pass      # flush the capture files: SPDM-only runs have no single accelerator that would do it
         for p in getattr(self, "_spdm_procs", []):
             try: os.killpg(p.pid, signal.SIGTERM)
             except (ProcessLookupError, PermissionError): pass

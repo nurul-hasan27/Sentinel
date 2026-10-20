@@ -30,6 +30,10 @@ All runs below were recorded by `bench/run-story-evidence.sh` from a clean git t
 Full Python suite: 157 passed, 7 skipped (`make test`; live/TUI tests need `SENTINEL_LIVE=1`).
 
 ## Known limits stated here (not hidden)
+- **Fail-open for unattested devices.** The rules quarantine a device that FAILS attestation. A device that was never attested, whose result is still pending, or whose report never arrived is not blocked (`default-allow`). Deny-until-trusted is backlog (P07).
+- The rule text for a rejected device ("certificate chain is not trusted, or could not sign the challenge") is generic; it is also shown for a silent device or a socket failure. The real step comes from spdmd's journal (shown in the trace), not from the rule text.
+- A resent report (late acknowledgement) is judged twice by the Coordinator (two verdicts for one incident); the story blocks accept that, a de-duplication by record id is backlog.
+- With no `/etc/sentinel/trust/anchors` directory spdmd keeps the stock behaviour (trust on first use): fail-closed only holds when the directory exists (it is part of the image).
 - ComponentIntegrity in Redfish: bmcweb 88828 is carried and built, but it lists nothing because spdmd does not publish the `authenticating` association it needs. Block labelled prototype.
 - Measurements are compared, but the carried code asks libspdm for them without a signature; the CHALLENGE is the only freshness proof (private note).
 - CoRIM signature is verified on the laptop (`cocli verify`), not on the BMC; trust material is test material baked into the image; no secure provisioning channel, rotation or revocation.

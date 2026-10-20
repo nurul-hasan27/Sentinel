@@ -1,0 +1,5 @@
+Measured on the VM after the 2026-10-20 builds (rootfs of obmc-phosphor-image, fixed variant):
+  /usr/libexec/spdm/spdmd              2,469,332 bytes  (libspdm linked in statically)
+  /usr/bin/sentinel-coordinator          477,052 bytes
+  rootfs (uncompressed)                       95 MB; the image is the fixed 64 MiB flash (67,108,864 bytes) and the build succeeded, so the compressed rootfs fits.
+Raw build logs: evidence/P04/image-build-p04*.txt, manifests: evidence/P04/image-p04-*.manifest

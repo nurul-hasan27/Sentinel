@@ -167,3 +167,33 @@ TEST(RefValues, ParserRejectsInconsistentBlocks)
     EXPECT_THROW(parseMeasurementBlocks(fromHex("010103000005")), std::invalid_argument); // value size 5 inside a 3-byte block
     EXPECT_EQ(parseMeasurementBlocks(fromHex(block(3, "aabb"))).at(0).value, fromHex("aabb"));
 }
+
+TEST(RefValues, ThirtyThousandCorruptedMeasurementBlobsNeverCrashTheParser)
+{
+    // A device controls these bytes. Valid blobs are mutated at random (flips, truncations, extensions); the parser must either
+    // return consistent blocks or throw std::invalid_argument, never read out of bounds (run under ASan/UBSan by `make cpp-sanitize`).
+    std::string valid = block(1, hex64(1)) + block(2, hex64(2)) + block(3, "aabbcc");
+    Bytes base = fromHex(valid);
+    uint32_t state = 12345;
+    auto next = [&] { state = state * 1664525u + 1013904223u; return state >> 8; };
+    unsigned accepted = 0, refused = 0;
+    for (int i = 0; i < 30000; ++i)
+    {
+        Bytes b = base;
+        unsigned flips = next() % 6;
+        for (unsigned k = 0; k < flips && !b.empty(); ++k) b[next() % b.size()] ^= static_cast<uint8_t>(1u << (next() % 8));
+        if (next() % 3 == 0 && !b.empty()) b.resize(next() % b.size());
+        if (next() % 5 == 0) for (unsigned k = next() % 40; k > 0; --k) b.push_back(static_cast<uint8_t>(next()));
+        try
+        {
+            auto blocks = parseMeasurementBlocks(b);
+            size_t total = 0;
+            for (auto& m : blocks) total += 4 + 3 + m.value.size();
+            ASSERT_EQ(total, b.size()) << "accepted blocks must account for every byte";
+            ++accepted;
+        }
+        catch (const std::invalid_argument&) { ++refused; }
+    }
+    EXPECT_GT(accepted, 0u);
+    EXPECT_GT(refused, 0u);
+}
