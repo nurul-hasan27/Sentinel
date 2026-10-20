@@ -1,0 +1,104 @@
+From 357e58ceb7e2ee739308b71426e1c91c5de221a9 Mon Sep 17 00:00:00 2001
+From: Florian Sorin <florian.sorin@arm.com>
+Date: Tue, 1 Sep 2026 15:56:07 +0200
+Subject: [PATCH] spdmd: Respect MCTP response timeouts
+
+MctpIoClass ignored the timeout supplied by libspdm and blocked in
+recv() indefinitely when an endpoint did not respond. Wait for input
+with poll() before reading, preserving an infinite wait only when
+libspdm explicitly requests one.
+
+A timed-out MCTP request now returns a receive failure to libspdm,
+allowing the D-Bus operation to fail instead of wedging spdmd.
+
+Change-Id: I85c763afea0dba1a6e3f831432dbb72e6cc109f4
+Signed-off-by: Florian Sorin <florian.sorin@arm.com>
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/spdm/+/95257]
+---
+ requester/mctp_helper.hpp | 38 +++++++++++++++++++++++++++++++++++---
+ 1 file changed, 35 insertions(+), 3 deletions(-)
+
+diff --git a/requester/mctp_helper.hpp b/requester/mctp_helper.hpp
+index d5e0705..c12f042 100644
+--- a/requester/mctp_helper.hpp
++++ b/requester/mctp_helper.hpp
+@@ -31,6 +31,7 @@ extern "C"
+ 
+ // Other system headers
+ #include <arpa/inet.h>
++#include <poll.h>
+ #include <sys/ioctl.h>
+ #include <sys/socket.h>
+ #include <sys/types.h>
+@@ -45,6 +46,7 @@ extern "C"
+ #include <phosphor-logging/lg2.hpp>
+ 
+ // Standard library headers
++#include <algorithm>
+ #include <array>
+ #include <cstdint>
+ #include <cstdio>
+@@ -311,9 +313,9 @@ class MctpIoClass : public IOClass
+     }
+ 
+     libspdm_return_t read(std::vector<uint8_t>& buf,
+-                          timeout_us_t timeout [[maybe_unused]]) override
++                          timeout_us_t timeout) override
+     {
+-        return readFromSocket(buf);
++        return readFromSocket(buf, timeout);
+     }
+ 
+     /** @brief Check whether the MCTP socket is open.
+@@ -384,10 +386,12 @@ class MctpIoClass : public IOClass
+      * receive data from any source address.
+      *
+      * @param buf The buffer to store the received data.
++     * @param timeout Maximum wait time in microseconds.
+      * @return LIBSPDM_STATUS_SUCCESS if the data is read successfully,
+      * LIBSPDM_STATUS_RECEIVE_FAIL otherwise.
+      */
+-    libspdm_return_t readFromSocket(std::vector<uint8_t>& buf)
++    libspdm_return_t readFromSocket(std::vector<uint8_t>& buf,
++                                    timeout_us_t timeout)
+     {
+         if (!isSocketOpen())
+         {
+@@ -395,6 +399,34 @@ class MctpIoClass : public IOClass
+             return LIBSPDM_STATUS_RECEIVE_FAIL;
+         }
+ 
++        int timeoutMs = -1;
++        if (timeout != timeoutUsInfinite)
++        {
++            const auto roundedTimeoutMs =
++                (timeout / 1000) + ((timeout % 1000) != 0);
++            timeoutMs = static_cast<int>(std::min(
++                roundedTimeoutMs,
++                static_cast<timeout_us_t>(std::numeric_limits<int>::max())));
++        }
++        pollfd pollFd{socketFd, POLLIN, 0};
++        const int pollResult = poll(&pollFd, 1, timeoutMs);
++        if (pollResult == 0)
++        {
++            lg2::error("Timed out waiting for an MCTP response");
++            return LIBSPDM_STATUS_RECEIVE_FAIL;
++        }
++        if (pollResult < 0)
++        {
++            lg2::error("Failed to poll MCTP socket: {ERRNO}", "ERRNO", errno);
++            return LIBSPDM_STATUS_RECEIVE_FAIL;
++        }
++        if ((pollFd.revents & POLLIN) == 0)
++        {
++            lg2::error("MCTP socket reported no readable response: {EVENTS}",
++                       "EVENTS", pollFd.revents);
++            return LIBSPDM_STATUS_RECEIVE_FAIL;
++        }
++
+         sockaddr_mctp addr{};
+         socklen_t addrlen = sizeof(addr);
+ 
+-- 
+2.56.0
+

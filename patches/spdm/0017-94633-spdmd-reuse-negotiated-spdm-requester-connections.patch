@@ -1,0 +1,254 @@
+From 69ae1a7320f4e3320ee4dc4ba95a5f51e0f275de Mon Sep 17 00:00:00 2001
+From: Sayali Nikam <sayanika@qti.qualcomm.com>
+Date: Wed, 16 Sep 2026 22:14:31 +0530
+Subject: [PATCH] spdmd: reuse negotiated SPDM requester connections
+
+Serialize SPDM connection negotiation and retain successful negotiation
+state for subsequent requester operations.
+
+Avoid reinitializing an already negotiated libspdm connection because
+repeated initialization resets protocol state required by later
+authentication and attestation operations. Leave failed negotiations in
+the unconnected state so a later operation can retry.
+
+Hold the connection lock for complete requester operations to prevent
+concurrent access to the shared libspdm context.
+
+Change-Id: I1c5b1bef37f5e32f1bca634e46cc7f6d22c8c43a
+Signed-off-by: Sayali Nikam <sayanika@qti.qualcomm.com>
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/spdm/+/94633]
+---
+ requester/component_integrity_dbus.cpp | 33 ++++++++++--
+ requester/component_integrity_dbus.hpp | 11 ++--
+ tests/test_component_integrity.cpp     | 74 ++++++++++++++++++++------
+ 3 files changed, 96 insertions(+), 22 deletions(-)
+
+diff --git a/requester/component_integrity_dbus.cpp b/requester/component_integrity_dbus.cpp
+index a602c5f..0b336ab 100644
+--- a/requester/component_integrity_dbus.cpp
++++ b/requester/component_integrity_dbus.cpp
+@@ -15,6 +15,8 @@ extern "C"
+ #include "library/spdm_return_status.h"
+ }
+ 
++#include <sdbusplus/async/mutex.hpp>
++
+ #include <phosphor-logging/lg2.hpp>
+ 
+ #include <chrono>
+@@ -159,10 +161,11 @@ void ComponentIntegrity::checkForDuplicateIndices(
+ }
+ 
+ /**
+- * @brief Initialize SPDM connection
+- * @throws std::runtime_error if initialization fails
++ * @brief Run VCA at most once per SpdmTransport instance.
++ * @details Requires transport->connectionMutex to already be held by the
++ *          caller.
+  */
+-void ComponentIntegrity::initializeSpdmConnection()
++void ComponentIntegrity::ensureNegotiatedLocked()
+ {
+     if (!transport)
+     {
+@@ -176,6 +179,13 @@ void ComponentIntegrity::initializeSpdmConnection()
+         throw std::runtime_error("SPDM context not initialized");
+     }
+ 
++    if (transport->getConnectionState() != SpdmConnectionState::NotConnected)
++    {
++        lg2::debug("Connection already negotiated, skipping VCA, path {PATH}",
++                   "PATH", path);
++        return;
++    }
++
+     libspdm_return_t initStatus =
+         libspdm_init_connection(transport->spdmContext.get(), false);
+ 
+@@ -185,6 +195,8 @@ void ComponentIntegrity::initializeSpdmConnection()
+                    "STATUS", initStatus);
+         throw std::runtime_error("SPDM connection initialization failed");
+     }
++
++    transport->markNegotiated();
+ }
+ 
+ /**
+@@ -373,7 +385,20 @@ auto ComponentIntegrity::method_call(
+     try
+     {
+         validateMeasurementIndices(measurementIndices);
+-        initializeSpdmConnection();
++
++        if (!transport)
++        {
++            lg2::error("Transport is null");
++            throw std::runtime_error("SPDM transport not initialized");
++        }
++
++        // Held for the entire operation (VCA-if-needed + GET_DIGESTS +
++        // GET_CERTIFICATE + GET_MEASUREMENTS) so it cannot interleave with
++        // a concurrent requester operation on the same spdmContext.
++        sdbusplus::async::lock_guard guard(transport->connectionMutex);
++        co_await guard.lock();
++
++        ensureNegotiatedLocked();
+ 
+         auto [slotMask, digestBuffer,
+               totalDigestSize] = getCertificateDigests();
+diff --git a/requester/component_integrity_dbus.hpp b/requester/component_integrity_dbus.hpp
+index 20d4ed9..64e58a8 100644
+--- a/requester/component_integrity_dbus.hpp
++++ b/requester/component_integrity_dbus.hpp
+@@ -153,10 +153,15 @@ class ComponentIntegrity :
+         const std::vector<size_t>& measurementIndices);
+ 
+     /**
+-     * @brief Initialize SPDM connection
+-     * @throws std::runtime_error if initialization fails
++     * @brief Run VCA (GET_VERSION / GET_CAPABILITIES / NEGOTIATE_ALGORITHMS)
++     *        at most once per SpdmTransport instance.
++     * @details Requires transport->connectionMutex to already be held by
++     *          the caller. On success, transitions the transport's
++     *          connection state to Negotiated. A failed VCA leaves the
++     *          state at NotConnected so a later call may retry.
++     * @throws std::runtime_error if negotiation fails
+      */
+-    void initializeSpdmConnection();
++    void ensureNegotiatedLocked();
+ 
+     /**
+      * @brief Get certificate digests from SPDM device
+diff --git a/tests/test_component_integrity.cpp b/tests/test_component_integrity.cpp
+index 65bd203..7451683 100644
+--- a/tests/test_component_integrity.cpp
++++ b/tests/test_component_integrity.cpp
+@@ -158,9 +158,9 @@ class ComponentIntegrityTest : public ::testing::Test
+         componentIntegrity->validateMeasurementIndices(indices);
+     }
+ 
+-    void initializeSpdmConnection()
++    void ensureNegotiatedLocked()
+     {
+-        componentIntegrity->initializeSpdmConnection();
++        componentIntegrity->ensureNegotiatedLocked();
+     }
+ 
+     std::tuple<uint8_t, std::vector<uint8_t>, size_t> getCertificateDigests()
+@@ -195,14 +195,14 @@ TEST_F(ComponentIntegrityTest, ValidateMeasurementIndicesInvalidTest)
+         sdbusplus::xyz::openbmc_project::Common::Error::InvalidArgument);
+ }
+ 
+-// Test initializeSpdmConnection with null transport
+-TEST_F(ComponentIntegrityTest, InitializeSpdmConnectionNullTransportTest)
++// Test ensureNegotiatedLocked with null transport
++TEST_F(ComponentIntegrityTest, EnsureNegotiatedLockedNullTransportTest)
+ {
+     // Set transport to null
+     componentIntegrity->setTransport(nullptr);
+ 
+     // This should throw runtime_error
+-    EXPECT_THROW(initializeSpdmConnection(), std::runtime_error);
++    EXPECT_THROW(ensureNegotiatedLocked(), std::runtime_error);
+ }
+ 
+ // Test getCertificateDigests with null transport context
+@@ -262,8 +262,8 @@ TEST_F(ComponentIntegrityTest, GetCertificateDigestsFailureTest)
+     EXPECT_THROW(getCertificateDigests(), std::runtime_error);
+ }
+ 
+-// Test initializeSpdmConnection with successful initialization
+-TEST_F(ComponentIntegrityTest, InitializeSpdmConnectionSuccessTest)
++// Test ensureNegotiatedLocked with successful initialization
++TEST_F(ComponentIntegrityTest, EnsureNegotiatedLockedSuccessTest)
+ {
+     // Set a non-null spdmContext for successful initialization using a
+     // heap-allocated buffer
+@@ -276,11 +276,13 @@ TEST_F(ComponentIntegrityTest, InitializeSpdmConnectionSuccessTest)
+     mockTransport->setAsCurrentMock();
+ 
+     // This should not throw
+-    EXPECT_NO_THROW(initializeSpdmConnection());
++    EXPECT_NO_THROW(ensureNegotiatedLocked());
++    EXPECT_EQ(mockTransport->getConnectionState(),
++             spdm::SpdmConnectionState::Negotiated);
+ }
+ 
+-// Test initializeSpdmConnection with failed initialization
+-TEST_F(ComponentIntegrityTest, InitializeSpdmConnectionFailureTest)
++// Test ensureNegotiatedLocked with failed initialization
++TEST_F(ComponentIntegrityTest, EnsureNegotiatedLockedFailureTest)
+ {
+     // Set a non-null spdmContext for initialization attempt using a
+     // heap-allocated buffer
+@@ -292,12 +294,15 @@ TEST_F(ComponentIntegrityTest, InitializeSpdmConnectionFailureTest)
+     // Set this mock as the current mock for libspdm calls
+     mockTransport->setAsCurrentMock();
+ 
+-    // This should throw runtime_error
+-    EXPECT_THROW(initializeSpdmConnection(), std::runtime_error);
++    // This should throw runtime_error, leaving the state NotConnected so a
++    // later call may retry.
++    EXPECT_THROW(ensureNegotiatedLocked(), std::runtime_error);
++    EXPECT_EQ(mockTransport->getConnectionState(),
++             spdm::SpdmConnectionState::NotConnected);
+ }
+ 
+-// Test initializeSpdmConnection with null spdmContext
+-TEST_F(ComponentIntegrityTest, InitializeSpdmConnectionNullContextTest)
++// Test ensureNegotiatedLocked with null spdmContext
++TEST_F(ComponentIntegrityTest, EnsureNegotiatedLockedNullContextTest)
+ {
+     // Ensure spdmContext is null (default state)
+     mockTransport->setSpdmContext(nullptr);
+@@ -306,7 +311,46 @@ TEST_F(ComponentIntegrityTest, InitializeSpdmConnectionNullContextTest)
+     mockTransport->initStatus = LIBSPDM_STATUS_SUCCESS;
+ 
+     // This should throw runtime_error due to null spdmContext
+-    EXPECT_THROW(initializeSpdmConnection(), std::runtime_error);
++    EXPECT_THROW(ensureNegotiatedLocked(), std::runtime_error);
++}
++
++// A second call after a successful VCA must not re-run
++// libspdm_init_connection(): the state is already Negotiated, so flipping
++// initStatus to failure afterward must not surface as a thrown error.
++TEST_F(ComponentIntegrityTest, EnsureNegotiatedLockedRunsVcaOnlyOnceTest)
++{
++    mockTransport->setSpdmContext(makeDummyContext());
++    mockTransport->initStatus = LIBSPDM_STATUS_SUCCESS;
++    mockTransport->setAsCurrentMock();
++
++    EXPECT_NO_THROW(ensureNegotiatedLocked());
++    EXPECT_EQ(mockTransport->getConnectionState(),
++             spdm::SpdmConnectionState::Negotiated);
++
++    mockTransport->initStatus = LIBSPDM_STATUS_INVALID_PARAMETER;
++    mockTransport->setAsCurrentMock();
++    EXPECT_NO_THROW(ensureNegotiatedLocked());
++    EXPECT_EQ(mockTransport->getConnectionState(),
++             spdm::SpdmConnectionState::Negotiated);
++}
++
++// A failed VCA leaves connectionState at NotConnected, so a later call may
++// retry and succeed.
++TEST_F(ComponentIntegrityTest, EnsureNegotiatedLockedFailureIsRetryableTest)
++{
++    mockTransport->setSpdmContext(makeDummyContext());
++    mockTransport->initStatus = LIBSPDM_STATUS_INVALID_PARAMETER;
++    mockTransport->setAsCurrentMock();
++
++    EXPECT_THROW(ensureNegotiatedLocked(), std::runtime_error);
++    EXPECT_EQ(mockTransport->getConnectionState(),
++             spdm::SpdmConnectionState::NotConnected);
++
++    mockTransport->initStatus = LIBSPDM_STATUS_SUCCESS;
++    mockTransport->setAsCurrentMock();
++    EXPECT_NO_THROW(ensureNegotiatedLocked());
++    EXPECT_EQ(mockTransport->getConnectionState(),
++             spdm::SpdmConnectionState::Negotiated);
+ }
+ 
+ // Test validateMeasurementIndices with empty indices
+-- 
+2.56.0
+

@@ -1,0 +1,174 @@
+From 602851c3e824b7c07d685600ec4594b5c4a19fb8 Mon Sep 17 00:00:00 2001
+From: Ratan Gupta <ratankgupta31@gmail.com>
+Date: Wed, 29 Jul 2026 18:19:51 +0530
+Subject: [PATCH] spdmd: remove all Dbus objects when mctpd disappears
+
+When mctpd stops, it does not emit InterfacesRemoved signals for each
+endpoint, D-Bus service simply vanishes.
+Add monitorServiceLost() which watches NameOwnerChanged
+for au.com.codeconstruct.MCTP1 and removes all D-bus objects
+when the service owner becomes empty.
+
+Tested:
+- spdmd comes up with the following D-Bus objects at startup:
+  /xyz/openbmc_project/ComponentIntegrity/1_9  .. 1_28
+  /xyz/openbmc_project/TrustedComponent/1_9    .. 1_28
+- Stopping mctpd and spdmd, then restarting spdmd: no D-Bus objects
+  are created since no MCTP endpoints are present at startup.
+- When mctpd is started afterwards, spdmd picks up the endpoints via
+  runtime InterfacesAdded signals and creates the D-Bus objects.
+
+Change-Id: I9f96a456cf723a5ee3c2aec0cb567b7e2a3ad758
+Signed-off-by: Ratan Gupta <ratankgupta31@gmail.com>
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/spdm/+/92880]
+---
+ requester/mctp_transport_discovery.cpp  | 42 +++++++++++++++++++++++++
+ requester/mctp_transport_discovery.hpp  |  9 ++++++
+ tests/test_mctp_transport_discovery.cpp | 41 ++++++++++++++++++++++++
+ 3 files changed, 92 insertions(+)
+
+diff --git a/requester/mctp_transport_discovery.cpp b/requester/mctp_transport_discovery.cpp
+index 7879fab..a156ae9 100644
+--- a/requester/mctp_transport_discovery.cpp
++++ b/requester/mctp_transport_discovery.cpp
+@@ -197,4 +197,46 @@ void MCTPTransportDiscovery::processInterfaceRemoved(
+     discovery.remove(path.str);
+ }
+ 
++void MCTPTransportDiscovery::removeAllResponders(SPDMDiscovery& discovery)
++{
++    // Collect paths first to avoid iterator invalidation during removal.
++    std::vector<sdbusplus::object_path> paths;
++    for (const auto& r : discovery.devices())
++    {
++        if (r.transport == TransportType::MCTP)
++        {
++            paths.push_back(r.path);
++        }
++    }
++    for (const auto& path : paths)
++    {
++        discovery.remove(path);
++    }
++}
++
++auto MCTPTransportDiscovery::monitorServiceLost(SPDMDiscovery& discovery)
++    -> sdbusplus::async::task<>
++{
++    auto matcher = sdbusplus::async::match(
++        ctx, sdbusplus::match_rules::nameOwnerChanged(mctp_service_name));
++
++    co_await startup_barrier.wait();
++
++    while (true)
++    {
++        auto msg = co_await matcher.next();
++
++        auto [name, oldOwner,
++              newOwner] = msg.unpack<std::string, std::string, std::string>();
++
++        if (!newOwner.empty())
++        {
++            continue;
++        }
++
++        info("mctpd service lost, removing all MCTP SPDM responders");
++        removeAllResponders(discovery);
++    }
++}
++
+ } // namespace spdm
+diff --git a/requester/mctp_transport_discovery.hpp b/requester/mctp_transport_discovery.hpp
+index 86f169f..07458f3 100644
+--- a/requester/mctp_transport_discovery.hpp
++++ b/requester/mctp_transport_discovery.hpp
+@@ -56,6 +56,12 @@ class MCTPTransportDiscovery
+     /// Drop the matching ResponderInfo as mctpd removes endpoints.
+     auto monitorRemoved(SPDMDiscovery&) -> sdbusplus::async::task<>;
+ 
++    /// Remove all MCTP responders when the mctpd service disappears.
++    auto monitorServiceLost(SPDMDiscovery&) -> sdbusplus::async::task<>;
++
++    /// Remove every currently discovered MCTP responder from discovery.
++    void removeAllResponders(SPDMDiscovery& discovery);
++
+     /**
+      * @brief Register an endpoint only if it advertises SPDM support.
+      * @return true if added; false if skipped (logs the skip).
+@@ -81,6 +87,7 @@ class MCTPTransportDiscovery
+     static constexpr std::array monitors{
+         &MCTPTransportDiscovery::monitorAdded,
+         &MCTPTransportDiscovery::monitorRemoved,
++        &MCTPTransportDiscovery::monitorServiceLost,
+     };
+ 
+     // discovery() plus each monitor rendezvous at the barrier.
+@@ -88,6 +95,8 @@ class MCTPTransportDiscovery
+ 
+     static constexpr uint8_t spdm_message_type = 0x5;
+ 
++    static constexpr auto mctp_service_name = "au.com.codeconstruct.MCTP1";
++
+     // mctpd publishes endpoints under its own tree (Code Construct,
+     // au.com.codeconstruct), so scope the match there rather than under
+     // /xyz/openbmc_project.
+diff --git a/tests/test_mctp_transport_discovery.cpp b/tests/test_mctp_transport_discovery.cpp
+index b090754..ec92c23 100644
+--- a/tests/test_mctp_transport_discovery.cpp
++++ b/tests/test_mctp_transport_discovery.cpp
+@@ -51,6 +51,12 @@ class MCTPTransportDiscoveryTest : public ::testing::Test
+         self.processInterfaceRemoved(discovery, path, interfaces);
+     }
+ 
++    static void removeAllResponders(MCTPTransportDiscovery& self,
++                                    SPDMDiscovery& discovery)
++    {
++        self.removeAllResponders(discovery);
++    }
++
+   protected:
+     void SetUp() override
+     {
+@@ -200,4 +206,39 @@ TEST_F(MCTPTransportDiscoveryTest, ProcessInterfaceRemovedDifferentPath)
+               20);
+ }
+ 
++TEST_F(MCTPTransportDiscoveryTest, RemoveAllRespondersEmptyDiscovery)
++{
++    MCTPTransportDiscovery discovery(*ctx);
++    SPDMDiscovery responderDb;
++
++    ASSERT_NO_THROW(removeAllResponders(discovery, responderDb));
++
++    EXPECT_TRUE(responderDb.devices().empty());
++}
++
++TEST_F(MCTPTransportDiscoveryTest, RemoveAllRespondersRemovesOnlyMctp)
++{
++    MCTPTransportDiscovery discovery(*ctx);
++    SPDMDiscovery responderDb;
++
++    std::vector<uint8_t> supportedTypes = {spdmType};
++    sdbusplus::object_path mctpPath1("/dev/mctp/1");
++    sdbusplus::object_path mctpPath2("/dev/mctp/2");
++    sdbusplus::object_path tcpPath("/dev/tcp/1");
++
++    addResponder(discovery, responderDb, mctpPath1, 1, 10, "uuid1",
++                 supportedTypes);
++    addResponder(discovery, responderDb, mctpPath2, 1, 20, "uuid2",
++                 supportedTypes);
++    [[maybe_unused]] bool added = responderDb.add(ResponderInfo{
++        tcpPath, TcpResponderInfo{"127.0.0.1", 2323}, TransportType::TCP});
++    ASSERT_EQ(responderDb.devices().size(), 3);
++
++    removeAllResponders(discovery, responderDb);
++
++    ASSERT_EQ(responderDb.devices().size(), 1);
++    EXPECT_EQ(responderDb.devices()[0].path, tcpPath);
++    EXPECT_EQ(responderDb.devices()[0].transport, TransportType::TCP);
++}
++
+ } // namespace spdm
+-- 
+2.56.0
+

@@ -1,0 +1,60 @@
+From 51d4f01cd285b6e70a51ad01d59b8602dbddc482 Mon Sep 17 00:00:00 2001
+From: Sentinel <x@x>
+Date: Tue, 20 Oct 2026 23:02:25 +0530
+Subject: [PATCH] spdmd: do not bind the MCTP request socket (fixes EADDRINUSE
+ on the second endpoint)
+
+Sentinel local patch. See docs/phases/P04-trust (private note).
+Upstream-Status: Pending [local; not posted. To be raised on the existing review thread of 80355 only with the owner's go-ahead]
+---
+ requester/mctp_helper.hpp | 27 ++++++++-------------------
+ 1 file changed, 8 insertions(+), 19 deletions(-)
+
+diff --git a/requester/mctp_helper.hpp b/requester/mctp_helper.hpp
+index c12f042..a789af7 100644
+--- a/requester/mctp_helper.hpp
++++ b/requester/mctp_helper.hpp
+@@ -250,9 +250,9 @@ class MctpIoClass : public IOClass
+     /**
+      * @brief Creates a socket for MCTP communication in in-kernel mode.
+      *
+-     * This function creates a socket using the MCTP protocol and binds it to
+-     * a specified address. If the socket creation or binding fails, it logs
+-     * the error and returns false.
++     * This function creates a socket using the MCTP protocol (not bound; see the
++     * note in the body). If the socket creation fails, it logs the error and
++     * returns false.
+      *
+      * @return true if the socket is successfully created and bound, false
+      * otherwise.
+@@ -272,22 +272,11 @@ class MctpIoClass : public IOClass
+             return false;
+         }
+ 
+-        sockaddr_mctp addr{};
+-        addr.smctp_family = AF_MCTP;
+-        addr.smctp_network = MCTP_NET_ANY;
+-        addr.smctp_addr.s_addr = MCTP_ADDR_ANY;
+-        addr.smctp_type = MCTP_TYPE_SPDM;
+-        addr.smctp_tag = MCTP_TAG_OWNER;
+-
+-        int rc = bind(socketFd, reinterpret_cast<struct sockaddr*>(&addr),
+-                      sizeof(addr));
+-        if (rc < 0)
+-        {
+-            lg2::error("Failed to bind MCTP socket (fd={FD})", "FD", socketFd);
+-            close(socketFd);
+-            socketFd = -1;
+-            return false;
+-        }
++        // No bind(): this socket only ever sends requests with MCTP_TAG_OWNER and reads the matching response. The
++        // kernel allocates the tag on sendto() and routes the reply by (remote EID, tag), so a bind() to
++        // (ANY, ANY, TYPE_SPDM, TAG_OWNER) is not needed and makes the second socket fail with EADDRINUSE
++        // (the bind is global per type/tag, so only one endpoint could be attested at a time).
++        // Same pattern as pldmd (openbmc/pldm change 83626).
+ 
+         return true;
+     }
+-- 
+2.56.0
+

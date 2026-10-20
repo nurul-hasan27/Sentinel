@@ -1,0 +1,120 @@
+From e8006b9edd66d5986572b0c3bbf1a46d0130a948 Mon Sep 17 00:00:00 2001
+From: Ratan Gupta <ratankgupta31@gmail.com>
+Date: Sat, 15 Aug 2026 13:50:54 +0530
+Subject: [PATCH] spdmd: make add() report whether a device newly added
+
+SPDMDiscovery::add() silently no-ops on a duplicate path,
+so callers like MCTPTransportDiscovery::addResponder()
+had no way to tell a genuine add from a duplicated one
+and always reported success.
+
+Change add() to return bool.
+
+Change-Id: I300e375fa76d73f0d43cb3100a3979da3c35937c
+Signed-off-by: Ratan Gupta <ratankgupta31@gmail.com>
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/spdm/+/93555]
+---
+ requester/mctp_transport_discovery.cpp |  5 ++---
+ requester/spdm_discovery.hpp           |  9 +++++++--
+ requester/tcp_transport_discovery.cpp  | 20 ++++++++++++++------
+ tests/test_spdm_discovery.cpp          |  2 +-
+ 4 files changed, 24 insertions(+), 12 deletions(-)
+
+diff --git a/requester/mctp_transport_discovery.cpp b/requester/mctp_transport_discovery.cpp
+index 997d9b0..cc96f9c 100644
+--- a/requester/mctp_transport_discovery.cpp
++++ b/requester/mctp_transport_discovery.cpp
+@@ -34,9 +34,8 @@ auto MCTPTransportDiscovery::addResponder(
+         return false;
+     }
+ 
+-    discovery.add(ResponderInfo{path, MctpResponderInfo{eid, std::move(uuid)},
+-                                TransportType::MCTP});
+-    return true;
++    return discovery.add(ResponderInfo{
++        path, MctpResponderInfo{eid, std::move(uuid)}, TransportType::MCTP});
+ }
+ 
+ auto MCTPTransportDiscovery::discovery(SPDMDiscovery& discovery)
+diff --git a/requester/spdm_discovery.hpp b/requester/spdm_discovery.hpp
+index cfa4b70..da75885 100644
+--- a/requester/spdm_discovery.hpp
++++ b/requester/spdm_discovery.hpp
+@@ -106,16 +106,21 @@ class SPDMDiscovery
+      *          arriving via both the initial mapper sweep and an
+      *          InterfacesAdded signal) do not produce duplicate
+      *          entries.
++     * @return true if the device was newly registered; false if it was
++     *         a duplicate (already tracked by path). Callers should
++     *         check this to decide whether the device was actually
++     *         added.
+      */
+-    void add(ResponderInfo&& r)
++    [[nodiscard]] bool add(ResponderInfo&& r)
+     {
+         if (std::ranges::any_of(responderInfos, [&r](const auto& e) {
+                 return e.path == r.path;
+             }))
+         {
+-            return;
++            return false;
+         }
+         responderInfos.emplace_back(std::move(r));
++        return true;
+     }
+ 
+     /**
+diff --git a/requester/tcp_transport_discovery.cpp b/requester/tcp_transport_discovery.cpp
+index 84d05c7..d7287fc 100644
+--- a/requester/tcp_transport_discovery.cpp
++++ b/requester/tcp_transport_discovery.cpp
+@@ -56,9 +56,13 @@ auto TCPTransportDiscovery::discovery(SPDMDiscovery& discovery)
+         debug("Found SPDM TCP Responder at {IP}:{PORT} for {PATH}", "IP",
+               properties.hostname, "PORT", properties.port, "PATH", path);
+ 
+-        discovery.add(ResponderInfo{
+-            path, TcpResponderInfo{properties.hostname, properties.port},
+-            TransportType::TCP});
++        if (!discovery.add(ResponderInfo{
++                path, TcpResponderInfo{properties.hostname, properties.port},
++                TransportType::TCP}))
++        {
++            debug("TCP responder {PATH} was not added (duplicate)", "PATH",
++                  path);
++        }
+     }
+ 
+     debug("TCP transport discovery completed");
+@@ -96,9 +100,13 @@ auto TCPTransportDiscovery::monitor_added(SPDMDiscovery& discovery)
+         debug("Found SPDM TCP Responder at {IP}:{PORT} for {PATH}", "IP",
+               properties.hostname, "PORT", properties.port, "PATH", path);
+ 
+-        discovery.add(ResponderInfo{
+-            path, TcpResponderInfo{properties.hostname, properties.port},
+-            TransportType::TCP});
++        if (!discovery.add(ResponderInfo{
++                path, TcpResponderInfo{properties.hostname, properties.port},
++                TransportType::TCP}))
++        {
++            debug("TCP responder {PATH} was not added (duplicate)", "PATH",
++                  path);
++        }
+     }
+ }
+ 
+diff --git a/tests/test_spdm_discovery.cpp b/tests/test_spdm_discovery.cpp
+index 25b208c..4b55b75 100644
+--- a/tests/test_spdm_discovery.cpp
++++ b/tests/test_spdm_discovery.cpp
+@@ -25,7 +25,7 @@ struct MockTransport
+         for (const auto& r : devicesToAdd)
+         {
+             ResponderInfo copy(r);
+-            d.add(std::move(copy));
++            [[maybe_unused]] bool added = d.add(std::move(copy));
+         }
+         co_return;
+     }
+-- 
+2.56.0
+

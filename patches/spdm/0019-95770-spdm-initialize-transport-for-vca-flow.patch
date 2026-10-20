@@ -1,0 +1,52 @@
+From c1189deadcc6c9879b641fbefb129d3e7f252302 Mon Sep 17 00:00:00 2001
+From: Sayali Nikam <sayanika@qti.qualcomm.com>
+Date: Wed, 14 Oct 2026 14:07:22 +0530
+Subject: [PATCH] spdm: initialize transport for VCA flow
+
+SPDMDBusResponder constructs an SpdmMctpTransport and attaches it to ComponentIntegrity via setTransport(), but never calls SpdmMctpTransport::initialize().
+
+initialize() allocates the libspdm context, registers the device I/O callbacks, and opens the transport MCTP socket. Without it, transport->spdmContext remains null.
+
+performIdentityChallenge() and ensureNegotiatedLocked() both rely on a valid SPDM context and cannot proceed when the transport is left uninitialized.
+
+Initialize the transport immediately after construction and log any initialization failures.
+
+Change-Id: I8aef1537e4aee3a9df931c9e6e462ab0b4fd3e18
+Signed-off-by: Sayali Nikam <sayanika@qti.qualcomm.com>
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/spdm/+/95770]
+---
+ requester/spdm_dbus_responder.cpp | 18 ++++++++++++++++--
+ 1 file changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/requester/spdm_dbus_responder.cpp b/requester/spdm_dbus_responder.cpp
+index d82fe1f..30cabb0 100644
+--- a/requester/spdm_dbus_responder.cpp
++++ b/requester/spdm_dbus_responder.cpp
+@@ -33,8 +33,22 @@ SPDMDBusResponder::SPDMDBusResponder(sdbusplus::async::context& ctx,
+             using T = std::decay_t<decltype(info)>;
+             if constexpr (std::is_same_v<T, MctpResponderInfo>)
+             {
+-                componentIntegrity->setTransport(
+-                    std::make_shared<SpdmMctpTransport>(info.eid));
++                auto transport = std::make_shared<SpdmMctpTransport>(info.eid);
++
++                debug("Initializing SPDM transport for EID {EID}", "EID",
++                    info.eid);
++                if (!transport->initialize())
++                {
++                    error("SPDM transport initialization failed for EID {EID}",
++                        "EID", info.eid);
++                }
++                else
++                {
++                    debug("SPDM transport initialized for EID {EID}", "EID",
++                        info.eid);
++                }
++
++                componentIntegrity->setTransport(transport);
+ 
+                 // Authenticate the responder once, in the background, after
+                 // transport attachment. Captures only a weak_ptr so device
+-- 
+2.56.0
+

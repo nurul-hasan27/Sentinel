@@ -1,0 +1,536 @@
+From a133afae045839b9c9dc7c9be4518310168c9fe0 Mon Sep 17 00:00:00 2001
+From: Ratan Gupta <ratankgupta31@gmail.com>
+Date: Sat, 15 Aug 2026 13:55:44 +0530
+Subject: [PATCH] spdmd: Add D-Bus responder for SPDM devices
+
+- Add SPDMDBusResponder class for D-Bus interface management
+- Add responder integration with device discovery
+- Use network id + eid for device name for object path until EM
+  changes available
+
+Tested:
+- spdmd comes up with the following D-Bus objects at startup:
+  /xyz/openbmc_project/ComponentIntegrity/1_9  .. 1_28
+  /xyz/openbmc_project/TrustedComponent/1_9    .. 1_28
+- Stopping mctpd and spdmd, then restarting spdmd: no D-Bus objects
+  are created since no MCTP endpoints are present at startup.
+- When mctpd is started afterwards, spdmd picks up the endpoints via
+  runtime InterfacesAdded signals and creates the D-Bus objects.
+
+Change-Id: I1c6259658be6d76f8fafb4a465f271402dfa4b10
+Signed-off-by: Ratan Gupta <ratankgupta31@gmail.com>
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/spdm/+/80264]
+---
+ meson.build                             |  1 +
+ requester/mctp_transport_discovery.cpp  | 33 +++++++++------
+ requester/mctp_transport_discovery.hpp  |  5 ++-
+ requester/spdm_dbus_responder.cpp       | 56 +++++++++++++++++++++++++
+ requester/spdm_dbus_responder.hpp       | 50 ++++++++++++++++++++++
+ requester/spdm_discovery.cpp            |  4 ++
+ requester/spdm_discovery.hpp            | 33 ++++++++++++++-
+ requester/spdmd.cpp                     | 21 ++++++++--
+ tests/test_mctp_transport_discovery.cpp | 34 ++++++++-------
+ tests/test_spdm_discovery.cpp           |  4 +-
+ 10 files changed, 204 insertions(+), 37 deletions(-)
+ create mode 100644 requester/spdm_dbus_responder.cpp
+ create mode 100644 requester/spdm_dbus_responder.hpp
+
+diff --git a/meson.build b/meson.build
+index 207bfa2..f5bf406 100644
+--- a/meson.build
++++ b/meson.build
+@@ -44,6 +44,7 @@ spdmd_src = [
+     'requester/policy_manager.cpp',
+     'requester/utils/mapper.cpp',
+     'requester/utils/paths.cpp',
++    'requester/spdm_dbus_responder.cpp',
+ ]
+ 
+ spdmd_lib = static_library(
+diff --git a/requester/mctp_transport_discovery.cpp b/requester/mctp_transport_discovery.cpp
+index cc96f9c..7879fab 100644
+--- a/requester/mctp_transport_discovery.cpp
++++ b/requester/mctp_transport_discovery.cpp
+@@ -25,8 +25,9 @@ MCTPTransportDiscovery::MCTPTransportDiscovery(sdbusplus::async::context& ctx) :
+ {}
+ 
+ auto MCTPTransportDiscovery::addResponder(
+-    SPDMDiscovery& discovery, const sdbusplus::object_path& path, uint8_t eid,
+-    std::string&& uuid, const std::vector<uint8_t>& supportedTypes) -> bool
++    SPDMDiscovery& discovery, const sdbusplus::object_path& path,
++    uint32_t networkId, uint8_t eid, std::string&& uuid,
++    const std::vector<uint8_t>& supportedTypes) -> bool
+ {
+     if (!std::ranges::contains(supportedTypes, spdm_message_type))
+     {
+@@ -34,8 +35,9 @@ auto MCTPTransportDiscovery::addResponder(
+         return false;
+     }
+ 
+-    return discovery.add(ResponderInfo{
+-        path, MctpResponderInfo{eid, std::move(uuid)}, TransportType::MCTP});
++    return discovery.add(
++        ResponderInfo{path, MctpResponderInfo{networkId, eid, std::move(uuid)},
++                      TransportType::MCTP});
+ }
+ 
+ auto MCTPTransportDiscovery::discovery(SPDMDiscovery& discovery)
+@@ -60,8 +62,6 @@ auto MCTPTransportDiscovery::discovery(SPDMDiscovery& discovery)
+                                  .path(path.str)
+                                  .properties();
+ 
+-        // UUID is best-effort: mctpd exposes the interface only for endpoints
+-        // that have one, so identify on EID and record the UUID when present.
+         std::string uuid;
+         try
+         {
+@@ -77,14 +77,18 @@ auto MCTPTransportDiscovery::discovery(SPDMDiscovery& discovery)
+                   "PATH", path, "ERR", e);
+         }
+ 
+-        if (!addResponder(discovery, path, endpointProps.eid, std::move(uuid),
++        // Pass a copy: uuid is still needed for the log message below, and
++        if (!addResponder(discovery, path, endpointProps.network_id,
++                          endpointProps.eid, std::string(uuid),
+                           endpointProps.supported_message_types))
+         {
+             continue;
+         }
+ 
+-        debug("Found SPDM MCTP device at {PATH}, EID={EID}, UUID={UUID}",
+-              "PATH", path, "EID", endpointProps.eid, "UUID", uuid);
++        debug(
++            "Found SPDM MCTP device at {PATH}, NET={NET}, EID={EID}, UUID={UUID}",
++            "PATH", path, "NET", endpointProps.network_id, "EID",
++            endpointProps.eid, "UUID", uuid);
+     }
+ 
+     debug("MCTP transport discovery completed");
+@@ -144,15 +148,20 @@ auto MCTPTransportDiscovery::monitorAdded(SPDMDiscovery& discovery)
+             continue;
+         }
+ 
+-        if (!addResponder(discovery, path, endpointProps.eid, std::move(uuid),
++        // Pass a copy: uuid is still needed for the log message below, and
++        // std::move(uuid) here would leave it in a moved-from (valid but
++        // unspecified) state.
++        if (!addResponder(discovery, path, endpointProps.network_id,
++                          endpointProps.eid, std::string(uuid),
+                           endpointProps.supported_message_types))
+         {
+             continue;
+         }
+ 
+         info(
+-            "Runtime-discovered SPDM MCTP device at {PATH}, EID={EID}, UUID={UUID}",
+-            "PATH", path, "EID", endpointProps.eid, "UUID", uuid);
++            "Runtime-discovered SPDM MCTP device at {PATH}, NET={NET}, EID={EID}, UUID={UUID}",
++            "PATH", path, "NET", endpointProps.network_id, "EID",
++            endpointProps.eid, "UUID", uuid);
+     }
+ }
+ 
+diff --git a/requester/mctp_transport_discovery.hpp b/requester/mctp_transport_discovery.hpp
+index 440f351..86f169f 100644
+--- a/requester/mctp_transport_discovery.hpp
++++ b/requester/mctp_transport_discovery.hpp
+@@ -11,6 +11,7 @@
+ 
+ #include <array>
+ #include <cstddef>
++#include <cstdint>
+ #include <string>
+ #include <vector>
+ 
+@@ -60,8 +61,8 @@ class MCTPTransportDiscovery
+      * @return true if added; false if skipped (logs the skip).
+      */
+     auto addResponder(SPDMDiscovery& discovery,
+-                      const sdbusplus::object_path& path, uint8_t eid,
+-                      std::string&& uuid,
++                      const sdbusplus::object_path& path, uint32_t networkId,
++                      uint8_t eid, std::string&& uuid,
+                       const std::vector<uint8_t>& supportedTypes) -> bool;
+ 
+     /// Remove the endpoint from discovery when MctpEndpoint interface is in the
+diff --git a/requester/spdm_dbus_responder.cpp b/requester/spdm_dbus_responder.cpp
+new file mode 100644
+index 0000000..765546c
+--- /dev/null
++++ b/requester/spdm_dbus_responder.cpp
+@@ -0,0 +1,56 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright OpenBMC Authors
++
++#include "spdm_dbus_responder.hpp"
++
++#include <phosphor-logging/lg2.hpp>
++
++#include <format>
++#include <stdexcept>
++
++PHOSPHOR_LOG2_USING;
++
++namespace spdm
++{
++
++SPDMDBusResponder::SPDMDBusResponder(const ResponderInfo& responderInfo) :
++    responder(responderInfo)
++{
++    const auto devName = name();
++
++    info("Created SPDM D-Bus responder for device {ID} at {PATH}", "ID",
++         devName, "PATH", responder.path);
++}
++
++std::string SPDMDBusResponder::name() const
++{
++    return std::visit(
++        [](const auto& info) -> std::string {
++            using T = std::decay_t<decltype(info)>;
++            if constexpr (std::is_same_v<T, MctpResponderInfo>)
++            {
++                // Intermediate naming until Entity Manager provides inventory
++                // names: NetworkId + EID uniquely identifies an MCTP endpoint
++                // (a bare EID can collide across networks). Consumers must not
++                // parse meaning from this path; use the object associations.
++                return std::format("{}_{}", info.networkId, info.eid);
++            }
++            else if constexpr (std::is_same_v<T, TcpResponderInfo>)
++            {
++                // Escape the host/IP for D-Bus path validity using
++                // sdbusplus::object_path's operator/, which already
++                // percent-escapes invalid characters, and append the
++                // port to keep names unique per endpoint.
++                return std::format("{}_{}",
++                                   (sdbusplus::object_path() / info.ipAddr).str,
++                                   info.port);
++            }
++            else
++            {
++                throw std::logic_error("Unsupported responder type");
++            }
++        },
++        responder.info);
++}
++
++} // namespace spdm
+diff --git a/requester/spdm_dbus_responder.hpp b/requester/spdm_dbus_responder.hpp
+new file mode 100644
+index 0000000..be5e0c9
+--- /dev/null
++++ b/requester/spdm_dbus_responder.hpp
+@@ -0,0 +1,50 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright OpenBMC Authors
++
++#pragma once
++
++#include "spdm_discovery.hpp"
++
++#include <sdbusplus/async.hpp>
++
++#include <string>
++
++namespace spdm
++{
++
++/**
++ * @brief D-Bus responder object for a discovered SPDM device.
++ * @details Owns the ComponentIntegrity and TrustedComponent D-Bus interface
++ *          objects that represent the device on the bus.
++ */
++class SPDMDBusResponder
++{
++  public:
++    SPDMDBusResponder() = delete;
++    SPDMDBusResponder(const SPDMDBusResponder&) = delete;
++    SPDMDBusResponder& operator=(const SPDMDBusResponder&) = delete;
++    SPDMDBusResponder(SPDMDBusResponder&&) = delete;
++    SPDMDBusResponder& operator=(SPDMDBusResponder&&) = delete;
++
++    /**
++     * @brief Construct a new SPDM D-Bus Responder
++     * @param responderInfo ResponderInfo containing device details
++     */
++    explicit SPDMDBusResponder(const ResponderInfo& responderInfo);
++
++    ~SPDMDBusResponder() = default;
++
++    /** @brief Device name derived from responder transport info */
++    std::string name() const;
++
++    /** @brief Associated inventory object path */
++    const std::string& path() const
++    {
++        return responder.path.str;
++    }
++
++  private:
++    ResponderInfo responder;
++};
++
++} // namespace spdm
+diff --git a/requester/spdm_discovery.cpp b/requester/spdm_discovery.cpp
+index c68c78a..a67f408 100644
+--- a/requester/spdm_discovery.cpp
++++ b/requester/spdm_discovery.cpp
+@@ -37,6 +37,10 @@ void SPDMDiscovery::remove(const sdbusplus::object_path& path)
+ {
+     std::erase_if(responderInfos,
+                   [&path](const auto& r) { return r.path == path; });
++    if (removeCallback)
++    {
++        removeCallback(path);
++    }
+ }
+ 
+ } // namespace spdm
+diff --git a/requester/spdm_discovery.hpp b/requester/spdm_discovery.hpp
+index da75885..07b8332 100644
+--- a/requester/spdm_discovery.hpp
++++ b/requester/spdm_discovery.hpp
+@@ -7,6 +7,7 @@
+ 
+ #include <algorithm>
+ #include <cstdint>
++#include <functional>
+ #include <string>
+ #include <variant>
+ #include <vector>
+@@ -28,8 +29,9 @@ enum class TransportType
+ 
+ struct MctpResponderInfo
+ {
+-    uint8_t eid;      ///< Endpoint ID
+-    std::string uuid; ///< Device UUID
++    uint32_t networkId; ///< MCTP network id (unique with EID per MCTP spec)
++    uint8_t eid;        ///< Endpoint ID
++    std::string uuid;   ///< Device UUID
+ };
+ 
+ struct TcpResponderInfo
+@@ -99,6 +101,26 @@ class SPDMDiscovery
+         }(this, d));
+     }
+ 
++    using AddCallback = std::function<void(const ResponderInfo&)>;
++    using RemoveCallback = std::function<void(const sdbusplus::object_path&)>;
++
++    /**
++     * Register a callback invoked whenever a device is added (both
++     * during initial discovery and at runtime).
++     */
++    void onDeviceAdded(AddCallback cb)
++    {
++        addCallback = std::move(cb);
++    }
++
++    /**
++     * Register a callback invoked whenever a device is removed.
++     */
++    void onDeviceRemoved(RemoveCallback cb)
++    {
++        removeCallback = std::move(cb);
++    }
++
+     /**
+      * Add a discovered device's ResponderInfo.
+      * @param r The ResponderInfo.  Adds are deduplicated against path
+@@ -120,6 +142,10 @@ class SPDMDiscovery
+             return false;
+         }
+         responderInfos.emplace_back(std::move(r));
++        if (addCallback)
++        {
++            addCallback(responderInfos.back());
++        }
+         return true;
+     }
+ 
+@@ -142,6 +168,9 @@ class SPDMDiscovery
+ 
+     /** @brief Discovered devices */
+     std::vector<ResponderInfo> responderInfos;
++
++    AddCallback addCallback;
++    RemoveCallback removeCallback;
+ };
+ 
+ } // namespace spdm
+diff --git a/requester/spdmd.cpp b/requester/spdmd.cpp
+index 288c58d..e8ce578 100644
+--- a/requester/spdmd.cpp
++++ b/requester/spdmd.cpp
+@@ -5,6 +5,7 @@
+ 
+ #include "mctp_transport_discovery.hpp"
+ #include "policy_manager.hpp"
++#include "spdm_dbus_responder.hpp"
+ #include "spdm_discovery.hpp"
+ #include "tcp_transport_discovery.hpp"
+ #include "utils/paths.hpp"
+@@ -42,6 +43,21 @@ int main(int argc, char* argv[])
+ 
+     SPDMDiscovery discovery{};
+ 
++    std::vector<std::unique_ptr<SPDMDBusResponder>> responders;
++
++    // Create a D-Bus responder for every device as it is discovered.
++    discovery.onDeviceAdded([&responders](const ResponderInfo& device) {
++        responders.push_back(std::make_unique<SPDMDBusResponder>(device));
++    });
++
++    // Destroy the D-Bus responder when a device is removed at runtime.
++    discovery.onDeviceRemoved(
++        [&responders](const sdbusplus::object_path& path) {
++            std::erase_if(responders, [&path](const auto& r) {
++                return r->path() == path.str;
++            });
++        });
++
+     // Start MCTP discovery
+     MCTPTransportDiscovery mctp{ctx};
+     discovery.discover(mctp);
+@@ -50,12 +66,9 @@ int main(int argc, char* argv[])
+     TCPTransportDiscovery tcp{ctx};
+     discovery.discover(tcp);
+ 
+-    // Run the initial discovery and then claim the bus name.
++    // Wait for initial discovery to complete, then claim bus name.
+     ctx.spawn([](auto& ctx, auto& discovery) -> sdbusplus::async::task<> {
+-        // Perform discovery
+         co_await discovery.run();
+-
+-        // Request D-Bus name after initial discovery.
+         ctx.request_name(dbusServiceName);
+     }(ctx, discovery));
+ 
+diff --git a/tests/test_mctp_transport_discovery.cpp b/tests/test_mctp_transport_discovery.cpp
+index 82845ce..b090754 100644
+--- a/tests/test_mctp_transport_discovery.cpp
++++ b/tests/test_mctp_transport_discovery.cpp
+@@ -18,6 +18,7 @@ namespace spdm
+ class MCTPTransportDiscoveryTest : public ::testing::Test
+ {
+   public:
++    static constexpr uint32_t testNetworkId = 1;
+     static constexpr uint8_t testEid = 42;
+     static constexpr auto spdmType = MCTPTransportDiscovery::spdm_message_type;
+     static constexpr auto nonSpdmType =
+@@ -35,11 +36,11 @@ class MCTPTransportDiscoveryTest : public ::testing::Test
+ 
+     static auto addResponder(
+         MCTPTransportDiscovery& self, SPDMDiscovery& discovery,
+-        const sdbusplus::object_path& path, uint8_t eid, std::string&& uuid,
+-        const std::vector<uint8_t>& supportedTypes) -> bool
++        const sdbusplus::object_path& path, uint32_t networkId, uint8_t eid,
++        std::string&& uuid, const std::vector<uint8_t>& supportedTypes) -> bool
+     {
+-        return self.addResponder(discovery, path, eid, std::move(uuid),
+-                                 supportedTypes);
++        return self.addResponder(discovery, path, networkId, eid,
++                                 std::move(uuid), supportedTypes);
+     }
+ 
+     static void processInterfaceRemoved(
+@@ -83,8 +84,8 @@ TEST_F(MCTPTransportDiscoveryTest, AddResponderWithSPDMType)
+     std::string uuid = "a1b2c3d4";
+     std::string expectedUuid = uuid;
+ 
+-    bool result = addResponder(discovery, responderDb, path, testEid,
+-                               std::move(uuid), spdmTypes());
++    bool result = addResponder(discovery, responderDb, path, testNetworkId,
++                               testEid, std::move(uuid), spdmTypes());
+ 
+     EXPECT_TRUE(result);
+     ASSERT_EQ(responderDb.devices().size(), 1);
+@@ -93,6 +94,7 @@ TEST_F(MCTPTransportDiscoveryTest, AddResponderWithSPDMType)
+     EXPECT_EQ(device.transport, TransportType::MCTP);
+     ASSERT_TRUE(std::holds_alternative<MctpResponderInfo>(device.info));
+     const auto& mctpInfo = std::get<MctpResponderInfo>(device.info);
++    EXPECT_EQ(mctpInfo.networkId, testNetworkId);
+     EXPECT_EQ(mctpInfo.eid, testEid);
+     EXPECT_EQ(mctpInfo.uuid, expectedUuid);
+ }
+@@ -105,8 +107,8 @@ TEST_F(MCTPTransportDiscoveryTest, AddResponderWithoutSPDMType)
+     sdbusplus::object_path path("/some/path");
+     std::string uuid = "a1b2c3d4";
+ 
+-    bool result = addResponder(discovery, responderDb, path, testEid,
+-                               std::move(uuid), nonSpdmTypes());
++    bool result = addResponder(discovery, responderDb, path, testNetworkId,
++                               testEid, std::move(uuid), nonSpdmTypes());
+ 
+     EXPECT_FALSE(result);
+     EXPECT_TRUE(responderDb.devices().empty());
+@@ -121,8 +123,8 @@ TEST_F(MCTPTransportDiscoveryTest, AddResponderEmptySupportedTypes)
+     std::string uuid = "a1b2c3d4";
+     std::vector<uint8_t> supportedTypes;
+ 
+-    bool result = addResponder(discovery, responderDb, path, testEid,
+-                               std::move(uuid), supportedTypes);
++    bool result = addResponder(discovery, responderDb, path, testNetworkId,
++                               testEid, std::move(uuid), supportedTypes);
+ 
+     EXPECT_FALSE(result);
+     EXPECT_TRUE(responderDb.devices().empty());
+@@ -136,8 +138,8 @@ TEST_F(MCTPTransportDiscoveryTest, AddResponderDeduplicatesByPath)
+     sdbusplus::object_path path("/same/path");
+     std::vector<uint8_t> supportedTypes = {spdmType};
+ 
+-    addResponder(discovery, responderDb, path, 10, "uuid1", supportedTypes);
+-    addResponder(discovery, responderDb, path, 20, "uuid2", supportedTypes);
++    addResponder(discovery, responderDb, path, 1, 10, "uuid1", supportedTypes);
++    addResponder(discovery, responderDb, path, 1, 20, "uuid2", supportedTypes);
+ 
+     ASSERT_EQ(responderDb.devices().size(), 1);
+     EXPECT_EQ(std::get<MctpResponderInfo>(responderDb.devices()[0].info).eid,
+@@ -151,7 +153,7 @@ TEST_F(MCTPTransportDiscoveryTest, ProcessInterfaceRemovedMatching)
+ 
+     sdbusplus::object_path path("/dev/1");
+     std::vector<uint8_t> supportedTypes = {spdmType};
+-    addResponder(discovery, responderDb, path, 10, "uuid1", supportedTypes);
++    addResponder(discovery, responderDb, path, 1, 10, "uuid1", supportedTypes);
+     ASSERT_EQ(responderDb.devices().size(), 1);
+ 
+     processInterfaceRemoved(
+@@ -168,7 +170,7 @@ TEST_F(MCTPTransportDiscoveryTest, ProcessInterfaceRemovedNonMatching)
+ 
+     sdbusplus::object_path path("/dev/1");
+     std::vector<uint8_t> supportedTypes = {spdmType};
+-    addResponder(discovery, responderDb, path, 10, "uuid1", supportedTypes);
++    addResponder(discovery, responderDb, path, 1, 10, "uuid1", supportedTypes);
+     ASSERT_EQ(responderDb.devices().size(), 1);
+ 
+     processInterfaceRemoved(discovery, responderDb, path,
+@@ -186,8 +188,8 @@ TEST_F(MCTPTransportDiscoveryTest, ProcessInterfaceRemovedDifferentPath)
+     sdbusplus::object_path path2("/dev/2");
+     std::vector<uint8_t> supportedTypes = {spdmType};
+ 
+-    addResponder(discovery, responderDb, path1, 10, "uuid1", supportedTypes);
+-    addResponder(discovery, responderDb, path2, 20, "uuid2", supportedTypes);
++    addResponder(discovery, responderDb, path1, 1, 10, "uuid1", supportedTypes);
++    addResponder(discovery, responderDb, path2, 1, 20, "uuid2", supportedTypes);
+     ASSERT_EQ(responderDb.devices().size(), 2);
+ 
+     processInterfaceRemoved(discovery, responderDb, path1,
+diff --git a/tests/test_spdm_discovery.cpp b/tests/test_spdm_discovery.cpp
+index 4b55b75..10a9599 100644
+--- a/tests/test_spdm_discovery.cpp
++++ b/tests/test_spdm_discovery.cpp
+@@ -46,8 +46,10 @@ static ResponderInfo makeResponder(int id)
+         "/xyz/openbmc_project/mctp/endpoint/" + std::to_string(id);
+     std::string uuid = "test-uuid-" + std::to_string(id);
+     uint8_t eid = static_cast<uint8_t>(id * 0x10);
++    constexpr uint32_t networkId = 1;
+     return ResponderInfo{sdbusplus::object_path(path),
+-                         MctpResponderInfo{eid, uuid}, TransportType::MCTP};
++                         MctpResponderInfo{networkId, eid, uuid},
++                         TransportType::MCTP};
+ }
+ 
+ // Helper: run a coroutine inside a temporary async context.
+-- 
+2.56.0
+
