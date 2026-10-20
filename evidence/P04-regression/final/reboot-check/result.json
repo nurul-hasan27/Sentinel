@@ -1,0 +1,112 @@
+{
+  "run_id": "20261020T211018-reboot-check",
+  "story": "reboot-check",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "expect redfish_ready == True",
+          "ok": true,
+          "detail": "got True"
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 55.6,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "system/bmc-reboot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "came back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "expect reboot_seconds >= 1",
+          "ok": true,
+          "detail": "got 55.5"
+        }
+      ],
+      "outputs": {
+        "reboot_seconds": 55.5
+      }
+    },
+    {
+      "step": 3,
+      "block": "observe/redfish-get",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "http 2xx",
+          "ok": true,
+          "detail": "got 200"
+        },
+        {
+          "name": "expect http_status == 200",
+          "ok": true,
+          "detail": "got 200"
+        }
+      ],
+      "outputs": {
+        "http_status": 200,
+        "latency_ms": 427,
+        "name": "Root Service"
+      }
+    },
+    {
+      "step": 4,
+      "block": "system/bmc-reboot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "came back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "expect reboot_seconds >= 1",
+          "ok": true,
+          "detail": "got 92.8"
+        }
+      ],
+      "outputs": {
+        "reboot_seconds": 92.8
+      }
+    },
+    {
+      "step": 5,
+      "block": "observe/redfish-get",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "http 2xx",
+          "ok": true,
+          "detail": "got 200"
+        },
+        {
+          "name": "expect http_status == 200",
+          "ok": true,
+          "detail": "got 200"
+        }
+      ],
+      "outputs": {
+        "http_status": 200,
+        "latency_ms": 655,
+        "name": "Root Service"
+      }
+    }
+  ]
+}

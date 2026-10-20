@@ -1,0 +1,41 @@
+# Run 20261020T213222-e04-amd-cper-redfish — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [140 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [141 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [385 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3807 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11659 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [35422 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [36026 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [48103 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [48304 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [49657 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [53537 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [58568 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [68230 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [68233 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [68503 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [68505 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [68685 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [68892 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [69394 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = set up by the BMC itself (sentinel-mctp-auto), EID 9)
+- [69430 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [69449 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [69456 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [69459 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [71152 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [71156 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [71160 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [71430 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
+- [71430 ms] **Make the accelerator report an error** (orchestrator): passed
+- [71433 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): step 4 started
+- [71460 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [71501 ms] **The log entry now exists** (dbus): entry 2
+- [71507 ms] **The original report bytes are fetched** (dbus): entry 2
+- [71780 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Systems/system/LogServices/EventLog/Entries
+- [71810 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [71916 ms] **The original report bytes are fetched** (dbus): entry 2
+- [71922 ms] **Redfish shows the decoded report** (redfish): 12 AMD fields compared, all equal; original bytes identical
+- [71922 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): passed

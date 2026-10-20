@@ -1,0 +1,100 @@
+{
+  "run_id": "20261020T213950-e27b-ledger-delete",
+  "story": "e27b-ledger-delete",
+  "ok": false,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 61.4,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "BMC discovered the accelerator",
+          "ok": true,
+          "detail": "the BMC never sent a PLDM request over the lane: check that the lane is up on the BMC (mctp link) and mctpd registered the endpoint"
+        }
+      ],
+      "outputs": {
+        "lanes": [
+          "serial-a"
+        ],
+        "discovery_seen": true,
+        "requests_from_bmc": 10,
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        }
+      }
+    },
+    {
+      "step": 3,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 0,
+        "unconfirmed": 1,
+        "switched": false,
+        "active_lane": "serial-a",
+        "attempts": 2,
+        "switch_ms": null
+      }
+    },
+    {
+      "step": 4,
+      "block": "core/coordinator-decision",
+      "ok": false,
+      "assertions": [
+        {
+          "name": "exactly one verdict and one received entry for the record",
+          "ok": false,
+          "detail": "received=2 verdicts=1"
+        },
+        {
+          "name": "recommendation",
+          "ok": true,
+          "detail": "got 'drain', wanted 'drain'"
+        }
+      ],
+      "outputs": {
+        "recommendation": "drain",
+        "rule": "fatal-gpu-memory",
+        "hold": null,
+        "verdict": null,
+        "decision_rule": null,
+        "ledger_index": 6,
+        "holds_now": [
+          "drain-recommended"
+        ],
+        "received_count": 2,
+        "verdict_count": 1,
+        "hold_count": 0
+      }
+    }
+  ]
+}

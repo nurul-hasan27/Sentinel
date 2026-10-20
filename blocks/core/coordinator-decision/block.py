@@ -12,18 +12,20 @@ class Impl(Block):
         while time.monotonic() - t0 < p["wait_s"]:
             lines = [json.loads(l) for l in await b.ledger_lines()]
             recv = [e for e in lines if e["type"] == "cper_received" and e["body"].get("record_id") == want_id]
-            if recv and any(e["type"] == "verdict" and e["body"].get("about") == recv[-1]["index"] for e in lines):
+            if recv and all(any(e["type"] == "verdict" and e["body"].get("about") == r["index"] for e in lines) for r in recv):
                 await asyncio.sleep(0.7)       # the hold entry is written right after the verdict; let it land
                 lines = [json.loads(l) for l in await b.ledger_lines()]
                 break
             await asyncio.sleep(1)
         recv = [e for e in lines if e["type"] == "cper_received" and e["body"].get("record_id") == want_id]
         if recv:
-            r = recv[-1]; out["received_count"] = len(recv)
-            out["verdict_count"] = sum(1 for e in lines if e["type"] == "verdict" and e["body"].get("about") == r["index"])
-            out["hold_count"] = sum(1 for e in lines if e["type"] == "hold_set" and e["body"].get("about") == r["index"])
+            # The device resends a report when the BMC acknowledges late (1 s timeout), so the same record can arrive twice: every copy
+            # must get exactly one verdict, and the first copy sets the hold.
+            r = recv[0]; out["received_count"] = len(recv); idx = {e["index"] for e in recv}
+            out["verdict_count"] = sum(1 for e in lines if e["type"] == "verdict" and e["body"].get("about") in idx)
+            out["hold_count"] = sum(1 for e in lines if e["type"] == "hold_set" and e["body"].get("about") in idx)
             seen = b.__dict__.setdefault("_coord_seen", set()); v = next((e for e in lines if e["type"] == "verdict" and e["body"].get("about") == r["index"]), None)
-            h = next((e for e in lines if e["type"] == "hold_set" and e["body"].get("about") == r["index"]), None)
+            h = next((e for e in lines if e["type"] == "hold_set" and e["body"].get("about") in idx), None)
             if v: out.update(recommendation=v["body"]["recommendation"], rule=v["body"]["rule"], ledger_index=v["index"])
             if v and ("v", v["index"]) not in seen:
                 seen.add(("v", v["index"]))
@@ -52,7 +54,7 @@ class Impl(Block):
     async def verify(self, ctx, p):
         o, a = ctx.outputs, []
         if p["expect_recommendation"]:
-            a.append(Assertion("exactly one verdict and one received entry for the record", o["verdict_count"] == 1 and o["received_count"] == 1, f"received={o['received_count']} verdicts={o['verdict_count']}"))
+            a.append(Assertion("every received copy of the report got exactly one verdict", o["received_count"] >= 1 and o["verdict_count"] == o["received_count"], f"received={o['received_count']} verdicts={o['verdict_count']}"))
         if p["expect_recommendation"]: a.append(Assertion("recommendation", o["recommendation"] == p["expect_recommendation"], f"got {o['recommendation']!r}, wanted {p['expect_recommendation']!r}"))
         if p["expect_hold"]: a.append(Assertion("hold set", o["hold"] == p["expect_hold"], f"got {o['hold']!r}, wanted {p['expect_hold']!r}"))
         if p["expect_holds_now"]: a.append(Assertion("hold is still open", p["expect_holds_now"] in o["holds_now"], f"open holds: {o['holds_now']}"))

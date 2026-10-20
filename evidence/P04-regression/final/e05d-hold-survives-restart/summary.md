@@ -1,0 +1,49 @@
+# Run 20261020T213722-e05d-hold-survives-restart — FAILED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [102 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [103 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [346 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3767 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11418 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [33835 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [34843 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [46729 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [46729 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [53575 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [53727 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [55189 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [55191 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [55670 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [55671 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [55709 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [55976 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [55999 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [56500 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = set up by the BMC itself (sentinel-mctp-auto), EID 9)
+- [56914 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [56952 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [56996 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [57001 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [57001 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [58508 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [58510 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [58511 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [58931 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [59514 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
+- [59515 ms] **Error report #2 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [60156 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
+- [60181 ms] **The log entry now exists** (dbus): entry 2
+- [60517 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
+- [60518 ms] **Every cable is down: report not delivered** (emulator): tried=['serial-a']
+- [60518 ms] **Make the accelerator report an error** (orchestrator): passed
+- [60521 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 4 started
+- [60719 ms] **The original report bytes are fetched** (dbus): entry 2
+- [60719 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [60720 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [61705 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [61978 ms] **The log entry now exists** (dbus): entry 3
+- [62733 ms] **The original report bytes are fetched** (dbus): entry 3
+- [62758 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
+- [63703 ms] **Coordinator verdict: drain** (ssh): The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.
+- [64415 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): received=2 verdicts=1; got None, wanted 'drain-recommended'

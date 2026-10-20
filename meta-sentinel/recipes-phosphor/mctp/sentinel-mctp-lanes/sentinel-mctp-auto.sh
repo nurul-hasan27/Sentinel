@@ -24,7 +24,7 @@ done
 # Ask mctpd to set up the far end on each interface; retry until it answers (the device may attach later).
 DONE=""
 tries=0
-while [ $tries -lt 120 ]; do
+while [ $tries -lt 40 ]; do
   ALL=1
   for IFACE in $IFS_LIST; do
     case " $DONE " in *" $IFACE "*) continue;; esac
@@ -33,7 +33,9 @@ while [ $tries -lt 120 ]; do
     if [ $? -eq 0 ]; then DONE="$DONE $IFACE"; log "$IFACE: endpoint set up ($OUT)"; else ALL=0; fi
   done
   [ $ALL -eq 1 ] && exit 0
-  tries=$((tries+1)); sleep 5
+  tries=$((tries+1))
+  # back off: every 5 s for the first minute, then every 30 s (each failed SetupEndpoint keeps mctpd busy for seconds)
+  if [ $tries -lt 12 ]; then sleep 5; else sleep 30; fi
 done
 log "gave up waiting for a device on:$IFS_LIST (done:$DONE)"
 exit 0
