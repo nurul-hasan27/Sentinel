@@ -21,7 +21,12 @@ class Impl(Block):
         t0 = time.monotonic()
         patience = p["wait_s"] if p["expect_asks"] == "yes" else min(p["wait_s"], 25)     # on a BMC that never asks, wait just long enough to be sure
         while time.monotonic() - t0 < patience:
-            if p["expect_asks"] != "no" and all(a.spdm is not None and (a.spdm.requests > 0 or ident == "silent" or (p["expect_asks"] == "first_only")) for i, ((ident, _), a) in enumerate(zip(devs, accs.values()))):
+            asked_now = [a.spdm.requests > 0 for a in accs.values() if a.spdm is not None]
+            if p["expect_asks"] == "first_only":
+                if any(asked_now):
+                    await asyncio.sleep(8)        # give the BMC time to (fail to) reach the other device before counting
+                    break
+            elif p["expect_asks"] != "no" and all(a.spdm is not None and (a.spdm.requests > 0 or ident == "silent") for (ident, _), a in zip(devs, accs.values())):
                 break
             await asyncio.sleep(0.5)
         seen = {lane: (a.spdm.requests if a.spdm else 0) for lane, a in accs.items()}
