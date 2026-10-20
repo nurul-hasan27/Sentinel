@@ -189,7 +189,7 @@ int main(int argc, char** argv)
                 return;
             }
             conn->async_method_call(
-                [&, finish](boost::system::error_code ec, std::tuple<sdbusplus::message::object_path, std::string, std::string, std::string, std::string, std::string> r) {
+                [&, finish](boost::system::error_code ec, std::tuple<sdbusplus::object_path, std::string, std::string, std::string, std::string, std::string, std::vector<uint8_t>> r) {
                     if (ec)
                     {
                         finish(""); // identity fine, measurements unavailable => the rules decide (quarantine)
