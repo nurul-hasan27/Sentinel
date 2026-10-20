@@ -1,0 +1,2 @@
+35b5550a517e1cdb1e2a9cf4d08d825b723e853485d1a345f6cf9d12af8caaaa  /srv/sentinel/build/evb-ast2600/tmp/deploy/images/evb-ast2600/obmc-phosphor-image-evb-ast2600.static.mtd
+-rw-r--r-- 2 nurul nurul 67108864 Oct 20 10:36 /srv/sentinel/build/evb-ast2600/tmp/deploy/images/evb-ast2600/obmc-phosphor-image-evb-ast2600-20261020103338.static.mtd

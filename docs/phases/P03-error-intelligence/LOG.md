@@ -31,3 +31,10 @@ Type: decision
 - Daemon design (main.cpp, sdbusplus::asio): own name `xyz.openbmc_project.Sentinel.Coordinator`; methods Decide/Holds/Release/Checkpoint/PublicKey/LedgerPath; watches `InterfacesAdded` under /xyz/openbmc_project/logging for the `…Extension.CPER.Raw` interface and judges each new CPER log entry from its raw bytes (independent of how the processor formats its Oem output); `SubmitEvent` exists only with `--debug-submit`; a malformed record is recorded as `cper_rejected`, never crashes the daemon.
 - bbappends written: libcper (94085, bindings-cxx), phosphor-logging (94825–94911, `-Dcper-processor=enabled`), pldm (our PDR fix + 94552), bmcweb (93952 + `redfish-dbus-log`), image (+ sentinel-daemons). Not compiled yet: the first real compile of main.cpp, plugin.cpp and the patched chain happens in VM session A.
 Worth showing in "What it took"? no
+
+## 2026-10-20 09:55Z · VM session A, attempt 1: bmcweb with the carried CPER patch compiled; libcper failed on -Werror
+Type: error
+Exact error: `json-c/linkhash.h: error: 'lh_entry_prev' defined but not used [-Werror=unused-function]` while compiling libcper's new C++ binding (Gerrit 94085); libcper's meson defaults to werror=true and the json-c header has unused inline functions in C++.
+Cause: strict warnings-as-errors in the carried upstream change on the Yocto toolchain.
+Fix: `-Dwerror=false` for libcper in our bbappend (upstream may want to fix by marking the include as system). Good news in the same run: **bmcweb with patch 93952 built successfully**. Time lost ≈ 6 min VM.
+Worth showing in "What it took"? no

@@ -8,6 +8,9 @@
 #include <sdbusplus/asio/object_server.hpp>
 #include <sdbusplus/bus/match.hpp>
 
+#include <unistd.h>
+
+#include <array>
 #include <chrono>
 #include <ctime>
 #include <iostream>
@@ -31,11 +34,13 @@ std::string nowIso()
 }
 
 using Variant = std::variant<bool, uint8_t, int32_t, uint32_t, int64_t, uint64_t, double, std::string, std::vector<uint8_t>, std::vector<std::string>,
-                             std::map<std::string, std::string>, sdbusplus::message::object_path>;
+                             std::map<std::string, std::string>, sdbusplus::object_path>;
 using Props = std::map<std::string, Variant>;
 using Interfaces = std::map<std::string, Props>;
 
-constexpr const char* kRaw = "xyz.openbmc_project.Logging.Extension.CPER.Raw";
+constexpr const char* kProcessed = "xyz.openbmc_project.Logging.Extension.CPER.Processed";
+constexpr const char* kRawIface = "xyz.openbmc_project.Logging.CPER.Raw";
+constexpr const char* kLogging = "xyz.openbmc_project.Logging";
 constexpr const char* kService = "xyz.openbmc_project.Sentinel.Coordinator";
 constexpr const char* kPath = "/xyz/openbmc_project/sentinel/coordinator";
 constexpr const char* kIface = "xyz.openbmc_project.Sentinel.Coordinator1";
@@ -95,23 +100,67 @@ int main(int argc, char** argv)
         }
         iface->initialize();
 
-        // New CPER log entries: the logging service announces them with InterfacesAdded; the Raw extension carries the bytes.
+        // New CPER log entries: the logging service announces each one with InterfacesAdded. The processed extension carries
+        // the processor's own decoding (and our AMD plugin's fields) in its Oem property; the raw bytes are fetched with
+        // GetFileHandle so the ledger can record their SHA-256 (the link to the exact bytes the Redfish attachment serves).
+        auto judge = [&](json ev) {
+            try
+            {
+                coord.onCperEvent(ev);
+            }
+            catch (const std::exception& e)
+            {
+                ledger.append("cper_rejected", {{"reason", e.what()}, {"log_entry", ev.value("log_entry", "")}});
+            }
+        };
         auto match = std::make_unique<sdbusplus::bus::match_t>(
             static_cast<sdbusplus::bus_t&>(*conn), sdbusplus::bus::match::rules::interfacesAdded("/xyz/openbmc_project/logging"),
-            [&](sdbusplus::message_t& m) {
+            [&, conn](sdbusplus::message_t& m) {
                 try
                 {
-                    sdbusplus::message::object_path path;
+                    sdbusplus::object_path path;
                     Interfaces ifs;
                     m.read(path, ifs);
-                    auto it = ifs.find(kRaw);
+                    auto it = ifs.find(kProcessed);
                     if (it == ifs.end()) return;
-                    auto d = it->second.find("Data");
-                    if (d == it->second.end()) return;
-                    const auto& bytes = std::get<std::vector<uint8_t>>(d->second);
-                    json ev = summariseCper(bytes);
+                    auto o = it->second.find("Oem");
+                    if (o == it->second.end()) return;
+                    json ev = summariseOem(std::get<std::map<std::string, std::string>>(o->second));
+                    std::string id = path.filename();
                     ev["log_entry"] = path.str;
-                    coord.onCperEvent(ev);
+                    ev["redfish_event_uri"] = "/redfish/v1/Systems/system/LogServices/EventLog/Entries/" + id;
+                    ev["redfish_raw_uri"] = "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/" + id;
+                    bool hasRaw = ifs.count(kRawIface) > 0;
+                    if (!hasRaw)
+                    {
+                        ev["raw_note"] = "entry has no raw CPER interface";
+                        judge(std::move(ev));
+                        return;
+                    }
+                    conn->async_method_call(
+                        [&, ev](boost::system::error_code ec, sdbusplus::message::unix_fd fd) mutable {
+                            if (ec)
+                            {
+                                ev["raw_note"] = "could not fetch raw bytes: " + ec.message();
+                            }
+                            else
+                            {
+                                Bytes raw;
+                                std::array<uint8_t, 4096> chunk{};
+                                ::lseek(fd.fd, 0, SEEK_SET);
+                                for (;;)
+                                {
+                                    ssize_t n = ::read(fd.fd, chunk.data(), chunk.size());
+                                    if (n <= 0) break;
+                                    raw.insert(raw.end(), chunk.begin(), chunk.begin() + n);
+                                    if (raw.size() > (1u << 20)) break; // never hold more than 1 MiB
+                                }
+                                ev["raw_sha256"] = toHex(sha256(raw));
+                                ev["raw_bytes"] = raw.size();
+                            }
+                            judge(std::move(ev));
+                        },
+                        kLogging, path.str, kRawIface, "GetFileHandle");
                 }
                 catch (const std::exception& e)
                 {

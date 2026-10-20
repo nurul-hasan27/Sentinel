@@ -3,4 +3,5 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/../../../patches/libcper:"
 SRC_URI:append = " file://0001-bindings-cxx-94085.patch"
 DEPENDS += "nlohmann-json"
-EXTRA_OEMESON += "-Dbindings-cxx=enabled"
+# json-c headers trip -Werror=unused-function in the C++ binding, so warnings are not errors here
+EXTRA_OEMESON += "-Dbindings-cxx=enabled -Dwerror=false"

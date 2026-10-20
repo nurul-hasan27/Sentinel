@@ -12,8 +12,8 @@ namespace
 const v1::Register reg{
     std::string(sentinel::amd::kGpuNonstdGuidString),
     [](v1::Type type, std::span<const std::uint8_t> raw, const v1::Oem&, std::span<const v1::Guid>) -> v1::Entry {
-        // Only whole records are decoded here; a bare section would need its own descriptor.
-        if (type != v1::Type::Record)
+        // Only whole records (ContentType CPER) are decoded here; a bare section would need its own descriptor.
+        if (type != v1::Type::CPER)
         {
             return {};
         }

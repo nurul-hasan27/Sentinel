@@ -46,8 +46,12 @@ if get_option('tests').allowed()
             'test/ledger_test.cpp',
             'test/rules_test.cpp',
             'test/coordinator_test.cpp',
+            'test/summary_test.cpp',
             dependencies: [core_dep, gtest_dep],
-            cpp_args: ['-DSENTINEL_RULES_JSON="' + meson.current_source_dir() / 'rules/rules.json' + '"'],
+            cpp_args: [
+                '-DSENTINEL_RULES_JSON="' + meson.current_source_dir() / 'rules/rules.json' + '"',
+                '-DSENTINEL_FIXTURES="' + meson.current_source_dir() / 'test/fixtures' + '"',
+            ],
         ),
     )
 endif
