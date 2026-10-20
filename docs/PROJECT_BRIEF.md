@@ -93,6 +93,7 @@ Trust
 - Merged `openbmc/spdm` (last commit 2026-09-23): MCTP/TCP discovery + SPDM `Policy`
   D-Bus object (`Enabled`, `VerifyCertificate`, allowed versions/algorithms). No
   libspdm flows merged.
+- **Update 2026-10-20 (P04 scout):** openbmc/spdm HEAD 25bb961; the libspdm steps (VCA, certificate, MEASUREMENTS) are still open changes (NVIDIA 80264…84019); CHALLENGE exists as two competing changes (94634 Qualcomm, 94663 AMI); the `bind()`→EADDRINUSE bug is still in 80355; libspdm tag now 4.0.0-rc3 (meta-oe pins 3.8.2); bmcweb 88828 is at patchset 15 (CI +1, no code-review votes); spdm-emu main supports `--trans MCTP_KERNEL` and `--pqc_asym`. Details: docs/phases/P04-trust/PLAN.md §3.
 - April 2026 Renode E2E tests of UNMERGED Gerrit chains found: CHALLENGE missing,
   trust-on-first-use cert callback, `EADDRINUSE` on 2nd endpoint. Fixes exist on a
   contributor's local branch (Gary Beihl). NVIDIA and IBM chains run in parallel.
