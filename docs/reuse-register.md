@@ -28,3 +28,9 @@ Every component we depend on or chose not to use. Update before writing new code
 | 2026-10-20 | MCTP-over-USB QEMU device | none upstream; template qemu hw/usb/dev-serial.c | GPL-2.0+ | new (`usb-mctp`) (accepted) | DSP0283 interface per kernel mctp-usb.c | patches/qemu/0002-usb-mctp-device.patch | P02 |
 | 2026-10-20 | Packet decoding oracle | libcper cper-convert, tshark 4.6.9 | Apache-2.0 / GPL-2.0+ | reuse as test oracles (accepted) | independent checks | – | P02 |
 | 2026-10-20 | pldm robustness | openbmc/pldm 71b1b2b675 | Apache-2.0 | modify (2 bounds checks) (accepted) | crash on malformed GetPDR answer | patches/pldm/0001-platform-mc-reject-short-pdr-records.patch | P02 |
+| 2026-10-20 | CPER processor daemon | phosphor-logging 94825–94828, 94911 (Patrick Williams) | Apache-2.0 | integrate: carry as patches (proposed) | in review, close to merge; do not write our own | patches/phosphor-logging/ | P03 |
+| 2026-10-20 | libcper C++ binding | libcper 94085 (Patrick Williams) | Apache-2.0 | integrate: carry patch (proposed) | processor dependency, in review | patches/libcper/ | P03 |
+| 2026-10-20 | pldm → processor hand-off | pldm 94552 (Jayanth Othayoth) | Apache-2.0 | integrate: carry patch (proposed) | in review | patches/pldm/ | P03 |
+| 2026-10-20 | Redfish CPER LogEntry | bmcweb 93952 (Sandeep Kumar) | Apache-2.0 | integrate: carry pinned patchset (proposed) | in review, CR-1, will change | patches/bmcweb/ | P03 |
+| 2026-10-20 | Tamper-evident log format | RFC 9162 hashing, C2SP tlog-checkpoint/signed-note, Ed25519 via OpenSSL | spec / Apache-2.0 | align + new code (proposed) | no suitable small implementation | – | P03 |
+| 2026-10-20 | Policy engine | none (OPA/Cedar too heavy); own JSON rules engine | – | new (proposed) | flash budget | – | P03 |

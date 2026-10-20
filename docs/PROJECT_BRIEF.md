@@ -80,10 +80,10 @@ Signal
 - `openbmc/pldm` platform-mc decodes PLDM CPEREvent (DSP0248 v1.3.0, class 0x07) and
   writes files to `/var/cper` (`platform-mc/event_manager.cpp`). pldm supports
   `af-mctp` transport (meson option `transport-implementation`).
-- OpenBMC design "CPER Event Logs" (docs/designs/cper-event-logs.md, 2026-08-10):
+- OpenBMC design "CPER Event Logs" (docs/designs/cper-event-logs.md, merged 2026-08-27):
   producer → CPER Processor → phosphor-logging (event extensions `CPERProcessed`,
-  `CPERRaw`, proposed in Gerrit) → bmcweb. Allows vendor-GUID plugins. Says AMD has
-  not contributed. Work WITH its authors.
+  `CPERRaw`, proposed in Gerrit) → bmcweb. Allows vendor-GUID plugins. Said AMD had
+  not contributed; **update 2026-10-20:** AMD now contributes (`phosphor-logging/extensions/amd-event-log`, merged 2026-10-07/08; AMD engineers on pldm 94552 and bmcweb 93952). Work WITH its authors.
 - `openbmc/libcper`: sections for Arm, Ampere, NVIDIA, CXL, PCIe, memory, x86 …
   no AMD. Has a `generator/` for payloads.
 - Linux MCTP-over-USB host driver since 6.15; v1.1 changes queued for 7.3.
