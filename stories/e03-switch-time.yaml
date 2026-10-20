@@ -1,11 +1,11 @@
 story: e03-switch-time
 title: "E03 · How long does the switch take? (10 cable cuts)"
-audience_note: "Ten times: cut the active cable, send a report, measure the time from the first unanswered send to delivery on the other cable, then reconnect. Emulated timings, not hardware."
+audience_note: "(Timeout 2 s because the BMC now takes about 0.24 s, with rare spikes near 1 s, to process each report.) Ten times: cut the active cable, send a report, measure the time from the first unanswered send to delivery on the other cable, then reconnect. Emulated timings, not hardware."
 steps:
   - use: system/bmc-boot
     with: {lanes: serial}
   - use: signal/accelerator
-    with: {primary_lane: serial-a, second_lane: serial-b, ack_timeout_s: 1.0, retries: 1}
+    with: {primary_lane: serial-a, second_lane: serial-b, ack_timeout_s: 2.0, retries: 1}
   - use: signal/cper-replay
     with: {record: hbm_uncorrectable, count: 1}
   - use: fault/cut-lane

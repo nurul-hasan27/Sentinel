@@ -1,0 +1,165 @@
+From: Sentinel <sentinel@invalid>
+Subject: [PATCH] Ask the Sentinel Safety Coordinator before a host reboot or chassis power cycle
+Upstream-Status: Inappropriate [Sentinel-specific; the generic idea (a pre-transition veto) could be proposed as a D-Bus 'transition guard' later]
+
+Adds the optional feature 'sentinel-coordinator-gate' (default disabled). When enabled, Host reboots
+and Chassis PowerCycle call xyz.openbmc_project.Sentinel.Coordinator1.Decide("host.power_cycle") and
+throw Common.Error.Unavailable when the answer is not 'allow'. If the Coordinator is not running the
+request is allowed (fail open) so a stopped monitoring daemon can never lock an operator out.
+---
+diff --git a/chassis_state_manager.cpp b/chassis_state_manager.cpp
+index eeeddd5..bef9f00 100644
+--- a/chassis_state_manager.cpp
++++ b/chassis_state_manager.cpp
+@@ -611,6 +611,23 @@ Chassis::Transition Chassis::requestedPowerTransition(Transition value)
+         }
+     }
+ 
++    if constexpr (SENTINEL_COORDINATOR_GATE)
++    {
++        if (value == Transition::PowerCycle)
++        {
++            std::string reason;
++            if (!phosphor::state::manager::utils::sentinelAllows(
++                    this->bus, "host.power_cycle", reason))
++            {
++                warning("Chassis{CHASSIS_ID}: power cycle refused by the Sentinel "
++                        "Safety Coordinator: {WHY}",
++                        "CHASSIS_ID", id, "WHY", reason);
++                throw sdbusplus::xyz::openbmc_project::Common::Error::
++                    Unavailable();
++            }
++        }
++    }
++
+     auto iter = systemdTargetTable.find(value);
+     if (iter == systemdTargetTable.end())
+     {
+diff --git a/host_state_manager.cpp b/host_state_manager.cpp
+index 54c4651..33cc86f 100644
+--- a/host_state_manager.cpp
++++ b/host_state_manager.cpp
+@@ -344,6 +344,23 @@ void Host::sysStateChangeJobNew(sdbusplus::message_t& msg)
+         // count
+         decrementRebootCount();
+     }
++
++    if constexpr (SENTINEL_COORDINATOR_GATE)
++    {
++        // Reboots (cold or warm) are power cycles for the Sentinel Safety Coordinator.
++        if (value != Transition::Off && value != Transition::On)
++        {
++            std::string reason;
++            if (!phosphor::state::manager::utils::sentinelAllows(
++                    this->bus, "host.power_cycle", reason))
++            {
++                info("Host reboot refused by the Sentinel Safety Coordinator: {WHY}",
++                     "WHY", reason);
++                throw sdbusplus::xyz::openbmc_project::Common::Error::
++                    Unavailable();
++            }
++        }
++    }
+ }
+ 
+ uint32_t Host::decrementRebootCount()
+diff --git a/meson.build b/meson.build
+index a0378f4..7c18ada 100644
+--- a/meson.build
++++ b/meson.build
+@@ -77,6 +77,11 @@ conf.set10(
+     get_option('check-fwupdate-before-do-transition').allowed(),
+ )
+ 
++conf.set10(
++    'SENTINEL_COORDINATOR_GATE',
++    get_option('sentinel-coordinator-gate').allowed(),
++)
++
+ conf.set10('ENABLE_WARM_REBOOT', get_option('warm-reboot').allowed())
+ 
+ conf.set10('ENABLE_FORCE_WARM_REBOOT', get_option('force-warm-reboot').allowed())
+diff --git a/meson.options b/meson.options
+index 8a26c1d..5fd9a9f 100644
+--- a/meson.options
++++ b/meson.options
+@@ -154,6 +154,13 @@ option(
+     description: 'Only do transition request when no firmware being updated',
+ )
+ 
++option(
++    'sentinel-coordinator-gate',
++    type: 'feature',
++    value: 'disabled',
++    description: 'Ask the Sentinel Safety Coordinator before a host reboot or chassis power cycle; refuse when it answers defer or deny.',
++)
++
+ option(
+     'apply-power-policy-bmc-ready',
+     type: 'feature',
+diff --git a/utils.cpp b/utils.cpp
+index 92d1e69..d57ce3f 100644
+--- a/utils.cpp
++++ b/utils.cpp
+@@ -290,6 +290,36 @@ bool waitBmcReady(sdbusplus::bus_t& bus, std::chrono::seconds timeout)
+     return false;
+ }
+ 
++bool sentinelAllows(sdbusplus::bus_t& bus, const std::string& action,
++                    std::string& reason)
++{
++    try
++    {
++        auto m = bus.new_method_call(
++            "xyz.openbmc_project.Sentinel.Coordinator",
++            "/xyz/openbmc_project/sentinel/coordinator",
++            "xyz.openbmc_project.Sentinel.Coordinator1", "Decide");
++        m.append(action, std::string("{\"asked_by\":\"phosphor-state-manager\"}"));
++        auto reply = bus.call(m, 3'000'000); // 3 s
++        std::string verdict, rule;
++        uint64_t ledgerIndex = 0;
++        reply.read(verdict, rule, reason, ledgerIndex);
++        if (verdict != "allow")
++        {
++            info("Sentinel Coordinator answered {VERDICT} for {ACTION} (rule {RULE}, ledger entry {IDX})",
++                 "VERDICT", verdict, "ACTION", action, "RULE", rule, "IDX",
++                 ledgerIndex);
++            return false;
++        }
++    }
++    catch (const sdbusplus::exception_t& e)
++    {
++        warning("Sentinel Coordinator not reachable ({ERROR}); not blocking {ACTION}",
++                "ERROR", e, "ACTION", action);
++    }
++    return true;
++}
++
+ bool isFirmwareUpdating(sdbusplus::bus_t& bus)
+ {
+     /*
+diff --git a/utils.hpp b/utils.hpp
+index b78fe2e..7f119f9 100644
+--- a/utils.hpp
++++ b/utils.hpp
+@@ -120,6 +120,20 @@ bool waitBmcReady(sdbusplus::bus_t& bus, std::chrono::seconds timeout);
+  */
+ bool isFirmwareUpdating(sdbusplus::bus_t& bus);
+ 
++/** @brief Ask the Sentinel Safety Coordinator whether an action may proceed now
++ *
++ * Calls xyz.openbmc_project.Sentinel.Coordinator1.Decide. Fails open: if the
++ * Coordinator is not running or does not answer, the action is allowed (and a
++ * warning is logged), so a stopped monitoring daemon can never lock an operator out.
++ *
++ * @param[in] bus          - The Dbus bus object
++ * @param[in] action       - Action name known to the Coordinator rules, e.g. "host.power_cycle"
++ * @param[out] reason      - Human-readable reason when the action is not allowed
++ * @return true if the action may proceed
++ */
++bool sentinelAllows(sdbusplus::bus_t& bus, const std::string& action,
++                    std::string& reason);
++
+ /** @brief Determine if a systemd unit is active or activating
+  *
+  * @param[in] bus          - The Dbus bus object

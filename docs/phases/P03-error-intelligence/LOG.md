@@ -47,3 +47,10 @@ Type: error
 - Mac: blocks, stories E04/E05/E05b/E27/E27b/E27c and the flagship ran live; one story failed once because a previous QEMU was still up (bring the bench down first — the evidence script does).
 - Verifier review (subagent) found 20 points; fixed: console showed a truncated ledger as verified (witness not loaded) and an empty previous-hash column; the flagship lacked the "break it" part; verdict-count assertion; duplicate trace events; silent no-op tamper; evidence script now refuses a dirty tree; doc corrections.
 Worth showing in "What it took"? yes
+
+## 2026-10-20 · Regression on the P03 image: E03 failed at the 10th cable cut (found by re-running P01/P02 stories)
+Type: error
+Exact symptom: `Every cable is down: report not delivered — tried=['serial-a','serial-b']` in the last cycle of E03 (twice, same place); E01 showed 4 unconfirmed of 1000 (P02 image: 2 of 1000).
+Cause (measured from the capture): the BMC now does more per report (CPER processor, fault-log dump entry, Coordinator). Time between consecutive reports rose from median 0.056 s (P02 image) to 0.235 s, p99 0.73 s, max ~1.0 s. The emulator's 1.0 s acknowledgement timeout is then hit now and then, and E03 has no spare retries.
+Fix: E03 uses a 2.0 s timeout (switch time grows accordingly and is reported as emulated). Re-ran: see evidence/P03-regression. Real hardware timing is not implied by any of these numbers.
+Worth showing in "What it took"? yes
