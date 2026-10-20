@@ -1,0 +1,63 @@
+2026-10-20T22:48:37Z
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_rootfs: Succeeded
+NOTE: Running task 6184 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_flush_pseudodb)
+NOTE: Running task 6185 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_create_rootfs_spdx)
+NOTE: Running task 6186 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_generate_rwfs_static)
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_flush_pseudodb: Started
+NOTE: Running task 6187 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_generate_phosphor_manifest)
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_flush_pseudodb: Succeeded
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_create_rootfs_spdx: Started
+NOTE: Running task 6188 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_image_qa)
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_generate_rwfs_static: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_generate_phosphor_manifest: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_image_qa: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_image_qa: Succeeded
+NOTE: Running task 6189 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_copy_signing_pubkey)
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_copy_signing_pubkey: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_generate_rwfs_static: Succeeded
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_generate_phosphor_manifest: Succeeded
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_copy_signing_pubkey: Succeeded
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_create_rootfs_spdx: Succeeded
+NOTE: Running task 6190 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_image)
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_image: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_image: Succeeded
+NOTE: Running task 6191 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_image_squashfs_xz)
+NOTE: Running task 6192 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_write_qemuboot_conf)
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_image_squashfs_xz: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_write_qemuboot_conf: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_write_qemuboot_conf: Succeeded
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_image_squashfs_xz: Succeeded
+NOTE: Running task 6193 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_generate_static)
+NOTE: Running task 6194 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_generate_static_tar)
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_generate_static: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_generate_static_tar: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_generate_static: Succeeded
+NOTE: Running task 6195 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_generate_static_alltar)
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_generate_static_alltar: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_generate_static_tar: Succeeded
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_generate_static_alltar: Succeeded
+NOTE: Running task 6196 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_image_complete)
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_image_complete: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_image_complete: Succeeded
+NOTE: Running task 6197 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_create_image_spdx)
+NOTE: Running task 6198 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_populate_lic_deploy)
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_create_image_spdx: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_create_image_spdx: Succeeded
+NOTE: Running task 6199 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_create_image_sbom_spdx)
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_populate_lic_deploy: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_populate_lic_deploy: Succeeded
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_create_image_sbom_spdx: Started
+NOTE: recipe obmc-phosphor-image-1.0-r0: task do_create_image_sbom_spdx: Succeeded
+NOTE: Running noexec task 6200 of 6200 (/srv/sentinel/openbmc/meta-phosphor/recipes-phosphor/images/obmc-phosphor-image.bb:do_build)
+NOTE: Tasks Summary: Attempted 6200 tasks of which 6160 didn't need to be rerun and all succeeded.
+
+Summary: There were 3 WARNING messages.
+
+real	5m7.799s
+user	0m0.524s
+sys	0m0.097s
+bitbake finished 2026-10-20T22:53:51Z
+-rw-r--r-- 2 nurul nurul 67108864 Oct 20 22:53 /srv/sentinel/build/evb-ast2600/tmp/deploy/images/evb-ast2600/obmc-phosphor-image-evb-ast2600-20261020225052.static.mtd
+lrwxrwxrwx 2 nurul nurul       57 Oct 20 22:53 /srv/sentinel/build/evb-ast2600/tmp/deploy/images/evb-ast2600/obmc-phosphor-image-evb-ast2600.static.mtd -> obmc-phosphor-image-evb-ast2600-20261020225052.static.mtd
+2026-10-20T22:53:51Z
+ALLDONE
