@@ -1,0 +1,11 @@
+[Unit]
+Description=Sentinel hands-free MCTP serial lane start-up (link up, address, find the far end)
+After=mctpd.service
+Wants=mctpd.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sentinel-mctp-auto
+
+[Install]
+WantedBy=multi-user.target
