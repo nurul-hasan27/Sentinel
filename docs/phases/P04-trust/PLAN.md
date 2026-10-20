@@ -1,13 +1,15 @@
 # P04 · Trust (T1–T7) + items carried out of P03 — PLAN
 
-Status: DRAFT (waiting for Nurul's approval)   ·   Date: 2026-10-20
+Status: AMENDED 2026-10-21 (amendment 1, waiting for re-approval)   ·   Date: 2026-10-20
+
+> **Amendment 1 (2026-10-21, agreed by Nurul in chat):** (a) S7 is narrowed to the Redfish **LogEntry** (pull). Redfish **push events (SSE)** for new log entries move to P05, together with the leak events: the stock image has no rsyslog rule feeding bmcweb's event source (`/var/log/redfish`) — see LOG.md. (b) **E11 (post-quantum)** proves ML-DSA-65 **at emulator level** (DMTF requester ↔ responder, verified challenge signature, algorithm named) and is labelled `prototype`: spdmd-level PQC (change 95216) needs four more large unmerged changes (93245, 92689, 85916, …) and a libspdm 4.0 bump — see PATCH-FIT.md. (c) The responder runs natively on the Mac (spike succeeded), so the Linux-guest fallback and its +1–2 VM hours are no longer needed. Changed places are marked *[A1]*.
 
 ## 1. In plain words
 Until now the BMC trusted anything that said hello. In P04 a device must *prove who it is* before the BMC accepts it: it shows a certificate chain, answers a fresh "sign this" challenge, and reports measurements of its firmware that are compared with known-good values. A forged part (stolen certificate, tampered firmware, unknown maker) is refused at the exact step that open-source BMCs skip today, and the Safety Coordinator quarantines it. We also finish the four demo items we promised to finish here (terminal live run, console ledger test and button, missing trace hops, lane start-up inside the image). Everything stays emulated and labelled so.
 
 ## 2. Scope
-In scope: T1 SPDM flows incl. CHALLENGE · T2 many endpoints · T3 provisioned trust anchors (no trust-on-first-use) · T4 reference-value store (CoRIM) · T5 appraisal / trust policy · T6 Redfish ComponentIntegrity · T7 post-quantum (ML-DSA) via libspdm 4.0 RC · "bug vs fix" console view.
-Carried from P03 (mandatory, Nurul 2026-10-20): TUI live run · console ledger Verify button + Playwright tests · trace events for the processor → log-entry hop, Coordinator D-Bus calls and the Redfish SSE event · serial-lane bring-up inside the image.
+In scope: T1 SPDM flows incl. CHALLENGE · T2 many endpoints · T3 provisioned trust anchors (no trust-on-first-use) · T4 reference-value store (CoRIM) · T5 appraisal / trust policy · T6 Redfish ComponentIntegrity · T7 post-quantum (ML-DSA) via libspdm 4.0 RC *[A1: emulator-level proof, prototype]* · "bug vs fix" console view.
+Carried from P03 (mandatory, Nurul 2026-10-20): TUI live run · console ledger Verify button + Playwright tests · trace events for the processor → log-entry hop and Coordinator D-Bus calls *[A1: SSE push events moved to P05]* · serial-lane bring-up inside the image.
 Out of scope (and why):
 - Writing our own SPDM daemon, CHALLENGE, timeout, PQC or ComponentIntegrity code — each already exists as an open Gerrit change (see §3); duplicating would waste effort and annoy the authors. We carry them as patches and add only what is missing.
 - Posting anything to Gerrit or the mailing list (no account/CLA yet). The `bind()` finding is written up privately; raising it on the existing change waits for Nurul's go.
@@ -35,7 +37,7 @@ Fact changes for the brief (applied): April-2026 findings status, libspdm 4.0.0-
 
 ## 4. Design
 - **BMC:** `spdmd` from the carried chain (requester) with our patches (no `bind()`, anchors, association). Trust anchors and signed reference values live in `/etc/sentinel/trust/` (read-only data, signed with the provisioning key). The Coordinator gains an *attestation* event kind: `attestation_result {device, endpoint, steps_reached, failed_step, measurements_match, algorithm}` → rules → verdict (`trusted`, `rejected`, `quarantine`) and a hold `device-untrusted:<id>`. Everything is written to the ledger.
-- **Host side (the "accelerator"):** an SPDM responder per identity. Two options, decided by the task-4 spike (timebox half a day): (a) native macOS build of `spdm-emu`/libspdm and a bridge that carries MCTP type-5 messages between the serial lane and the responder socket; (b) fallback: a small Linux guest (qemu-aarch64 + Yocto `core-image-minimal` with spdm-emu, `MCTP_KERNEL` over a second serial port) — costs about 1–2 VM hours to build.
+- **Host side (the "accelerator"):** an SPDM responder per identity. *[A1]* Native macOS build of `spdm-emu`/libspdm 4.0 (done, ADR 0015) and a bridge that carries MCTP type-5 messages between the serial lane and the responder's TCP socket. No Linux guest needed.
 - **Console / host:** `sentinel corim` (wraps `cocli`) turns reference measurements into a CoRIM; a compile step produces the signed JSON the BMC reads. Console gets a *trust journey* (which SPDM step failed, in plain words) and the *bug vs fix* view.
 - **Data flow:**
 ```mermaid
@@ -59,7 +61,7 @@ sequenceDiagram
 ## 5. Blocks delivered
 | Block id | Kind | Params | Requires → Provides | Status target |
 |---|---|---|---|---|
-| `trust/attach-device` | device | identity genuine\|stolen-cert\|tampered-fw\|unknown\|pqc; lane; count (for T2) | bmc.running → device.attested-or-refused | built (pqc: prototype) |
+| `trust/attach-device` | device | identity genuine\|stolen-cert\|tampered-fw\|unknown\|pqc; lane; count (for T2) | bmc.running → device.attested-or-refused | built; `pqc` identity: prototype (emulator-level, not through spdmd) *[A1]* |
 | `trust/provision-anchors` | system | anchor set (sample CA \| none) | bmc.running → trust.anchors | built |
 | `trust/attestation-verdict` | check | expect verdict; expect failed_step | device.attached → verdict.read | built |
 | `trust/quarantine-check` | check | device; action | verdict.read → quarantine.checked | built |
@@ -70,7 +72,7 @@ Also finished here: `core/*` and `signal/*` P03 blocks get `tests/` folders (car
 ## 6. Tasks in order (each: one commit and its own check; VM sessions marked **VM**)
 Part A — carried items (Mac only, no VM):
 1. Rename the P03 follow-up stories `e06-…`/`e07-…` to `e05c-hold-blocks-reboot`/`e05d-hold-survives-restart` (E06–E11 are reserved for P04); fix docs and evidence paths. Check: `sentinel validate` all stories; grep finds no old names.
-2. Trace hops: normalizer mappings for `phosphor-cper-processor` journal lines, logging `InterfacesAdded`, Coordinator D-Bus calls, and the Redfish SSE event for a new log entry; E04/E05 assert them (or S7 is narrowed in this plan's amendment). Check: mapping tests on the real P03 `journal.jsonl`/`dbus.jsonl`; `validate-run`; flagship trace shows the hops with probe names.
+2. Trace hops: normalizer mappings for `phosphor-cper-processor` journal lines, logging `InterfacesAdded`, raw-file fetch and Coordinator D-Bus calls *[A1: SSE push events moved to P05 — S7 narrowed]*. [done] Check: mapping tests on the real P03 `journal.jsonl`/`dbus.jsonl`; `validate-run`; flagship trace shows the hops with probe names.
 3. TUI live run: record a real terminal run of E05 and the flagship; headless Textual test that drives a live story with `--step`. Check: pytest + `terminal.cast` in evidence.
 4. Console ledger: Verify button (new `POST /api/runs/{id}/ledger/verify`), tamper highlight, Playwright tests on fixtures copied from real P03 runs (E05 intact, E27 edit, E27c truncate). Check: `npx playwright test` passes.
 5. Lane bring-up in the image: systemd unit that brings up the serial lane at boot (I²C/USB stay bench-driven; ADR says why). Check: bench `smoke` without SSH lane setup; story runs without `bench` setup step. (Image change goes into the single VM build in task 11.)
@@ -92,12 +94,12 @@ Part B — trust:
 | E08 tampered firmware | `e08-tampered-fw.yaml` | all signatures verify, measurement ≠ reference → `rejected`/`quarantine`, hold `device-untrusted` set, `firmware.activate` for that device denied by the Coordinator | evidence/P04/ |
 | E09 unknown maker | `e09-unknown-cert.yaml` | chain does not lead to a provisioned anchor → rejected at GET_CERTIFICATE; with no anchor provisioned (unfixed) the same device passes (shows the trust-on-first-use gap) | evidence/P04/ |
 | E10 many endpoints | `e10-two-endpoints.yaml` | two devices attach, both attested, **no `EADDRINUSE`**; one silent device times out within the configured timeout without blocking the other; on the unfixed image the second endpoint fails with `EADDRINUSE` (journal line) | evidence/P04/ |
-| E11 post-quantum | `e11-pqc-device.yaml` | ML-DSA-65 signatures verified end to end, algorithm named in the verdict; if libspdm 4.0.0-rc3 cannot be built or run, the block is labelled `planned` and the failure recorded — not faked | evidence/P04/ |
+| E11 post-quantum *[A1]* | `e11-pqc-device.yaml` | ML-DSA-65 negotiated and the challenge signature verified between DMTF's requester and the pqc responder (SPDM 1.4); the verdict names the algorithm; labelled `prototype — emulator level, not through the BMC's spdmd` | evidence/P04/ |
 | Bug vs fix | console view + `forged-part-refused.yaml` run on both images | same story, two outcomes side by side, each hop with its probe | evidence/P04/ |
 | Coordinator | `make cpp-test` / `cpp-sanitize` | new tests pass; 30,000-input corruption test also covers the attestation parser | terminal |
 | Carried 1 | headless TUI test + recorded run | pytest passes; `terminal.cast` of E05 | evidence/P04/ |
 | Carried 2 | Playwright | ledger Verify button turns green on E05 fixture, red and names the entry on E27/E27c fixtures | evidence/P04/ |
-| Carried 3 | trace of flagship | processor journal hop, Coordinator D-Bus call and SSE event present with probes; every live event has a probe | evidence/P04/ |
+| Carried 3 | trace of flagship | processor journal hop, log-entry hops and Coordinator D-Bus call present with probes; every live event has a probe *[A1: SSE push event not required]* | evidence/P04/ |
 | Carried 4 | boot without SSH lane setup | serial lane up from boot in `smoke` | evidence/P04/ |
 | Wire | `make verify P=04` | tshark agrees with our decoders on the MCTP headers of all captures; SPDM payload coverage stated honestly | evidence/P04/ |
 | Regression | P01–P03 stories on the new image | all pass | evidence/P04-regression/ |
@@ -120,8 +122,8 @@ Block READMEs (6) + `tests/`; ADR 0015 (responder platform), 0016 (SPDM chain ca
 | Risk | Likelihood | Fallback | Timebox |
 |---|---|---|---|
 | Chain patchsets do not apply/rebase onto our pins (they change weekly) | high | pin to the patchsets recorded in PATCH-FIT; refresh once; drop the least needed (95257, 95995) | 1 day |
-| libspdm 4.0.0-rc3 / OpenSSL 4.0.2 incompatible or PQC not working | medium | PQC block stays `planned`/`prototype` with the failure recorded; rest of P04 uses 3.8.2 | 3 attempts |
-| Responder cannot be built on macOS | medium | qemu-aarch64 guest with spdm-emu built on the VM (+1–2 VM h) | half a day |
+| libspdm 4.0 PQC *[A1]* | – | emulator-level proof only (already working natively); spdmd-level PQC recorded in the backlog | – |
+| Responder on macOS | – | **resolved**: builds natively (4 attempts, LOG) | – |
 | 88828 needs an association spdmd does not publish | high | small shim; else block `prototype` with Redfish GET shown only | 1 day |
 | Flash size exceeds 64 MB | low–medium | drop `spdm-utils`, trim sample certs; ADR | after first build |
 | Scope too big for one phase | medium | order is A, then B tasks 6–11 for E06/E07/E09, then E08, E10, E11 last; anything cut goes to BACKLOG **by name, with Nurul's approval** | review at task 11 |
@@ -129,11 +131,11 @@ Block READMEs (6) + `tests/`; ADR 0015 (responder platform), 0016 (SPDM chain ca
 
 ## 11. Effort and cloud cost estimate (announced before anything runs)
 - Build hours: Part A ≈ 1 day, Part B ≈ 3–4 days of work, mostly on the Mac.
-- VM: 2–3 image builds (fixed, unfixed, +1–2 fix rounds): **expected 3–5 VM hours ≈ $0.6–1.0; hard cap 8 h ≈ $1.6.** If the responder fallback (b) is needed: +1–2 h.
+- VM: 2–3 image builds (fixed, unfixed, +1–2 fix rounds): **expected 3–5 VM hours ≈ $0.6–1.0; hard cap 8 h ≈ $1.6.** *[A1]* The responder fallback is not needed.
 - Disk on the Mac: libspdm/spdm-emu build ≈ 1 GB, `cocli`/Go toolchain ≈ 0.3 GB, two more 64 MB images. VM disk unchanged.
 - New installs (small): `go` (for `cocli`), maybe `cmake` extras. Will be told sizes before installing.
 
-## 12. Questions for Nurul
+## 12. Questions for Nurul (all answered 2026-10-20/21: recommended answers accepted; amendment 1 accepted 2026-10-21)
 1. P04 is large (T1–T7 + four carried items). I propose the order in §6 and will bring any cut to you by name — OK? Or split it into P04a (carried items + T1/T3) and P04b (T2/T4–T7)?
 2. OK to carry the unmerged SPDM chain (NVIDIA, Qualcomm CHALLENGE, bmcweb 88828, PQC 95216) as patches, exactly like the CPER chain? No posting upstream.
 3. OK to *write up* the `bind()`/EADDRINUSE finding privately (gitignored) and **not** post anywhere until you decide?
