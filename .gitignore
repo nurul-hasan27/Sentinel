@@ -18,3 +18,4 @@ CLAUDE.local.md
 console/test-results/
 console/playwright-report/
 console/tests/live.spec.ts-snapshots/
+docs/private/

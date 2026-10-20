@@ -83,7 +83,9 @@ class Terminus:
     (so pldmd's real behaviour can be learned and implemented step by step).
     pdr_mode: "locator" (default; one valid Terminus Locator PDR), "empty" (valid but zero-length GetPDR response; makes the
     pldmd of the first P02 image (OpenBMC master of 2026-10-19, pldm 71b1b2b675) crash with SEGV, kept to reproduce the finding), "error" (INVALID_RECORD_HANDLE)."""
-    def __init__(self, tid: int = 0x20, pdr_mode: str = "locator", eid: int = 9):
+    def __init__(self, tid: int = 0x20, pdr_mode: str | None = None, eid: int = 9):
+        import os
+        pdr_mode = pdr_mode or os.environ.get("SENTINEL_PDR_MODE", "locator")   # SENTINEL_PDR_MODE=empty reproduces the pldmd crash
         self.tid, self.pdr_mode, self.eid = tid, pdr_mode, eid
         self.event_receiver: tuple[int, int] | None = None
         self.seen: list[tuple[int, int]] = []
