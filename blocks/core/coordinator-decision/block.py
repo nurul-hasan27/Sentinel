@@ -12,7 +12,10 @@ class Impl(Block):
         while time.monotonic() - t0 < p["wait_s"]:
             lines = [json.loads(l) for l in await b.ledger_lines()]
             recv = [e for e in lines if e["type"] == "cper_received" and e["body"].get("record_id") == want_id]
-            if recv and any(e["type"] == "verdict" and e["body"].get("about") == recv[-1]["index"] for e in lines): break
+            if recv and any(e["type"] == "verdict" and e["body"].get("about") == recv[-1]["index"] for e in lines):
+                await asyncio.sleep(0.7)       # the hold entry is written right after the verdict; let it land
+                lines = [json.loads(l) for l in await b.ledger_lines()]
+                break
             await asyncio.sleep(1)
         recv = [e for e in lines if e["type"] == "cper_received" and e["body"].get("record_id") == want_id]
         if recv:

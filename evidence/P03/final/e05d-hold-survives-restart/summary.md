@@ -1,0 +1,45 @@
+# Run 20261020T170515-e05d-hold-survives-restart — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [108 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [109 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [353 ms] **Boot loader starts** (emulator): U-Boot SPL 2019.04 (Sep 29 2026 - 13:08:55 +0000)
+- [3774 ms] **Linux kernel starts** (emulator): Starting kernel ...
+- [11652 ms] **OpenBMC userspace starts** (emulator): Welcome to Phosphor OpenBMC (Phosphor OpenBMC Project Reference Distro) None!
+- [33000 ms] **Management service starts** (emulator): [  OK  ] Started bmcweb server.
+- [33807 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor certificate manager for bmcweb.
+- [42461 ms] **Management service starts** (emulator): [  OK  ] Started Phosphor Software Manager.
+- [42662 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor Chassis0 State Manager.
+- [48097 ms] **State manager is running** (emulator): [  OK  ] Started Phosphor BMC State Manager.
+- [49004 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [52524 ms] **Login prompt reached** (emulator): evb-ast2600 login:
+- [53440 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [53444 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [62157 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [62164 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [62168 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [62377 ms] **The BMC set up the accelerator's endpoint on mctpserial0** (ssh): EID 9
+- [62377 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = mctpserial0, EID 9)
+- [62512 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [63126 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [63127 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [63136 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [64385 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [64389 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [64393 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [64527 ms] **Make the accelerator report an error** (orchestrator): passed
+- [64530 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 4 started
+- [65688 ms] **Coordinator verdict: drain** (ssh): The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.
+- [65688 ms] **Hold set: drain-recommended** (ssh): Drain recommended after a fatal accelerator error; acknowledge to release.
+- [65753 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [65753 ms] **Presenter pause** (orchestrator): Now the Coordinator is restarted, as after a crash.
+- [65755 ms] **Restart the Safety Coordinator (as after a crash or an update)** (orchestrator): step 6 started
+- [66529 ms] **Coordinator restarted** (ssh): open holds after restart: ['drain-recommended']; key file mode 600
+- [66529 ms] **Restart the Safety Coordinator (as after a crash or an update)** (orchestrator): passed
+- [66532 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 7 started
+- [66646 ms] **Coordinator: firmware.activate is DEFER** (ssh): Firmware activation is on hold: a drain recommendation after a serious hardware error is still open.
+- [66720 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [66725 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 8 started
+- [66945 ms] **Ledger verified** (ssh): LEDGER OK: 7 entries, 1 signed checkpoint(s) verified, root f7fb4119bd0a7d9f…
+- [66945 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
