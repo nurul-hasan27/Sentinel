@@ -14,6 +14,7 @@ params:
   lane: {type: string, enum: [serial-a, serial-b], default: serial-a}
   second_lane: {type: string, enum: [serial-a, serial-b], default: serial-b}
   wait_s: {type: integer, minimum: 1, default: 90}
+  expect_asks: {type: boolean, default: true}
 outputs: [devices, spdm_requests, lane_map]
 requires: [bmc.running]
 provides: [device.attached]

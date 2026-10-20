@@ -17,6 +17,7 @@ Plugs one or two pretend devices into the BMC, each answering the identity quest
 | second_identity | enum | none | optional second device on the other lane (for T2) |
 | lane / second_lane | enum | serial-a / serial-b | where they plug in |
 | wait_s | int | 90 | time allowed for the BMC to start asking |
+| expect_asks | bool | true | false = the story expects a BMC that never asks (the unfixed build) |
 
 ## Requires / provides
 Requires `bmc.running`; provides `device.attached`.
