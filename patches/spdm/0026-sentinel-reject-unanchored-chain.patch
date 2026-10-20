@@ -1,0 +1,47 @@
+From 54ccb0978ecf03bb5c25fb3a9aa6f8e5ac92301c Mon Sep 17 00:00:00 2001
+From: Sentinel <x@x>
+Date: Wed, 21 Oct 2026 02:01:32 +0530
+Subject: [PATCH] spdmd: a chain without a provisioned authority is a failure,
+ not a warning
+
+Sentinel local patch (P04, T3).
+Upstream-Status: Pending [local; the upstream chain ignores the libspdm VERIF_NO_AUTHORITY warning (trust on first use); not posted]
+---
+ requester/component_integrity_dbus.cpp | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/requester/component_integrity_dbus.cpp b/requester/component_integrity_dbus.cpp
+index 0aba43c..558cb87 100644
+--- a/requester/component_integrity_dbus.cpp
++++ b/requester/component_integrity_dbus.cpp
+@@ -20,6 +20,7 @@ extern "C"
+ #include <phosphor-logging/lg2.hpp>
+ 
+ #include <chrono>
++#include <filesystem>
+ #include <format>
+ #include <set>
+ 
+@@ -828,6 +829,19 @@ std::vector<uint8_t> ComponentIntegrity::getCertificateChainLocked(
+                    "STATUS", status);
+         throw SpdmStatusError("Failed to get certificate chain", status);
+     }
++    // Sentinel: libspdm reports a chain that is internally consistent but does not lead to a provisioned root as the
++    // WARNING VERIF_NO_AUTHORITY and still returns the chain. Treating a warning as success is trust on first use:
++    // any self-consistent chain would be accepted. When trust anchors are provisioned, that is a definitive failure.
++    if (status == LIBSPDM_STATUS_VERIF_NO_AUTHORITY &&
++        std::filesystem::is_directory("/etc/sentinel/trust/anchors"))
++    {
++        lg2::error(
++            "certificate chain does not lead to a provisioned trust anchor (slot {SLOT})",
++            "SLOT", slotId);
++        throw SpdmStatusError(
++            "Certificate chain is not anchored in a provisioned trust anchor",
++            status);
++    }
+     certChain.resize(certChainSize);
+     return certChain;
+ }
+-- 
+2.56.0
+

@@ -47,6 +47,8 @@ d=$(fresh unknown); copy_sample "$d"
   "$OSSL" x509 -req -in end_responder.req -out end_responder.cert -CA inter.cert -CAkey inter.key -sha384 -days 3650 -set_serial 3 -extensions v3_end -extfile ../openssl.cnf 2>/dev/null
   for c in ca inter end_responder; do "$OSSL" x509 -in $c.cert -outform DER -out $c.cert.der; done
   cat ca.cert.der inter.cert.der end_responder.cert.der > bundle_responder.certchain.der
+  for slot in 1 4; do cp bundle_responder.certchain.der bundle_responder.certchain$slot.der; done   # the responder opens every certificate slot
+  cp bundle_responder.certchain.der bundle_responder.certchain_alias.der; cp bundle_responder.certchain.der bundle_responder.certchain_alias_cert_partial_set.der
   "$OSSL" ec -inform PEM -outform DER -in end_responder.key -out end_responder.key.der 2>/dev/null
   "$OSSL" pkcs8 -in end_responder.key.der -inform DER -topk8 -nocrypt -outform DER > end_responder.key.p8
   "$OSSL" pkey -in end_responder.key -pubout -outform DER -out end_responder.key.pub.der )
