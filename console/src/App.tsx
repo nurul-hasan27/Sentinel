@@ -4,9 +4,10 @@ import Journey from "./screens/Journey";
 import Evidence from "./screens/Evidence";
 import Composer from "./screens/Composer";
 import Planned from "./screens/Planned";
+import Compare from "./screens/Compare";
 import type { Mode } from "./types";
 
-const PLANNED = ["bug-vs-fix", "break-it", "what-it-took", "impact", "data-contract", "presenter"];
+const PLANNED = ["break-it", "what-it-took", "impact", "data-contract", "presenter"];
 const LABELS: Record<string, string> = { "bug-vs-fix": "Bug vs fix", "break-it": "Break it", "what-it-took": "What it took", impact: "Impact", "data-contract": "Data", presenter: "Present" };
 
 function useHash() {
@@ -20,6 +21,7 @@ export default function App() {
   let screen;
   if (a === "run" && (b === "live" || b === "replay") && c) screen = <Journey key={b + c} mode={b as Mode} runId={c} />;
   else if (a === "evidence") screen = <Evidence runId={b} />;
+  else if (a === "compare") screen = <Compare fixedRun={b} unfixedRun={c} />;
   else if (a === "composer") screen = <Composer />;
   else if (a === "planned") screen = <Planned name={LABELS[b] ?? b} />;
   else screen = <Picker />;
@@ -32,6 +34,7 @@ export default function App() {
         <a href="#/" className={active === "scenarios" ? "active" : ""}>Scenarios</a>
         <a href="#/composer" className={active === "composer" ? "active" : ""}>Composer</a>
         <a href="#/evidence" className={active === "evidence" ? "active" : ""}>Evidence</a>
+        <a href="#/compare" className={active === "compare" ? "active" : ""}>Bug vs fix</a>
         {PLANNED.map((p) => <a key={p} href={`#/planned/${p}`} className="planned">{LABELS[p]}</a>)}
       </nav>
       <main>{screen}</main>
