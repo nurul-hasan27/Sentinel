@@ -158,6 +158,13 @@ class LocalBench:
         return {"status": r.status_code}
 
     # --- emulated accelerator on the lanes (P02) --------------------------------------------------
+    def _lanes(self) -> dict:
+        """Every lane with a device on it: the single-accelerator lanes plus the P04 SPDM devices (one per lane)."""
+        d = dict(self.accel.lanes) if getattr(self, "accel", None) else {}
+        for a in getattr(self, "devices", {}).values():
+            d.update(a.lanes)
+        return d
+
     def _init_wire(self, W, trace_first: int = 3, trace_every: int = 100):
         if getattr(self, "_W", None) is not None and getattr(self, "_pcaps", None) is not None and self.__dict__.get("_wire_ready"):
             return
@@ -323,17 +330,17 @@ class LocalBench:
         for l in lane_names:                                   # fixed-interface lanes first
             if l in fixed:
                 ifc, phys = fixed[l]
-                before = self.accel.lanes[l].rx_frames
+                before = self._lanes()[l].rx_frames
                 code, eid = await setup(ifc, phys)
-                if code != 0 or self.accel.lanes[l].rx_frames <= before:
+                if code != 0 or self._lanes()[l].rx_frames <= before:
                     raise RuntimeError(f"no discovery traffic seen on lane {l} via {ifc}: mctpd could not set up the endpoint (see ssh.jsonl)")
                 mapping[l] = {"iface": ifc, "eid": eid}
         free = list(want_serial)
         for ifc in serial_ifs:                                 # serial lanes: learn the mapping by observation
             if not free: break
-            before = {n: self.accel.lanes[n].rx_frames for n in free}
+            before = {n: self._lanes()[n].rx_frames for n in free}
             code, eid = await setup(ifc, [])
-            lane = next((n for n in free if self.accel.lanes[n].rx_frames > before[n]), None)
+            lane = next((n for n in free if self._lanes()[n].rx_frames > before[n]), None)
             if code == 0 and lane:
                 mapping[lane] = {"iface": ifc, "eid": eid}; free.remove(lane)
         if free:
