@@ -1,0 +1,24 @@
+id: core/coordinator-decision
+version: 1
+plane: core
+kind: check
+status: built
+features: [C2]
+title_plain: "Ask the Safety Coordinator what it concluded or decided"
+summary_plain: "Reads what the Coordinator concluded about the latest error report (its recommendation and any hold) and optionally asks it whether an action may go ahead right now."
+analogy: "Like asking the duty manager: what did you make of that alarm, and may I proceed with the planned maintenance?"
+summary_eng: "Polls the evidence ledger for the Coordinator's `verdict` and `hold_set` entries about the latest CPER record, then (optionally) calls D-Bus xyz.openbmc_project.Sentinel.Coordinator1.Decide(action) and, if asked, Release(hold). Decision engine = built; enforcement of the answer by real firmware/power components = planned (P05/P07)."
+params:
+  expect_recommendation: {type: string, enum: ["", drain, watch, log-only], default: ""}
+  expect_hold: {type: string, default: ""}
+  expect_no_hold: {type: boolean, default: false}
+  action: {type: string, default: ""}
+  expect_verdict: {type: string, enum: ["", allow, defer, deny], default: ""}
+  release_hold: {type: string, default: ""}
+  released_by: {type: string, default: "operator"}
+  wait_s: {type: integer, minimum: 1, default: 20}
+outputs: [recommendation, rule, hold, verdict, decision_rule, ledger_index, holds_now]
+requires: [cper.sent]
+provides: [coordinator.decided]
+nodes: [coord, ledger]
+probes: [ssh]

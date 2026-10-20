@@ -7,13 +7,14 @@ class Impl(Block):
     async def run(self, ctx, p):
         from accelerator import cper
         b = ctx.bench; lm = b.lane_manager
-        if not hasattr(b, "sent_hashes"): b.sent_hashes, b.record_seq = {}, 0
+        if not hasattr(b, "sent_hashes"): b.sent_hashes, b.record_seq, b.sent_records = {}, 0, {}
         base = (lm.sent, lm.acked, lm.lost, lm.attempts_total, len(lm.switches))     # counters are cumulative: report this step's share
         sw = None; interval = 1.0 / p["rate_hz"] if p["rate_hz"] else 0
         for i in range(p["count"]):
             b.record_seq += 1
             rec = cper.build_record(p["record"], seq=b.record_seq)
             b.sent_hashes[b.record_seq] = hashlib.sha256(rec).hexdigest()
+            b.sent_records[b.record_seq] = (p["record"], rec)
             r = await lm.send(rec)
             if r.switched and sw is None: sw = r.switch_ms
             if p["count"] >= 100 and (i + 1) % 100 == 0:

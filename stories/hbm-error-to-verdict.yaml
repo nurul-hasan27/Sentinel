@@ -1,0 +1,18 @@
+story: hbm-error-to-verdict
+title: "An HBM error travels to a verdict, then the evidence is checked"
+audience_note: "After a serious memory error the Coordinator recommends draining the node, holds firmware updates until a person acknowledges, and writes every step to the evidence ledger. Decision engine built; enforcement by real components planned. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial}
+  - use: signal/accelerator
+    with: {primary_lane: serial-a, second_lane: none}
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 1}
+  - use: signal/cper-in-redfish
+  - use: core/coordinator-decision
+    with: {expect_recommendation: drain, expect_hold: drain-recommended, action: firmware.activate, expect_verdict: defer}
+  - pause: "A firmware update was asked for and deferred. Now a person acknowledges and releases the hold."
+  - use: core/coordinator-decision
+    with: {release_hold: drain-recommended, released_by: operator, action: firmware.activate, expect_verdict: allow}
+  - use: core/ledger-verify
+    with: {expect: ok}

@@ -1,0 +1,19 @@
+id: signal/cper-in-redfish
+version: 1
+plane: signal
+kind: check
+status: built
+features: [S6, S7]
+title_plain: "Check the error report shows up in Redfish, decoded, with the original kept"
+summary_plain: "Looks the report up in the BMC's standard web interface and checks that every decoded field equals what we sent, and that the original bytes are available unchanged."
+analogy: "Like checking that the incident report in the filing cabinet matches the one the detector sent, and that the original page is stapled to it."
+summary_eng: "Finds the Redfish EventLog entry whose CPER.Oem.OpenBMC.header.recordID equals the record id we sent, compares CPER.Oem.SentinelAmd.Sections[0] (our AMD plugin) field by field with our independent Python decoder, then downloads the raw attachment from the related CPERRawLog entry and compares its SHA-256 with the record we sent."
+params:
+  wait_s: {type: integer, minimum: 1, default: 20}
+  record_id: {type: integer, minimum: 0, default: 0}
+outputs: [entry_found, fields_compared, fields_match, raw_identical, severity, redfish_uri, raw_uri]
+requires: [cper.sent]
+provides: [redfish.logentry]
+nodes: [bmcweb, redfish-log, cper-file]
+probes: [redfish]
+reuse: [bmcweb LogEntry (Gerrit 93952, carried), openbmc-test-automation 95198 (pattern)]

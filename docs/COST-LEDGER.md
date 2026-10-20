@@ -16,3 +16,4 @@ Budget lines: alert at 50/80/100% of a $60 budget; cut line — if >70% of the c
 | 2026-10-20 00:57Z → 01:01Z | P02 rebuild #3 (ordering-cycle fix): BitBake 1 min 38 s; image copied; deallocated | D4s_v4 | ≈0.07 | ≈0.01 | – | P02 T16 |
 | 2026-10-20 08:37Z → 08:48Z | P02 pldm robustness fix: BitBake 7 min 4 s (pldm + image); image copied; deallocated | D4s_v4 | ≈0.2 | ≈0.04 | – | pldmd fix |
 | 2026-10-20 09:47Z → 10:38Z | P03 session A: parse check, 4 build attempts (libcper -Werror, BitBake comment syntax, two type-name errors in our daemon), final BitBake 3 min 15 s; image copied; deallocated | D4s_v4 | ≈0.85 | ≈0.16 | – | cap 6 h / $1.2 for P03 |
+| 2026-10-20 10:50Z → 10:56Z | P03 session B1: rebuild with coordinator glue update (BitBake 2 min 35 s); deallocated | D4s_v4 | ≈0.1 | ≈0.02 | – | P03 total so far ≈ 0.95 h |

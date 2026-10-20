@@ -1,0 +1,19 @@
+story: e27-ledger-tamper
+title: "E27 · Someone edits the evidence ledger; the independent checker names the exact entry"
+audience_note: "The ledger is verified, one entry is quietly altered, and the independent checker finds it and names the entry. Software signing key (no hardware root of trust). Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial}
+  - use: signal/accelerator
+    with: {primary_lane: serial-a, second_lane: none}
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 1}
+  - use: core/coordinator-decision
+    with: {expect_recommendation: drain}
+  - use: core/ledger-verify
+    with: {expect: ok}
+  - pause: "The ledger is intact. Now someone edits one entry in the stored file."
+  - use: fault/ledger-tamper
+    with: {mode: edit_entry, index: 1}
+  - use: core/ledger-verify
+    with: {expect: broken, expect_index: 1, checkpoint: false}

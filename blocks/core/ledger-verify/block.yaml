@@ -1,0 +1,20 @@
+id: core/ledger-verify
+version: 1
+plane: core
+kind: check
+status: built
+features: [C3]
+title_plain: "Check the evidence ledger has not been tampered with"
+summary_plain: "Copies the BMC's evidence ledger to the laptop and checks it with a separate program: every fingerprint, every link between entries, and the signed checkpoints. If something was changed it names the exact entry."
+analogy: "Like an auditor who re-adds the whole ledger with their own calculator and compares it with the totals the clerk signed."
+summary_eng: "Asks the Coordinator for a fresh signed checkpoint (D-Bus Checkpoint), reads /var/lib/sentinel/ledger.jsonl and the public key over SSH, and verifies with orchestrator/sentinel/ledger_verify.py (independent of the C++ writer): index continuity, prev_hash links, entry hashes, RFC 9162 Merkle root vs every signed C2SP checkpoint (Ed25519). The first successful check pins a witness (entry hashes) in the run folder; later checks compare against it, which also detects truncation and consistent rewrites."
+params:
+  expect: {type: string, enum: [ok, broken], default: ok}
+  expect_index: {type: integer, minimum: -1, default: -1}
+  checkpoint: {type: boolean, default: true}
+outputs: [ok, entries, first_bad_index, reason, checkpoints_ok, root]
+requires: [coordinator.decided]
+provides: [ledger.verified]
+nodes: [ledger, verifier]
+probes: [ssh]
+reuse: [RFC 9162 hashing, C2SP signed-note, cryptography (Ed25519)]

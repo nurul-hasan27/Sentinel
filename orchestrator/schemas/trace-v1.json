@@ -53,7 +53,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "mctp_tag": {}, "pldm_instance": {}, "cper_record_id": {}, "redfish_event_id": {}, "dbus_path": {}, "spdm_session": {}
+        "mctp_tag": {}, "pldm_instance": {}, "cper_record_id": {}, "redfish_event_id": {}, "dbus_path": {}, "spdm_session": {}, "ledger_index": {}, "ledger_hash": {}, "log_entry": {}
       }
     },
     "evidence_id": {"type": "string"},

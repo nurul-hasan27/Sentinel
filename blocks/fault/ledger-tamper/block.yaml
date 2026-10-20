@@ -1,0 +1,18 @@
+id: fault/ledger-tamper
+version: 1
+plane: core
+kind: fault
+status: built
+features: [C3]
+title_plain: "Tamper with the evidence ledger"
+summary_plain: "Secretly changes one line of the BMC's evidence ledger file, the way an intruder might."
+analogy: "Like someone quietly altering one page of the guard's logbook."
+summary_eng: "Over SSH (dev only) edits the stored ledger file: edit_entry changes the timestamp year inside entry <index>; delete_entry removes it; truncate keeps only the first <index> entries. The running daemon is not told."
+params:
+  mode: {type: string, enum: [edit_entry, delete_entry, truncate], default: edit_entry}
+  index: {type: integer, minimum: 0, default: 1}
+outputs: [mode, index, entries_before, entries_after]
+requires: [ledger.verified]
+provides: [ledger.tampered]
+nodes: [ledger, bmc-ssh]
+probes: [ssh]

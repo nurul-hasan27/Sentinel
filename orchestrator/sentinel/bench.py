@@ -171,6 +171,33 @@ class LocalBench:
             self.accel.add_lane(Lane(name, reader, writer, self._wire_tap, kind="serial" if name.startswith("serial-") else ("i2c" if name.startswith("i2c") else name)))
         return self.accel
 
+    # --- P03: coordinator, ledger and Redfish log entries -----------------------------------------------------
+    def ssh_event(self, ref: str, title: str, result: str, *, plain: str = "", eng: str = "", status: str = "ok", kind: str = "result",
+                  frm: str = "bmc-ssh", to: str = "operator", plane: str = "core", block: str = "core/coordinator-decision", corr: dict | None = None, raw: dict | None = None):
+        """Something read from the BMC over SSH (dev only) becomes a trace event with probe 'ssh' and the raw record kept."""
+        ev = {"plane": plane, "block_id": block, "from": frm, "to": to, "kind": kind, "title_plain": title, "result": result, "status": status,
+              "source": {"probe": "ssh", "ref": f"ssh.jsonl:{ref}"}}
+        if plain: ev["plain"] = plain
+        if eng: ev["detail_eng"] = eng
+        if corr: ev["correlation"] = corr
+        self.sink({"probe": "ssh", "ref": f"ssh.jsonl:{ref}", "text": f"{title}: {result}"[:300], "raw": raw or {}, "event": ev})
+
+    COORD = ("busctl --json=short call xyz.openbmc_project.Sentinel.Coordinator /xyz/openbmc_project/sentinel/coordinator "
+             "xyz.openbmc_project.Sentinel.Coordinator1")
+
+    async def coord_call(self, method: str, sig: str = "", *args: str) -> list:
+        quoted = " ".join("'" + a.replace("'", "'\\''") + "'" for a in args)
+        code, out = await self.ssh(f"{self.COORD} {method} {sig} {quoted}")
+        if code != 0:
+            raise RuntimeError(f"Coordinator {method} failed: {out.strip()}")
+        return json.loads(out)["data"]
+
+    async def ledger_lines(self) -> list[str]:
+        code, out = await self.ssh("cat /var/lib/sentinel/ledger.jsonl")
+        if code != 0:
+            raise RuntimeError("cannot read the ledger: " + out.strip())
+        return [l for l in out.splitlines() if l.strip()]
+
     def lane_notify(self, kind: str, info: dict):
         """Lane-manager decisions (made by our device emulator) become trace events, probe 'emulator'."""
         self._lm_n = getattr(self, "_lm_n", 0) + 1
