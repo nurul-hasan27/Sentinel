@@ -1,7 +1,7 @@
 {
-  "run_id": "20261020T230140-e10u-two-endpoints-bind-bug",
+  "run_id": "20261020T233000-e10u-two-endpoints-bind-bug",
   "story": "e10u-two-endpoints-bind-bug",
-  "ok": true,
+  "ok": false,
   "steps": [
     {
       "step": 1,
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 60.6,
+        "boot_seconds": 60.5,
         "redfish_ready": true
       }
     },
@@ -90,48 +90,15 @@
     {
       "step": 4,
       "block": "trust/attestation-verdict",
-      "ok": true,
+      "ok": false,
       "assertions": [
         {
-          "name": "1 verdict(s) arrived",
-          "ok": true,
-          "detail": "got 2"
-        },
-        {
-          "name": "verdict is trusted",
-          "ok": true,
-          "detail": "verdicts: ['rejected', 'trusted']"
-        },
-        {
-          "name": "the BMC journal shows the expected line",
-          "ok": true,
-          "detail": "no journal line contains 'Failed to bind MCTP socket'"
+          "name": "block ran",
+          "ok": false,
+          "detail": "KeyError: 'TRANSPORT'"
         }
       ],
-      "outputs": {
-        "verdicts": [
-          {
-            "device": "1_10",
-            "verdict": "rejected",
-            "rule": "attest-identity-failed",
-            "identity": "failed",
-            "measurements": "missing"
-          },
-          {
-            "device": "1_9",
-            "verdict": "trusted",
-            "rule": "attest-trusted",
-            "identity": "success",
-            "measurements": "match"
-          }
-        ],
-        "failed_step": "",
-        "mismatched_blocks": [],
-        "hold": "device-untrusted:1_10",
-        "rule": "attest-trusted",
-        "ledger_index": 6,
-        "journal_hit": "spdmd[275]: Failed to bind MCTP socket (fd=9)"
-      }
+      "outputs": {}
     }
   ]
 }

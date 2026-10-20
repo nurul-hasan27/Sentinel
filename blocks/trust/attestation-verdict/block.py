@@ -3,7 +3,9 @@ import asyncio, json, time
 from sentinel.sdk import Assertion, Block
 
 STEP_PLAIN = {"GET_CERTIFICATE": "the certificate check (the maker is not one the BMC trusts)",
-              "CHALLENGE": "the challenge (the device could not sign a fresh random number with the key in its certificate)"}
+              "CHALLENGE": "the challenge (the device could not sign a fresh random number with the key in its certificate)",
+              "VCA": "the very first introduction (version, capabilities, algorithms): the device did not answer in time",
+              "TRANSPORT": "setting up the conversation (the BMC could not even open a channel to the device)"}
 
 
 class Impl(Block):
