@@ -18,7 +18,7 @@ def run(ports, expect=""):
     async def lp(): return ports
     b.listening_ports = lp
     ctx = SimpleNamespace(bench=b, emit=Events(), outputs={})
-    p = {"documented": DOC, "expect_undocumented": expect}
+    p = {"documented": DOC, "expect_undocumented": expect, "settle_s": 0}
     blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, p))
     return ctx, asyncio.run(blk.verify(ctx, p))
 

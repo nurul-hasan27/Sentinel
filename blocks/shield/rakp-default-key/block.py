@@ -37,19 +37,21 @@ class Impl(Block):
                  frm="ipmi-net", to="operator", kind="result", status="fail" if before else "ok", ref="rakp:port",
                  plain="Read from the BMC's own socket table, not guessed from outside.", detail_eng="cat /proc/net/udp6 over SSH (dev only)")
         after = None
-        if p["mitigate"] == "redfish-off" and before:
-            r = await b.redfish.client.patch(NETPROTO, json={"IPMI": {"ProtocolEnabled": False}})
-            b.sink({"probe": "redfish", "ref": "rakp:patch", "text": f"PATCH NetworkProtocol IPMI off -> {r.status_code}", "raw": {"status": r.status_code},
-                    "event": {"plane": "shield", "block_id": "shield/rakp-default-key", "from": "operator", "to": "bmcweb", "kind": "send", "status": "ok" if r.status_code < 300 else "fail",
-                              "title_plain": "IPMI over the network was switched off through the web interface", "result": f"HTTP {r.status_code}",
-                              "plain": "The documented switch for this door was used.", "source": {"probe": "redfish", "ref": "rakp:patch"}}})
-            for _ in range(12):
+        if p["mitigate"] == "stop-units" and before:
+            code, out = await b.ssh("systemctl disable --now phosphor-ipmi-net@eth0.socket phosphor-ipmi-net@eth0.service 2>&1; systemctl is-active phosphor-ipmi-net@eth0.socket")
+            b.sink({"probe": "ssh", "ref": "rakp:stop", "text": f"systemctl disable --now phosphor-ipmi-net@eth0 -> {code}: {out.strip()[:120]}", "raw": {"rc": code, "out": out},
+                    "event": {"plane": "shield", "block_id": "shield/rakp-default-key", "from": "operator", "to": "ipmi-net", "kind": "send", "status": "ok" if code == 0 else "fail",
+                              "title_plain": "The IPMI-over-network service was stopped and disabled", "result": out.strip().splitlines()[-1] if out.strip() else f"rc {code}",
+                              "plain": "There is no working switch for this in the web interface on this build (it is read-only), so the service itself is stopped, as an administrator would on the BMC's shell.",
+                              "detail_eng": "systemctl disable --now phosphor-ipmi-net@eth0.socket phosphor-ipmi-net@eth0.service (dev SSH). Redfish IPMI.ProtocolEnabled is read-only at this bmcweb pin; srvcfg-manager exposes no objects here.",
+                              "source": {"probe": "ssh", "ref": "rakp:stop"}}})
+            for _ in range(8):
                 await asyncio.sleep(2)
                 after = ipmi_open(await b.listening_ports())
                 if not after: break
-            ctx.emit(title_plain=("Door closed after the switch" if not after else "Door STILL open after the switch"), result=f"UDP 623 listening: {after}",
+            ctx.emit(title_plain=("Door closed after stopping the service" if not after else "Door STILL open after stopping the service"), result=f"UDP 623 listening: {after}",
                      frm="ipmi-net", to="operator", kind="decision", status="ok" if not after else "fail", ref="rakp:after",
-                     plain="Switching IPMI off through the web interface stops the program from listening.", detail_eng="Redfish PATCH IPMI.ProtocolEnabled=false -> srvcfg stops phosphor-ipmi-net socket")
+                     plain="Stopping the service (and its socket) stops the listening.", detail_eng="read back from /proc/net/udp6")
         return {"constant_found": bool(const), "port_open": before, "port_open_after": after, "fingerprint": const[0].fingerprint if const else "", "redfish_state": rf.get("ProtocolEnabled")}
 
     async def verify(self, ctx, p):

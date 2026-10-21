@@ -13,6 +13,7 @@ params:
   min_score: {type: integer, minimum: 0, maximum: 100, default: 0}
   max_score: {type: integer, minimum: 0, maximum: 100, default: 100}
   expect_failed: {type: string, default: ""}
+  settle_s: {type: integer, minimum: 0, default: 90}
 outputs: [score, passed, failed, items]
 requires: [bmc.running]
 provides: [posture.scored]

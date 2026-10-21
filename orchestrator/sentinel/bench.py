@@ -121,6 +121,12 @@ class LocalBench:
         for p in (journal_probe(self.conn), dbus_probe(self.conn)):
             await p.start(self.sink); self.probes.append(p)
 
+    async def settle(self, seconds: float):
+        """Wait until `seconds` have passed since Redfish came up: late services (remote console, mDNS) open their doors after the web interface."""
+        loop = asyncio.get_running_loop()
+        wait = seconds - (loop.time() - getattr(self, "_ready_at", loop.time()))
+        if wait > 0: await asyncio.sleep(wait)
+
     async def listening_ports(self) -> list[dict]:
         """Sockets the BMC listens on, read from /proc/net over SSH: [{proto, port, addr, loopback}] (tcp LISTEN, udp bound)."""
         out = []

@@ -19,7 +19,7 @@ def run(monkeypatch, facts, params):
     monkeypatch.setattr(blockmod, "gather", gather)
     sunk = []
     ctx = SimpleNamespace(bench=SimpleNamespace(sink=sunk.append), emit=Events(), run_dir=Path(tempfile.mkdtemp()), outputs={})
-    p = {"image": "default", "min_score": 0, "max_score": 100, "expect_failed": "", **params}
+    p = {"image": "default", "min_score": 0, "max_score": 100, "expect_failed": "", "settle_s": 0, **params}
     blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, p))
     return ctx, sunk, asyncio.run(blk.verify(ctx, p))
 

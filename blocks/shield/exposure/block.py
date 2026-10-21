@@ -14,6 +14,8 @@ def split(csv: str) -> set:
 
 class Impl(Block):
     async def run(self, ctx, p):
+        if p["settle_s"] and hasattr(ctx.bench, "settle"):
+            await ctx.bench.settle(p["settle_s"])
         ports = [d for d in await ctx.bench.listening_ports() if not d["loopback"]]
         listening = sorted({key(d) for d in ports}, key=lambda k: (k.split("/")[1], int(k.split("/")[0])))
         documented = split(p["documented"])

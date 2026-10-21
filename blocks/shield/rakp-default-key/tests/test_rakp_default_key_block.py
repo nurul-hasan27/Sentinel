@@ -24,8 +24,10 @@ class Bench:
         self.redfish = SimpleNamespace(get=self.get, client=SimpleNamespace(patch=self.patch))
     async def get(self, uri): return {"status": 200, "body": {"IPMI": {"ProtocolEnabled": self.open and not self.patched}}}
     async def patch(self, uri, json):
+        return SimpleNamespace(status_code=405)
+    async def ssh(self, cmd):
         self.patched = True
-        return SimpleNamespace(status_code=204)
+        return 0, "inactive"
     async def listening_ports(self):
         up = self.open and not (self.patched and self.closes)
         return [{"proto": "udp", "port": 623, "loopback": False}] if up else [{"proto": "tcp", "port": 22, "loopback": False}]
@@ -48,13 +50,13 @@ def test_default_image_shows_constant_and_open_port_without_touching_anything(mo
 
 def test_switching_ipmi_off_closes_the_port(monkeypatch):
     b = Bench(); monkeypatch.setattr(blockmod.asyncio, "sleep", fast_sleep)
-    ctx, a = run(b, {"mitigate": "redfish-off", "expect_port_open_after": "closed"}, monkeypatch)
+    ctx, a = run(b, {"mitigate": "stop-units", "expect_port_open_after": "closed"}, monkeypatch)
     assert b.patched and ctx.outputs["port_open_after"] is False and all(x.ok for x in a)
 
 
 def test_a_switch_that_does_not_close_the_port_fails_the_check(monkeypatch):
     b = Bench(closes_after_patch=False); monkeypatch.setattr(blockmod.asyncio, "sleep", fast_sleep)
-    ctx, a = run(b, {"mitigate": "redfish-off", "expect_port_open_after": "closed"}, monkeypatch)
+    ctx, a = run(b, {"mitigate": "stop-units", "expect_port_open_after": "closed"}, monkeypatch)
     assert not all(x.ok for x in a)
 
 

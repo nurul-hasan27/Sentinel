@@ -18,6 +18,7 @@ flowchart LR
 |---|---|---|---|
 | documented | string | 22/tcp,443/tcp,2200/tcp,623/udp,5355/udp,5355/tcp,427/udp,427/tcp | the plan |
 | expect_undocumented | string | "" | exactly the undocumented doors the story expects (e.g. 5353/udp,5900/tcp) |
+| settle_s | integer | 90 | wait until this many seconds after the web interface came up: the remote console (5900) opens late |
 
 ## Requires / provides
 Requires `bmc.running` (SSH must be open: on the hardened image after `shield/first-login`). Provides `exposure.checked`.

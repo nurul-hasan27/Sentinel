@@ -42,6 +42,8 @@ async def gather(b, image: str) -> dict:
 
 class Impl(Block):
     async def run(self, ctx, p):
+        if p["settle_s"] and hasattr(ctx.bench, "settle"):
+            await ctx.bench.settle(p["settle_s"])
         f = await gather(ctx.bench, p["image"])
         items = posture.evaluate(f)
         sc = posture.score(items)
