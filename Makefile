@@ -30,6 +30,8 @@ verify:   ## make verify P=02 : unit tests + tshark cross-check of the captured 
 	.venv/bin/python bench/crosscheck-pcaps.py evidence/P$(P)/final
 shield: ## CI gate of the auth-boundary prober: the mock BMC with one broken route must FAIL the sweep (see tests), a clean mock must pass
 	.venv/bin/pytest -q orchestrator/tests/test_shield_prober.py orchestrator/tests/test_shield_routetable.py
+cve-watch: ## daily recall check of the image parts list (state in bench/.cache/p06); prints new advisories
+	.venv/bin/sentinel run stories/e19-cve-watch.yaml
 cpp-sanitize: ## run the C++ tests (incl. 30,000 corrupted decoder inputs) under AddressSanitizer + UBSan
 	PATH=$$PWD/bench/.cache/bvenv/bin:$$PATH meson setup bench/.cache/daemons-san daemons -Dtests=enabled -Db_sanitize=address,undefined -Db_lundef=false >/dev/null 2>&1 || true
 	PATH=$$PWD/bench/.cache/bvenv/bin:$$PATH ninja -C bench/.cache/daemons-san && bench/.cache/daemons-san/sentinel-cper-amd/amd-decode-tests && bench/.cache/daemons-san/sentinel-coordinator/coordinator-tests
