@@ -32,6 +32,8 @@ shield: ## CI gate of the auth-boundary prober: the mock BMC with one broken rou
 	.venv/bin/pytest -q orchestrator/tests/test_shield_prober.py orchestrator/tests/test_shield_routetable.py
 cve-watch: ## daily recall check of the image parts list (state in bench/.cache/p06); prints new advisories
 	.venv/bin/sentinel run stories/e19-cve-watch.yaml
+fuzz-run: ## P06: fuzz the two firmware-package parsers (make fuzz-run SECS=1800); needs bench/fuzz/build-fuzz.sh first and an otherwise idle Mac
+	bench/fuzz/run-fuzz.sh $(or $(SECS),1800)
 cpp-sanitize: ## run the C++ tests (incl. 30,000 corrupted decoder inputs) under AddressSanitizer + UBSan
 	PATH=$$PWD/bench/.cache/bvenv/bin:$$PATH meson setup bench/.cache/daemons-san daemons -Dtests=enabled -Db_sanitize=address,undefined -Db_lundef=false >/dev/null 2>&1 || true
 	PATH=$$PWD/bench/.cache/bvenv/bin:$$PATH ninja -C bench/.cache/daemons-san && bench/.cache/daemons-san/sentinel-cper-amd/amd-decode-tests && bench/.cache/daemons-san/sentinel-coordinator/coordinator-tests
