@@ -87,6 +87,6 @@ Format per entry: date · decision · why · alternatives · cost/impact · evid
 
 ## 2026-10-21 · D-014 · The OpenBMC reporting rules changed; route for the pldmd robustness bug (P06)
 - **What changed:** since 2026-09-11 OpenBMC takes security reports as private GitHub advisories and says issues discovered with AI assistance must not use that route; they go to normal public Gerrit review instead.
-- **Decision (Nurul, 2026-10-21):** option 3: first ask the OpenBMC security list one question (is a direct public Gerrit patch right for this low-severity crash?), then, if yes, submit the small fix publicly with the AI assistance stated. Nothing is sent by Claude. Manager is consulted first, as in D-010.
+- **Decision (Nurul, 2026-10-21):** option 3: first ask the OpenBMC security list one question (is a direct public Gerrit patch right for this low-severity crash?), then, if yes, submit the small fix publicly with the AI assistance stated. Nothing is sent by Claude. Timing (Nurul, 2026-10-21): the project is completed first; then it is shown to the manager; only after the manager is asked is the question sent to OpenBMC and the patch posted.
 - **Effect on the gate:** once the patch is public the repo no longer needs to stay private because of this bug. The SPDM observations stay private (they concern other people's unmerged code).
 - **Risk accepted:** the bug becomes public with the patch; impact is a 2-second restart needing a bad device on the management bus; no exploit details are published.
