@@ -1,7 +1,7 @@
 # Status (keep under 40 lines — loaded every session)
 
-- Current phase: P05 · Facility (+3 carried items) — PLANNED, waiting for Nurul approval (P04 closed, tag phase-04-done)
-- Approved phases: P00, P01, P02, P03, P04
+- Current phase: P05 · Facility - BUILDING (approved 2026-10-21). Done: T1-T4. Next: T5 latency data, T6 CDU simulator, then image + VM build
+- Approved phases: P00, P01, P02, P03, P04, P05
 - Last closed phase: P04 (2026-10-21)
 - Milestones: M1 (after P03) · M2 pitch cut (after P05) · M3 complete (after P09)
 - Open decisions: see the latest PLAN.md "Questions for Nurul"
