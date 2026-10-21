@@ -4,7 +4,7 @@ a way to ask the BMC questions. Every probe record is saved raw in the run bundl
 when a mapping rule matches, also becomes a trace event.
 See docs/phases/P01-demo-spine/PLAN.md section 4."""
 from __future__ import annotations
-import asyncio, hashlib, json, subprocess
+import asyncio, hashlib, json, subprocess, sys
 from pathlib import Path
 import asyncssh, yaml
 from .blocks import ROOT
@@ -42,6 +42,7 @@ class LocalBench:
         self.em, self.run_dir = em, run_dir
 
     async def detach(self):
+        self.stop_cdu()
         await self.stop_accelerator()
         for p in self.probes:
             try: await p.stop()
@@ -243,6 +244,54 @@ class LocalBench:
             self._pcaps[name] = W.PcapWriter(self.run_dir / "wire" / f"{name}.pcap")
             self.accel.add_lane(Lane(name, reader, writer, self._wire_tap, kind="serial" if name.startswith("serial-") else ("i2c" if name.startswith("i2c") else name)))
         return self.accel
+
+    # --- P05: facility (cooling unit simulator, leak lines) ------------------------------------------------------
+    GPIO_LINES = {"tray": "gpioV4", "manifold": "gpioV5", "drip_pan": "gpioV6"}   # line names LEAK_TRAY/LEAK_MANIFOLD/LEAK_DRIP_PAN, ADR 0019
+
+    def start_cdu(self, pumps: int = 2, port: int = 8070):
+        """Starts the pretend cooling unit on this host (the BMC reaches it at 10.0.2.2:<port>). SIMULATOR, ADR 0022."""
+        sys.path.insert(0, str(ROOT / "emulators"))
+        from cdu.cdu import Cdu, CduServer
+        loop = asyncio.get_running_loop()
+        self.cdu = CduServer(Cdu(pumps=pumps, on_change=lambda ev: loop.call_soon_threadsafe(self._cdu_event, ev)), host="0.0.0.0", port=port).start()
+        return self.cdu
+
+    def stop_cdu(self):
+        srv = self.__dict__.pop("cdu", None)
+        if srv:
+            try: srv.stop()
+            except Exception: pass
+
+    def _cdu_event(self, ev: dict):
+        """A change inside the cooling unit simulator becomes a trace event (probe 'emulator': it is our simulator, labelled so)."""
+        self._cdu_n = getattr(self, "_cdu_n", 0) + 1
+        k = ev["kind"]
+        if k == "valve":
+            title, res, node, plain = (f"Cooling valve set to {ev['setpoint']} % open (simulator)", "closed" if ev["setpoint"] == 0 else "open", "valve",
+                                       "The pretend cooling unit received the command and moved its valve." if ev["setpoint"] == 0 else "The pretend cooling valve was opened.")
+        elif k == "pump":
+            title, res, node, plain = (f"Cooling pump {ev['pump']} {ev['state']} (simulator)", ev["state"], "pump",
+                                       "A pump in the pretend cooling unit stopped working." if ev["state"] == "failed" else "The pump runs again.")
+        else:
+            title, res, node, plain = (f"Cooling unit leak detector {ev['detector']} is {ev['state']} (simulator)", ev["state"], "cdu-sim", "A leak sensor inside the pretend cooling unit changed state.")
+        ref = f"cdu:{self._cdu_n}"
+        self.sink({"probe": "emulator", "ref": ref, "text": f"cdu {k} {ev}", "raw": {**ev, "simulator": True},
+                   "event": {"plane": "facility", "block_id": f"facility/{'pump-fail' if k == 'pump' else 'cdu'}", "from": "cdu-sim", "to": node, "kind": "process",
+                             "title_plain": title, "result": res, "status": "fail" if res in ("failed",) else "ok", "plain": plain,
+                             "detail_eng": "emulators/cdu (simulator, not real hardware): " + json.dumps({a: b for a, b in ev.items() if a != 't'}),
+                             "source": {"probe": "emulator", "ref": ref}, "sample": False}})
+
+    async def qmp_set_gpio(self, prop: str, value: bool):
+        """Drives one input pin of the emulated AST2600 GPIO controller from the host (ADR 0019). The BMC kernel and daemons see a real edge."""
+        q = next(p for p in self.probes if p.name == "qmp")
+        r = await q.client.execute("qom-set", {"path": "/machine/soc/gpio", "property": prop, "value": value})
+        self._gpio_n = getattr(self, "_gpio_n", 0) + 1
+        ref = f"qmp:qom-set:{self._gpio_n}"
+        self.sink({"probe": "qmp", "ref": ref, "text": f"qom-set /machine/soc/gpio {prop}={value}", "raw": {"property": prop, "value": value, "reply": r},
+                   "event": {"plane": "facility", "block_id": "facility/leak", "from": "operator", "to": "gpio-leak", "kind": "send",
+                             "title_plain": f"Sensor line {prop} driven {'active' if value else 'inactive'}", "result": f"{prop} = {int(value)}", "status": "ok",
+                             "plain": "The emulated board's pin changes level, exactly as a real leak sensor would change it.",
+                             "detail_eng": f"QMP qom-set path=/machine/soc/gpio property={prop} value={str(value).lower()}", "source": {"probe": "qmp", "ref": ref}}})
 
     # --- P03: coordinator, ledger and Redfish log entries -----------------------------------------------------
     def ssh_event(self, ref: str, title: str, result: str, *, plain: str = "", eng: str = "", status: str = "ok", kind: str = "result",

@@ -1,0 +1,25 @@
+story: e13-pump-fail
+title: "E13 · A cooling pump fails: the BMC hears about it, asks to reduce load and holds updates"
+audience_note: "One of the two pumps of the pretend cooling unit stops. The BMC notices by asking the unit, announces 'pump failed' on its live event stream, and the Coordinator recommends reducing load and holds firmware updates until the pump is back; restoring the pump closes the hold by itself. Cooling unit = simulator. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: "off"}
+  - use: facility/cdu
+  - pause: "Everything is healthy. Now pump 2 of the pretend cooling unit fails."
+  - use: facility/pump-fail
+    with: {pump: "2", mode: fail}
+  - use: facility/leak-state
+    with: {name: "2", state: asserted, expect_grade: 1, expect_rule: pump-failed, expect_hold: cooling-degraded, expect_valve: open, expect_no_hold: false, wait_s: 45}
+  - use: observe/redfish-events
+    with: {message_id: PumpFailed, within_s: 0}
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: defer}
+  - pause: "The pump is repaired. The Coordinator closes its own hold: no person is needed for this lower-risk case."
+  - use: facility/pump-fail
+    with: {pump: "2", mode: restore}
+  - use: facility/leak-state
+    with: {name: "2", state: deasserted, expect_grade: 0, expect_rule: pump-restored, expect_released: cooling-degraded, wait_s: 45}
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: allow}
+  - use: core/ledger-verify
+    with: {expect: ok}

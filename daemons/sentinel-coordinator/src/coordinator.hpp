@@ -45,6 +45,37 @@ struct AttestationResult
     uint64_t ledgerVerdict = 0;
 };
 
+struct ActuationResult
+{
+    bool ok = false;
+    std::string detail; // what was done / why it failed; goes into the ledger
+};
+/// Does one real-world step (close the valve, request power-off). `step` is the rule's step name, `ctx` the facility report.
+using Actuator = std::function<ActuationResult(const std::string& step, const nlohmann::json& ctx)>;
+
+struct FacilityStep
+{
+    std::string step;
+    bool ok = false;
+    std::string detail;
+    uint64_t ledgerIndex = 0;
+};
+
+struct FacilityResult
+{
+    std::string name;
+    std::string ruleId;
+    int grade = 0;
+    std::string recommendation;
+    std::string text;
+    std::string holdName;       // empty if no hold was set
+    std::string releasedHold;   // empty if none
+    bool escalated = false;     // a step failed
+    std::vector<FacilityStep> steps;
+    uint64_t ledgerReceived = 0;
+    uint64_t ledgerVerdict = 0;
+};
+
 struct Decision
 {
     std::string action;
@@ -74,6 +105,11 @@ class Coordinator
     /// `in` keys: device (required), identity ("success"|"failed"|"unknown"), endpoint (optional), measurements_hex (optional: the
     /// device's measurement blocks as hex), algorithm (optional). Compares with the reference values and applies the attestation rules.
     AttestationResult onAttestation(const nlohmann::json& in);
+    /// `in` keys: kind (leak|pump), name, level (warning|critical|normal), state (asserted|deasserted). Graded response:
+    /// ledger "facility_received" and "verdict", then each step of the matching rule in order through the actuator (one
+    /// "actuation" ledger entry each; a failed step is recorded and escalated, the remaining steps still run).
+    FacilityResult onFacility(const nlohmann::json& in);
+    void setActuator(Actuator a) { actuator_ = std::move(a); }
     void setRefValues(RefValues rv) { ref_ = std::move(rv); }
     const RefValues& refValues() const { return ref_; }
     /// Releases a hold; `who` must not be empty. Returns false if no such hold.
@@ -89,6 +125,7 @@ class Coordinator
     EpochClock now_;
     std::map<std::string, HoldInfo> holds_;
     RefValues ref_;
+    Actuator actuator_;
     std::deque<std::tuple<int64_t, std::string, std::string>> recent_; // time, severity, section
 };
 

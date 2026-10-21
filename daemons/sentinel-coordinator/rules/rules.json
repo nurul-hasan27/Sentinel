@@ -5,27 +5,42 @@
       "id": "fatal-gpu-memory",
       "kind": "event",
       "note": "A fatal (uncorrectable) error record from the accelerator: results may be wrong and the part is unreliable.",
-      "when": {"severity": "fatal", "section_type": "AMD GPU non-standard error"},
+      "when": {
+        "severity": "fatal",
+        "section_type": "AMD GPU non-standard error"
+      },
       "then": {
         "recommendation": "drain",
         "text": "The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.",
-        "hold": {"name": "drain-recommended", "text": "Drain recommended after a fatal accelerator error; acknowledge to release."}
+        "hold": {
+          "name": "drain-recommended",
+          "text": "Drain recommended after a fatal accelerator error; acknowledge to release."
+        }
       }
     },
     {
       "id": "fatal-other",
       "kind": "event",
-      "when": {"severity": "fatal"},
+      "when": {
+        "severity": "fatal"
+      },
       "then": {
         "recommendation": "drain",
         "text": "A fatal hardware error was reported. Move work off this server (drain it) and have it checked.",
-        "hold": {"name": "drain-recommended", "text": "Drain recommended after a fatal hardware error; acknowledge to release."}
+        "hold": {
+          "name": "drain-recommended",
+          "text": "Drain recommended after a fatal hardware error; acknowledge to release."
+        }
       }
     },
     {
       "id": "corrected-repeating",
       "kind": "event",
-      "when": {"severity": "corrected", "count_gte": 5, "window_s": 300},
+      "when": {
+        "severity": "corrected",
+        "count_gte": 5,
+        "window_s": 300
+      },
       "then": {
         "recommendation": "watch",
         "text": "Repairable errors keep repeating (5 or more in 5 minutes). The hardware fixed them itself, but this is an early warning: schedule a check."
@@ -34,104 +49,303 @@
     {
       "id": "corrected-once",
       "kind": "event",
-      "when": {"severity": "corrected"},
-      "then": {"recommendation": "log-only", "text": "A hardware error was repaired by the hardware itself. Recorded; no action needed."}
+      "when": {
+        "severity": "corrected"
+      },
+      "then": {
+        "recommendation": "log-only",
+        "text": "A hardware error was repaired by the hardware itself. Recorded; no action needed."
+      }
     },
     {
       "id": "recoverable",
       "kind": "event",
-      "when": {"severity": "recoverable"},
-      "then": {"recommendation": "watch", "text": "A recoverable error was reported (the system kept running). Recorded; watch for repeats."}
+      "when": {
+        "severity": "recoverable"
+      },
+      "then": {
+        "recommendation": "watch",
+        "text": "A recoverable error was reported (the system kept running). Recorded; watch for repeats."
+      }
     },
     {
       "id": "attest-identity-failed",
       "kind": "attestation",
       "note": "The device could not prove who it is (certificate chain not trusted, or it could not sign the fresh challenge).",
-      "when": {"identity": "failed"},
+      "when": {
+        "identity": "failed"
+      },
       "then": {
         "verdict": "rejected",
         "text": "{device} could not prove its identity (the certificate chain is not trusted, or the device could not sign the fresh challenge). It is refused and quarantined.",
-        "hold": {"name": "device-untrusted:{device}", "text": "{device} failed identity verification; a person must investigate before it is used."}
+        "hold": {
+          "name": "device-untrusted:{device}",
+          "text": "{device} failed identity verification; a person must investigate before it is used."
+        }
       }
     },
     {
       "id": "attest-identity-pending",
       "kind": "attestation",
-      "when": {"identity": "unknown"},
-      "then": {"verdict": "pending", "text": "{device}: the identity check has not finished yet; the device is not trusted until it does."}
+      "when": {
+        "identity": "unknown"
+      },
+      "then": {
+        "verdict": "pending",
+        "text": "{device}: the identity check has not finished yet; the device is not trusted until it does."
+      }
     },
     {
       "id": "attest-measurements-mismatch",
       "kind": "attestation",
       "note": "Identity is genuine but the firmware fingerprints differ from the signed reference values: tampered or unexpected firmware.",
-      "when": {"identity": "success", "measurements": "mismatch"},
+      "when": {
+        "identity": "success",
+        "measurements": "mismatch"
+      },
       "then": {
         "verdict": "quarantine",
         "text": "{device} proved who it is, but its firmware fingerprints do not match the known-good values. It is quarantined: the firmware may have been changed.",
-        "hold": {"name": "device-untrusted:{device}", "text": "{device}'s firmware differs from the reference values; investigate before use."}
+        "hold": {
+          "name": "device-untrusted:{device}",
+          "text": "{device}'s firmware differs from the reference values; investigate before use."
+        }
       }
     },
     {
       "id": "attest-measurements-missing",
       "kind": "attestation",
-      "when": {"identity": "success", "measurements": "missing"},
+      "when": {
+        "identity": "success",
+        "measurements": "missing"
+      },
       "then": {
         "verdict": "quarantine",
         "text": "{device} proved who it is but did not report the firmware fingerprints that are required. It is quarantined.",
-        "hold": {"name": "device-untrusted:{device}", "text": "{device} did not report required measurements."}
+        "hold": {
+          "name": "device-untrusted:{device}",
+          "text": "{device} did not report required measurements."
+        }
       }
     },
     {
       "id": "attest-no-reference",
       "kind": "attestation",
-      "when": {"identity": "success", "measurements": "no-reference"},
+      "when": {
+        "identity": "success",
+        "measurements": "no-reference"
+      },
       "then": {
         "verdict": "quarantine",
         "text": "{device} proved who it is, but this BMC has no known-good values to compare its firmware with. It is quarantined until reference values are provisioned.",
-        "hold": {"name": "device-untrusted:{device}", "text": "No reference values for {device}."}
+        "hold": {
+          "name": "device-untrusted:{device}",
+          "text": "No reference values for {device}."
+        }
       }
     },
     {
       "id": "attest-trusted",
       "kind": "attestation",
-      "when": {"identity": "success", "measurements": "match"},
-      "then": {"verdict": "trusted", "text": "{device} proved who it is and its firmware fingerprints match the signed known-good values."}
+      "when": {
+        "identity": "success",
+        "measurements": "match"
+      },
+      "then": {
+        "verdict": "trusted",
+        "text": "{device} proved who it is and its firmware fingerprints match the signed known-good values."
+      }
+    },
+    {
+      "id": "leak-critical",
+      "kind": "facility",
+      "note": "Water where it can reach electronics: isolate, hold, ask for power-off.",
+      "when": {
+        "kind": "leak",
+        "level": "critical",
+        "state": "asserted"
+      },
+      "then": {
+        "grade": 2,
+        "recommendation": "isolate-and-power-off",
+        "text": "Leak detector '{name}' reports water in a critical place. Response: close the cooling valve, block risky actions, and request a chassis power-off. A person must inspect and release the hold.",
+        "steps": [
+          "close_valve",
+          "hold",
+          "request_power_off"
+        ],
+        "hold": {
+          "name": "leak-critical",
+          "text": "A critical leak ('{name}') was reported; inspect the hardware, then a named person releases this hold."
+        }
+      }
+    },
+    {
+      "id": "leak-warning",
+      "kind": "facility",
+      "when": {
+        "kind": "leak",
+        "level": "warning",
+        "state": "asserted"
+      },
+      "then": {
+        "grade": 1,
+        "recommendation": "inspect",
+        "text": "Leak detector '{name}' reports moisture in a low-risk place (warning). Recorded; have someone inspect. No valve or power action is taken."
+      }
+    },
+    {
+      "id": "leak-dry",
+      "kind": "facility",
+      "when": {
+        "kind": "leak",
+        "state": "deasserted"
+      },
+      "then": {
+        "grade": 0,
+        "recommendation": "inspect-then-release",
+        "text": "Leak detector '{name}' reads dry again. Any hold stays until a named person has inspected and releases it."
+      }
+    },
+    {
+      "id": "pump-failed",
+      "kind": "facility",
+      "when": {
+        "kind": "pump",
+        "state": "asserted"
+      },
+      "then": {
+        "grade": 1,
+        "recommendation": "reduce-load",
+        "text": "Cooling pump '{name}' has failed. Reduce the load on this rack until cooling is restored.",
+        "steps": [
+          "hold"
+        ],
+        "hold": {
+          "name": "cooling-degraded",
+          "text": "Cooling is degraded (pump '{name}' failed); defer risky changes until it is restored."
+        }
+      }
+    },
+    {
+      "id": "pump-restored",
+      "kind": "facility",
+      "when": {
+        "kind": "pump",
+        "state": "deasserted"
+      },
+      "then": {
+        "grade": 0,
+        "recommendation": "resume",
+        "text": "Cooling pump '{name}' is running again. The cooling-degraded hold is closed.",
+        "release_hold": "cooling-degraded"
+      }
     },
     {
       "id": "quarantine-blocks-firmware",
       "kind": "action",
-      "when": {"action": "firmware.activate", "device_hold": "device-untrusted"},
-      "then": {"verdict": "deny", "text": "This device is quarantined (it failed attestation); firmware activation for it is denied."}
+      "when": {
+        "action": "firmware.activate",
+        "device_hold": "device-untrusted"
+      },
+      "then": {
+        "verdict": "deny",
+        "text": "This device is quarantined (it failed attestation); firmware activation for it is denied."
+      }
     },
     {
       "id": "quarantine-blocks-use",
       "kind": "action",
-      "when": {"action": "device.use", "device_hold": "device-untrusted"},
-      "then": {"verdict": "deny", "text": "This device is quarantined (it failed attestation); it may not be used."}
+      "when": {
+        "action": "device.use",
+        "device_hold": "device-untrusted"
+      },
+      "then": {
+        "verdict": "deny",
+        "text": "This device is quarantined (it failed attestation); it may not be used."
+      }
     },
     {
       "id": "hold-blocks-firmware",
       "kind": "action",
-      "when": {"action": "firmware.activate", "hold_active": "drain-recommended"},
-      "then": {"verdict": "defer", "text": "Firmware activation is on hold: a drain recommendation after a serious hardware error is still open."}
+      "when": {
+        "action": "firmware.activate",
+        "hold_active": "drain-recommended"
+      },
+      "then": {
+        "verdict": "defer",
+        "text": "Firmware activation is on hold: a drain recommendation after a serious hardware error is still open."
+      }
     },
     {
       "id": "hold-blocks-power-cycle",
       "kind": "action",
-      "when": {"action": "host.power_cycle", "hold_active": "drain-recommended"},
-      "then": {"verdict": "defer", "text": "Power cycling the host is on hold: a drain recommendation is open; acknowledge it first so work is moved safely."}
+      "when": {
+        "action": "host.power_cycle",
+        "hold_active": "drain-recommended"
+      },
+      "then": {
+        "verdict": "defer",
+        "text": "Power cycling the host is on hold: a drain recommendation is open; acknowledge it first so work is moved safely."
+      }
+    },
+    {
+      "id": "leak-blocks-firmware",
+      "kind": "action",
+      "when": {
+        "action": "firmware.activate",
+        "hold_active": "leak-critical"
+      },
+      "then": {
+        "verdict": "defer",
+        "text": "Firmware activation is on hold: a critical leak is unresolved. A named person must inspect and release the leak hold."
+      }
+    },
+    {
+      "id": "leak-blocks-power-cycle",
+      "kind": "action",
+      "when": {
+        "action": "host.power_cycle",
+        "hold_active": "leak-critical"
+      },
+      "then": {
+        "verdict": "defer",
+        "text": "Power cycling the host is on hold: a critical leak is unresolved. A named person must inspect and release the leak hold."
+      }
+    },
+    {
+      "id": "cooling-blocks-firmware",
+      "kind": "action",
+      "when": {
+        "action": "firmware.activate",
+        "hold_active": "cooling-degraded"
+      },
+      "then": {
+        "verdict": "defer",
+        "text": "Firmware activation is on hold: cooling is degraded (a pump failed). Wait until it is restored."
+      }
     },
     {
       "id": "never-clear-evidence",
       "kind": "action",
-      "when": {"action": "ledger.clear"},
-      "then": {"verdict": "deny", "text": "The evidence ledger can never be cleared."}
+      "when": {
+        "action": "ledger.clear"
+      },
+      "then": {
+        "verdict": "deny",
+        "text": "The evidence ledger can never be cleared."
+      }
     },
     {
       "id": "default-allow",
       "kind": "action",
-      "when": {"action": "*"},
-      "then": {"verdict": "allow", "text": "No rule objects to this action."}
+      "when": {
+        "action": "*"
+      },
+      "then": {
+        "verdict": "allow",
+        "text": "No rule objects to this action."
+      }
     }
   ]
 }

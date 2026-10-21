@@ -1,0 +1,15 @@
+story: e12b-leak-drip-pan
+title: "E12b · A drip in the pan is only a warning: inspect, but do not stop anything"
+audience_note: "The low-risk sensor (drip pan) trips. The Coordinator grades it as a warning: it recommends an inspection. The valve stays open, nothing is held, no power request. Cooling unit = simulator. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: "off"}
+  - use: facility/cdu
+  - use: facility/leak
+    with: {location: drip_pan, action: assert}
+  - use: facility/leak-state
+    with: {name: drip_pan, state: asserted, expect_grade: 1, expect_rule: leak-warning, expect_valve: open, expect_no_hold: true, expect_detector_state: Warning}
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: allow}
+  - use: core/ledger-verify
+    with: {expect: ok}

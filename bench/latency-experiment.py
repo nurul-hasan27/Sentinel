@@ -39,16 +39,18 @@ async def main(a):
         while time.monotonic() - quiet < 1.5:
             await asyncio.sleep(0.25)
             if len(acc.terminus.seen) != last: last, quiet = len(acc.terminus.seen), time.monotonic()
-        lat, tries = [], 0
+        lat, tries, when = [], 0, []
+        tstart = time.monotonic()
         for i in range(a.count):
             rec = cper.build_record("hbm_uncorrectable", seq=i + 1)
             t = time.monotonic(); r = await lm.send(rec); dt = time.monotonic() - t
             lat.append(dt); tries += r.attempts - 1
+            if dt > 0.95: when.append([i + 1, round(t - tstart, 1), round(dt, 2)])
         late = sum(1 for x in lat if x > 0.95)
         s = sorted(lat)
         out = {"name": a.name, "count": a.count, "probes": not a.no_probes, "stopped": a.stop, "mac_load": a.load, "ack_timeout_s": a.ack_timeout,
                "median_s": round(statistics.median(lat), 3), "p95_s": round(s[int(.95 * len(s)) - 1], 3), "p99_s": round(s[int(.99 * len(s)) - 1], 3), "max_s": round(s[-1], 3),
-               "late_over_0_95s": late, "resends": tries, "late_per_1000": round(late * 1000 / a.count, 1)}
+               "late_over_0_95s": late, "late_at": when, "resends": tries, "late_per_1000": round(late * 1000 / a.count, 1)}
         print("RESULT", json.dumps(out))
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         with open(a.out, "a") as f: f.write(json.dumps(out) + "\n")

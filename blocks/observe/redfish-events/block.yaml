@@ -1,0 +1,21 @@
+id: observe/redfish-events
+version: 1
+plane: observe
+kind: check
+status: built
+features: [S7, C4]
+title_plain: "Wait for the BMC's live announcement of an event"
+summary_plain: "Checks that the BMC pushed a specific, named event on its live event stream (not just wrote it into a log), and how soon after the cause."
+analogy: "Like listening for the building's PA system to announce 'water leak in the tray' after you triggered the sensor, and noting how long the announcement took."
+summary_eng: "The Redfish EventService SSE stream (GET /redfish/v1/EventService/SSE) is opened at boot by the bench. This block waits for an SSE event whose MessageId contains the given text, optionally measuring the time from an earlier trace event (the anchor). Source of the events: journal entries with REDFISH_MESSAGE_ID -> rsyslog -> /var/log/redfish -> bmcweb (ADR 0021). Only message ids compiled into bmcweb's registries are delivered."
+params:
+  message_id: {type: string, default: "LeakDetectedCritical"}
+  anchor: {type: string, default: ""}
+  wait_s: {type: integer, minimum: 1, default: 15}
+  within_s: {type: integer, minimum: 0, default: 5}
+  min_count: {type: integer, minimum: 1, default: 1}
+outputs: [events_seen, latency_s, first_event]
+requires: [bmc.running]
+provides: [events.read]
+nodes: [bmcweb, redfish-events, operator]
+probes: [redfish]

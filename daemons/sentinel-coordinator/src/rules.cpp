@@ -39,7 +39,8 @@ RuleSet RuleSet::parse(const json& doc)
         need(ids.insert(id).second, id, "duplicate id");
         onlyKeys(r, {"id", "kind", "when", "then", "note"}, id, "rule");
         std::string kind = r.value("kind", "");
-        need(kind == "event" || kind == "action" || kind == "attestation", id, "kind must be 'event', 'action' or 'attestation'");
+        need(kind == "event" || kind == "action" || kind == "attestation" || kind == "facility", id,
+             "kind must be 'event', 'action', 'attestation' or 'facility'");
         need(r.contains("when") && r["when"].is_object(), id, "missing 'when' object");
         need(r.contains("then") && r["then"].is_object(), id, "missing 'then' object");
         const json& when = r["when"];
@@ -79,6 +80,33 @@ RuleSet RuleSet::parse(const json& doc)
                 onlyKeys(then["hold"], {"name", "text"}, id, "hold");
                 need(!then["hold"].value("name", "").empty(), id, "hold needs a name");
             }
+        }
+        else if (kind == "facility")
+        {
+            onlyKeys(when, {"kind", "level", "state"}, id, "when");
+            onlyKeys(then, {"grade", "recommendation", "text", "steps", "hold", "release_hold"}, id, "then");
+            need(then.contains("grade") && then["grade"].is_number_unsigned() && then["grade"].get<unsigned>() <= 2, id, "grade must be 0, 1 or 2");
+            need(then.contains("recommendation") && !then.value("text", "").empty(), id, "facility rule needs recommendation and text");
+            if (when.contains("kind")) need(when["kind"] == "leak" || when["kind"] == "pump", id, "kind must be leak or pump");
+            if (when.contains("level")) need(when["level"] == "warning" || when["level"] == "critical" || when["level"] == "normal", id, "level must be warning, critical or normal");
+            if (when.contains("state")) need(when["state"] == "asserted" || when["state"] == "deasserted", id, "state must be asserted or deasserted");
+            bool hasHoldStep = false;
+            if (then.contains("steps"))
+            {
+                need(then["steps"].is_array(), id, "steps must be a list");
+                for (const auto& st : then["steps"])
+                {
+                    need(st == "close_valve" || st == "hold" || st == "request_power_off", id, "steps may only be close_valve, hold or request_power_off");
+                    hasHoldStep = hasHoldStep || st == "hold";
+                }
+            }
+            if (then.contains("hold"))
+            {
+                onlyKeys(then["hold"], {"name", "text"}, id, "hold");
+                need(!then["hold"].value("name", "").empty(), id, "hold needs a name");
+            }
+            need(then.contains("hold") == hasHoldStep, id, "a 'hold' step and a 'hold' object go together");
+            need(!then.contains("release_hold") || then["release_hold"].is_string(), id, "release_hold must be a hold name");
         }
         else
         {
@@ -179,6 +207,30 @@ std::optional<AttestationOutcome> RuleSet::matchAttestation(const AttestationFac
         {
             o.hold = HoldSpec{r.then["hold"].value("name", ""), r.then["hold"].value("text", "")};
         }
+        return o;
+    }
+    return std::nullopt;
+}
+
+std::optional<FacilityOutcome> RuleSet::matchFacility(const FacilityFacts& f) const
+{
+    for (const auto& r : rules_)
+    {
+        if (r.kind != "facility")
+        {
+            continue;
+        }
+        if (r.when.contains("kind") && r.when["kind"].get<std::string>() != f.kind) continue;
+        if (r.when.contains("level") && r.when["level"].get<std::string>() != f.level) continue;
+        if (r.when.contains("state") && r.when["state"].get<std::string>() != f.state) continue;
+        FacilityOutcome o;
+        o.ruleId = r.id;
+        o.grade = r.then["grade"].get<int>();
+        o.recommendation = r.then["recommendation"].get<std::string>();
+        o.text = r.then["text"].get<std::string>();
+        if (r.then.contains("steps")) o.steps = r.then["steps"].get<std::vector<std::string>>();
+        if (r.then.contains("hold")) o.hold = HoldSpec{r.then["hold"].value("name", ""), r.then["hold"].value("text", "")};
+        o.releaseHold = r.then.value("release_hold", "");
         return o;
     }
     return std::nullopt;

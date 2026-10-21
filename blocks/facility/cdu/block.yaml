@@ -1,0 +1,18 @@
+id: facility/cdu
+version: 1
+plane: facility
+kind: device
+status: prototype
+features: [F3]
+title_plain: "Attach the pretend cooling unit"
+summary_plain: "Starts a pretend water-cooling cabinet (a CDU) with pumps and a valve that the BMC can talk to. It is a simulator, not real hardware."
+analogy: "Like putting a training dummy next to the fire alarm: it reacts the way the real one would, but nothing real can be harmed."
+summary_eng: "Starts emulators/cdu on this host (default port 8070, reached by the BMC at 10.0.2.2:8070): a Redfish tree shaped like the DMTF public-cooling-unit mockup (CoolingUnit, Pumps, LeakDetection, a valve as Control) with a valve/pump/leak state machine. SIMULATOR (ADR 0022)."
+params:
+  pumps: {type: integer, minimum: 1, default: 2}
+  port: {type: integer, minimum: 1024, default: 8070}
+outputs: [cdu_port, pumps, valve_setpoint]
+requires: []
+provides: [cdu.attached]
+nodes: [cdu-sim, valve, pump, operator]
+probes: [emulator]

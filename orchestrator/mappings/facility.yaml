@@ -1,0 +1,9 @@
+- probe: journal
+  match: '(Critical|Warning) leak detected for (\S+)'
+  event: {plane: facility, block_id: facility/leak, from_: gpio-leak, to: leakdetector, kind: process, title_plain: "The BMC's leak detector noticed a leak", plain: "The sensor line went active and the BMC's own leak-detection program recorded it as a {g1} leak.", detail_eng: "dbus-sensors leakdetector: {text}", result: "{g1} leak: {g2}"}
+- probe: journal
+  match: 'Started Sentinel: leak detector (\S+) \((\w+), (\w+)\)'
+  event: {plane: facility, block_id: facility/leak, from_: leakdetector, to: leak-handler, kind: process, title_plain: "A handler was started for the leak", plain: "The leak detector asked the system to run a small program that tells the Safety Coordinator.", detail_eng: "systemd started xyz.openbmc_project.leakdetector.{g2}.{g3}@{g1}.service", result: "{g2} {g3} for {g1}"}
+- probe: journal
+  match: 'Change to Chassis Requested Power State: (\S+)'
+  event: {plane: facility, block_id: facility/leak-state, from_: coord, to: chassis-state, kind: process, title_plain: "A chassis power state change was requested", plain: "The BMC's chassis state manager received a power request. On this emulated board that is a request only; no real host is switched.", detail_eng: "phosphor-state-manager: {text}", result: "{g1}"}

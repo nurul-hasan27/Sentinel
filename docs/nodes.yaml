@@ -29,3 +29,11 @@ trust-store:        {label: "Provisioned trust anchors", plane: trust, where: bm
 refvals:            {label: "Signed known-good firmware values", plane: trust, where: bmc, icon: file-check}
 appraiser:          {label: "Appraiser (in the Safety Coordinator)", plane: trust, where: bmc, icon: scale}
 component-integrity: {label: "Redfish ComponentIntegrity", plane: trust, where: bmc, icon: globe}
+gpio-leak:          {label: "Leak sensor line (GPIO input)", plane: facility, where: bmc, icon: droplets}
+leakdetector:       {label: "Leak detector daemon (dbus-sensors)", plane: facility, where: bmc, icon: radar}
+leak-handler:       {label: "Leak handler unit (systemd)", plane: facility, where: bmc, icon: play}
+cdu-sim:            {label: "Cooling unit (CDU) - SIMULATOR", plane: facility, where: host, icon: thermometer-snowflake}
+valve:              {label: "Cooling valve (simulator)", plane: facility, where: host, icon: toggle-right}
+pump:               {label: "Cooling pump (simulator)", plane: facility, where: host, icon: fan}
+redfish-events:     {label: "Redfish event stream (SSE)", plane: observe, where: bmc, icon: radio}
+chassis-state:      {label: "Chassis state manager", plane: facility, where: bmc, icon: power}

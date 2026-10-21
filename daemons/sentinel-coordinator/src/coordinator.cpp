@@ -206,6 +206,76 @@ AttestationResult Coordinator::onAttestation(const json& in)
     return res;
 }
 
+FacilityResult Coordinator::onFacility(const json& in)
+{
+    FacilityResult res;
+    std::string kind = in.at("kind").get<std::string>();
+    std::string level = in.at("level").get<std::string>();
+    std::string state = in.at("state").get<std::string>();
+    res.name = in.at("name").get<std::string>();
+    res.ledgerReceived = ledger_.append("facility_received", {{"kind", kind}, {"name", res.name}, {"level", level}, {"state", state}}).index;
+
+    auto out = rules_.matchFacility(FacilityFacts{kind, level, state});
+    std::optional<HoldSpec> hold;
+    std::vector<std::string> steps;
+    std::string release;
+    if (!out)
+    {
+        res.ruleId = "none";
+        res.grade = 0;
+        res.recommendation = "log-only";
+        res.text = "No facility rule matched this report; it is recorded only.";
+    }
+    else
+    {
+        res.ruleId = out->ruleId;
+        res.grade = out->grade;
+        res.recommendation = out->recommendation;
+        res.text = replaceAll(out->text, "{name}", res.name);
+        steps = out->steps;
+        release = out->releaseHold;
+        if (out->hold) hold = HoldSpec{replaceAll(out->hold->name, "{name}", res.name), replaceAll(out->hold->text, "{name}", res.name)};
+    }
+    res.ledgerVerdict = ledger_.append("verdict", {{"kind", "facility"}, {"rule", res.ruleId}, {"grade", res.grade}, {"recommendation", res.recommendation},
+                                                   {"text", res.text}, {"about", res.ledgerReceived}, {"name", res.name}, {"level", level}, {"state", state}}).index;
+
+    for (const auto& step : steps)
+    {
+        if (step == "hold")
+        {
+            if (hold && !holds_.count(hold->name))
+            {
+                auto e = ledger_.append("hold_set", {{"hold", hold->name}, {"text", hold->text}, {"rule", res.ruleId}, {"about", res.ledgerReceived}});
+                holds_[hold->name] = HoldInfo{hold->name, hold->text, e.index};
+                res.holdName = hold->name;
+            }
+            continue;
+        }
+        ActuationResult a;
+        if (!actuator_) a = ActuationResult{false, "no actuator is configured"};
+        else
+        {
+            try { a = actuator_(step, in); }
+            catch (const std::exception& e) { a = ActuationResult{false, std::string("actuator error: ") + e.what()}; }
+        }
+        auto e = ledger_.append("actuation", {{"step", step}, {"ok", a.ok}, {"detail", a.detail}, {"about", res.ledgerReceived}, {"rule", res.ruleId}});
+        res.steps.push_back(FacilityStep{step, a.ok, a.detail, e.index});
+        if (!a.ok)
+        {
+            res.escalated = true;
+            ledger_.append("escalation", {{"failed_step", step}, {"detail", a.detail}, {"about", res.ledgerReceived},
+                                          {"text", "A safety step failed; a person must act: " + step + " (" + a.detail + ")."}});
+        }
+    }
+    if (!release.empty() && holds_.count(release))
+    {
+        ledger_.append("hold_released", {{"hold", release}, {"by", "rule:" + res.ruleId}, {"set_at", holds_[release].setAt}});
+        holds_.erase(release);
+        res.releasedHold = release;
+    }
+    return res;
+}
+
 bool Coordinator::release(const std::string& hold, const std::string& who)
 {
     if (who.empty())

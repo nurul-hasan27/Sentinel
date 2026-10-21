@@ -8,9 +8,13 @@
 #include <sdbusplus/asio/object_server.hpp>
 #include <sdbusplus/bus/match.hpp>
 
+#include <systemd/sd-journal.h>
 #include <unistd.h>
 
 #include <array>
+#include <functional>
+#include <map>
+#include <memory>
 #include <fstream>
 #include <random>
 #include <set>
@@ -20,6 +24,7 @@
 #include <string>
 #include <variant>
 
+#include "actuators.hpp"
 #include "coordinator.hpp"
 #include "cper_summary.hpp"
 #include "refvals.hpp"
@@ -51,6 +56,10 @@ constexpr const char* kIface = "xyz.openbmc_project.Sentinel.Coordinator1";
 constexpr const char* kIdent = "xyz.openbmc_project.Attestation.IdentityAuthentication";
 constexpr const char* kMeasSet = "xyz.openbmc_project.Attestation.MeasurementSet";
 constexpr const char* kCiRoot = "/xyz/openbmc_project/component_integrity";
+constexpr const char* kChassisService = "xyz.openbmc_project.State.Chassis0";
+constexpr const char* kChassisPath = "/xyz/openbmc_project/state/chassis0";
+constexpr const char* kChassisIface = "xyz.openbmc_project.State.Chassis";
+constexpr const char* kPowerOff = "xyz.openbmc_project.State.Chassis.Transition.Off";
 
 Bytes fromB64(const std::string& s)
 {
@@ -78,6 +87,53 @@ std::string randomNonceHex()   // 32 random bytes, fresh for every request, so a
     return toHex(b);
 }
 
+// Asks the real chassis state manager to power off. This is a REQUEST: on the evb image there is no host, so we only claim
+// that the request was accepted by the state manager, not any effect on hardware. A separate bus connection is used so the
+// blocking call cannot re-enter the daemon's own message handling.
+ActuationResult requestPowerOff()
+{
+    try
+    {
+        auto bus = sdbusplus::bus::new_default();
+        auto m = bus.new_method_call(kChassisService, kChassisPath, "org.freedesktop.DBus.Properties", "Set");
+        m.append(kChassisIface, "RequestedPowerTransition", std::variant<std::string>(kPowerOff));
+        bus.call(m, 5'000'000);
+        return {true, std::string("chassis power-off requested from the state manager (") + kChassisService + "); effect on the emulated host not claimed"};
+    }
+    catch (const std::exception& e)
+    {
+        return {false, std::string("power-off request failed: ") + e.what()};
+    }
+}
+
+// Writes a journal entry that carries a registered Redfish message id (ResourceEvent.1.3.0.ResourceStatusChanged*), so rsyslog
+// copies it to /var/log/redfish and bmcweb pushes it to EventService subscribers (SSE). `resource` must not contain commas.
+void emitRedfishEvent(const std::string& severity, std::string resource, const std::string& text)
+{
+    for (auto& c : resource)
+        if (c == ',' || c == '\n') c = ';';
+    std::string id = "ResourceEvent.1.3.0.ResourceStatusChanged" + severity;
+    std::string args = resource + "," + severity;
+    sd_journal_send("MESSAGE=%s", text.c_str(), "PRIORITY=%i", severity == "Critical" ? 2 : (severity == "Warning" ? 4 : 6), "SYSLOG_IDENTIFIER=sentinel-coordinator",
+                    "REDFISH_MESSAGE_ID=%s", id.c_str(), "REDFISH_MESSAGE_ARGS=%s", args.c_str(), NULL);
+}
+
+// Same, for a message id other than ResourceStatusChanged* (e.g. Environmental.1.1.PumpFailed with the pump name as its one argument).
+void emitRedfishEvent2(const std::string& id, const std::string& severity, std::string arg, const std::string& text)
+{
+    for (auto& c : arg)
+        if (c == ',' || c == '\n') c = ';';
+    sd_journal_send("MESSAGE=%s", text.c_str(), "PRIORITY=%i", severity == "Critical" ? 2 : 4, "SYSLOG_IDENTIFIER=sentinel-coordinator",
+                    "REDFISH_MESSAGE_ID=%s", id.c_str(), "REDFISH_MESSAGE_ARGS=%s", arg.c_str(), NULL);
+}
+
+std::string eventSeverity(const std::string& recommendation)
+{
+    if (recommendation == "drain" || recommendation == "isolate-and-power-off") return "Critical";
+    if (recommendation == "watch" || recommendation == "inspect" || recommendation == "reduce-load") return "Warning";
+    return "OK";
+}
+
 std::string lastToken(const std::string& s) { return s.substr(s.find_last_of('.') + 1); }
 } // namespace
 
@@ -103,6 +159,13 @@ int main(int argc, char** argv)
         auto key = Ed25519Key::loadOrCreate(keyPath);
         Ledger ledger(ledgerPath, &key, "sentinel-ledger", nowIso);
         Coordinator coord(RuleSet::load(rulesPath), ledger, [] { return static_cast<int64_t>(std::time(nullptr)); });
+        const std::string facilityPath = "/etc/sentinel/facility.json";
+        FacilityConfig facility = FacilityConfig::load(facilityPath);
+        coord.setActuator([facility](const std::string& step, const json&) -> ActuationResult {
+            if (step == "close_valve") return closeValve(facility);
+            if (step == "request_power_off") return requestPowerOff();
+            return {false, "unknown step " + step};
+        });
         ledger.append("daemon_started", {{"rules", rulesPath}, {"entries_on_start", ledger.size()}, {"key", toHex(key.publicKey())}});
 
         boost::asio::io_context io;
@@ -116,6 +179,22 @@ int main(int argc, char** argv)
             try { ctx = json::parse(context); } catch (...) { ctx = {{"raw", context}}; }
             auto d = coord.decide(action, ctx);
             return std::make_tuple(d.verdict, d.ruleId, d.text, d.ledgerIndex);
+        });
+        // Facility reports (leak detector handler units, pump monitor): kind leak|pump, name, level warning|critical|normal,
+        // state asserted|deasserted. Runs the graded response (see rules.json) and returns what was concluded.
+        iface->register_method("ReportFacility", [&](const std::string& kind, const std::string& name, const std::string& level, const std::string& state) {
+            json in = {{"kind", kind}, {"name", name}, {"level", level}, {"state", state}};
+            try
+            {
+                auto r = coord.onFacility(in);
+                emitRedfishEvent(eventSeverity(r.recommendation), "Sentinel facility response " + r.ruleId + " (" + name + ")", r.text);
+                return std::make_tuple(r.recommendation, r.ruleId, r.text, r.holdName, r.ledgerVerdict, static_cast<int32_t>(r.grade));
+            }
+            catch (const std::exception& e)
+            {
+                ledger.append("facility_rejected", {{"reason", e.what()}, {"report", in}});
+                return std::make_tuple(std::string("rejected"), std::string("none"), std::string(e.what()), std::string(), uint64_t(0), int32_t(0));
+            }
         });
         iface->register_method("Holds", [&] {
             std::vector<std::string> names;
@@ -258,7 +337,8 @@ int main(int argc, char** argv)
         auto judge = [&](json ev) {
             try
             {
-                coord.onCperEvent(ev);
+                auto r = coord.onCperEvent(ev);
+                emitRedfishEvent(eventSeverity(r.recommendation), "Sentinel verdict " + r.ruleId, r.text);
             }
             catch (const std::exception& e)
             {
@@ -320,6 +400,56 @@ int main(int argc, char** argv)
                     ledger.append("cper_rejected", {{"reason", e.what()}});
                 }
             });
+
+        // Cooling-unit pump watch: poll the unit's pumps over Redfish; a change in a pump's health is a facility report.
+        // First poll only sets the baseline (a pump that is already failed is reported). While the unit cannot be reached we
+        // back off to 30 s and record that once; a pump we cannot read is never reported as working.
+        {
+            auto pumpTimer = std::make_shared<boost::asio::steady_timer>(io);
+            auto lastPumps = std::make_shared<std::map<std::string, std::string>>();
+            auto baseline = std::make_shared<bool>(false);
+            auto unreachable = std::make_shared<bool>(false);
+            auto tick = std::make_shared<std::function<void()>>();
+            *tick = [&, pumpTimer, lastPumps, baseline, unreachable, tick, facility]() {
+                std::string err;
+                auto now = readPumps(facility, err);
+                unsigned next = 3;
+                if (!err.empty())
+                {
+                    if (!*unreachable) ledger.append("cdu_unreachable", {{"address", facility.cduAddress}, {"reason", err}});
+                    *unreachable = true;
+                    next = 30;
+                }
+                else
+                {
+                    if (*unreachable) ledger.append("cdu_reachable", {{"address", facility.cduAddress}});
+                    *unreachable = false;
+                    for (const auto& [id, health] : now)
+                    {
+                        auto it = lastPumps->find(id);
+                        bool was = it != lastPumps->end() && it->second == "OK";
+                        bool isOk = health == "OK";
+                        if ((it == lastPumps->end() && !isOk) || (it != lastPumps->end() && was != isOk))
+                        {
+                            json in = {{"kind", "pump"}, {"name", id}, {"level", isOk ? "normal" : "critical"}, {"state", isOk ? "deasserted" : "asserted"}};
+                            try
+                            {
+                                auto r = coord.onFacility(in);
+                                if (!isOk) emitRedfishEvent2("Environmental.1.1.PumpFailed", "Critical", id, "Cooling pump " + id + " failed");
+                                emitRedfishEvent(eventSeverity(r.recommendation), "Sentinel facility response " + r.ruleId + " (pump " + id + ")", r.text);
+                            }
+                            catch (const std::exception& e) { ledger.append("facility_rejected", {{"reason", e.what()}, {"report", in}}); }
+                        }
+                    }
+                    *lastPumps = now;
+                    *baseline = true;
+                }
+                pumpTimer->expires_after(std::chrono::seconds(next));
+                pumpTimer->async_wait([tick](const boost::system::error_code& ec) { if (!ec) (*tick)(); });
+            };
+            pumpTimer->expires_after(std::chrono::seconds(5));
+            pumpTimer->async_wait([tick](const boost::system::error_code& ec) { if (!ec) (*tick)(); });
+        }
 
         io.run();
     }

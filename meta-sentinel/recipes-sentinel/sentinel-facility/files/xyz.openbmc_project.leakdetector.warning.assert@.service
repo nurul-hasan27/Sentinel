@@ -1,0 +1,8 @@
+[Unit]
+Description=Sentinel: leak detector %i (warning, assert) reported to the Safety Coordinator
+After=xyz.openbmc_project.Sentinel.Coordinator.service sentinel-coordinator.service
+Wants=sentinel-coordinator.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/sentinel-facility-report leak %i warning asserted

@@ -1,0 +1,27 @@
+id: facility/leak-state
+version: 1
+plane: facility
+kind: check
+status: built
+features: [F1, F4]
+title_plain: "Check how the system answered the leak or pump problem"
+summary_plain: "Reads what the Safety Coordinator did about the latest leak or pump report: how serious it judged it (grade), whether the valve was closed and confirmed, whether it set a hold and asked for a power-off."
+analogy: "Like reading the duty log after an alarm: what grade did they give it, which steps did they take, in what order, and who confirmed each one?"
+summary_eng: "Polls the signed evidence ledger over SSH for facility_received / verdict(kind=facility) / actuation / hold_set / escalation / hold_released entries after the block started; shows each as a trace event. The valve is confirmed from the cooling-unit simulator's own state (read-back), not from the Coordinator's word. Optionally reads the Redfish LeakDetector resource (bmcweb change 94207, unmerged: PROTOTYPE) and compares its DetectorState. Power-off is a request to the real chassis state manager; its effect on the emulated host is not claimed."
+params:
+  name: {type: string, default: ""}
+  state: {type: string, enum: [asserted, deasserted], default: asserted}
+  expect_grade: {type: integer, minimum: -1, maximum: 2, default: -1}
+  expect_rule: {type: string, default: ""}
+  expect_valve: {type: string, enum: ["", open, closed], default: ""}
+  expect_hold: {type: string, default: ""}
+  expect_no_hold: {type: boolean, default: false}
+  expect_power_off_requested: {type: boolean, default: false}
+  expect_released: {type: string, default: ""}
+  expect_detector_state: {type: string, enum: ["", OK, Warning, Critical], default: ""}
+  wait_s: {type: integer, minimum: 1, default: 40}
+outputs: [redfish_detector_state, redfish_note, grade, rule, recommendation, steps, hold, released, valve_setpoint, escalated, ledger_indexes]
+requires: [cdu.attached]
+provides: [response.checked]
+nodes: [coord, ledger, valve, cdu-sim, chassis-state]
+probes: [ssh, emulator]

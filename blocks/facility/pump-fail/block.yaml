@@ -1,0 +1,18 @@
+id: facility/pump-fail
+version: 1
+plane: facility
+kind: fault
+status: prototype
+features: [F3]
+title_plain: "Break (or repair) a cooling pump"
+summary_plain: "Makes one pump of the pretend cooling unit stop working, or run again. The BMC notices it by asking the cooling unit."
+analogy: "Like pulling the plug on one of two circulation pumps and watching the control room react."
+summary_eng: "Calls the CDU simulator's state machine (fail_pump / restore_pump); the Coordinator polls the unit's Pumps over Redfish and reports PumpFailed (Environmental.1.1) and the graded response. SIMULATOR (ADR 0022)."
+params:
+  pump: {type: string, default: "2"}
+  mode: {type: string, enum: [fail, restore], default: fail}
+outputs: [pump, pump_health, flow_lpm]
+requires: [cdu.attached]
+provides: [pump.failed]
+nodes: [cdu-sim, pump]
+probes: [emulator]

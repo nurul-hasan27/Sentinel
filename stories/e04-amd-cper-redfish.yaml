@@ -10,3 +10,5 @@ steps:
     with: {record: hbm_uncorrectable, count: 1}
   - use: signal/cper-in-redfish
     expect: [{key: fields_match, equals: true}, {key: raw_identical, equals: true}]
+  - use: observe/redfish-events
+    with: {message_id: ResourceStatusChangedCritical, wait_s: 25, within_s: 0}

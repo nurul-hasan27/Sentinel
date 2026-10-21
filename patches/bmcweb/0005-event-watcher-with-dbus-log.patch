@@ -1,0 +1,44 @@
+Subject: [PATCH] bmcweb: run the /var/log/redfish event watcher also when redfish-dbus-log is enabled
+
+With redfish-dbus-log on (needed for the CPER LogEntry resources), bmcweb started no watcher for
+/var/log/redfish, so EventService subscribers (SSE) received nothing, and the D-Bus watcher is
+experimental and drops entries whose Message is not a registry id. This starts the file watcher in
+both cases. The D-Bus watcher is unchanged.
+
+Upstream-Status: Pending [Sentinel local change; the reasoning is in docs/adr/0021 and docs/phases/P05-facility/LOG.md]
+Signed-off-by: Nurul Hasan <mdnurulhasan361@gmail.com>
+---
+--- a/redfish-core/include/event_service_manager.hpp
++++ b/redfish-core/include/event_service_manager.hpp
+@@ -166,12 +166,11 @@
+                         }
+                     }
+                 }
+-                else
++                // Sentinel: the /var/log/redfish watcher also runs with redfish-dbus-log, so registered-id events written
++                // by rsyslog reach subscribers while D-Bus log entries are still served as LogEntry resources.
++                if (!filesystemLogMonitor)
+                 {
+-                    if (!filesystemLogMonitor)
+-                    {
+-                        filesystemLogMonitor.emplace(getIoContext());
+-                    }
++                    filesystemLogMonitor.emplace(getIoContext());
+                 }
+             }
+             else
+@@ -263,12 +262,9 @@
+                     dbusEventLogMonitor.emplace();
+                 }
+             }
+-            else
++            if (!filesystemLogMonitor)
+             {
+-                if (!filesystemLogMonitor)
+-                {
+-                    filesystemLogMonitor.emplace(getIoContext());
+-                }
++                filesystemLogMonitor.emplace(getIoContext());
+             }
+         }
+         else

@@ -9,6 +9,8 @@ steps:
   - use: signal/cper-replay
     with: {record: hbm_uncorrectable, count: 1}
   - use: signal/cper-in-redfish
+  - use: observe/redfish-events
+    with: {message_id: ResourceStatusChangedCritical, wait_s: 25, within_s: 0}
   - use: core/coordinator-decision
     with: {expect_recommendation: drain, expect_hold: drain-recommended, action: firmware.activate, expect_verdict: defer}
   - pause: "A firmware update was asked for and deferred. Now a person acknowledges and releases the hold."

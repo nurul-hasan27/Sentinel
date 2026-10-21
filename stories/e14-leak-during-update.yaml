@@ -1,0 +1,24 @@
+story: e14-leak-during-update
+title: "E14 · A leak appears while a firmware update is about to start: the update waits"
+audience_note: "A firmware activation is asked for and allowed. Then the tray leaks, and the same request is deferred. After the leak clears and a named person releases the hold, the update is allowed again. The update is a Coordinator decision only (no real flash is written). Cooling unit = simulator. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: "off"}
+  - use: facility/cdu
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: allow}
+  - pause: "Before the update starts, water reaches the tray."
+  - use: facility/leak
+    with: {location: tray, action: assert}
+  - use: facility/leak-state
+    with: {name: tray, state: asserted, expect_grade: 2, expect_valve: closed, expect_hold: leak-critical}
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: defer}
+  - use: facility/leak
+    with: {location: tray, action: clear}
+  - use: facility/leak-state
+    with: {name: tray, state: deasserted, expect_grade: 0}
+  - use: core/coordinator-decision
+    with: {release_hold: leak-critical, released_by: operator, action: firmware.activate, expect_verdict: allow}
+  - use: core/ledger-verify
+    with: {expect: ok}

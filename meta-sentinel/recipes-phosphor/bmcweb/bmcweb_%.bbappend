@@ -1,6 +1,12 @@
+# Sentinel P05: + Redfish LeakDetection (Gerrit 94207 ps8 + tests 94266 ps6, NVIDIA, unmerged) and a local patch so
+# the /var/log/redfish watcher (SSE) also runs with redfish-dbus-log.
 # Sentinel P04: + Redfish ComponentIntegrity (Gerrit 88828 patchset 15, unmerged).
 # Sentinel P03: Redfish LogEntry with CPER links (Gerrit 93952 patchset 6; unmerged, under review: routes may be renamed).
-# Upstream-Status: Submitted. Event log entries come from D-Bus, so redfish-dbus-log is switched on.
+# Upstream-Status: Submitted (except 0005: Pending). Event log entries come from D-Bus, so redfish-dbus-log is switched on.
 FILESEXTRAPATHS:prepend := "${THISDIR}/../../../patches/bmcweb:"
-SRC_URI:append = " file://0001-cper-logentry-93952.patch file://0002-component-integrity-88828.patch"
+SRC_URI:append = " file://0001-cper-logentry-93952.patch file://0002-component-integrity-88828.patch \
+    file://0003-leak-detection-94207.patch file://0004-leak-detection-tests-94266.patch \
+    file://0005-event-watcher-with-dbus-log.patch"
+# 94207 adds schema symlinks (file mode 120000); plain patch cannot create them
+PATCHTOOL = "git"
 PACKAGECONFIG:append = " redfish-dbus-log"

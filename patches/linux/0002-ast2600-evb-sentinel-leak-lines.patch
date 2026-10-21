@@ -1,0 +1,50 @@
+Subject: [PATCH] ARM: dts: ast2600-evb: name three GPIO lines for the Sentinel leak detectors
+
+Gives GPIOV4/V5/V6 the line names LEAK_TRAY, LEAK_MANIFOLD and LEAK_DRIP_PAN so that the
+dbus-sensors leakdetector (which looks lines up by name) can use them. Applies after
+0001-ast2600-evb-sentinel-mctp-lanes.patch on openbmc/linux dev-6.18.
+
+Upstream-Status: Inappropriate [Sentinel emulated-bench configuration]
+Signed-off-by: Nurul Hasan <mdnurulhasan361@gmail.com>
+---
+--- a/arch/arm/boot/dts/aspeed/aspeed-ast2600-evb.dts
++++ b/arch/arm/boot/dts/aspeed/aspeed-ast2600-evb.dts
+@@ -365,3 +365,38 @@
+ 	status = "okay";
+ 	memory-region = <&gfx_memory>;
+ };
++
++/*
++ * Sentinel P05: give three GPIO lines names so the leak-detector daemon (dbus-sensors leakdetector) can find them
++ * by name. They are inputs; the emulated bench drives them from the host. Lines are 8 x port letter + bit: V4 = 172.
++ * V0-V3 are left alone (boot straps).
++ */
++&gpio0 {
++	gpio-line-names =
++		/*A0-A7*/ "","","","","","","","",
++		/*B0-B7*/ "","","","","","","","",
++		/*C0-C7*/ "","","","","","","","",
++		/*D0-D7*/ "","","","","","","","",
++		/*E0-E7*/ "","","","","","","","",
++		/*F0-F7*/ "","","","","","","","",
++		/*G0-G7*/ "","","","","","","","",
++		/*H0-H7*/ "","","","","","","","",
++		/*I0-I7*/ "","","","","","","","",
++		/*J0-J7*/ "","","","","","","","",
++		/*K0-K7*/ "","","","","","","","",
++		/*L0-L7*/ "","","","","","","","",
++		/*M0-M7*/ "","","","","","","","",
++		/*N0-N7*/ "","","","","","","","",
++		/*O0-O7*/ "","","","","","","","",
++		/*P0-P7*/ "","","","","","","","",
++		/*Q0-Q7*/ "","","","","","","","",
++		/*R0-R7*/ "","","","","","","","",
++		/*S0-S7*/ "","","","","","","","",
++		/*T0-T7*/ "","","","","","","","",
++		/*U0-U7*/ "","","","","","","","",
++		/*V0-V7*/ "","","","","LEAK_TRAY","LEAK_MANIFOLD","LEAK_DRIP_PAN","",
++		/*W0-W7*/ "","","","","","","","",
++		/*X0-X7*/ "","","","","","","","",
++		/*Y0-Y7*/ "","","","","","","","",
++		/*Z0-Z7*/ "","","","","","","","";
++};

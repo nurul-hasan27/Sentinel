@@ -1,6 +1,6 @@
 ssl_dep = dependency('openssl')
 
-core_src = files('src/ledger.cpp', 'src/rules.cpp', 'src/coordinator.cpp', 'src/crypto.cpp', 'src/cper_summary.cpp', 'src/refvals.cpp')
+core_src = files('src/ledger.cpp', 'src/rules.cpp', 'src/coordinator.cpp', 'src/crypto.cpp', 'src/cper_summary.cpp', 'src/refvals.cpp', 'src/http_client.cpp', 'src/actuators.cpp')
 core = static_library(
     'sentinel-core',
     core_src,
@@ -17,10 +17,11 @@ core_dep = declare_dependency(
 if get_option('daemon').allowed()
     sdbus_dep = dependency('sdbusplus')
     boost_dep = dependency('boost')
+    journal_dep = dependency('libsystemd')
     executable(
         'sentinel-coordinator',
         'src/main.cpp',
-        dependencies: [core_dep, sdbus_dep, boost_dep],
+        dependencies: [core_dep, sdbus_dep, boost_dep, journal_dep],
         install: true,
     )
     install_data('dbus/xyz.openbmc_project.Sentinel.Coordinator.conf', install_dir: get_option('datadir') / 'dbus-1' / 'system.d')
@@ -49,6 +50,7 @@ if get_option('tests').allowed()
             'test/coordinator_test.cpp',
             'test/summary_test.cpp',
             'test/attestation_test.cpp',
+            'test/facility_test.cpp',
             dependencies: [core_dep, gtest_dep],
             cpp_args: [
                 '-DSENTINEL_RULES_JSON="' + meson.current_source_dir() / 'rules/rules.json' + '"',

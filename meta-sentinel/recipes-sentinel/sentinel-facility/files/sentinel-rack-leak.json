@@ -1,0 +1,31 @@
+{
+    "Name": "Sentinel Rack Leak Detectors",
+    "Probe": "TRUE",
+    "Type": "Board",
+    "Exposes": [
+        {
+            "Name": "tray",
+            "Type": "GPIOLeakDetector",
+            "SubType": "LeakSensingCable",
+            "PinName": "LEAK_TRAY",
+            "Polarity": "High",
+            "Level": "Critical"
+        },
+        {
+            "Name": "manifold",
+            "Type": "GPIOLeakDetector",
+            "SubType": "LeakSensingCable",
+            "PinName": "LEAK_MANIFOLD",
+            "Polarity": "High",
+            "Level": "Critical"
+        },
+        {
+            "Name": "drip_pan",
+            "Type": "GPIOLeakDetector",
+            "SubType": "LeakSensingCable",
+            "PinName": "LEAK_DRIP_PAN",
+            "Polarity": "High",
+            "Level": "Warning"
+        }
+    ]
+}

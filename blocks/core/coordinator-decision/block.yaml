@@ -19,7 +19,7 @@ params:
   released_by: {type: string, default: "operator"}
   wait_s: {type: integer, minimum: 1, default: 20}
 outputs: [recommendation, rule, hold, verdict, decision_rule, ledger_index, holds_now]
-requires: [cper.sent]
+requires: []
 provides: [coordinator.decided]
 nodes: [coord, ledger]
 probes: [ssh]

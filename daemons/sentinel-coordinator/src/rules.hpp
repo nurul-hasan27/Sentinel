@@ -41,6 +41,24 @@ struct AttestationFacts
     std::string measurements; // match | mismatch | missing | no-reference
 };
 
+struct FacilityFacts
+{
+    std::string kind;  // leak | pump
+    std::string level; // warning | critical | normal   (how bad the sensor says it is)
+    std::string state; // asserted | deasserted
+};
+
+struct FacilityOutcome
+{
+    std::string ruleId;
+    int grade = 0;              // 0 dry/normal, 1 warning, 2 critical
+    std::string recommendation; // e.g. "inspect", "reduce-load", "isolate-and-power-off"
+    std::string text;           // may contain {name}
+    std::vector<std::string> steps; // in order: close_valve | hold | request_power_off
+    std::optional<HoldSpec> hold;
+    std::string releaseHold;    // a hold this rule closes (by the rule itself), empty if none
+};
+
 struct AttestationOutcome
 {
     std::string ruleId;
@@ -67,7 +85,7 @@ struct ActionOutcome
 struct Rule
 {
     std::string id;
-    std::string kind; // event | action | attestation
+    std::string kind; // event | action | attestation | facility
     nlohmann::json when;
     nlohmann::json then;
 };
@@ -86,6 +104,7 @@ class RuleSet
     std::optional<EventOutcome> matchEvent(const EventFacts& f, CountFn count) const;
     std::optional<ActionOutcome> matchAction(const ActionFacts& f) const;
     std::optional<AttestationOutcome> matchAttestation(const AttestationFacts& f) const;
+    std::optional<FacilityOutcome> matchFacility(const FacilityFacts& f) const;
     const std::vector<Rule>& rules() const { return rules_; }
 
   private:

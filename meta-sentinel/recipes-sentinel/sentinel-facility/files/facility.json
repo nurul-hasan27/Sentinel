@@ -1,0 +1,5 @@
+{
+    "cdu_address": "10.0.2.2:8070",
+    "valve_path": "/redfish/v1/Chassis/CDU/Controls/PrimaryValve",
+    "timeout_ms": 3000
+}

@@ -1,0 +1,32 @@
+story: e12-leak-tray
+title: "E12 · Water in the tray: the BMC notices, grades it critical, closes the valve and holds risky actions"
+audience_note: "A leak sensor line trips on the emulated board. The BMC's own leak-detection program records it, the Safety Coordinator judges it critical and answers in steps: close the cooling valve (confirmed by the pretend cooling unit), hold risky actions, and ask for a chassis power-off. Cooling unit = simulator; power-off is a request, its effect on the emulated host is not claimed; the Redfish LeakDetection page is a prototype (unmerged upstream change). Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: "off"}
+  - use: facility/cdu
+  - pause: "The BMC is up and a pretend cooling unit is next to it. Now water reaches the tray: the sensor line goes active. We only flip the line; the BMC has to notice by itself."
+  - use: facility/leak
+    with: {location: tray, action: assert}
+  - use: facility/leak-state
+    with: {name: tray, state: asserted, expect_grade: 2, expect_rule: leak-critical, expect_valve: closed, expect_hold: leak-critical, expect_power_off_requested: true, expect_detector_state: Critical}
+  - use: observe/redfish-events
+    with: {message_id: LeakDetectedCritical, anchor: "Sensor line", within_s: 5}
+  - use: observe/redfish-events
+    with: {message_id: ResourceStatusChangedCritical, within_s: 0}
+  - pause: "While the leak is unresolved, risky actions are put on hold."
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: defer}
+  - use: core/coordinator-decision
+    with: {action: host.power_cycle, expect_verdict: defer}
+  - pause: "The tray is dry again. The system does not trust that by itself: the hold stays until a named person inspects and releases it."
+  - use: facility/leak
+    with: {location: tray, action: clear}
+  - use: facility/leak-state
+    with: {name: tray, state: deasserted, expect_grade: 0, expect_rule: leak-dry, expect_detector_state: OK}
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: defer}
+  - use: core/coordinator-decision
+    with: {release_hold: leak-critical, released_by: operator, action: firmware.activate, expect_verdict: allow}
+  - use: core/ledger-verify
+    with: {expect: ok}

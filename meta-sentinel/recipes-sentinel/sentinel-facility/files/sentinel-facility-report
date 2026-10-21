@@ -1,0 +1,6 @@
+#!/bin/sh
+# sentinel-facility-report <kind> <name> <level> <state> — hand one facility report to the Safety Coordinator.
+# Plain English: the leak detector daemon starts a small unit when a line goes active or inactive; the unit runs this to tell the Coordinator.
+# Example: sentinel-facility-report leak tray critical asserted
+exec busctl call xyz.openbmc_project.Sentinel.Coordinator /xyz/openbmc_project/sentinel/coordinator \
+    xyz.openbmc_project.Sentinel.Coordinator1 ReportFacility ssss "$1" "$2" "$3" "$4"

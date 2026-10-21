@@ -1,0 +1,18 @@
+id: facility/leak
+version: 1
+plane: facility
+kind: stimulus
+status: built
+features: [F1]
+title_plain: "Make a leak sensor trip"
+summary_plain: "Switches a leak sensor line on (or off again) on the emulated board. The BMC's own leak-detection program notices it, just as it would on real hardware."
+analogy: "Like spilling a glass of water on the sensor strip under the server: you only do the spilling, the alarm system reacts by itself."
+summary_eng: "QMP qom-set on /machine/soc/gpio (tray = gpioV4, manifold = gpioV5, drip_pan = gpioV6; GPIO lines LEAK_TRAY / LEAK_MANIFOLD / LEAK_DRIP_PAN, DTS gpio-line-names). The BMC's dbus-sensors leakdetector sees the edge via libgpiod; nothing is written into the BMC by us. ADR 0019."
+params:
+  location: {type: string, enum: [tray, manifold, drip_pan], default: tray}
+  action: {type: string, enum: [assert, clear], default: assert}
+outputs: [gpio_property, line_state]
+requires: [bmc.running]
+provides: [leak.injected]
+nodes: [operator, gpio-leak, leakdetector]
+probes: [qmp, journal]
