@@ -123,3 +123,17 @@ test("trust journey: a stolen certificate shows the challenge and the refusal wi
   await expect(page.getByTestId("hop").filter({ hasText: "The BMC asks the device: CHALLENGE" })).toHaveCount(1);
   await expect(page.getByTestId("hop").filter({ hasText: "REJECTED" })).toHaveCount(1);
 });
+
+// --- P05: graded response panel on a recorded real run (E12, tray leak) -----------------------------
+test("grade panel: critical leak shows grade 2 and the steps in order, with the simulator labels", async ({ page }) => {
+  await page.goto(B + "#/run/replay/20261021T031612-e12-leak-tray");
+  const g = page.getByTestId("grade-panel");
+  await expect(page.getByTestId("grade-card")).toHaveCount(2);
+  await expect(g).toContainText("2 · critical");
+  await expect(g).toContainText("0 · dry");
+  const steps = page.getByTestId("grade-step");
+  await expect(steps.nth(0)).toContainText("close_valve");
+  await expect(steps.nth(1)).toContainText("Hold set: leak-critical");
+  await expect(steps.nth(2)).toContainText("request_power_off");
+  await expect(g).toContainText("Cooling unit = simulator");
+});

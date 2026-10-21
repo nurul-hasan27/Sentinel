@@ -1,0 +1,1 @@
+{"probe": "ssh", "ref": "ssh.jsonl:setup:mctpi2c9", "text": "SetupEndpoint mctpi2c9 -> Call failed: Request failed", "raw": {"iface": "mctpi2c9", "rc": 1, "out": "Call failed: Request failed\n"}}

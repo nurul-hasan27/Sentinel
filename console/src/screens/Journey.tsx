@@ -42,19 +42,25 @@ function BytesView({ hex, fields }: { hex: string; fields: NonNullable<TraceEven
 const GRADE_WORDS = ["0 · dry / normal", "1 · warning", "2 · critical"];
 const GRADE_COLOURS = ["var(--ok)", "var(--warn)", "var(--bad)"];
 
-/** The Coordinator's graded response, assembled from the trace: latest grade, then every step in the order it happened. */
+/** The Coordinator's graded responses, assembled from the trace: every grade in order, each with the steps that followed it. */
 function GradePanel({ events }: { events: TraceEvent[] }) {
   const idx = events.map((e, i) => (/^Coordinator graded it (\d)/.test(e.title_plain) ? i : -1)).filter((i) => i >= 0);
   if (!idx.length) return null;
-  const last = idx[idx.length - 1];
-  const g = Number(/graded it (\d)/.exec(events[last].title_plain)![1]);
-  const steps = events.filter((e, i) => i >= last && e.plane === "facility" && /^(Step |Hold |A safety step)/.test(e.title_plain));
   return (
-    <div className="card" data-testid="grade-panel" style={{ margin: "8px 0", borderLeft: `6px solid ${GRADE_COLOURS[g] ?? "var(--ink3)"}` }}>
-      <b>Response grade {GRADE_WORDS[g] ?? g}</b> <span style={{ color: "var(--ink3)" }}>· {events[last].title_plain.replace(/^Coordinator graded it \d: /, "")}</span>
-      <ol style={{ margin: "6px 0 0 18px" }}>
-        {steps.map((e) => <li key={e.seq} data-testid="grade-step" className={e.status === "fail" ? "err" : ""}>{e.title_plain}</li>)}
-      </ol>
+    <div data-testid="grade-panel" style={{ margin: "8px 0" }}>
+      {idx.map((start, k) => {
+        const end = k + 1 < idx.length ? idx[k + 1] : events.length;
+        const g = Number(/graded it (\d)/.exec(events[start].title_plain)![1]);
+        const steps = events.filter((e, i) => i > start && i < end && e.plane === "facility" && /^(Step |Hold |A safety step)/.test(e.title_plain));
+        return (
+          <div key={start} className="card" data-testid="grade-card" style={{ marginBottom: 6, borderLeft: `6px solid ${GRADE_COLOURS[g] ?? "var(--ink3)"}` }}>
+            <b>Response grade {GRADE_WORDS[g] ?? g}</b> <span style={{ color: "var(--ink3)" }}>· {events[start].title_plain.replace(/^Coordinator graded it \d: /, "")}</span>
+            <ol style={{ margin: "6px 0 0 18px" }}>
+              {steps.map((e) => <li key={e.seq} data-testid="grade-step" className={e.status === "fail" ? "err" : ""}>{e.title_plain}</li>)}
+            </ol>
+          </div>
+        );
+      })}
       <div style={{ color: "var(--ink3)", fontSize: 12 }}>Cooling unit = simulator · power-off is a request, its effect on the emulated host is not claimed · emulated, not real hardware</div>
     </div>
   );

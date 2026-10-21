@@ -1,0 +1,142 @@
+{
+  "run_id": "20261021T043114-e10-two-endpoints",
+  "story": "e10-two-endpoints",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 55.9,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "16da73aefa01d038"
+      }
+    },
+    {
+      "step": 3,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "genuine",
+            "lane": "serial-a"
+          },
+          {
+            "identity": "genuine",
+            "lane": "serial-b"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 7,
+          "serial-b": 2
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          },
+          "serial-b": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 10
+          }
+        }
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdicts by endpoint are ['trusted', 'trusted']",
+          "ok": true,
+          "detail": "got ['trusted', 'trusted']"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
+            "identity": "success",
+            "measurements": "match"
+          },
+          {
+            "device": "1_10",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
+            "identity": "success",
+            "measurements": "match"
+          }
+        ],
+        "failed_step": "",
+        "mismatched_blocks": [],
+        "hold": null,
+        "rule": "attest-trusted",
+        "ledger_index": 6,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 5,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 8,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "bfea4b57a0ee253e9352a5419298def6ca52202bec587519675aee8fe6f09a3e"
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+# Run 20261021T032058-e13-pump-fail — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [111 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [111 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [55424 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [74707 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-21T03:22:07+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [75512 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [75513 ms] **Attach the pretend cooling unit** (orchestrator): step 2 started
+- [75546 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
+- [75546 ms] **Attach the pretend cooling unit** (orchestrator): passed
+- [75546 ms] **Presenter pause** (orchestrator): Everything is healthy. Now pump 2 of the pretend cooling unit fails.
+- [75547 ms] **Break (or repair) a cooling pump** (orchestrator): step 4 started
+- [75547 ms] **Break (or repair) a cooling pump** (orchestrator): passed
+- [75549 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 5 started
+- [75550 ms] **Cooling pump 2 failed (simulator)** (emulator): failed
+- [75743 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [75743 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [83225 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-21T03:22:21+00:00", "Message": "Pump '2' has failed.", "MessageArgs": [ "2" ], "MessageId": "Environmental.1.1.PumpFailed", "Severity": "Warning" } ], "Id": "4", "Name": "Event Log" }
+- [83228 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-10-21T03:22:21+00:00", "Message": "The health of resource `Sentinel facility response pump-failed (pump 2)` has changed to Warning.", "MessageArgs": [ "Sentinel facility response pump-failed (pump 2)", "Warning" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedWarning", "Severity": "Warning" } ], "Id": "5", "Name": "Event Log" }
+- [84038 ms] **The Coordinator received a facility report** (ssh): pump 2 critical asserted
+- [84039 ms] **Coordinator graded it 1: reduce-load** (ssh): Cooling pump '2' has failed. Reduce the load on this rack until cooling is restored.
+- [84039 ms] **Hold set: cooling-degraded** (ssh): Cooling is degraded (pump '2' failed); defer risky changes until it is restored.
+- [84039 ms] **Cooling unit says its valve is open (simulator)** (emulator): valve 100 % open
+- [84039 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [84041 ms] **Wait for the BMC's live announcement of an event** (orchestrator): step 6 started
+- [84041 ms] **Wait for the BMC's live announcement of an event** (orchestrator): passed
+- [84043 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 7 started
+- [105590 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
+- [106106 ms] **Coordinator: firmware.activate is DEFER** (ssh): Firmware activation is on hold: cooling is degraded (a pump failed). Wait until it is restored.
+- [106875 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [106875 ms] **Presenter pause** (orchestrator): The pump is repaired. The Coordinator closes its own hold: no person is needed for this lower-risk case.
+- [106876 ms] **Break (or repair) a cooling pump** (orchestrator): step 9 started
+- [106877 ms] **Break (or repair) a cooling pump** (orchestrator): passed
+- [106879 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 10 started
+- [106879 ms] **Cooling pump 2 restored (simulator)** (emulator): restored
+- [109027 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "5", "EventTimestamp": "2026-10-21T03:22:42+00:00", "Message": "The health of resource 'Sentinel facility response pump-restored (pump 2)' has changed to OK.", "MessageArgs": [ "Sentinel facility response pump-restored (pump 2)", "OK" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedOK", "Severity": "OK" } ], "Id": "6", "Name": "Event Log" }
+- [109948 ms] **The Coordinator received a facility report** (ssh): pump 2 normal deasserted
+- [109948 ms] **Coordinator graded it 0: resume** (ssh): Cooling pump '2' is running again. The cooling-degraded hold is closed.
+- [109948 ms] **Hold released: cooling-degraded** (ssh): by rule:pump-restored
+- [109949 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [109951 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 11 started
+- [130252 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
+- [130261 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
+- [130380 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [130384 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 12 started
+- [130719 ms] **Ledger verified** (ssh): LEDGER OK: 13 entries, 1 signed checkpoint(s) verified, root b2e0e96a1e5a2a73…
+- [130719 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

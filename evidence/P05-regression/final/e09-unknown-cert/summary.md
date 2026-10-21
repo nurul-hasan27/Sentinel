@@ -1,0 +1,45 @@
+# Run 20261021T042955-e09-unknown-cert — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [129 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [129 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [58141 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [62982 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [62984 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [65744 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [65744 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [65746 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 3 started
+- [69012 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [72774 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [72775 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [72899 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [72993 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [73495 ms] **Device(s) attached** (orchestrator): unknown on serial-a
+- [73991 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [73996 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [73996 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
+- [73999 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 4 started
+- [74203 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [74205 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [74405 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [74434 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [74475 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [74477 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [75092 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [75096 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [75787 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [75864 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [75864 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [76261 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [77235 ms] **BMC verdict on 1_9: REJECTED** (ssh): 1_9 could not prove its identity (the certificate chain is not trusted, or the device could not sign the fresh challenge). It is refused and quarantined.
+- [77236 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
+- [77238 ms] **Ask whether a quarantined device may be used or updated** (orchestrator): step 5 started
+- [77418 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action device.use
+- [77610 ms] **device.use on 1_9 is DENY** (ssh): This device is quarantined (it failed attestation); it may not be used.
+- [77610 ms] **Ask whether a quarantined device may be used or updated** (orchestrator): passed
+- [77615 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 6 started
+- [77947 ms] **Ledger verified** (ssh): LEDGER OK: 8 entries, 1 signed checkpoint(s) verified, root 2e16322c63a5bd1c…
+- [77948 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [78156 ms] **The log entry now exists** (dbus): entry 2
+- [78158 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-21T04:31:13+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }

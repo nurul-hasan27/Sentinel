@@ -1,0 +1,161 @@
+{
+  "run_id": "20261021T031907-e12b-leak-drip-pan",
+  "story": "e12b-leak-drip-pan",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 58.1,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "facility/cdu",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "cooling unit answers and is healthy",
+          "ok": true,
+          "detail": "health OK"
+        },
+        {
+          "name": "valve starts open",
+          "ok": true,
+          "detail": "valve at 100 %"
+        }
+      ],
+      "outputs": {
+        "cdu_port": 8070,
+        "pumps": 2,
+        "valve_setpoint": 100,
+        "health": "OK"
+      }
+    },
+    {
+      "step": 3,
+      "block": "facility/leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "line driven as asked",
+          "ok": true,
+          "detail": "gpioV6 = 1"
+        }
+      ],
+      "outputs": {
+        "gpio_property": "gpioV6",
+        "line_state": 1,
+        "location": "drip_pan"
+      }
+    },
+    {
+      "step": 4,
+      "block": "facility/leak-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the Coordinator received and judged the report",
+          "ok": true,
+          "detail": "found=True rule=leak-warning"
+        },
+        {
+          "name": "grade",
+          "ok": true,
+          "detail": "got 1, wanted 1"
+        },
+        {
+          "name": "rule",
+          "ok": true,
+          "detail": "got 'leak-warning', wanted 'leak-warning'"
+        },
+        {
+          "name": "valve is open (read back from the simulator)",
+          "ok": true,
+          "detail": "valve at 100 %"
+        },
+        {
+          "name": "no hold",
+          "ok": true,
+          "detail": "unexpected hold None"
+        },
+        {
+          "name": "Redfish LeakDetector shows the state (prototype route)",
+          "ok": true,
+          "detail": "/redfish/v1/Chassis/Sentinel_Rack_Leak_Detectors: DetectorState Critical"
+        }
+      ],
+      "outputs": {
+        "redfish_detector_state": "Critical",
+        "redfish_note": "/redfish/v1/Chassis/Sentinel_Rack_Leak_Detectors: DetectorState Critical",
+        "grade": 1,
+        "rule": "leak-warning",
+        "recommendation": "inspect",
+        "steps": [],
+        "hold": null,
+        "released": null,
+        "valve_setpoint": 100,
+        "escalated": false,
+        "ledger_indexes": [
+          4,
+          5
+        ],
+        "found": true
+      }
+    },
+    {
+      "step": 5,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'allow', wanted 'allow'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "allow",
+        "decision_rule": "default-allow",
+        "ledger_index": 6,
+        "holds_now": [],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 6,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 8,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "ec062bfaa75c2b2110b87c766bfddaec81be3c9ea29b5aa4936dae1266a7bdca"
+      }
+    }
+  ]
+}

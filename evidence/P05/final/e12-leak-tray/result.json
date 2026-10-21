@@ -1,5 +1,5 @@
 {
-  "run_id": "20261021T031305-e12-leak-tray",
+  "run_id": "20261021T031612-e12-leak-tray",
   "story": "e12-leak-tray",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 89.4,
+        "boot_seconds": 69.7,
         "redfish_ready": true
       }
     },
@@ -125,11 +125,11 @@
         "valve_setpoint": 0,
         "escalated": false,
         "ledger_indexes": [
-          3,
           4,
           5,
           6,
-          7
+          7,
+          8
         ],
         "found": true
       }
@@ -147,13 +147,13 @@
         {
           "name": "within 5 s of 'Sensor line'",
           "ok": true,
-          "detail": "latency 0.72 s"
+          "detail": "latency 0.67 s"
         }
       ],
       "outputs": {
         "events_seen": 1,
-        "latency_s": 0.72,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"3\", \"EventTimestamp\": \"2026-10-21T03:14:33+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
+        "latency_s": 0.67,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"3\", \"EventTimestamp\": \"2026-10-21T03:17:37+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
       }
     },
     {
@@ -170,7 +170,7 @@
       "outputs": {
         "events_seen": 1,
         "latency_s": null,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"4\", \"EventTimestamp\": \"2026-10-21T03:14:33+00:00\", \"Message\": \"The health of resource `Sentinel facility response leak-"
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"4\", \"EventTimestamp\": \"2026-10-21T03:17:37+00:00\", \"Message\": \"The health of resource `Sentinel facility response leak-"
       }
     },
     {
@@ -190,7 +190,7 @@
         "hold": null,
         "verdict": "defer",
         "decision_rule": "leak-blocks-firmware",
-        "ledger_index": 8,
+        "ledger_index": 9,
         "holds_now": [
           "leak-critical"
         ],
@@ -353,7 +353,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "58fea0064c61a84256c34f9335a8e115691ed27a130b7ad373d50554165541a8"
+        "root": "52c6bf73d8b4e5dc48bf1ba7352b0bf12f207df5495f9e760b05c6385b407ac5"
       }
     }
   ]
