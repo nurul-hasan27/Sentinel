@@ -1,0 +1,20 @@
+id: shield/probe-routes
+version: 1
+plane: shield
+kind: check
+status: built
+features: [H1]
+title_plain: "Try every web page as a stranger, a read-only user, an operator and an admin"
+summary_plain: "Reads the BMC web server's own list of 'who may open which page' from its source code, then opens every page as each kind of user and lists every place where the running BMC does something different from what its code promises."
+analogy: "Like a building inspector who tries every door with the visitor badge, the staff badge and the master key, and checks each door against the plan."
+summary_eng: "Static: parses BMCWEB_ROUTE + .privileges() of the bmcweb source at the image's pin (with our patches) into a route table. Live: requests each route/method as Anonymous, ReadOnly, Operator, Administrator (test users created and removed through AccountService). Calls that should be refused may use any method (dummy id, invalid body); calls that should be allowed are made only for GET/HEAD (writes: not exercised). Findings: OPEN (refused call answered 2xx/3xx), wrong-status, over-restricted, no-answer. Signed-in 404s are counted but not findings (bmcweb authenticates before it routes). Docs: ADR 0024."
+params:
+  only: {type: string, default: ""}
+  max_open: {type: integer, minimum: 0, default: 0}
+  max_unexpected: {type: integer, minimum: 0, default: 0}
+  concurrency: {type: integer, minimum: 1, default: 4}
+outputs: [requests, open_routes, unexpected, explained, absent, writes_not_exercised, report]
+requires: [bmc.running]
+provides: [routes.probed]
+nodes: [prober, route-table, bmcweb, operator]
+probes: [redfish]

@@ -29,7 +29,16 @@ BB_HASHSERVE_DB_DIR = "$BASE/sstate-cache"
 BB_PRESSURE_MAX_MEMORY = "20000"
 EOF
 fi
-echo "configured: $CONF"
+# P06: image variant (default | hardened). Written between markers so a rebuild with another variant replaces it.
+VARIANT="${SENTINEL_VARIANT:-default}"
+sed -i '/^# sentinel-variant/,/^# end-sentinel-variant/d' "$CONF"
+{
+  echo "# sentinel-variant"
+  echo "SENTINEL_VARIANT = \"$VARIANT\""
+  [[ "$VARIANT" == "hardened" ]] && echo "SIGNING_PUBLIC_KEY = \"$SENT/bench/keys/p06-signing.pub\""
+  echo "# end-sentinel-variant"
+} >> "$CONF"
+echo "configured: $CONF (variant $VARIANT)"
 
 # P02: wire in meta-sentinel (idempotent)
 if [[ -d "$SENT/meta-sentinel" ]] && ! bitbake-layers show-layers 2>/dev/null | grep -q meta-sentinel; then

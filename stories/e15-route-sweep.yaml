@@ -1,0 +1,9 @@
+story: e15-route-sweep
+title: "E15 · Every web page, four kinds of visitor: does the BMC do what its own code promises?"
+audience_note: "The prober reads the web server's own list of who may open which page, then opens every page as a stranger, a read-only user, an operator and an administrator, and lists each surprise. Safe methods only for allowed calls; refused calls use dummy ids; test users are created and removed. Websocket pages and authorized writes are not exercised. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: "off"}
+  - pause: "The BMC is up. Now we compare what its web server promises with what it actually does."
+  - use: shield/probe-routes
+    expect: [{key: open_routes, equals: 0}]
