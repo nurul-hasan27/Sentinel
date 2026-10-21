@@ -1,6 +1,7 @@
 """packages.py — build PLDM firmware-update packages for the emulated accelerator.
 Plain English: makes the "firmware file" the BMC sends to the device: a good new version, a version that must be staged
 (needs a device reset), a damaged one, a good-looking one whose firmware measures wrongly, and an old one for rollback.
+Package header format 1 (DSP0267 1.0.0): the update agent in the image reads packages through libpldm's legacy decoder, which accepts only that format revision (found in P07).
 Uses pldm's own package tool (tools/fw-update/pldm_fwup_pkg_creator.py, Apache-2.0) so the packages are valid DSP0267.
 Docs: docs/adr/0028-device-side-firmware-and-banks.md. Test firmware only; emulated, not real hardware."""
 from __future__ import annotations
@@ -47,7 +48,7 @@ def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force
     if form == "corrupt":
         b = bytearray(img); b[120] ^= 0xFF; img = bytes(b)            # still the right size and header; the trailing digest no longer matches
     meta = {
-        "PackageHeaderInformation": {"PackageHeaderIdentifier": "7B291C996DB64208801B02026E463C78", "PackageHeaderFormatVersion": 4,
+        "PackageHeaderInformation": {"PackageHeaderIdentifier": "F018878CCB7D49439800A02F059ACA02", "PackageHeaderFormatVersion": 1,
                                      "PackageReleaseDateTime": "2026-10-22 00:00:00", "PackageVersionString": f"sentinel-accelerator-{version}"},
         "FirmwareDeviceIdentificationArea": [{"DeviceUpdateOptionFlags": [], "ComponentImageSetVersionString": version, "ApplicableComponents": [0],
                                               "Descriptors": [{"DescriptorType": 2, "DescriptorData": DEVICE_UUID.hex().upper()}]}],

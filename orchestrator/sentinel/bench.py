@@ -247,6 +247,8 @@ class LocalBench:
             proc = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **env}, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
             self.__dict__.setdefault("_spdm_procs", []).append(proc)
             await asyncio.sleep(1.0)
+        else:
+            proc = None
         n = len(self.__dict__.setdefault("_spdm_procs", [])) + len(getattr(self, "devices", {}))
         def spdm_tap(t: dict):
             self.sink({"probe": "emulator", "ref": f"spdm-bridge:{lane_name}:{n}:{self._wire_n}", "text": f"spdm {identity} {t['outcome']} {t['ms']} ms",
@@ -254,6 +256,7 @@ class LocalBench:
         bridge = SpdmBridge("127.0.0.1", port, identity, tap=spdm_tap)
         acc = Accelerator(eid=eid, bmc_eid=8, tap=self._wire_tap, spdm=bridge)
         acc.vendor, acc.identity = "amd", identity
+        acc.spdm_proc, acc.spdm_port, acc.spdm_lane = proc, port, lane_name
         path = RUN / f"lane-{lane_name}.sock"
         deadline = asyncio.get_running_loop().time() + 30
         while not path.exists() and asyncio.get_running_loop().time() < deadline:
@@ -263,6 +266,37 @@ class LocalBench:
         acc.add_lane(Lane(lane_name, reader, writer, self._wire_tap, kind="serial"))
         self.__dict__.setdefault("devices", {})[lane_name] = acc
         return acc
+
+    def enable_device_firmware(self, acc, version: str = "1.0.0", meas_xor: int = 0, dark_s: float = 3.0, **kw):
+        """P07: give a device (from start_spdm_device or start_accelerator) two firmware banks and the PLDM firmware-device role. When the device
+        restarts (after an activation or a reset) its pretend SPDM side is restarted with the measurements the running firmware produces."""
+        acc.enable_firmware(self.run_dir / f"device-{getattr(acc, 'spdm_lane', 'a')}", version=version, meas_xor=meas_xor, dark_s=dark_s, **kw)
+        async def restart(info):
+            if getattr(acc, "spdm_proc", None) is None and getattr(acc, "spdm", None) is None:
+                return
+            await self._restart_spdm_responder(acc, info["meas_xor"])
+        acc.on_restart = restart
+        if meas_xor:
+            asyncio.get_running_loop().create_task(self._restart_spdm_responder(acc, meas_xor))
+        return acc
+
+    async def _restart_spdm_responder(self, acc, meas_xor: int):
+        """Stop the pretend SPDM device and start it again as the running firmware makes it measure (same port; the BMC must start a fresh session)."""
+        import os, signal
+        from spdm import identities as I
+        old = getattr(acc, "spdm_proc", None)
+        if old is not None:
+            try: os.killpg(old.pid, signal.SIGTERM)
+            except (ProcessLookupError, PermissionError): pass
+            try: old.wait(5)
+            except Exception: pass
+            procs = self.__dict__.setdefault("_spdm_procs", [])
+            if old in procs: procs.remove(old)
+        cmd, env, cwd = I.responder_cmd(acc.identity, acc.spdm_port, trans="MCTP", meas_xor=meas_xor)
+        logf = open(self.run_dir / f"spdm-responder-{acc.spdm_lane}-{acc.identity}-fw{meas_xor:02x}.log", "w")
+        acc.spdm_proc = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **env}, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
+        self.__dict__.setdefault("_spdm_procs", []).append(acc.spdm_proc)
+        await asyncio.sleep(0.8)
 
     def _warn_if_host_busy(self):
         """Measured in P05 (docs/phases/P05-facility/LATENCY.md): a busy host makes the emulated BMC answer late, which looks like a lane problem."""

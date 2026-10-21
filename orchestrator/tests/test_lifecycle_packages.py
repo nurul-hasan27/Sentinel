@@ -10,7 +10,7 @@ pytestmark = pytest.mark.skipif(not P.TOOL.exists(), reason="pldm tools not clon
 
 def test_good_package_carries_a_valid_image_and_the_header_uuid():
     p = P.make("1.1.0")
-    assert bytes.fromhex("7B291C996DB64208801B02026E463C78") in p.data[:32] or bytes.fromhex("7B291C996DB64208801B02026E463C78")[::1] in p.data
+    assert p.data[:16] == bytes.fromhex("F018878CCB7D49439800A02F059ACA02")      # format revision 1: the only one the agent's legacy decoder accepts
     assert p.image in p.data and banks.parse_image(p.image)["version"] == "1.1.0" and P.DEVICE_UUID in p.data
 
 
