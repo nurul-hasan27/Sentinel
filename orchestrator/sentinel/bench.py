@@ -431,6 +431,10 @@ class LocalBench:
                 ifc, phys = fixed[l]
                 before = self._lanes()[l].rx_frames
                 code, eid = await setup(ifc, phys)
+                for _try in range(3):                           # the first SetupEndpoint right after the mctpd restart sometimes fails ("Request failed", seen in 1 of 6 P05 runs): retry
+                    if code == 0 and self._lanes()[l].rx_frames > before: break
+                    await asyncio.sleep(4)
+                    code, eid = await setup(ifc, phys)
                 if code != 0 or self._lanes()[l].rx_frames <= before:
                     raise RuntimeError(f"no discovery traffic seen on lane {l} via {ifc}: mctpd could not set up the endpoint (see ssh.jsonl)")
                 mapping[l] = {"iface": ifc, "eid": eid}

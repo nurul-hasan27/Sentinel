@@ -16,6 +16,7 @@ class Lane:
        i2c    - whole MCTP messages in records over a socket to the QEMU mctp-i2c-bridge (QEMU does the I2C framing);
        usb    - MCTP packets wrapped in DSP0283 transfers [id 0x1ab4, rsvd, len] over a socket to the QEMU usb-mctp device."""
     def __init__(self, name: str, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, tap: Tap, kind: str = "serial"):
+        self.pldm_requests: list[tuple[int, int]] = []     # PLDM (type, command) the BMC asked on THIS lane: tells when it finished discovering the device here
         self.name, self.reader, self.writer, self.tap, self.kind = name, reader, writer, tap, kind
         self.dec = mctp.FrameDecoder(); self.cut = False
         self.tx_frames = 0; self.rx_frames = 0
@@ -121,6 +122,7 @@ class Accelerator:
             body = msg[1:]
             h = pldm.Header.decode(body)
             if h.request:
+                lane.pldm_requests.append((h.pldm_type, h.command))
                 resp = self.terminus.handle(body)
                 if resp is not None:
                     self._send(lane, src, False, tag, pldm.mctp_msg(resp))

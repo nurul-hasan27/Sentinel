@@ -28,6 +28,19 @@ class Impl(Block):
             await asyncio.sleep(0.25)
             if len(acc.terminus.seen) != last:
                 last, quiet_since = len(acc.terminus.seen), time.monotonic()
+        # Every attached lane must have been discovered by pldmd, not only the first: a report sent on a lane pldmd has not finished
+        # discovering gets no acknowledgement (found in P05: three-lane-failover failed when the first report after a switch went to a
+        # lane that was still being discovered). Best effort up to the same timeout; the first lane alone decides require_discovery.
+        late = [n for n in lanes if (2, 0x51) not in acc.lanes[n].pldm_requests]
+        while late and time.monotonic() - t0 < p["discovery_timeout_s"]:
+            await asyncio.sleep(0.5)
+            late = [n for n in late if (2, 0x51) not in acc.lanes[n].pldm_requests]
+        if len(lanes) > 1:
+            q_since, lastn = time.monotonic(), sum(len(acc.lanes[n].pldm_requests) for n in lanes)
+            while time.monotonic() - q_since < 1.5 and time.monotonic() - t0 < p["discovery_timeout_s"]:
+                await asyncio.sleep(0.25)
+                nown = sum(len(acc.lanes[n].pldm_requests) for n in lanes)
+                if nown != lastn: lastn, q_since = nown, time.monotonic()
         seen = len(acc.terminus.seen)
         return {"lanes": lanes, "discovery_seen": seen > 0, "requests_from_bmc": seen, "lane_map": mapping}
 
