@@ -1,0 +1,20 @@
+id: lifecycle/post-update-attest
+version: 1
+plane: lifecycle
+kind: check
+status: built
+features: [L5, T5]
+title_plain: "Check that the new firmware proved itself after the update"
+summary_plain: "After the device restarts on the new firmware, the BMC must start a fresh trust session and compare what the device now measures with the signed known-good values for the version we installed. This reads what the BMC concluded."
+analogy: "Like a new employee showing their ID again on day one, in the new uniform: the guard checks it against the list for the new role, not the old one."
+summary_eng: "Reads the signed ledger after the update started: attestation_received (matched_firmware_version, measurements match|mismatch, mismatched blocks) and the attestation verdict (trusted|quarantine) that follow the post-update unit's restart of spdmd and ForgetAttestation. Known-good sets: /etc/sentinel/trust/refvals.json (1.0.0) and refvals.d/*.json, each signed with the provisioning key. The comparison is made by the Coordinator on the BMC; this block only reads it."
+params:
+  expect: {type: string, enum: [trusted, quarantine, any], default: trusted}
+  expect_version: {type: string, default: ""}
+  wait_s: {type: integer, minimum: 5, default: 150}
+outputs: [verdict, measurements, matched_version, mismatched_blocks, ledger_indexes]
+requires: [update.started]
+provides: [update.attested]
+nodes: [update-attest, spdmd, coord, ledger]
+probes: [ssh, journal]
+reuse: [spdmd (SPDM requester), Coordinator attestation rules]

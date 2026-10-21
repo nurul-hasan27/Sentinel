@@ -14,6 +14,8 @@ class Impl(Block):
         accs = {}
         for i, (ident, lane) in enumerate(devs):
             accs[lane] = await b.start_spdm_device(ident, lane, eid=9 + i)
+            if p.get("firmware") and i == 0:                 # P07: the first device also carries two firmware banks and answers PLDM firmware update (type 5)
+                b.enable_device_firmware(accs[lane], p["firmware"], dark_s=p["firmware_dark_s"])
         mapping = await b.bring_up_lanes([l for _, l in devs])
         b.lane_map = mapping
         ctx.emit(title_plain="Device(s) attached", result="; ".join(f"{ident} on {lane}" for ident, lane in devs), frm="emu-gpu", to="lane-a", kind="process", ref="trust-device:attached",
@@ -30,7 +32,7 @@ class Impl(Block):
                 break
             await asyncio.sleep(0.5)
         seen = {lane: (a.spdm.requests if a.spdm else 0) for lane, a in accs.items()}
-        return {"devices": [{"identity": i, "lane": l} for i, l in devs], "spdm_requests": seen, "lane_map": mapping}
+        return {"devices": [{"identity": i, "lane": l} for i, l in devs], "spdm_requests": seen, "lane_map": mapping, "firmware": p.get("firmware") or None}
 
     async def verify(self, ctx, p):
         o = ctx.outputs

@@ -276,9 +276,58 @@ class LocalBench:
                 return
             await self._restart_spdm_responder(acc, info["meas_xor"])
         acc.on_restart = restart
+        acc.fw_listener = lambda ev: self._fw_event(acc, ev)
+        self.__dict__["_reset_watch"] = asyncio.get_running_loop().create_task(self._reset_line_watcher(acc))
         if meas_xor:
             asyncio.get_running_loop().create_task(self._restart_spdm_responder(acc, meas_xor))
         return acc
+
+    FW_TEXT = {   # device-side firmware event kind -> (title, plain words)
+        "update-start": ("The accelerator starts receiving a firmware image", "The device accepted the update and is copying the new image into the bank that is not running."),
+        "refused": ("The accelerator refuses an update", "The device checked the image and says no; the firmware it is running was not touched."),
+        "staged": ("New firmware is stored in the spare bank", "The image passed its checks and sits in the other bank. The device still runs the old firmware."),
+        "waiting-for-reset": ("The accelerator waits for a reset to switch firmware", "This firmware only takes effect after the device restarts; until then the old one keeps running."),
+        "reboot": ("The accelerator restarts", "The device is restarting. For a moment it answers nothing; then it starts the bank that holds the chosen firmware."),
+        "ready": ("The accelerator answers again", "The device is back and reports the firmware it now runs."),
+        "healed": ("The accelerator repaired itself", "The running bank failed its self-check at start-up, so the device switched to the other, good bank."),
+        "power-loss": ("Power fails during an update (device side)", "A transfer was cut off half way. The half-written data is thrown away; the running firmware was never touched."),
+        "cancel": ("The update was cancelled", "The update agent cancelled; nothing changed on the running firmware."),
+        "firmware-hang": ("The new firmware stops responding", "The firmware started, then hung. The device no longer answers."),
+    }
+
+    def _fw_event(self, acc, ev: dict):
+        """A device-side firmware fact becomes a trace event (probe 'emulator': it is our emulated device, labelled so)."""
+        self._fw_n = getattr(self, "_fw_n", 0) + 1
+        title, plain = self.FW_TEXT.get(ev["kind"], (ev["kind"], ev.get("text", "")))
+        bank = acc.banks.active if getattr(acc, "banks", None) else "?"
+        ref = f"fw:{self._fw_n}"
+        bad = ev["kind"] in ("refused", "firmware-hang", "power-loss")
+        self.sink({"probe": "emulator", "ref": ref, "text": f"fw {ev['kind']}: {ev.get('text', '')}", "raw": {**ev, "emulated": True},
+                   "event": {"plane": "lifecycle", "block_id": "lifecycle/stage-update", "from": "fw-device", "to": "bank-a" if bank == "A" else "bank-b", "kind": "process",
+                             "title_plain": title, "result": ev.get("text", ev["kind"])[:200], "status": "fail" if bad else "ok", "plain": plain,
+                             "detail_eng": "emulators/accelerator (emulated device, not real hardware): " + json.dumps({a: b for a, b in ev.items() if a != "t"}, default=str),
+                             "source": {"probe": "emulator", "ref": ref}, "sample": False}})
+
+    async def _reset_line_watcher(self, acc):
+        """The BMC's device-reset line is a GPIO output (gpioV7). On the real board it would hold the accelerator in reset; here the bench watches
+        the emulated pin and restarts the pretend device when the BMC raises it. The BMC decides (Coordinator gate); this only carries it out."""
+        q = None; prev = False
+        while True:
+            try:
+                q = q or next((p for p in self.probes if p.name == "qmp"), None)
+                cur = bool(await q.client.execute("qom-get", {"path": "/machine/soc/gpio", "property": "gpioV7"})) if q else False
+            except Exception:
+                cur = prev
+            if cur and not prev:
+                self._fw_n = getattr(self, "_fw_n", 0) + 1; ref = f"qmp:reset:{self._fw_n}"
+                self.sink({"probe": "qmp", "ref": ref, "text": "qom-get gpioV7 = 1 (device reset line raised by the BMC)", "raw": {"property": "gpioV7", "value": True},
+                           "event": {"plane": "lifecycle", "block_id": "lifecycle/activate", "from": "update-gate", "to": "fw-device", "kind": "send",
+                                     "title_plain": "The BMC raises the device's reset line", "result": "gpioV7 = 1", "status": "ok",
+                                     "plain": "The BMC decided the activation may go ahead and asked the accelerator to restart. On a real board this pin would hold the device in reset.",
+                                     "detail_eng": "QMP qom-get /machine/soc/gpio gpioV7 (emulated pin; the bench restarts the pretend device)", "source": {"probe": "qmp", "ref": ref}}})
+                asyncio.get_running_loop().create_task(acc.reboot(reason="reset line raised by the BMC"))
+            prev = cur
+            await asyncio.sleep(0.2)
 
     async def _restart_spdm_responder(self, acc, meas_xor: int):
         """Stop the pretend SPDM device and start it again as the running firmware makes it measure (same port; the BMC must start a fresh session)."""
@@ -629,6 +678,8 @@ class LocalBench:
 
     async def stop_spdm_devices(self):
         import os, signal
+        w = self.__dict__.pop("_reset_watch", None)
+        if w: w.cancel()
         for acc in list(getattr(self, "devices", {}).values()):
             acc.close()
             for lane in acc.lanes.values():

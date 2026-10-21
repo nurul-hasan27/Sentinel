@@ -1,0 +1,19 @@
+id: lifecycle/activate
+version: 1
+plane: lifecycle
+kind: system
+status: prototype
+features: [L2, L3]
+title_plain: "Activate the staged firmware (the BMC resets the device, if the Coordinator allows)"
+summary_plain: "Staged firmware waits in the spare bank until the device restarts. The BMC asks the Safety Coordinator whether activation is allowed right now (no leak, no open hold, device not quarantined); only then does it raise the device's reset line, and the device restarts on the new firmware."
+analogy: "Like switching a hospital over to a new records system: only at a quiet moment, and only when the duty manager says go."
+summary_eng: "Runs sentinel-device-reset on the BMC: Coordinator Decide(firmware.activate) -> on allow, drives GPIO output gpioV7 (libgpiod) for 2 s. The bench watches the emulated pin over QMP (qom-get) and restarts the pretend device, which boots the pending bank. Exit code 3 = refused (decision and update_failed recorded). The pin is the emulation of the device's reset line; on real hardware it would hold the device in reset."
+params:
+  expect: {type: string, enum: [reset, refused], default: reset}
+  wait_s: {type: integer, minimum: 5, default: 90}
+outputs: [exit_code, reset, version_before, version_after, dark_s, device_events]
+requires: [update.started]
+provides: [update.activated]
+nodes: [operator, update-gate, coord, fw-device, bank-a, bank-b]
+probes: [ssh, journal, qmp, emulator]
+reuse: [libgpiod tools (gpioset), QEMU Aspeed GPIO model (qom-get)]

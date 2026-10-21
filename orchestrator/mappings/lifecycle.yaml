@@ -1,0 +1,49 @@
+# P07: firmware update on the BMC (probe: journal). The update agent's own lines, the gate, the post-update check and the health window.
+- probe: journal
+  match: "pldmd\\[\\d+\\]: Component at endpoint ID '(\\d+)' with version '([^']+)' can be updated"
+  event: {plane: lifecycle, block_id: lifecycle/stage-update, from_: pldm-fwupdate, to: fw-device, kind: process, title_plain: "The accelerator accepts the update", plain: "The BMC's update agent offered firmware {g2}; the device said it can take it.", detail_eng: "pldmd fw-update: UpdateComponent accepted, EID {g1}, version {g2}.", result: "{g2} accepted"}
+- probe: journal
+  match: "pldmd\\[\\d+\\]: Component endpoint ID '(\\d+)' and version '([^']+)' transfer complete"
+  event: {plane: lifecycle, block_id: lifecycle/stage-update, from_: pldm-fwupdate, to: fw-device, kind: process, title_plain: "The firmware image was sent", plain: "All of the new firmware went over the cable to the device.", detail_eng: "pldmd fw-update: TransferComplete, EID {g1}, version {g2}.", result: "sent"}
+- probe: journal
+  match: "pldmd\\[\\d+\\]: Component endpoint ID '(\\d+)' and version '([^']+)' verification complete"
+  event: {plane: lifecycle, block_id: lifecycle/stage-update, from_: fw-device, to: pldm-fwupdate, kind: result, title_plain: "The device checked the image and it is good", plain: "The device ran its own integrity check on the new firmware and reports success.", detail_eng: "pldmd fw-update: VerifyComplete, EID {g1}, version {g2}.", result: "verified"}
+- probe: journal
+  match: "pldmd\\[\\d+\\]: Component endpoint ID '(\\d+)' with '([^']+)' apply complete"
+  event: {plane: lifecycle, block_id: lifecycle/stage-update, from_: fw-device, to: pldm-fwupdate, kind: result, title_plain: "The device stored the new firmware", plain: "The new firmware is written into the device's spare bank.", detail_eng: "pldmd fw-update: ApplyComplete, EID {g1}, version {g2}.", result: "stored"}
+- probe: journal
+  match: "pldmd\\[\\d+\\]: Firmware update time: (\\S+)"
+  event: {plane: lifecycle, block_id: lifecycle/stage-update, from_: pldm-fwupdate, to: operator, kind: result, title_plain: "The update agent finished its transfer", plain: "How long the transfer itself took (emulated timing).", detail_eng: "pldmd fw-update: total {g1}.", result: "{g1}"}
+- probe: journal
+  match: "sentinel-update-gate\\[\\d+\\]: Coordinator: (\\S+) -> (\\w+) \\(([^)]*)\\): (.*)"
+  event: {plane: lifecycle, block_id: lifecycle/stage-update, from_: update-gate, to: coord, kind: decision, title_plain: "Before the update starts, the gate asks the Coordinator", plain: "{g4}", detail_eng: "sentinel-update-gate: Decide({g1}) -> {g2} by rule {g3}.", result: "{g1}: {g2}"}
+- probe: journal
+  match: "sentinel-update-gate\\[\\d+\\]: update refused before it started: (.*)"
+  event: {plane: lifecycle, block_id: lifecycle/stage-update, from_: update-gate, to: pldm-fwupdate, kind: result, status: fail, title_plain: "The update was stopped before it began", plain: "The gate said not now; not a single byte of firmware was sent.", detail_eng: "sentinel-update-gate: {g1}", result: "refused"}
+- probe: journal
+  match: "sentinel-update-attest\\[\\d+\\]: attested: (.*)"
+  event: {plane: lifecycle, block_id: lifecycle/post-update-attest, from_: update-attest, to: coord, kind: result, title_plain: "The new firmware proved itself", plain: "After the restart the device was checked again from scratch, and its fingerprints match the signed known-good values for the version we installed.", detail_eng: "sentinel-update-attest: {g1}", result: "trusted"}
+- probe: journal
+  match: "sentinel-update-attest\\[\\d+\\]: (attestation failed: .*|device reports .*|device does not answer.*|no attestation result.*)"
+  event: {plane: lifecycle, block_id: lifecycle/post-update-attest, from_: update-attest, to: coord, kind: result, status: fail, title_plain: "The new firmware did not pass the check", plain: "After the update the device could not be shown to run the firmware we meant to install.", detail_eng: "sentinel-update-attest: {g1}", result: "failed"}
+- probe: journal
+  match: "sentinel-update-window\\[\\d+\\]: waiting for the activation of (\\S+)"
+  event: {plane: lifecycle, block_id: lifecycle/stage-update, from_: health-window, to: fw-device, kind: process, title_plain: "Waiting for the staged firmware to be activated", plain: "The new firmware {g1} is in the spare bank. The BMC watches the device and starts its health window when the device runs it.", detail_eng: "sentinel-update-window: mode waiting, version {g1}.", result: "waiting for {g1}"}
+- probe: journal
+  match: "sentinel-update-window\\[\\d+\\]: unhealthy \\((\\d+)\\): (.*)"
+  event: {plane: lifecycle, block_id: lifecycle/rollback-check, from_: health-window, to: coord, kind: result, status: fail, title_plain: "Health check failed", plain: "During the health window the device was not healthy: {g2}.", detail_eng: "sentinel-update-window: strike {g1}: {g2}", result: "{g2}"}
+- probe: journal
+  match: "sentinel-update-window\\[\\d+\\]: rolling back: (.*)"
+  event: {plane: lifecycle, block_id: lifecycle/rollback-check, from_: health-window, to: pldm-fwupdate, kind: decision, title_plain: "The BMC puts the previous firmware back", plain: "Reason: {g1}. The previous package is sent through the same update path.", detail_eng: "sentinel-update-window: {g1}", result: "rollback"}
+- probe: journal
+  match: "sentinel-update-window\\[\\d+\\]: rolled back to (\\S+)"
+  event: {plane: lifecycle, block_id: lifecycle/rollback-check, from_: pldm-fwupdate, to: fw-device, kind: result, title_plain: "The previous firmware is running again", plain: "The device runs {g1} again and was checked again; a hold now makes a person look before the next update.", detail_eng: "sentinel-update-window: rolled back to {g1}", result: "{g1}"}
+- probe: journal
+  match: "sentinel-update-window\\[\\d+\\]: confirmed (\\S+) after a healthy window of (\\d+)s"
+  event: {plane: lifecycle, block_id: lifecycle/rollback-check, from_: health-window, to: coord, kind: result, title_plain: "The update is confirmed", plain: "The new firmware {g1} stayed healthy for the whole {g2}-second window.", detail_eng: "sentinel-update-window: confirmed {g1}, window {g2} s", result: "confirmed {g1}"}
+- probe: journal
+  match: "sentinel-device-reset\\[\\d+\\]: device reset refused: (\\w+)"
+  event: {plane: lifecycle, block_id: lifecycle/activate, from_: update-gate, to: coord, kind: result, status: fail, title_plain: "The BMC will not reset the device now", plain: "The Coordinator said {g1}; the staged firmware stays in the spare bank.", detail_eng: "sentinel-device-reset: {g1}", result: "refused: {g1}"}
+- probe: journal
+  match: "sentinel-device-reset\\[\\d+\\]: reset line pulsed"
+  event: {plane: lifecycle, block_id: lifecycle/activate, from_: update-gate, to: fw-device, kind: send, title_plain: "The BMC resets the device", plain: "The Coordinator allowed the activation, so the BMC raised the device's reset line.", detail_eng: "sentinel-device-reset: GPIO output line pulsed", result: "reset"}

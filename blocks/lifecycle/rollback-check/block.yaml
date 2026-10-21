@@ -1,0 +1,21 @@
+id: lifecycle/rollback-check
+version: 1
+plane: lifecycle
+kind: check
+status: built
+features: [L4]
+title_plain: "Watch the health window: confirm the update, or see it rolled back"
+summary_plain: "After new firmware starts, the BMC watches the device for a set time. If it stays healthy the update is confirmed. If it hangs, fails its trust check or raises a serious error, the BMC puts the previous firmware back by itself, checks that this worked, and sets a hold so a person looks before the next update."
+analogy: "Like a trial period for a new hire: if they do well, they stay; if something goes wrong in the first weeks, the old arrangement is restored and a manager is told."
+summary_eng: "Reads the signed ledger for update_confirmed or update_rolled_back after the update started, and the device's real state (bank, version) from the emulator. The window itself runs on the BMC (sentinel-update-window: device answers PLDM GetTID, last attestation trusted for the expected version, no new hold; two bad polls in a row = unhealthy). Rollback re-sends the stored rollback package (force flag) through the same update agent; the gate asks firmware.rollback."
+params:
+  expect: {type: string, enum: [confirmed, rolled_back], default: confirmed}
+  expect_version: {type: string, default: ""}
+  expect_hold: {type: string, default: ""}
+  wait_s: {type: integer, minimum: 10, default: 300}
+outputs: [outcome, version, active_bank, window_s, time_to_settle_s, holds, ledger_indexes]
+requires: [update.started]
+provides: [update.settled]
+nodes: [health-window, coord, pldm-fwupdate, fw-device, bank-a, bank-b, ledger]
+probes: [ssh, journal, emulator]
+reuse: [pldm fw-update (rollback goes through the same agent)]

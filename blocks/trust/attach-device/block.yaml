@@ -13,9 +13,11 @@ params:
   second_identity: {type: string, enum: [none, genuine, stolen-cert, tampered-fw, unknown, silent], default: none}
   lane: {type: string, enum: [serial-a, serial-b], default: serial-a}
   second_lane: {type: string, enum: [serial-a, serial-b], default: serial-b}
+  firmware: {type: string, default: ""}
+  firmware_dark_s: {type: number, minimum: 0.5, default: 3.0}
   wait_s: {type: integer, minimum: 1, default: 90}
   expect_asks: {type: string, enum: ["yes", "no", "first_only"], default: "yes"}
-outputs: [devices, spdm_requests, lane_map]
+outputs: [devices, spdm_requests, lane_map, firmware]
 requires: [bmc.running]
 provides: [device.attached]
 nodes: [emu-gpu, lane-a, lane-b, mctpd, spdmd]

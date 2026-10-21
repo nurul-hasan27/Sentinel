@@ -16,6 +16,8 @@ Plugs one or two pretend devices into the BMC, each answering the identity quest
 | identity | enum | genuine | how the first device behaves |
 | second_identity | enum | none | optional second device on the other lane (for T2) |
 | lane / second_lane | enum | serial-a / serial-b | where they plug in |
+| firmware | string | "" | P07: e.g. `"1.0.0"` gives the first device two firmware banks and the PLDM firmware-update role (type 5); the pretend SPDM side then measures what the running firmware makes it measure |
+| firmware_dark_s | number | 3.0 | how long the device is silent while it restarts after an activation or reset (emulated) |
 | wait_s | int | 90 | time allowed for the BMC to start asking |
 | expect_asks | yes / no / first_only | yes | `no` = a BMC that never asks (the unfixed build); `first_only` = only the first device is ever asked (the build without the bind fix) |
 

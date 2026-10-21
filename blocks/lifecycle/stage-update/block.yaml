@@ -1,0 +1,22 @@
+id: lifecycle/stage-update
+version: 1
+plane: lifecycle
+kind: stimulus
+status: prototype
+features: [L1, L2, L3]
+title_plain: "Send new firmware to the accelerator (one step, or staged first)"
+summary_plain: "The operator hands a firmware package to the BMC. The BMC first asks the Safety Coordinator whether an update may start, then sends the new firmware to the device, which checks it and stores it in its spare bank. A staged package waits there until the device is reset."
+analogy: "Like a hospital pharmacy that first asks the ward 'is it a good moment?', then delivers the new medicine to the ward fridge. A staged delivery stays in the fridge until the nurse decides to use it."
+summary_eng: "Builds a PLDM firmware update package with pldm's own tool (header format 1, UUID + OpenBMC.Name descriptors, one component) plus a forced rollback package for the version now running; stores both on the BMC (/var/lib/sentinel/packages); starts the update through the pldmd D-Bus API (Software.Update.StartUpdate on the component object, ApplyTime Immediate or OnReset). The pre-update unit sentinel-update-gate asks the Coordinator (firmware.activate, or firmware.stage for OnReset); pldmd then runs UpdateComponent / RequestFirmwareData / TransferComplete / VerifyComplete / ApplyComplete against the emulated device (libpldm firmware-device responder, two banks). Staged = the image needs a device reset (Gerrit 93800, unmerged: PROTOTYPE). The outcome is read from the signed ledger (update_staged / update_activated / update_failed)."
+params:
+  version: {type: string, default: "1.1.0"}
+  form: {type: string, enum: [good, corrupt, bad-firmware, hangs], default: good}
+  staged: {type: boolean, default: false}
+  wait_s: {type: integer, minimum: 10, default: 180}
+  expect_outcome: {type: string, enum: ["", activated, staged, refused_gate, failed], default: ""}
+outputs: [outcome, package, rollback_package, previous_version, transfer_s, device_events, ledger_indexes, apply_time]
+requires: [device.attached]
+provides: [update.started]
+nodes: [operator, package-store, pldm-fwupdate, update-gate, coord, fw-device, bank-a, bank-b, ledger]
+probes: [ssh, journal, wire, emulator]
+reuse: [pldm fw-update (update agent), libpldm firmware device (pldm_fd), pldm_fwup_pkg_creator.py, pldm Gerrit 93800 (carried)]
