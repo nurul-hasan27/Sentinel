@@ -32,3 +32,13 @@ Time lost: ~25 min reading source. Worth showing in "What it took"? yes
 ## 2026-10-21 · Parse error: rsyslog redfish.conf not found
 Exact error: `Unable to get checksum for rsyslog SRC_URI entry redfish.conf: file could not be found`
 Cause: the file was written into the sentinel-facility files directory instead of recipes-extended/rsyslog/files. Fix: moved. Time lost: 4 min.
+
+## 2026-10-21 · Live debugging of E12 (five findings, ~1.2 h)
+Type: discovery
+1. `request_power_off` failed: `org.freedesktop.systemd1.NoSuchUnit: Unit phosphor-wait-power-off@0.service not found`. The state manager receives the request (journal line "Change to Chassis Requested Power State: Off") but the evb image has no power-off unit. Decision: record the step as "request delivered, nothing switched" with the raw error (ADR 0020), never as a power-off.
+2. The leak detector's own phosphor event carries no `REDFISH_MESSAGE_ID` in the journal on this image, so nothing was written to /var/log/redfish for it. Decision: the Coordinator announces the registered `Environmental.1.1.LeakDetected*` / `PumpFailed` id itself, first, before the slower steps.
+3. bmcweb on this pin compiles in only Base, Heartbeat, OpenBMC, ResourceEvent, TaskEvent, Telemetry (`GET /redfish/v1/Registries`). `Environmental.1.1.*` was silently dropped. The plan said it was already registered: wrong. Decision: one-line patch `0006-register-environmental-registry.patch` (include the header that already ships in the tree). Also my own typo: the id format is `Registry.Major.Minor.Key`, so `ResourceEvent.1.3.0.…` is invalid; fixed to `ResourceEvent.1.3.…`.
+4. Reaction time 14 s instead of 1 s when the leak was injected right after Redfish came up: the emulated BMC is still starting services. Decision: `facility/leak` waits until the detector is on D-Bus and 30 s have passed since Redfish was ready (`settle_s`); with that the SSE event arrives within the 5 s check.
+5. The carried Redfish LeakDetection route maps any active detector to Critical (it has no level). E12b therefore expects Critical on the Redfish page and says why; the grade comes from the Coordinator.
+Also: the SSE probe cut event text at 300 chars, hiding the MessageId of longer messages (raised to 900).
+Time lost: ~70 min, 3 image rebuilds (23 min, then 3 x ~3 min). Worth showing in "What it took"? yes
