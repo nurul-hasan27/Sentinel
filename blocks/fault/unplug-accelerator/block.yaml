@@ -1,0 +1,16 @@
+id: fault/unplug-accelerator
+version: 1
+plane: signal
+kind: fault
+status: built
+features: [S5]
+title_plain: "Unplug the accelerator"
+summary_plain: "Disconnects the pretend accelerator from the BMC completely, so a different part can be plugged in afterwards."
+analogy: "Like pulling a card out of a slot before putting another one in."
+summary_eng: "Closes the emulator's lane connections and wire captures (LocalBench.stop_accelerator). The BMC side keeps whatever it learned until it is restarted."
+params: {}
+outputs: [unplugged]
+requires: [device.accelerator]
+provides: [device.unplugged]
+nodes: [emu-gpu, lane-a, lane-b]
+probes: [emulator]

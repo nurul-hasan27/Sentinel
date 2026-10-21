@@ -42,3 +42,10 @@ Type: discovery
 5. The carried Redfish LeakDetection route maps any active detector to Critical (it has no level). E12b therefore expects Critical on the Redfish page and says why; the grade comes from the Coordinator.
 Also: the SSE probe cut event text at 300 chars, hiding the MessageId of longer messages (raised to 900).
 Time lost: ~70 min, 3 image rebuilds (23 min, then 3 x ~3 min). Worth showing in "What it took"? yes
+
+## 2026-10-21 · Flagship story built (bad-night-in-the-rack) - three findings
+Type: discovery
+1. First attempt: the very first report after boot timed out twice at 1.0 s and failed over to lane B before any cable was cut (the carried ack-latency problem hitting a failover story). Fix: failover stories set `ack_timeout_s: 4.0, retries: 1` explicitly (LATENCY.md); the bench warns when the host is busy.
+2. A new device plugged into a lane whose old endpoint mctpd still knows was never discovered (120 s timeout). Fix: new block `fault/unplug-accelerator` and a BMC restart before the forged part is attached.
+3. After a BMC restart the bench's event-stream subscription was dead (bmcweb restarted); the bench now re-subscribes. In one flagship run the leak events still did not arrive on the re-subscribed stream although they were in /var/log/redfish and the journal; a manual reboot-then-leak test delivered them. NOT reproduced, cause unknown (the stream was re-opened right after Redfish came up, while the BMC was still starting). The flagship therefore puts the leak before the restart. Open observation for the report.
+Worth showing in "What it took"? yes

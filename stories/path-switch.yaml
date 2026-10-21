@@ -5,7 +5,7 @@ steps:
   - use: system/bmc-boot
     with: {lanes: all}
   - use: signal/accelerator
-    with: {primary_lane: i2c, second_lane: i2c-b}
+    with: {primary_lane: i2c, second_lane: i2c-b, ack_timeout_s: 4.0, retries: 1}
   - pause: "One I²C bus, two endpoints on it. Reports use the first endpoint; mid-stream it goes silent."
   - parallel:
       - use: signal/cper-replay

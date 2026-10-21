@@ -7,7 +7,7 @@ steps:
   - use: system/bmc-boot
     with: {lanes: serial}
   - use: signal/accelerator
-    with: {primary_lane: serial-a, second_lane: serial-b}
+    with: {primary_lane: serial-a, second_lane: serial-b, ack_timeout_s: 4.0, retries: 1}
   - pause: "Two cables connect the accelerator to the BMC. Reports will flow on cable A. Watch what happens when it is cut."
   - parallel:
       - use: signal/cper-replay

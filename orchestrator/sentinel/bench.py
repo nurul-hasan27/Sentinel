@@ -156,6 +156,11 @@ class LocalBench:
             await asyncio.sleep(2)
         else:
             raise TimeoutError("BMC did not come back")
+        # bmcweb restarted: the old event stream is dead, subscribe again (found in P05: a story after a reboot saw no pushed events)
+        for old in [x for x in self.probes if isinstance(x, RedfishSseProbe)]:
+            await old.stop(); self.probes.remove(old)
+        sse = RedfishSseProbe(f"https://127.0.0.1:{self.c['https_port']}", self.c["bmc_user"], self.c["bmc_password"]); await sse.start(self.sink); self.probes.append(sse)
+        self._ready_at = loop.time()
         await self.open_ssh_probes()
 
     async def redfish_post(self, uri: str, body: dict) -> dict:
@@ -228,12 +233,25 @@ class LocalBench:
         self.__dict__.setdefault("devices", {})[lane_name] = acc
         return acc
 
+    def _warn_if_host_busy(self):
+        """Measured in P05 (docs/phases/P05-facility/LATENCY.md): a busy host makes the emulated BMC answer late, which looks like a lane problem."""
+        import os
+        load = os.getloadavg()[0] / (os.cpu_count() or 1)
+        if load > 0.7:
+            ref = f"host-load:{load:.2f}"
+            self.sink({"probe": "emulator", "ref": ref, "text": f"host busy {load:.2f}", "raw": {"load_per_core": round(load, 2)},
+                       "event": {"plane": "system", "block_id": "signal/accelerator", "from": "qemu-host", "to": "qemu-host", "kind": "process", "status": "ok",
+                                 "title_plain": "Warning: this computer is busy", "result": f"load {load:.2f} per core",
+                                 "plain": "The emulated BMC only runs when this computer gives it time. A busy computer makes answers late, which can look like a cable problem. Close other heavy programs for a clean run.",
+                                 "source": {"probe": "emulator", "ref": ref}}})
+
     async def start_accelerator(self, lane_names: list[str], vendor: str = "amd", trace_first: int = 3, trace_every: int = 100):
         import sys
         sys.path.insert(0, str(ROOT / "emulators"))
         from accelerator import wire as W
         from accelerator.device import Accelerator, Lane
         self._init_wire(W, trace_first, trace_every)
+        self._warn_if_host_busy()
         self.accel = Accelerator(eid=9, bmc_eid=8, tap=self._wire_tap)
         self.accel.vendor = vendor
         for name in lane_names:

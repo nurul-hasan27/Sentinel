@@ -5,7 +5,7 @@ steps:
   - use: system/bmc-boot
     with: {lanes: serial}
   - use: signal/accelerator
-    with: {primary_lane: serial-a, second_lane: serial-b, ack_timeout_s: 2.0, retries: 1}
+    with: {primary_lane: serial-a, second_lane: serial-b, ack_timeout_s: 4.0, retries: 1}
   - use: signal/cper-replay
     with: {record: hbm_uncorrectable, count: 1}
   - use: fault/cut-lane

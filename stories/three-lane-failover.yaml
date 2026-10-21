@@ -5,7 +5,7 @@ steps:
   - use: system/bmc-boot
     with: {lanes: all}
   - use: signal/accelerator
-    with: {primary_lane: serial-a, second_lane: i2c, third_lane: usb}
+    with: {primary_lane: serial-a, second_lane: i2c, third_lane: usb, ack_timeout_s: 4.0, retries: 1}
   - pause: "Three different cables connect the accelerator to the BMC: serial, I²C and USB. Reports start on the serial cable; a second later we cut it, in the middle of the stream."
   - parallel:
       - use: signal/cper-replay

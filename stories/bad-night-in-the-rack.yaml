@@ -1,0 +1,53 @@
+story: bad-night-in-the-rack
+title: "A bad night in the rack: an error report, a cut cable, a forged part and a leak - one system, one evidence trail"
+audience_note: "One run, five things going wrong: an accelerator reports an unrepairable memory error; one of its two cables is cut; someone plugs in a part with a copied certificate; a cooling pipe leaks; a firmware update is requested in the middle of it. The BMC decodes, fails over, refuses, grades and defers, and every step lands in one tamper-evident ledger. At the end we edit one line of the evidence and the check catches the exact entry. Cooling unit = simulator, power-off is a request, the Redfish leak page is a prototype, test certificates only. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - pause: "Act 1 - an error report. An accelerator connected by two cables reports a memory error that cannot be repaired."
+  - use: signal/accelerator
+    with: {primary_lane: serial-a, second_lane: serial-b, ack_timeout_s: 4.0, retries: 1}
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 1}
+  - use: signal/cper-stored
+    expect: [{key: missing, equals: 0}]
+  - use: core/coordinator-decision
+    with: {expect_recommendation: drain, expect_hold: drain-recommended}
+  - pause: "Act 2 - a cut cable. Cable A is cut; the next report goes round the other way."
+  - use: fault/cut-lane
+    with: {lane: serial-a}
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 1}
+    expect: [{key: switched, equals: true}]
+  - use: signal/cper-stored
+    expect: [{key: missing, equals: 0}]
+  - pause: "Act 3 - a leak. Water reaches the tray. The BMC notices by itself and answers in steps."
+  - use: facility/cdu
+  - use: facility/leak
+    with: {location: tray, action: assert}
+  - use: facility/leak-state
+    with: {name: tray, state: asserted, expect_grade: 2, expect_rule: leak-critical, expect_valve: closed, expect_hold: leak-critical, expect_power_off_requested: true, expect_detector_state: Critical}
+  - use: observe/redfish-events
+    with: {message_id: LeakDetectedCritical, anchor: "Sensor line", within_s: 5}
+  - pause: "Act 4 - a forged part. The accelerator is unplugged, the BMC restarts, and a part whose certificate is a copy of a genuine one is plugged in."
+  - use: fault/unplug-accelerator
+  - use: system/bmc-reboot
+    with: {mode: graceful}
+  - use: trust/attach-device
+    with: {identity: stolen-cert, lane: serial-b, expect_asks: "yes"}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: rejected, expect_failed_step: CHALLENGE}
+  - use: trust/quarantine-check
+    with: {action: device.use, expect: deny}
+  - pause: "Act 5 - an update in the middle of it. A firmware activation is requested while the leak is still open; the hold survived the BMC restart because it is rebuilt from the ledger."
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: defer}
+  - pause: "Act 6 - the evidence. The ledger holds all of it in one chain. We check it, edit one line, and check again."
+  - use: core/ledger-verify
+    with: {expect: ok}
+  - use: fault/ledger-tamper
+    with: {mode: edit_entry, index: 1}
+  - use: core/ledger-verify
+    with: {expect: broken, expect_index: 1, checkpoint: false}

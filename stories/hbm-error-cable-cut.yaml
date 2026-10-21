@@ -5,7 +5,7 @@ steps:
   - use: system/bmc-boot
     with: {lanes: serial}
   - use: signal/accelerator
-    with: {primary_lane: serial-a, second_lane: serial-b}
+    with: {primary_lane: serial-a, second_lane: serial-b, ack_timeout_s: 4.0, retries: 1}
   - pause: "The accelerator is connected by two cables. We make it report a memory (HBM) error that cannot be repaired."
   - use: signal/cper-replay
     with: {record: hbm_uncorrectable, count: 1}
