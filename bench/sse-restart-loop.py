@@ -42,7 +42,6 @@ async def main():
     subprocess.run([str(ROOT / "bench/qemu-local.sh"), "down"], capture_output=True)
     subprocess.run([str(ROOT / "bench/qemu-local.sh"), "up"], capture_output=True, env={**__import__("os").environ, "LANES": "0"})
     OUT.parent.mkdir(parents=True, exist_ok=True); OUT.write_text("")
-    OUT = OUT
     for i in range(1, N + 1):
         boot_s = await redfish_up()
         events, stop = [], asyncio.Event()
