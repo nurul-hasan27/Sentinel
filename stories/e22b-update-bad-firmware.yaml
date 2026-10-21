@@ -2,7 +2,7 @@ story: e22b-update-bad-firmware
 title: "E22b · Firmware that looks fine but is not what we meant to install: caught and undone"
 audience_note: "A valid package whose firmware measures like tampered firmware. The device accepts it and restarts on it, but the BMC's fresh trust check does not match the signed known-good values for that version: the device is quarantined, the update fails, and the BMC puts 1.0.0 back by itself and proves that worked. Two holds then make a person look (the device is untrusted, the last update was rolled back); after they are released a good update goes through. Emulated device, test keys; not real hardware."
 vars:
-  image: evb-ast2600-p07d
+  image: evb-ast2600-p07e
 steps:
   - use: system/bmc-boot
     with: {lanes: serial, image: "${image}"}

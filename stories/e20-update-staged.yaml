@@ -2,7 +2,7 @@ story: e20-update-staged
 title: "E20 · A staged firmware update: store it first, switch later when it is safe"
 audience_note: "The new firmware (1.1.0) is sent and stored in the accelerator's spare bank while the device keeps working on 1.0.0. Later, when the Safety Coordinator allows it, the BMC resets the device; it restarts on the new firmware, proves itself again with the signed values for 1.1.0, and after a healthy window the update is confirmed. Compare the out-of-service time with E20b (one step). Emulated device; the staged state uses an open upstream change (pldm 93800). Test keys; not real hardware."
 vars:
-  image: evb-ast2600-p07d
+  image: evb-ast2600-p07e
 steps:
   - use: system/bmc-boot
     with: {lanes: serial, image: "${image}"}

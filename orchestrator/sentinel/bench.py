@@ -325,16 +325,19 @@ class LocalBench:
         while True:
             try:
                 q = q or next((p for p in self.probes if p.name == "qmp"), None)
-                cur = bool(await q.client.execute("qom-get", {"path": "/machine/soc/gpio", "property": "gpioV7"})) if q else False
+                # the pin the BMC drives is an OUTPUT: the model's qom property shows only inputs, so read the GPIO data register of group U-X
+                # (0x1e780088) through the monitor; bit 15 = V7 (the BMC's device-reset line; bits 8-11 are the boards' straps)
+                r = await q.client.execute("human-monitor-command", {"command-line": "xp /1wx 0x1e780088"}) if q else ""
+                cur = bool(int(r.strip().rsplit("0x", 1)[-1], 16) & (1 << 15)) if r.strip() else False
             except Exception:
                 cur = prev
             if cur and not prev:
                 self._fw_n = getattr(self, "_fw_n", 0) + 1; ref = f"qmp:reset:{self._fw_n}"
-                self.sink({"probe": "qmp", "ref": ref, "text": "qom-get gpioV7 = 1 (device reset line raised by the BMC)", "raw": {"property": "gpioV7", "value": True},
+                self.sink({"probe": "qmp", "ref": ref, "text": "xp 0x1e780088 bit 15 (V7) = 1 (device reset line raised by the BMC)", "raw": {"register": "0x1e780088", "bit": 15, "value": True},
                            "event": {"plane": "lifecycle", "block_id": "lifecycle/activate", "from": "update-gate", "to": "fw-device", "kind": "send",
-                                     "title_plain": "The BMC raises the device's reset line", "result": "gpioV7 = 1", "status": "ok",
+                                     "title_plain": "The BMC raises the device's reset line", "result": "V7 = 1", "status": "ok",
                                      "plain": "The BMC decided the activation may go ahead and asked the accelerator to restart. On a real board this pin would hold the device in reset.",
-                                     "detail_eng": "QMP qom-get /machine/soc/gpio gpioV7 (emulated pin; the bench restarts the pretend device)", "source": {"probe": "qmp", "ref": ref}}})
+                                     "detail_eng": "QMP human-monitor-command xp /1wx 0x1e780088, bit 15 = GPIO V7 output (emulated pin; the bench restarts the pretend device)", "source": {"probe": "qmp", "ref": ref}}})
                 asyncio.get_running_loop().create_task(acc.reboot(reason="reset line raised by the BMC"))
             prev = cur
             await asyncio.sleep(0.2)

@@ -84,10 +84,18 @@ start_update() {
     return $rc
 }
 
-# pulse_reset: raise the device's reset line for about 2 s (libgpiod v2 syntax; v1 as fallback), and note when
+# pulse_reset: raise the device's reset line for about 2 s, and note when. libgpiod v2 has --chip and holds the line until the process ends;
+# v1 (what the image has) needs "-m time -s 2" because by default it releases the line as soon as it has set it (found in P07).
 pulse_reset() {
-    if gpioset --help 2>&1 | grep -q -- '--chip'; then gpioset -c "$RESET_CHIP" "$RESET_LINE=1" >/dev/null 2>&1 & else gpioset "$RESET_CHIP" "$RESET_LINE=1" >/dev/null 2>&1 & fi
-    pid=$!; sleep 2; kill "$pid" 2>/dev/null
+    if gpioset --help 2>&1 | grep -q -- '--chip'; then
+        gpioset -c "$RESET_CHIP" "$RESET_LINE=1" >/dev/null 2>&1 &
+        pid=$!; sleep 2; kill "$pid" 2>/dev/null
+        gpioset -c "$RESET_CHIP" "$RESET_LINE=0" >/dev/null 2>&1 &
+        pid=$!; sleep 1; kill "$pid" 2>/dev/null
+    else
+        gpioset -m time -s 2 "$RESET_CHIP" "$RESET_LINE=1" >/dev/null 2>&1
+        gpioset "$RESET_CHIP" "$RESET_LINE=0" >/dev/null 2>&1       # drive it low again: a released output keeps its last value in the GPIO data register
+    fi
     now > "$RUN/reset-requested"
 }
 
