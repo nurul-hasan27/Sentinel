@@ -1,7 +1,7 @@
 """banks.py — the accelerator's two firmware banks (A and B) and the firmware image format.
 Plain English: the fake GPU keeps two copies of its firmware. An update is written into the bank that is NOT running, checked,
 and only then does the device switch to it. If the new one is bad (or power fails half way) the old bank is still there.
-Image format "SENTFW1" (ours, test only): magic(8) | version(16, ascii, zero padded) | meas_xor(1) | flags(1: bit0 = needs a device reset to take effect) | reserved(6) | payload | sha256(all before).
+Image format "SENTFW1" (ours, test only): magic(8) | version(16, ascii, zero padded) | meas_xor(1) | flags(1: bit0 = needs a device reset to take effect, bit1 = this firmware hangs a few seconds after it starts) | reserved(6) | payload | sha256(all before).
 `meas_xor` is what this firmware makes the device's SPDM measurements look like (0 = the genuine sample values), so a changed
 firmware really changes what the trust plane sees. Emulated, not real hardware. Docs: docs/adr/0028-device-side-firmware-and-banks.md."""
 from __future__ import annotations
@@ -20,8 +20,8 @@ def stamp_of(version: str) -> int:
     return int(a[0]) * 10000 + int(a[1]) * 100 + int(a[2])
 
 
-def build_image(version: str, meas_xor: int = 0, payload_size: int = 16 * 1024, seed: str = "", needs_reset: bool = False) -> bytes:
-    body = MAGIC + version.encode().ljust(16, b"\0") + bytes([meas_xor & 0xFF, 1 if needs_reset else 0]) + bytes(6)
+def build_image(version: str, meas_xor: int = 0, payload_size: int = 16 * 1024, seed: str = "", needs_reset: bool = False, hangs: bool = False) -> bytes:
+    body = MAGIC + version.encode().ljust(16, b"\0") + bytes([meas_xor & 0xFF, (1 if needs_reset else 0) | (2 if hangs else 0)]) + bytes(6)
     h, pay = hashlib.sha256((seed or version).encode()), bytearray()
     while len(pay) < payload_size:
         h = hashlib.sha256(h.digest()); pay += h.digest()
@@ -33,7 +33,7 @@ def parse_image(img: bytes) -> dict | None:
     """Header fields if `img` is a well-formed image whose trailing digest matches, else None."""
     if len(img) < HDR + 32 or img[:8] != MAGIC or hashlib.sha256(img[:-32]).digest() != img[-32:]:
         return None
-    return {"version": img[8:24].rstrip(b"\0").decode(errors="replace"), "meas_xor": img[24], "needs_reset": bool(img[25] & 1), "size": len(img), "digest": hashlib.sha256(img).hexdigest()}
+    return {"version": img[8:24].rstrip(b"\0").decode(errors="replace"), "meas_xor": img[24], "needs_reset": bool(img[25] & 1), "hangs": bool(img[25] & 2), "size": len(img), "digest": hashlib.sha256(img).hexdigest()}
 
 
 class Banks:
@@ -47,6 +47,7 @@ class Banks:
             self.state = {"active": "A", "pending": None, "boots": 0, "events": []}
             self._put("A", build_image(version, meas_xor)); self._save()
         self.events: list[dict] = []          # what the device itself noticed (healing, refusals): shown by the blocks
+        self.listener = None                  # optional callable(dict): told about each event as it happens
 
     # ---- storage ----
     def _path(self, b: str) -> Path: return self.dir / f"bank-{b.lower()}.bin"
@@ -63,7 +64,9 @@ class Banks:
     @property
     def pending(self) -> str | None: return self.state["pending"]
     def pending_info(self) -> dict | None: return self.info(self.pending) if self.pending else None
-    def _note(self, kind: str, text: str, **kw): self.events.append({"kind": kind, "text": text, **kw})
+    def _note(self, kind: str, text: str, **kw):
+        ev = {"kind": kind, "text": text, **kw}; self.events.append(ev)
+        if self.listener: self.listener(ev)
 
     # ---- an update (all into the bank that is not running) ----
     def begin(self, size: int) -> bool:

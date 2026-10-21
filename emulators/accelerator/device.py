@@ -102,6 +102,7 @@ class Accelerator:
         self.dark_until = 0.0                  # while rebooting the device answers nothing
         self.fw_events: list[dict] = []        # device-side facts for the blocks: boots, activations, healing
         self.on_restart = None                 # async callable(info): lets the bench restart the SPDM side with the new firmware
+        self.fw_listener = None                # optional callable(dict): told about each device-side firmware event as it happens
 
     def add_lane(self, lane: Lane):
         self.lanes[lane.name] = lane; self.reasm[lane.name] = mctp.Reassembler(); self.controls[lane.name] = mctp.ControlResponder(uuid_bytes=bytes.fromhex(hashlib.sha256(("sentinel-accelerator/" + lane.name).encode()).hexdigest()[:32]), msg_types=(mctp.MSG_CONTROL, mctp.MSG_PLDM) + ((mctp.MSG_SPDM,) if self.spdm else ()))
@@ -153,13 +154,20 @@ class Accelerator:
         from .banks import Banks
         from .fd import FirmwareDevice
         self.banks = Banks(state_dir, version=version, meas_xor=meas_xor)
+        self.banks.listener = lambda ev: self._fw_note({"t": time.time(), **ev})
         self.dark_s = dark_s
         self.fw = FirmwareDevice(self.banks, hashlib.sha256(b"sentinel-accelerator-uuid").digest()[:16], on_activate=self._fw_activate,
-                                 log=lambda kind, text, **kw: self.fw_events.append({"t": time.time(), "kind": kind, "text": text, **kw}),
+                                 log=lambda kind, text, **kw: self._fw_note({"t": time.time(), "kind": kind, "text": text, **kw}),
                                  max_xfer=max_xfer, activation_s=activation_s)
         self.terminus.fwup = True
         self.tasks.append(asyncio.create_task(self._fw_ticker()))
         return self.fw
+
+    def _fw_note(self, ev: dict):
+        self.fw_events.append(ev)
+        if self.fw_listener is not None:
+            try: self.fw_listener(ev)
+            except Exception: pass
 
     def _fw_flush(self, lane: Lane):
         """Send whatever the firmware device wants to ask the update agent next (data requests, completion notices)."""
@@ -186,14 +194,20 @@ class Accelerator:
         before = self.banks.version
         info = self.banks.boot(activate_pending=activate_pending)
         self.fw.sync()
-        self.fw_events.append({"t": time.time(), "kind": "reboot", "text": f"device restarted ({reason}); running {info['version']} from bank {info['active']}", "dark_s": d,
+        self._fw_note({"t": time.time(), "kind": "reboot", "text": f"device restarted ({reason}); running {info['version']} from bank {info['active']}", "dark_s": d,
                                "from": before, "to": info["version"], **{k: info[k] for k in ("active", "healed", "switched")}})
         if self.on_restart is not None:
             await self.on_restart(info)
         left = self.dark_until - time.monotonic()
         if left > 0:
             await asyncio.sleep(left)
-        self.fw_events.append({"t": time.time(), "kind": "ready", "text": f"device answering again on {info['version']}", "version": info["version"], "dark_measured_s": round(time.monotonic() - t0, 3)})
+        if self.banks.active_info().get("hangs"):
+            hang_after = getattr(self, "hang_after_s", 5.0)
+            def hang():
+                self.dark_until = float("inf")                       # stays silent until the next reset
+                self._fw_note({"t": time.time(), "kind": "firmware-hang", "text": f"firmware {self.banks.version} stopped responding {hang_after:g} s after it started"})
+            asyncio.get_running_loop().call_later(hang_after, hang)
+        self._fw_note({"t": time.time(), "kind": "ready", "text": f"device answering again on {info['version']}", "version": info["version"], "dark_measured_s": round(time.monotonic() - t0, 3)})
 
     async def _answer_spdm(self, lane: Lane, src: int, tag: int, msg: bytes):
         resp = await self.spdm.request(msg)

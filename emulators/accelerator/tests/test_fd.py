@@ -86,3 +86,8 @@ def test_image_that_needs_reset_stays_pending_after_activate_command(tmp_path):
     b, d, act = mk(tmp_path)
     out = Ua(d).update(banks.build_image("1.1.0", 0x11, needs_reset=True), "1.1.0", activate="self")
     assert out["codes"]["activate"] == 0 and not act and b.version == "1.0.0" and b.pending == "B"
+
+
+def test_hangs_flag_in_image_header():
+    assert banks.parse_image(banks.build_image("1.1.0", hangs=True))["hangs"] is True
+    assert banks.parse_image(banks.build_image("1.1.0"))["hangs"] is False
