@@ -184,6 +184,33 @@ class Accelerator:
             if self.fw is not None and self.fw_lane is not None and time.monotonic() >= self.dark_until:
                 self._fw_flush(self.fw_lane)
 
+    # ---- P07 fault injection (fault/corrupt-image) ----
+    def corrupt_in_flight(self, offset: int = 4000):
+        """One bit of the image the update agent sends is flipped when it reaches the device (once)."""
+        self.fw.flip_at = offset
+
+    def corrupt_bank(self, which: str = "inactive"):
+        """Damage the stored image in the running ('active') or the spare ('inactive') bank, as a flash error at rest."""
+        bank = self.banks.active if which == "active" else self.banks.other()
+        self.banks.corrupt(bank)
+        self._fw_note({"t": time.time(), "kind": "fault", "text": f"bank {bank} ({which}) was damaged at rest", "bank": bank})
+
+    def cut_power_after(self, chunks: int = 8, dark_s: float | None = None):
+        """Power fails after this many data chunks of the next transfer: the device loses its update state and restarts."""
+        self.fw.cut_after_chunks = chunks
+        def cut():
+            asyncio.get_running_loop().call_soon(lambda: asyncio.create_task(self._power_cycle(dark_s)))
+        self.fw.on_cut = cut
+
+    async def _power_cycle(self, dark_s: float | None):
+        from .fd import FirmwareDevice
+        self.banks.power_loss()
+        old = self.fw
+        self.fw = FirmwareDevice(self.banks, hashlib.sha256(b"sentinel-accelerator-uuid").digest()[:16], on_activate=self._fw_activate,
+                                 log=lambda kind, text, **kw: self._fw_note({"t": time.time(), "kind": kind, "text": text, **kw}), max_xfer=0, activation_s=old.activation_s)
+        old.close()
+        await self.reboot(dark_s=dark_s, activate_pending=False, reason="power failed during an update")
+
     def _fw_activate(self, info: dict):
         asyncio.get_running_loop().call_later(0.3, lambda: asyncio.create_task(self.reboot(activate_pending=True, reason="activation requested by the update agent")))
 

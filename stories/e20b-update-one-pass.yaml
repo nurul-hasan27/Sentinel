@@ -1,0 +1,23 @@
+story: e20b-update-one-pass
+title: "E20b · A one-step firmware update: send, check, switch, prove, confirm"
+audience_note: "The BMC updates the emulated accelerator's firmware from 1.0.0 to 1.1.0 in one go: the gate asks the Coordinator first, the image goes into the spare bank and is checked by the device, the device restarts on it, the trust plane checks it again with the signed values for 1.1.0, and after a healthy window the update is confirmed. Emulated device, test keys; not real hardware."
+vars:
+  image: evb-ast2600-p07a
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0"}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - pause: "The device runs firmware 1.0.0 and is trusted. Now the operator sends 1.1.0."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", expect_outcome: activated}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: core/ledger-verify
+    with: {expect: ok}

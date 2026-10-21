@@ -29,6 +29,16 @@ def bmc_time_us(rec: dict):
     return None
 
 
+IMAGES = {"default": "evb-ast2600-p05.static.mtd", "hardened": "evb-ast2600-p06-hardened.static.mtd"}   # named images; any other name N means bench/.cache/N.static.mtd
+
+
+def image_file(name: str):
+    """File name (inside bench/.cache) of the flash image for an image name, or None for 'current' (the symlink)."""
+    if name in IMAGES: return IMAGES[name]
+    if name and name != "current" and (ROOT / "bench/.cache" / f"{name}.static.mtd").exists(): return f"{name}.static.mtd"
+    return None
+
+
 class LocalBench:
     def __init__(self, creds: dict | None = None):
         self.c = creds or yaml.safe_load((ROOT / "bench/dev-credentials.yaml").read_text())
@@ -82,7 +92,7 @@ class LocalBench:
 
     def _sh_env(self, xip: str):
         import os
-        img = {"default": "evb-ast2600-p05.static.mtd", "hardened": "evb-ast2600-p06-hardened.static.mtd"}.get(getattr(self, "image_name", "current"))
+        img = image_file(getattr(self, "image_name", "current"))
         env = {**os.environ, "XIP": xip, "LANES": getattr(self, "_lanes_env", "0"), **({"IMG": str(ROOT / "bench/.cache" / img)} if img else {})}
         r = subprocess.run([str(ROOT / "bench/qemu-local.sh"), "up"], capture_output=True, text=True, env=env)
         if r.returncode != 0: raise RuntimeError(f"qemu-local.sh up failed: {r.stderr or r.stdout}")
@@ -346,6 +356,8 @@ class LocalBench:
         acc.spdm_proc = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **env}, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
         self.__dict__.setdefault("_spdm_procs", []).append(acc.spdm_proc)
         await asyncio.sleep(0.8)
+        if getattr(acc, "spdm", None) is not None:
+            await acc.spdm.close()          # the old connection died with the old responder: the next BMC question must open a new one at once
 
     def _warn_if_host_busy(self):
         """Measured in P05 (docs/phases/P05-facility/LATENCY.md): a busy host makes the emulated BMC answer late, which looks like a lane problem."""
@@ -712,7 +724,7 @@ class LocalBench:
 
     # --- facts for env.json --------------------------------------------------
     def env(self) -> dict:
-        named = {"default": "evb-ast2600-p05.static.mtd", "hardened": "evb-ast2600-p06-hardened.static.mtd"}.get(getattr(self, "image_name", "current"))
+        named = image_file(getattr(self, "image_name", "current"))
         img = (ROOT / "bench/.cache" / named).resolve() if named else (ROOT / "bench/.cache/current.mtd").resolve()
         # which QEMU actually ran: the patched OpenBMC fork when the I2C/USB lanes were requested, else Homebrew's
         binary = str(ROOT / "bench/.cache/qemu-build/out/qemu-system-arm") if getattr(self, "_lanes_env", "0") == "all" else "qemu-system-arm"

@@ -1,0 +1,94 @@
+"""The BMC-side shell programs, run on this machine with stub commands (busctl, systemctl, pldmtool ...). The live proof is stories E21-E23b."""
+import os, stat, subprocess, textwrap, time
+from pathlib import Path
+import pytest
+
+FILES = Path(__file__).resolve().parents[2] / "meta-sentinel/recipes-sentinel/sentinel-lifecycle/files"
+
+
+def stub(dirpath: Path, name: str, body: str):
+    p = dirpath / name; p.write_text("#!/bin/sh\n" + textwrap.dedent(body)); p.chmod(p.stat().st_mode | stat.S_IEXEC)
+
+
+@pytest.fixture
+def box(tmp_path):
+    bindir = tmp_path / "bin"; bindir.mkdir()
+    state = tmp_path / "state"; state.mkdir()
+    for c in ("logger",): stub(bindir, c, 'echo "$@" >> "$STATE/log"\n')
+    stub(bindir, "sha256sum", 'for f in "$@"; do h=$(shasum -a 256 "$f" 2>/dev/null | cut -d" " -f1) || exit 1; [ -n "$h" ] && echo "$h  $f" || exit 1; done\n')
+    stub(bindir, "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in\n  *Decide*) cat "$STATE/decide" 2>/dev/null || echo \'(ssst) "allow" "default-allow" "ok" 1\';;\n  *Record*) cat "$STATE/record_rc" >/dev/null 2>&1 && exit 1; echo "t 1";;\n  *Holds*) echo "as 0";;\nesac\n')
+    stub(bindir, "systemctl", 'echo "$@" >> "$STATE/systemctl"\ncase "$1" in is-active) [ -f "$STATE/down_$(echo $3$2 | tr -d \' -\')" ] && exit 3; exit 0;; esac\nexit 0\n')
+    stub(bindir, "pldmtool", 'exit 0\n')
+    env = {**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}", "STATE": str(state), "RUN": str(tmp_path / "run"), "STORE": str(tmp_path / "store"),
+           "SENTINEL_LIFECYCLE_CONF": str(tmp_path / "none.conf")}
+    # the scripts source /usr/lib/sentinel/lifecycle.sh: run copies with that path rewritten
+    lib = tmp_path / "lifecycle.sh"; lib.write_text((FILES / "lifecycle.sh").read_text())
+    def script(name):
+        p = tmp_path / name; p.write_text((FILES / name).read_text().replace("/usr/lib/sentinel/lifecycle.sh", str(lib))); p.chmod(0o755); return p
+    return SimpleBox(tmp_path, env, state, script)
+
+
+class SimpleBox:
+    def __init__(self, tmp, env, state, script): self.tmp, self.env, self.state, self.script = tmp, env, state, script
+    def run(self, name, *args, timeout=20, extra=None):
+        return subprocess.run(["sh", str(self.script(name)), *args], env={**self.env, **(extra or {})}, capture_output=True, text=True, timeout=timeout)
+    def log(self): return (self.state / "log").read_text() if (self.state / "log").exists() else ""
+    def busctl(self): return (self.state / "busctl").read_text() if (self.state / "busctl").exists() else ""
+
+
+def test_gate_asks_the_right_question_for_each_apply_time(box):
+    assert box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate").returncode == 0
+    assert "firmware.activate" in box.busctl()
+    box.run("sentinel-update-gate", "boardName=B,applyTime=OnReset")
+    assert "firmware.stage" in box.busctl()
+    (box.tmp / "run").mkdir(exist_ok=True); (box.tmp / "run" / "rollback").write_text("")
+    box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate")
+    assert "firmware.rollback" in box.busctl()
+
+
+def test_gate_stops_the_update_on_defer_and_deny_and_records_it(box):
+    for verdict in ("defer", "deny", "error"):
+        (box.state / "decide").write_text(f'(ssst) "{verdict}" "some-rule" "because" 5\n')
+        (box.state / "busctl").unlink(missing_ok=True)
+        r = box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate")
+        assert r.returncode == 1, verdict
+        assert "Record ss update_failed" in box.busctl() and '"stage":"gate"' in box.busctl() and verdict in box.busctl()
+
+
+def test_device_reset_is_refused_unless_the_coordinator_allows(box):
+    (box.state / "decide").write_text('(ssst) "defer" "leak-blocks-firmware" "leak" 5\n')
+    r = box.run("sentinel-device-reset")
+    assert r.returncode == 3 and "update_failed" in box.busctl()
+
+
+def _golden(box, content="rules-v1"):
+    live = box.tmp / "etc" / "sentinel"; live.mkdir(parents=True); f = live / "rules.json"; f.write_text(content)
+    gold = box.tmp / "gold"; (gold / str(live).lstrip("/")).mkdir(parents=True)
+    (gold / str(f).lstrip("/")).write_text(content)
+    import hashlib
+    (gold / "MANIFEST.sha256").write_text(f"{hashlib.sha256(content.encode()).hexdigest()}  {f}\n")
+    return f, gold
+
+
+def test_heal_restores_a_damaged_config_file_and_records_fingerprints_only(box):
+    f, gold = _golden(box)
+    f.write_text("GARBAGE{{")
+    p = subprocess.Popen(["sh", str(box.script("sentinel-heal"))], env={**box.env, "GOLD": str(gold), "TICK": "1", "UNITS": "x.service", "SPOOL": str(box.tmp / "spool")}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    time.sleep(3); p.terminate()
+    assert f.read_text() == "rules-v1"
+    b = box.busctl()
+    assert "Record ss config_restored" in b and "GARBAGE" not in b and "expected_sha256" in b
+    assert "restart sentinel-coordinator.service" in (box.state / "systemctl").read_text()
+
+
+def test_heal_keeps_the_fact_when_the_coordinator_is_down_and_sends_it_later(box):
+    f, gold = _golden(box)
+    f.write_text("damaged")
+    (box.state / "record_rc").write_text("1")                   # every Record fails: the Coordinator is down
+    spool = box.tmp / "spool"
+    p = subprocess.Popen(["sh", str(box.script("sentinel-heal"))], env={**box.env, "GOLD": str(gold), "TICK": "1", "UNITS": "x.service", "SPOOL": str(spool)}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    time.sleep(2.5)
+    assert spool.exists() and "config_restored" in spool.read_text()
+    (box.state / "record_rc").unlink()                           # the Coordinator is back
+    time.sleep(3); p.terminate()
+    assert not spool.exists() or spool.read_text() == ""

@@ -1,0 +1,82 @@
+#!/bin/sh
+# sentinel-heal — keeps the Sentinel pieces on the BMC healthy and says so in the evidence ledger.
+# Plain English: every few seconds it checks three things. (1) Are the services we depend on running? If one is down it starts it again.
+# (2) Are our configuration files exactly as shipped in the image? If one was damaged or changed it is put back from the read-only golden copy
+# (the file's contents are never written to the ledger, only its fingerprints). (3) Does the accelerator still run the firmware we last confirmed?
+# If it changed by itself (for example a damaged bank made it start the other one) that is recorded. The ledger itself is evidence and is never repaired.
+# Docs: docs/adr/0031-self-healing-scope.md
+LOG_TAG=sentinel-heal
+. /usr/lib/sentinel/lifecycle.sh
+GOLD=${GOLD:-/usr/share/sentinel/golden}
+SPOOL=${SPOOL:-/var/lib/sentinel/heal-spool.jsonl}
+UNITS=${UNITS:-"sentinel-coordinator.service pldmd.service mctpd.service $SPDM_UNIT"}
+TICK=${TICK:-5}
+n=0
+
+record_or_spool() {   # the Coordinator may be the thing that is down: keep the fact and write it when it is back
+    if ! coord Record ss "$1" "$2" >/dev/null 2>&1; then printf '%s\t%s\n' "$1" "$2" >> "$SPOOL"; fi
+}
+flush_spool() {
+    [ -s "$SPOOL" ] || return 0
+    coord Holds >/dev/null 2>&1 || return 0
+    tmp="$SPOOL.sending"; mv "$SPOOL" "$tmp"
+    while IFS="$(printf '\t')" read -r t j; do
+        [ -n "$t" ] || continue
+        coord Record ss "$t" "$j" >/dev/null 2>&1 || printf '%s\t%s\n' "$t" "$j" >> "$SPOOL"      # keep what could not be sent yet
+    done < "$tmp"
+    rm -f "$tmp"
+}
+
+check_files() {   # returns 0; sets RESTORED_ANY=1 when something was put back
+    [ -r "$GOLD/MANIFEST.sha256" ] || return 0
+    while read -r sha path; do
+        [ -n "$path" ] || continue
+        cur=$(sha256sum "$path" 2>/dev/null | cut -d' ' -f1)
+        if [ "$cur" != "$sha" ]; then
+            mkdir -p "$(dirname "$path")"; cp "$GOLD$path" "$path" && chmod 0644 "$path"
+            log "restored $path from the golden copy (found ${cur:-missing}, expected $sha)"
+            record_or_spool config_restored "$(printf '{"file":"%s","expected_sha256":"%s","found_sha256":"%s"}' "$path" "$sha" "${cur:-missing}")"
+            RESTORED_ANY=1
+        fi
+    done < "$GOLD/MANIFEST.sha256"
+}
+
+check_units() {
+    for u in $UNITS; do
+        if ! systemctl is-active --quiet "$u"; then
+            state=$(systemctl is-active "$u" 2>/dev/null)
+            log "$u is $state: starting it again"
+            systemctl reset-failed "$u" 2>/dev/null; systemctl restart "$u"
+            i=0; while [ $i -lt 10 ] && ! systemctl is-active --quiet "$u"; do sleep 1; i=$((i+1)); done
+            if systemctl is-active --quiet "$u"; then
+                record_or_spool service_healed "$(printf '{"unit":"%s","was":"%s"}' "$u" "${state:-unknown}")"; log "$u is running again"
+            else
+                log "$u did not come back"
+            fi
+        fi
+    done
+}
+
+check_drift() {
+    [ -r "$STORE/confirmed.version" ] || return 0
+    [ -d "$RUN/window.lock" ] && return 0
+    [ -e "$RUN/rollback" ] && return 0
+    device_alive || return 0
+    want=$(cat "$STORE/confirmed.version"); got=$(device_version)
+    [ -n "$got" ] && [ "$got" != "$want" ] || { rm -f "$RUN/drift-reported"; return 0; }
+    [ "$(cat "$RUN/drift-reported" 2>/dev/null)" = "$got" ] && return 0
+    echo "$got" > "$RUN/drift-reported"
+    log "the device runs $got but the last confirmed firmware is $want"
+    record_or_spool firmware_drift "$(printf '{"device":"%s","confirmed":"%s","running":"%s"}' "$DEVICE" "$want" "$got")"
+}
+
+log "started; checking every ${TICK}s"
+while :; do
+    RESTORED_ANY=0
+    check_files
+    [ "$RESTORED_ANY" = 1 ] && { systemctl restart sentinel-coordinator.service 2>/dev/null; sleep 2; }
+    check_units
+    flush_spool
+    n=$((n+1)); [ $((n % 6)) -eq 0 ] && check_drift
+    sleep "$TICK"
+done

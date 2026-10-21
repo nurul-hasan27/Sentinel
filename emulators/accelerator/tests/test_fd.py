@@ -91,3 +91,20 @@ def test_image_that_needs_reset_stays_pending_after_activate_command(tmp_path):
 def test_hangs_flag_in_image_header():
     assert banks.parse_image(banks.build_image("1.1.0", hangs=True))["hangs"] is True
     assert banks.parse_image(banks.build_image("1.1.0"))["hangs"] is False
+
+
+def test_bit_flipped_in_flight_fails_the_device_check_and_nothing_changes(tmp_path):
+    b, d, _ = mk(tmp_path)
+    d.flip_at = 4000
+    out = Ua(d).update(banks.build_image("1.1.0", 0x11), "1.1.0")
+    assert out["results"][0x17] == 0x01 and 0x18 not in out["results"]
+    assert b.version == "1.0.0" and b.pending is None and d.flip_at is None
+
+
+def test_image_damaged_at_rest_in_spare_bank_is_ignored_at_boot(tmp_path):
+    b, d, _ = mk(tmp_path)
+    Ua(d).update(banks.build_image("1.1.0", 0x11, needs_reset=True), "1.1.0", activate="manual")
+    assert b.pending == "B"
+    b.corrupt("B"); info = b.boot()
+    assert not info["switched"] and b.version == "1.0.0" and b.pending is None
+    assert any(e["kind"] == "refused" for e in b.events)

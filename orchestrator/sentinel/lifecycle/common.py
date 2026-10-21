@@ -1,7 +1,7 @@
 """common.py — helpers shared by the lifecycle blocks (find the device, read the ledger, hand packages to the BMC).
 Plain English: the small chores every update block needs, kept in one place and tested without a BMC."""
 from __future__ import annotations
-import asyncio, base64, json, time
+import asyncio, json, time
 
 STORE = "/var/lib/sentinel/packages"
 UPDATE_TYPES = ("update_staged", "update_activated", "update_confirmed", "update_rolled_back", "update_failed", "service_healed", "config_restored")
@@ -39,15 +39,10 @@ async def wait_for(bench, start: int, pred, timeout_s: float, every_s: float = 2
 
 
 async def put_file(bench, path: str, data: bytes):
-    """Write a file on the BMC over SSH (dev channel). Binary-safe through base64."""
-    b64 = base64.b64encode(data).decode()
-    chunks = [b64[i:i + 3000] for i in range(0, len(b64), 3000)]
-    code, out = await bench.ssh(f": > {path}.b64")
-    for c in chunks:
-        code, out = await bench.ssh(f"printf %s '{c}' >> {path}.b64")
-        if code != 0: raise RuntimeError(f"upload failed: {out.strip()}")
-    code, out = await bench.ssh(f"base64 -d {path}.b64 > {path} && rm -f {path}.b64")
-    if code != 0: raise RuntimeError(f"upload failed: {out.strip()}")
+    """Write a file on the BMC over SSH (dev channel), binary-safe (the BMC's busybox has no base64)."""
+    r = await bench.conn.run(f"cat > {path}", input=data, encoding=None, check=False)
+    if r.exit_status != 0:
+        raise RuntimeError(f"upload of {path} failed: {(r.stderr or b'').decode(errors='replace').strip()}")
 
 
 async def store_packages(bench, files: dict[str, bytes]):

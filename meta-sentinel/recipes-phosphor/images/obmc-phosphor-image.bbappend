@@ -37,3 +37,17 @@ sentinel_pam_no_ipmi() {
     grep -q 'pam_ipmi' $f && bbfatal "sentinel_pam_no_ipmi: IPMI modules still referenced"
     grep -q 'success=1 default=die\]\s*pam_unix.so' $f || bbfatal "sentinel_pam_no_ipmi: pam_unix line not adjusted"
 }
+
+# Sentinel P07: a read-only golden copy of every file in /etc/sentinel, with a manifest of fingerprints, for the self-healing service (sentinel-heal).
+# Made from the final rootfs so it is exactly what was shipped; the ledger and keys live in /var/lib/sentinel and are never part of it.
+ROOTFS_POSTPROCESS_COMMAND += "sentinel_golden_config; "
+sentinel_golden_config() {
+    G=${IMAGE_ROOTFS}/usr/share/sentinel/golden
+    install -d $G
+    : > $G/MANIFEST.sha256
+    for f in $(cd ${IMAGE_ROOTFS} && find etc/sentinel -type f | sort); do
+        install -D -m 0644 ${IMAGE_ROOTFS}/$f $G/$f
+        (cd ${IMAGE_ROOTFS} && sha256sum $f) | sed 's#  #  /#' >> $G/MANIFEST.sha256
+    done
+    test -s $G/MANIFEST.sha256 || bbfatal "sentinel_golden_config: no files found under /etc/sentinel"
+}

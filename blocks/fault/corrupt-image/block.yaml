@@ -1,0 +1,21 @@
+id: fault/corrupt-image
+version: 1
+plane: lifecycle
+kind: fault
+status: built
+features: [L1, L3, L6]
+title_plain: "Damage the firmware image: in flight, in the spare bank, in the running bank, or by a power cut"
+summary_plain: "Four ways firmware goes wrong inside the accelerator: one bit flips while the image travels, the stored copy in the spare bank is damaged, the running bank is damaged, or the power fails half way through an update. Each is injected into the emulated device; what the device and the BMC do about it is the test."
+analogy: "Like a courier dropping the parcel, the fridge failing overnight, the main shelf collapsing, or a power cut during delivery."
+summary_eng: "Arms or applies a fault in the emulated device (emulators/accelerator): flip_at (one bit of the next image is flipped at an offset), spare / running bank damaged at rest (banks.corrupt), or power cut after N data chunks (the libpldm update state is lost, the device restarts dark). The device's own checks (image digest at verify and at boot) and the BMC's reaction are observed by the other blocks. The fault itself is an orchestrator action; every consequence comes from the device events and the BMC's journal and ledger."
+params:
+  where: {type: string, enum: [transfer, spare-bank, running-bank, power-loss], default: transfer}
+  offset: {type: integer, minimum: 0, default: 4000}
+  after_chunks: {type: integer, minimum: 1, default: 10}
+  dark_s: {type: number, minimum: 0.5, default: 3.0}
+outputs: [where, armed, applied_to_bank, running_version, pending]
+requires: [device.attached]
+provides: [image.corrupted]
+nodes: [operator, fw-device, bank-a, bank-b]
+probes: [emulator]
+reuse: []

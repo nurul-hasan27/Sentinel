@@ -55,6 +55,9 @@ class FirmwareDevice:
         self.lib, self.banks, self.on_activate, self.log, self.activation_s = lib, banks, on_activate, log or (lambda *a, **k: None), activation_s
         self.stats = {"data_chunks": 0, "refused": 0, "activations": 0, "last_comp": None}
         self.last_tid = 0
+        self.flip_at: int | None = None      # fault injection: flip one bit of the incoming image at this offset (once)
+        self.cut_after_chunks: int | None = None   # fault injection: power fails after this many data chunks (once)
+        self.on_cut = None
         self._cb = _Cb(CB_DATA(self._data), CB_VERIFY(self._verify), CB_APPLY(self._apply), CB_ACT(self._activate), CB_UPD(self._update), CB_CANCEL(self._cancel))
         self.h = lib.sfd_new(uuid, CLS_FIRMWARE, COMP_ID, banks.version.encode(), stamp_of(banks.version), C.byref(self._cb), max_xfer)
         if not self.h:
@@ -85,7 +88,14 @@ class FirmwareDevice:
         return CRC_OK
 
     def _data(self, off, buf, ln):
-        ok = self.banks.write(off, C.string_at(buf, ln))
+        data = C.string_at(buf, ln)
+        if self.flip_at is not None and off <= self.flip_at < off + ln:
+            at = self.flip_at; b = bytearray(data); b[at - off] ^= 0x01; data = bytes(b); self.flip_at = None
+            self.log("fault", f"one bit of the incoming image was flipped at offset {at}")
+        ok = self.banks.write(off, data)
+        if self.cut_after_chunks is not None and self.stats["data_chunks"] + 1 >= self.cut_after_chunks:
+            self.cut_after_chunks = None
+            if self.on_cut: self.on_cut()
         self.stats["data_chunks"] += 1
         return TRANSFER_OK if ok else ERR_IMAGE_CORRUPT
 

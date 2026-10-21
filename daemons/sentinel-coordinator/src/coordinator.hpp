@@ -127,7 +127,7 @@ class Coordinator
     /// P07: the newest attestation outcome for a device (what the post-update check and the health window ask).
     std::optional<LastAttestation> lastAttestation(const std::string& device) const;
     /// P07: facts reported by the update units and the health window. `type` must be one of update_staged, update_activated,
-    /// update_confirmed, update_rolled_back, update_failed, service_healed, config_restored (anything else throws
+    /// update_confirmed, update_rolled_back, update_failed, service_healed, config_restored, firmware_drift (anything else throws
     /// std::invalid_argument). update_rolled_back also opens the 'update-rolled-back' hold, which only a named person can release.
     uint64_t onUpdateRecord(const std::string& type, const nlohmann::json& body);
     const RefValues& refValues() const { return ref_; }

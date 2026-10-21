@@ -89,6 +89,8 @@ TEST_F(UpdFixture, UpdateRecordsAreWhitelistedAndRolledBackOpensTheHold)
 {
     uint64_t first = c->onUpdateRecord("update_staged", {{"device", "gpu0"}, {"to", "1.1.0"}});
     EXPECT_EQ(c->onUpdateRecord("update_activated", {{"device", "gpu0"}}), first + 1) << "each record is one ledger entry";
+    EXPECT_NO_THROW(c->onUpdateRecord("firmware_drift", {{"device", "gpu0"}, {"confirmed", "1.1.0"}, {"running", "1.0.0"}}));
+    EXPECT_NO_THROW(c->onUpdateRecord("config_restored", {{"file", "/etc/sentinel/rules.json"}}));
     EXPECT_THROW(c->onUpdateRecord("ledger_clear", json::object()), std::invalid_argument);
     EXPECT_THROW(c->onUpdateRecord("update_staged", json::array()), std::invalid_argument);
     EXPECT_TRUE(c->holds().empty());

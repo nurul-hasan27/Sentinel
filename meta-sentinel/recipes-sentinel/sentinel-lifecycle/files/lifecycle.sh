@@ -21,14 +21,14 @@ COORD_IFACE=xyz.openbmc_project.Sentinel.Coordinator1
 PLDM_DEST=xyz.openbmc_project.PLDM
 mkdir -p "$RUN" 2>/dev/null
 
-log() { logger -t "${LOG_TAG:-sentinel-lifecycle}" -- "$*"; echo "$*" >&2; }
+log() { logger -t "${LOG_TAG:-sentinel-lifecycle}" -- "$*"; }
 now() { date +%s; }
 
 coord() { busctl call "$COORD_DEST" "$COORD_PATH" "$COORD_IFACE" "$@"; }
 # first quoted string of a busctl reply (the verdict / the version / ...)
-q1() { sed -n 's/^[A-Za-z]* "\([^"]*\)".*/\1/p'; }
-# n-th quoted string of a busctl reply
-qn() { sed -n 's/^[A-Za-z]* //p' | awk -v n="$1" 'BEGIN{FS="\""} {print $(2*n)}'; }
+q1() { sed -n 's/^[^"]*"\([^"]*\)".*/\1/p'; }
+# n-th quoted string of a busctl reply (the reply starts with its signature, e.g. "(ssst)" or "s")
+qn() { sed -n 's/^[^ ]* //p' | awk -v n="$1" 'BEGIN{FS="\""} {print $(2*n)}'; }
 
 # decide <action> <json-context> -> prints "<verdict>|<rule>" ; text goes to the log
 decide() {
@@ -56,7 +56,7 @@ last_attestation() {
 }
 
 # holds: names of the open holds, one per line
-holds() { coord Holds 2>/dev/null | sed 's/^[A-Za-z]* [0-9]* //' | tr -d '"' | tr ' ' '\n'; }
+holds() { coord Holds 2>/dev/null | sed 's/^as *[0-9]*//' | tr -d '"' | tr ' ' '\n' | sed '/^$/d'; }
 
 # component_object: the update agent's D-Bus object that can update the device's firmware (newest one that reports the running version)
 component_object() {

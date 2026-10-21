@@ -33,6 +33,7 @@ rollback() {   # $1 = reason
     rm -f "$RUN/rollback"
     if [ $ok = yes ]; then
         record update_rolled_back "$(printf '{"device":"%s","from":"%s","to":"%s","reason":"%s"}' "$DEVICE" "$want" "$old" "$reason")"
+        echo "$old" > "$STORE/confirmed.version"
         log "rolled back to $old"; return 0
     fi
     record update_failed "$(printf '{"device":"%s","stage":"rollback","reason":"the previous firmware could not be restored and verified"}' "$DEVICE")"
@@ -74,5 +75,6 @@ while [ "$(now)" -lt "$end" ]; do
     if [ $bad -ge 2 ]; then rollback "$last_why"; exit $?; fi
 done
 record update_confirmed "$(printf '{"device":"%s","version":"%s","window_s":%s}' "$DEVICE" "$want" "$WINDOW_S")"
+echo "$want" > "$STORE/confirmed.version"
 [ -r "$STORE/incoming.pldm" ] && cp "$STORE/incoming.pldm" "$STORE/known-good.pldm" 2>/dev/null
 log "confirmed $want after a healthy window of ${WINDOW_S}s"

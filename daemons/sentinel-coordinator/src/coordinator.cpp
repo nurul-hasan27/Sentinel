@@ -229,7 +229,7 @@ std::optional<LastAttestation> Coordinator::lastAttestation(const std::string& d
 
 uint64_t Coordinator::onUpdateRecord(const std::string& type, const json& body)
 {
-    static const std::set<std::string> allowed = {"update_staged", "update_activated", "update_confirmed", "update_rolled_back", "update_failed", "service_healed", "config_restored"};
+    static const std::set<std::string> allowed = {"update_staged", "update_activated", "update_confirmed", "update_rolled_back", "update_failed", "service_healed", "config_restored", "firmware_drift"};
     if (!allowed.count(type)) throw std::invalid_argument("not an update record type: " + type);
     if (!body.is_object()) throw std::invalid_argument("update record body must be a JSON object");
     uint64_t idx = ledger_.append(type, body).index;

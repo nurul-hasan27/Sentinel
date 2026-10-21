@@ -109,6 +109,9 @@ class Banks:
     def boot(self, activate_pending: bool = True) -> dict:
         """Start-up decision. Returns {active, version, healed(bool), switched(bool)}."""
         st = self.state; switched = healed = False
+        if activate_pending and st["pending"] and not self.info(st["pending"]):
+            self._note("refused", f"the image waiting in bank {st['pending']} failed its check at boot; it is ignored and the running firmware stays", bank=st["pending"])
+            st["pending"] = None
         if activate_pending and st["pending"] and self.info(st["pending"]):
             st["active"], st["pending"] = st["pending"], None; switched = True
         if not self.info(st["active"]):                       # the running bank is damaged: use the other one if it is good
