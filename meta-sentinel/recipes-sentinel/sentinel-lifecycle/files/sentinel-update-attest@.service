@@ -1,0 +1,7 @@
+[Unit]
+Description=Sentinel post-update check (fresh trust session, then known-good comparison)
+
+[Service]
+Type=oneshot
+TimeoutStartSec=240
+ExecStart=/usr/bin/sentinel-update-attest "%I"

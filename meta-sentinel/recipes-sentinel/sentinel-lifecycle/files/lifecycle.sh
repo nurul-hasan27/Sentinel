@@ -1,0 +1,76 @@
+# lifecycle.sh — shared helpers for the Sentinel firmware-update units (sourced, not run).
+# Plain English: small functions that talk to the Safety Coordinator and the PLDM update agent, so each unit stays short.
+# Docs: docs/phases/P07-lifecycle/PLAN.md, docs/adr/0030-health-window-and-rollback.md
+# shellcheck shell=sh
+CONF=${SENTINEL_LIFECYCLE_CONF:-/etc/sentinel/lifecycle.conf}
+# shellcheck disable=SC1090
+[ -r "$CONF" ] && . "$CONF"
+DEVICE=${DEVICE:-1_9}                 # name the SPDM daemon and the Coordinator use for the device (network_endpoint)
+EID=${EID:-9}                         # its MCTP endpoint id
+STORE=${STORE:-/var/lib/sentinel/packages}
+RUN=${RUN:-/run/sentinel}
+WINDOW_S=${WINDOW_S:-30}              # health window after an activation
+POLL_S=${POLL_S:-3}
+ATTEST_WAIT_S=${ATTEST_WAIT_S:-90}
+SPDM_UNIT=${SPDM_UNIT:-spdmd.service}
+RESET_CHIP=${RESET_CHIP:-gpiochip0}
+RESET_LINE=${RESET_LINE:-175}         # output line that holds the device in reset while high (BMC-controlled; the bench watches it)
+COORD_DEST=xyz.openbmc_project.Sentinel.Coordinator
+COORD_PATH=/xyz/openbmc_project/sentinel/coordinator
+COORD_IFACE=xyz.openbmc_project.Sentinel.Coordinator1
+PLDM_DEST=xyz.openbmc_project.PLDM
+mkdir -p "$RUN" 2>/dev/null
+
+log() { logger -t "${LOG_TAG:-sentinel-lifecycle}" -- "$*"; echo "$*" >&2; }
+now() { date +%s; }
+
+coord() { busctl call "$COORD_DEST" "$COORD_PATH" "$COORD_IFACE" "$@"; }
+# first quoted string of a busctl reply (the verdict / the version / ...)
+q1() { sed -n 's/^[A-Za-z]* "\([^"]*\)".*/\1/p'; }
+# n-th quoted string of a busctl reply
+qn() { sed -n 's/^[A-Za-z]* //p' | awk -v n="$1" 'BEGIN{FS="\""} {print $(2*n)}'; }
+
+# decide <action> <json-context> -> prints "<verdict>|<rule>" ; text goes to the log
+decide() {
+    out=$(coord Decide ss "$1" "$2" 2>&1) || { log "Decide failed: $out"; echo "error|none"; return 1; }
+    v=$(printf '%s' "$out" | qn 1); r=$(printf '%s' "$out" | qn 2); t=$(printf '%s' "$out" | qn 3)
+    log "Coordinator: $1 -> $v ($r): $t"
+    echo "$v|$r"
+}
+
+# record <type> <json>  -> one ledger entry (the Coordinator only accepts its fixed list of update types)
+record() { coord Record ss "$1" "$2" >/dev/null 2>&1 || log "Record $1 failed"; }
+
+# device_alive: does the device answer a PLDM base command?
+device_alive() { pldmtool base GetTID -m "$EID" >/dev/null 2>&1; }
+
+# device_version: the firmware version the device reports now (image-set version string), empty on failure
+device_version() { pldmtool fw_update GetFirmwareParameters -m "$EID" 2>/dev/null | sed -n 's/.*"ActiveComponentImageSetVersionString": *"\([^"]*\)".*/\1/p' | head -n 1; }
+
+# last_attestation -> "<verdict> <measurements> <matched-version> <epoch>"  (verdict "none" if never attested)
+last_attestation() {
+    out=$(coord LastAttestation s "$DEVICE" 2>/dev/null) || { echo "none - - 0"; return; }
+    v=$(printf '%s' "$out" | qn 1); m=$(printf '%s' "$out" | qn 2); ver=$(printf '%s' "$out" | qn 3)
+    at=$(printf '%s' "$out" | awk '{print $NF}')
+    echo "${v:--} ${m:--} ${ver:--} ${at:-0}"
+}
+
+# holds: names of the open holds, one per line
+holds() { coord Holds 2>/dev/null | sed 's/^[A-Za-z]* [0-9]* //' | tr -d '"' | tr ' ' '\n'; }
+
+# component_object: the update agent's D-Bus object that can update the device's firmware (newest one that reports the running version)
+component_object() {
+    want=$(device_version)
+    for p in $(busctl tree "$PLDM_DEST" --list 2>/dev/null | grep 'software/PLDM_Device_.*_Component_'); do
+        v=$(busctl get-property "$PLDM_DEST" "$p" xyz.openbmc_project.Software.Version Version 2>/dev/null | q1)
+        [ "$v" = "$want" ] && found=$p
+    done
+    [ -n "$found" ] && echo "$found" && return 0
+    busctl tree "$PLDM_DEST" --list 2>/dev/null | grep 'software/PLDM_Device_.*_Component_' | tail -n 1
+}
+
+# start_update <package-file> <Immediate|OnReset>: hand a package to the update agent
+start_update() {
+    obj=$(component_object); [ -n "$obj" ] || { log "no update object for the device"; return 1; }
+    sh -c "busctl call $PLDM_DEST $obj xyz.openbmc_project.Software.Update StartUpdate hs 3 xyz.openbmc_project.Software.ApplyTime.RequestedApplyTimes.$2 3<'$1'" 2>&1
+}

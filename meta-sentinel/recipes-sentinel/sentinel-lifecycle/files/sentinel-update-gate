@@ -1,0 +1,20 @@
+#!/bin/sh
+# sentinel-update-gate <args> — runs before the update agent (pldmd) starts a firmware update (PreUpdateTarget).
+# Plain English: before any firmware is sent to the device, ask the Safety Coordinator "may I?". Only "allow" lets the update start;
+# "defer" (leak, cooling, open hold) and "deny" (quarantined device, hold after a rollback) stop it before a single byte is sent.
+# <args> = "boardName=<board>,applyTime=<Immediate|OnReset|OnStart>" (pldmd passes it as the unit instance).
+# Docs: docs/adr/0029-staged-flow-and-safety-gate.md. Needs a bounded run time: the unit sets TimeoutStartSec (pldmd has no timer of its own).
+LOG_TAG=sentinel-update-gate
+. /usr/lib/sentinel/lifecycle.sh
+args="$1"
+apply=$(printf '%s' "$args" | sed -n 's/.*applyTime=\([A-Za-z]*\).*/\1/p')
+board=$(printf '%s' "$args" | sed -n 's/.*boardName=\([A-Za-z0-9_]*\).*/\1/p')
+if [ -e "$RUN/rollback" ]; then action=firmware.rollback
+elif [ "$apply" = OnReset ]; then action=firmware.stage        # copying the image into the inactive bank does not disturb the device
+else action=firmware.activate; fi                              # the update will switch the device to the new firmware
+ctx=$(printf '{"device":"%s","board":"%s","apply_time":"%s","asked_by":"sentinel-update-gate"}' "$DEVICE" "$board" "$apply")
+res=$(decide "$action" "$ctx"); verdict=${res%%|*}; rule=${res#*|}
+if [ "$verdict" = allow ]; then exit 0; fi
+record update_failed "$(printf '{"device":"%s","stage":"gate","action":"%s","verdict":"%s","rule":"%s"}' "$DEVICE" "$action" "$verdict" "$rule")"
+log "update refused before it started: $action is $verdict ($rule)"
+exit 1

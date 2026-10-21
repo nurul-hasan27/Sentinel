@@ -1,0 +1,78 @@
+#!/bin/sh
+# sentinel-update-window <mode> <version> — health window after a firmware update, with automatic rollback.
+# Plain English: after new firmware starts, watch it for WINDOW_S seconds: does the device answer, does it still attest as the version we
+# installed, did it raise a serious error (a hold)? Healthy for the whole window: confirm. Not healthy: put the previous firmware back
+# (the same update path, forced, with the previous package), check that worked, and set a hold so a person looks before the next update.
+# mode: active  = the new firmware is running, watch it.   waiting = staged; wait for the activation (a device reset), then watch.
+#       failed  = the post-update check already failed; roll back now.
+# Docs: docs/adr/0030-health-window-and-rollback.md
+LOG_TAG=sentinel-update-window
+. /usr/lib/sentinel/lifecycle.sh
+mode="$1"; want="$2"
+LOCK="$RUN/window.lock"
+if ! mkdir "$LOCK" 2>/dev/null; then log "another window is already running"; exit 0; fi
+trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+
+rollback() {   # $1 = reason
+    reason="$1"; log "rolling back: $reason"
+    if [ ! -r "$STORE/rollback.pldm" ]; then
+        record update_failed "$(printf '{"device":"%s","stage":"rollback","reason":"no rollback package stored"}' "$DEVICE")"; return 1
+    fi
+    res=$(decide firmware.rollback "$(printf '{"device":"%s","asked_by":"sentinel-update-window","reason":"%s"}' "$DEVICE" "$reason")")
+    [ "${res%%|*}" = allow ] || { log "rollback not allowed"; return 1; }
+    touch "$RUN/rollback"
+    old=$(cat "$STORE/rollback.version" 2>/dev/null)
+    start_update "$STORE/rollback.pldm" Immediate >&2 || { rm -f "$RUN/rollback"; return 1; }
+    # the post-update check of the rollback attests the old firmware; wait for it to finish (device back on the old version and trusted)
+    n=0; ok=no
+    while [ $n -lt 240 ]; do
+        sleep 3; n=$((n+3))
+        set -- $(last_attestation)
+        if [ "$1" = trusted ] && [ "$3" = "$old" ] && [ "$(device_version)" = "$old" ]; then ok=yes; break; fi
+    done
+    rm -f "$RUN/rollback"
+    if [ $ok = yes ]; then
+        record update_rolled_back "$(printf '{"device":"%s","from":"%s","to":"%s","reason":"%s"}' "$DEVICE" "$want" "$old" "$reason")"
+        log "rolled back to $old"; return 0
+    fi
+    record update_failed "$(printf '{"device":"%s","stage":"rollback","reason":"the previous firmware could not be restored and verified"}' "$DEVICE")"
+    return 1
+}
+
+if [ "$mode" = failed ]; then rollback "the new firmware failed its post-update check"; exit $?; fi
+
+if [ "$mode" = waiting ]; then      # staged: the window starts when the device runs the new firmware
+    log "waiting for the activation of $want"
+    n=0; while [ $n -lt 1800 ]; do
+        sleep 3; n=$((n+3))
+        [ "$(device_version)" = "$want" ] && break
+    done
+    [ "$(device_version)" = "$want" ] || { log "no activation seen; stopping the wait"; exit 0; }
+    record update_activated "$(printf '{"device":"%s","version":"%s","how":"device reset"}' "$DEVICE" "$want")"
+    coord ForgetAttestation s "$DEVICE" >/dev/null 2>&1
+    before=$(last_attestation | awk '{print $4}')
+    systemctl restart "$SPDM_UNIT"
+    n=0; while :; do
+        set -- $(last_attestation)
+        [ "$1" != none ] && [ "${4:-0}" -gt "${before:-0}" ] && break
+        n=$((n+3)); [ $n -gt "$ATTEST_WAIT_S" ] && { rollback "no attestation result after the activation"; exit $?; }
+        sleep 3
+    done
+    { [ "$1" = trusted ] && [ "$3" = "$want" ]; } || { rollback "the activated firmware failed attestation ($1, $2, matched $3)"; exit $?; }
+fi
+
+# the window itself
+base_holds=$(holds | sort | tr '\n' ' ')
+end=$(( $(now) + WINDOW_S )); bad=0
+while [ "$(now)" -lt "$end" ]; do
+    sleep "$POLL_S"
+    why=""
+    device_alive || why="the device does not answer"
+    if [ -z "$why" ]; then set -- $(last_attestation); { [ "$1" = trusted ] && [ "$3" = "$want" ]; } || why="attestation is $1 (matched $3)"; fi
+    if [ -z "$why" ]; then cur=$(holds | sort | tr '\n' ' '); [ "$cur" = "$base_holds" ] || why="a new hold appeared: $cur"; fi
+    if [ -n "$why" ]; then bad=$((bad+1)); log "unhealthy ($bad): $why"; last_why="$why"; else bad=0; fi
+    if [ $bad -ge 2 ]; then rollback "$last_why"; exit $?; fi
+done
+record update_confirmed "$(printf '{"device":"%s","version":"%s","window_s":%s}' "$DEVICE" "$want" "$WINDOW_S")"
+[ -r "$STORE/incoming.pldm" ] && cp "$STORE/incoming.pldm" "$STORE/known-good.pldm" 2>/dev/null
+log "confirmed $want after a healthy window of ${WINDOW_S}s"

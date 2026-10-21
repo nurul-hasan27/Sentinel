@@ -1,7 +1,7 @@
 # Sentinel: add the PLDM daemon/tool and mctpd (not in the stock evb-ast2600 image), our lane bring-up (P02),
 # and (P03) the Safety Coordinator, evidence ledger and AMD CPER decoder plugin.
 # Deliberately NOT changing DISTRO_FEATURES (that would rebuild nearly everything).
-IMAGE_INSTALL:append = " pldm pldmtool mctpd sentinel-mctp-lanes sentinel-daemons sentinel-trust spdm sentinel-facility entity-manager dbus-sensors"
+IMAGE_INSTALL:append = " pldm pldmtool mctpd sentinel-mctp-lanes sentinel-daemons sentinel-trust spdm sentinel-facility sentinel-lifecycle entity-manager dbus-sensors"
 
 # Sentinel P06: image variants. SENTINEL_VARIANT is set in conf/local.conf by bench/build-image.sh (default | hardened); see ADR 0023.
 # hardened: IPMI over LAN is not installed (the upstream switch phosphor-no-ipmi-rmcp, done at image level so no DISTRO_FEATURES change

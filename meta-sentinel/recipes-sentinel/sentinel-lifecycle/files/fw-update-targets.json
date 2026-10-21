@@ -1,0 +1,14 @@
+{
+    "Components": [
+        {
+            "Component": "Sentinel_Accelerator_Component_1",
+            "PreUpdateTarget": "sentinel-update-gate@.service",
+            "PostUpdateTarget": "sentinel-update-attest@.service"
+        },
+        {
+            "Component": "Sentinel_Accelerator",
+            "PreUpdateTarget": "sentinel-update-gate@.service",
+            "PostUpdateTarget": "sentinel-update-attest@.service"
+        }
+    ]
+}

@@ -1,0 +1,54 @@
+#!/bin/sh
+# sentinel-update-attest <args> — runs after the update agent (pldmd) has applied a firmware update (PostUpdateTarget).
+# Plain English: the new firmware must prove itself. We wait for the device to come back, make the SPDM daemon start a fresh session
+# (a restarted device cannot continue an old one), let the Coordinator compare what the device now measures with the signed known-good
+# values, and fail the update if that is not the version we meant to install. Then the health window (sentinel-update-window) starts.
+# Staged updates (applyTime=OnReset) are not running yet: we record that and let the window wait for the activation.
+# Docs: docs/adr/0029-staged-flow-and-safety-gate.md
+LOG_TAG=sentinel-update-attest
+. /usr/lib/sentinel/lifecycle.sh
+args="$1"
+apply=$(printf '%s' "$args" | sed -n 's/.*applyTime=\([A-Za-z]*\).*/\1/p')
+want=$(cat "$STORE/incoming.version" 2>/dev/null)
+[ -e "$RUN/rollback" ] && want=$(cat "$STORE/rollback.version" 2>/dev/null)
+
+start_window() {   # detached: the window outlives this unit
+    systemd-run --no-block --unit="sentinel-update-window-$(now)" --description="Sentinel update health window" \
+        /usr/bin/sentinel-update-window "$1" "$want" >/dev/null 2>&1 || log "could not start the health window"
+}
+
+if [ "$apply" = OnReset ] && [ ! -e "$RUN/rollback" ]; then
+    record update_staged "$(printf '{"device":"%s","version":"%s","note":"image stored in the inactive bank; the device keeps running the old firmware until it is reset"}' "$DEVICE" "$want")"
+    start_window waiting
+    exit 0
+fi
+
+# 1) the device must answer again (it restarts when the new firmware activates)
+n=0; until device_alive; do n=$((n+1)); [ $n -gt 40 ] && { log "device does not answer after the update"; record update_failed "$(printf '{"device":"%s","stage":"post","reason":"device does not answer"}' "$DEVICE")"; start_window failed; exit 1; }; sleep 3; done
+got=$(device_version)
+record update_activated "$(printf '{"device":"%s","version":"%s","expected":"%s"}' "$DEVICE" "$got" "$want")"
+if [ -n "$want" ] && [ "$got" != "$want" ]; then
+    log "device reports $got, expected $want: the new firmware did not take effect"
+    record update_failed "$(printf '{"device":"%s","stage":"post","reason":"device reports %s, expected %s"}' "$DEVICE" "$got" "$want")"
+    start_window failed; exit 1
+fi
+# 2) fresh trust session and verdict
+before=$(last_attestation | awk '{print $4}'); [ -n "$before" ] || before=0
+coord ForgetAttestation s "$DEVICE" >/dev/null 2>&1
+systemctl restart "$SPDM_UNIT"
+n=0
+while :; do
+    set -- $(last_attestation); verdict=$1; meas=$2; ver=$3; at=$4
+    [ "$verdict" != none ] && [ "${at:-0}" -gt "$before" ] && break
+    n=$((n+3)); [ $n -gt "$ATTEST_WAIT_S" ] && { log "no attestation result in ${ATTEST_WAIT_S}s"; record update_failed "$(printf '{"device":"%s","stage":"post","reason":"no attestation result"}' "$DEVICE")"; start_window failed; exit 1; }
+    sleep 3
+done
+if [ "$verdict" = trusted ] && { [ -z "$want" ] || [ "$ver" = "$want" ]; }; then
+    log "attested: $DEVICE runs $ver and matches the signed known-good values"
+    start_window active
+    exit 0
+fi
+log "attestation failed: verdict=$verdict measurements=$meas matched=$ver expected=$want"
+record update_failed "$(printf '{"device":"%s","stage":"post","reason":"attestation %s (%s), matched version %s, expected %s"}' "$DEVICE" "$verdict" "$meas" "$ver" "$want")"
+start_window failed
+exit 1

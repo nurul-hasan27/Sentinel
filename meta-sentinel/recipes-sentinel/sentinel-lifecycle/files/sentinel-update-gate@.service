@@ -1,0 +1,9 @@
+[Unit]
+Description=Sentinel update gate (asks the Safety Coordinator before a firmware update starts)
+Documentation=file:///usr/share/doc/sentinel/lifecycle.md
+
+[Service]
+Type=oneshot
+# pldmd sets no timer of its own for condition units: a hung gate would hang the update, so this one bounds itself
+TimeoutStartSec=30
+ExecStart=/usr/bin/sentinel-update-gate "%I"
