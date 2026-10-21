@@ -96,6 +96,12 @@ class Accelerator:
         self.instance = 0
         self.pending: dict[int, asyncio.Future] = {}
         self.tasks: list[asyncio.Task] = []
+        self.fw = None                         # P07: PLDM firmware device (fd.FirmwareDevice) when firmware is enabled
+        self.banks = None
+        self.fw_lane: Lane | None = None       # the lane the update agent is using
+        self.dark_until = 0.0                  # while rebooting the device answers nothing
+        self.fw_events: list[dict] = []        # device-side facts for the blocks: boots, activations, healing
+        self.on_restart = None                 # async callable(info): lets the bench restart the SPDM side with the new firmware
 
     def add_lane(self, lane: Lane):
         self.lanes[lane.name] = lane; self.reasm[lane.name] = mctp.Reassembler(); self.controls[lane.name] = mctp.ControlResponder(uuid_bytes=bytes.fromhex(hashlib.sha256(("sentinel-accelerator/" + lane.name).encode()).hexdigest()[:32]), msg_types=(mctp.MSG_CONTROL, mctp.MSG_PLDM) + ((mctp.MSG_SPDM,) if self.spdm else ()))
@@ -103,6 +109,8 @@ class Accelerator:
 
     async def _serve(self, lane: Lane):
         async for p in lane.read_packets():
+            if time.monotonic() < self.dark_until:
+                continue                                  # rebooting after a firmware activation: no answer on any lane
             done = self.reasm[lane.name].add(p)
             if not done:
                 continue
@@ -121,6 +129,14 @@ class Accelerator:
                 continue
             body = msg[1:]
             h = pldm.Header.decode(body)
+            if h.pldm_type == pldm.TYPE_FWUP and self.fw is not None:
+                self.fw_lane = lane
+                lane.pldm_requests.append((h.pldm_type, h.command)) if h.request else None
+                out = self.fw.handle(body, src)
+                if out:
+                    self._send(lane, src, False, tag, pldm.mctp_msg(out)) if h.request else self._send(lane, self.bmc_eid, True, self.instance & 7, pldm.mctp_msg(out))
+                self._fw_flush(lane)
+                continue
             if h.request:
                 lane.pldm_requests.append((h.pldm_type, h.command))
                 resp = self.terminus.handle(body)
@@ -130,6 +146,54 @@ class Accelerator:
                 fut = self.pending.pop(h.instance, None)
                 if fut and not fut.done():
                     fut.set_result((lane.name, body))
+
+    # ---- P07: firmware device ----
+    def enable_firmware(self, state_dir=None, version: str = "1.0.0", meas_xor: int = 0, activation_s: int = 3, dark_s: float = 3.0, max_xfer: int = 0):
+        """Make this device a PLDM firmware device with two banks (banks.py, fd.py). dark_s = how long it is silent while it restarts."""
+        from .banks import Banks
+        from .fd import FirmwareDevice
+        self.banks = Banks(state_dir, version=version, meas_xor=meas_xor)
+        self.dark_s = dark_s
+        self.fw = FirmwareDevice(self.banks, hashlib.sha256(b"sentinel-accelerator-uuid").digest()[:16], on_activate=self._fw_activate,
+                                 log=lambda kind, text, **kw: self.fw_events.append({"t": time.time(), "kind": kind, "text": text, **kw}),
+                                 max_xfer=max_xfer, activation_s=activation_s)
+        self.terminus.fwup = True
+        self.tasks.append(asyncio.create_task(self._fw_ticker()))
+        return self.fw
+
+    def _fw_flush(self, lane: Lane):
+        """Send whatever the firmware device wants to ask the update agent next (data requests, completion notices)."""
+        for _ in range(4):
+            nxt = self.fw.progress() if self.fw else None
+            if not nxt:
+                return
+            self.instance = (self.instance + 1) & 0x1F
+            self._send(lane, self.bmc_eid, True, self.instance & 7, pldm.mctp_msg(nxt[1]))
+
+    async def _fw_ticker(self):
+        while True:
+            await asyncio.sleep(0.25)
+            if self.fw is not None and self.fw_lane is not None and time.monotonic() >= self.dark_until:
+                self._fw_flush(self.fw_lane)
+
+    def _fw_activate(self, info: dict):
+        asyncio.get_running_loop().call_later(0.3, lambda: asyncio.create_task(self.reboot(activate_pending=True, reason="activation requested by the update agent")))
+
+    async def reboot(self, dark_s: float | None = None, activate_pending: bool = True, reason: str = "reset"):
+        """The device restarts: silent for dark_s, then it boots the pending bank (if any) or heals from the other bank."""
+        d = self.dark_s if dark_s is None else dark_s
+        t0 = time.monotonic(); self.dark_until = t0 + d
+        before = self.banks.version
+        info = self.banks.boot(activate_pending=activate_pending)
+        self.fw.sync()
+        self.fw_events.append({"t": time.time(), "kind": "reboot", "text": f"device restarted ({reason}); running {info['version']} from bank {info['active']}", "dark_s": d,
+                               "from": before, "to": info["version"], **{k: info[k] for k in ("active", "healed", "switched")}})
+        if self.on_restart is not None:
+            await self.on_restart(info)
+        left = self.dark_until - time.monotonic()
+        if left > 0:
+            await asyncio.sleep(left)
+        self.fw_events.append({"t": time.time(), "kind": "ready", "text": f"device answering again on {info['version']}", "version": info["version"], "dark_measured_s": round(time.monotonic() - t0, 3)})
 
     async def _answer_spdm(self, lane: Lane, src: int, tag: int, msg: bytes):
         resp = await self.spdm.request(msg)

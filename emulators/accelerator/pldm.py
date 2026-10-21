@@ -7,7 +7,8 @@ from __future__ import annotations
 import struct
 from dataclasses import dataclass
 
-TYPE_BASE, TYPE_PLATFORM = 0x00, 0x02
+TYPE_BASE, TYPE_PLATFORM, TYPE_FWUP = 0x00, 0x02, 0x05
+FWUP_COMMANDS = (0x02, 0x04, 0x10, 0x13, 0x14, 0x1A, 0x1B, 0x1C, 0x1D)    # what a firmware device answers (UA-initiated, DSP0267)
 CC_OK, CC_ERROR, CC_ERROR_INVALID_DATA, CC_UNSUPPORTED_CMD = 0x00, 0x01, 0x02, 0x05
 EVENT_CPER = 0x07
 CMD_PLATFORM_EVENT_MESSAGE = 0x0A
@@ -88,6 +89,7 @@ class Terminus:
         pdr_mode = pdr_mode or os.environ.get("SENTINEL_PDR_MODE", "locator")   # SENTINEL_PDR_MODE=empty reproduces the pldmd crash
         self.tid, self.pdr_mode, self.eid = tid, pdr_mode, eid
         self.event_receiver: tuple[int, int] | None = None
+        self.fwup = False                  # set when the device is also a firmware-update device (type 5)
         self.seen: list[tuple[int, int]] = []
 
     def handle(self, pldm: bytes) -> bytes | None:
@@ -104,11 +106,11 @@ class Terminus:
             if h.command == 0x01 and body:                         # SetTID
                 self.tid = body[0]; return rh + bytes([CC_OK])
             if h.command == 0x04:                                  # GetPLDMTypes: base + platform
-                bm = bytearray(8); bm[0] = (1 << TYPE_BASE) | (1 << TYPE_PLATFORM)
+                bm = bytearray(8); bm[0] = (1 << TYPE_BASE) | (1 << TYPE_PLATFORM) | ((1 << TYPE_FWUP) if self.fwup else 0)
                 return rh + bytes([CC_OK]) + bytes(bm)
             if h.command == 0x05 and body:                         # GetPLDMCommands for a type
                 bm = bytearray(32)
-                cmds = {TYPE_BASE: (0x01, 0x02, 0x03, 0x04, 0x05), TYPE_PLATFORM: (0x04, 0x0A, 0x50, 0x51)}.get(body[0], ())
+                cmds = {TYPE_BASE: (0x01, 0x02, 0x03, 0x04, 0x05), TYPE_PLATFORM: (0x04, 0x0A, 0x50, 0x51), TYPE_FWUP: FWUP_COMMANDS if self.fwup else ()}.get(body[0], ())
                 for c in cmds: bm[c // 8] |= 1 << (c % 8)
                 return rh + bytes([CC_OK]) + bytes(bm)
             if h.command == 0x03:                                  # GetPLDMVersion: 1.x.x supported
