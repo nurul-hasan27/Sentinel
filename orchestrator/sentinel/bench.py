@@ -82,7 +82,9 @@ class LocalBench:
 
     def _sh_env(self, xip: str):
         import os
-        r = subprocess.run([str(ROOT / "bench/qemu-local.sh"), "up"], capture_output=True, text=True, env={**os.environ, "XIP": xip, "LANES": getattr(self, "_lanes_env", "0")})
+        img = {"default": "evb-ast2600-p05.static.mtd", "hardened": "evb-ast2600-p06-hardened.static.mtd"}.get(getattr(self, "image_name", "current"))
+        env = {**os.environ, "XIP": xip, "LANES": getattr(self, "_lanes_env", "0"), **({"IMG": str(ROOT / "bench/.cache" / img)} if img else {})}
+        r = subprocess.run([str(ROOT / "bench/qemu-local.sh"), "up"], capture_output=True, text=True, env=env)
         if r.returncode != 0: raise RuntimeError(f"qemu-local.sh up failed: {r.stderr or r.stdout}")
 
     async def wait_redfish(self, timeout_s: int = 300) -> int:
@@ -118,6 +120,12 @@ class LocalBench:
         if code == 0 and out.strip().isdigit(): self.clock_offset_s = int(out.strip()) - round((t0 + t1) / 2)
         for p in (journal_probe(self.conn), dbus_probe(self.conn)):
             await p.start(self.sink); self.probes.append(p)
+
+    def use_password(self, new: str):
+        """After a forced first-login change: every later request (Redfish, SSH) uses the new password."""
+        import httpx
+        self.c["bmc_password"] = new
+        if self.redfish: self.redfish.client.auth = httpx.BasicAuth(self.c["bmc_user"], new)
 
     async def ssh(self, cmd: str) -> tuple[int, str]:
         r = await self.conn.run(cmd, check=False)
@@ -596,10 +604,11 @@ class LocalBench:
 
     # --- facts for env.json --------------------------------------------------
     def env(self) -> dict:
-        img = (ROOT / "bench/.cache/current.mtd").resolve()
+        named = {"default": "evb-ast2600-p05.static.mtd", "hardened": "evb-ast2600-p06-hardened.static.mtd"}.get(getattr(self, "image_name", "current"))
+        img = (ROOT / "bench/.cache" / named).resolve() if named else (ROOT / "bench/.cache/current.mtd").resolve()
         # which QEMU actually ran: the patched OpenBMC fork when the I2C/USB lanes were requested, else Homebrew's
         binary = str(ROOT / "bench/.cache/qemu-build/out/qemu-system-arm") if getattr(self, "_lanes_env", "0") == "all" else "qemu-system-arm"
         try: qv = subprocess.run([binary, "--version"], capture_output=True, text=True).stdout.splitlines()[0] + (" (OpenBMC fork + Sentinel patches)" if getattr(self, "_lanes_env", "0") == "all" else " (Homebrew)")
         except Exception: qv = "unknown"
-        return {"image": img.name, "image_note": "bench/.cache/current.mtd", "image_sha256": hashlib.sha256(img.read_bytes()).hexdigest() if img.exists() else None,
+        return {"image": img.name, "image_note": getattr(self, "image_name", "current") + " image", "image_sha256": hashlib.sha256(img.read_bytes()).hexdigest() if img.exists() else None,
                 "qemu": qv, "bench": "local (QEMU -M ast2600-evb, TCG)", "clock_offset_s": getattr(self, "clock_offset_s", None)}

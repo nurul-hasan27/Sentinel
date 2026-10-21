@@ -1,0 +1,25 @@
+Subject: [PATCH] bmc/activation: refuse to activate an image whose signature does not verify (not only in field mode)
+
+Upstream-Status: Inappropriate [Sentinel hardened variant; upstream behaviour is deliberate: enforcement depends on field mode]
+Signed-off-by: Nurul Hasan <mdnurulhasan361@gmail.com>
+---
+--- a/bmc/activation.cpp
++++ b/bmc/activation.cpp
+@@ -95,12 +95,11 @@
+             using InvalidSignatureErr = sdbusplus::error::xyz::openbmc_project::
+                 software::version::InvalidSignature;
+             report<InvalidSignatureErr>();
+-            // Stop the activation process, if fieldMode is enabled.
+-            if (parent.control::FieldMode::fieldModeEnabled())
+-            {
+-                return softwareServer::Activation::activation(
+-                    softwareServer::Activation::Activations::Failed);
+-            }
++            // Sentinel: a package whose signature does not verify is NOT activated, field mode or not. Upstream stops the
++            // activation only when field mode is enabled, and field mode needs the BMC updater service and a u-boot environment
++            // that the static-layout evb image does not have (docs/adr/0023, evidence/P06/signature-advisory.txt).
++            return softwareServer::Activation::activation(
++                softwareServer::Activation::Activations::Failed);
+         }
+ #endif
+ 

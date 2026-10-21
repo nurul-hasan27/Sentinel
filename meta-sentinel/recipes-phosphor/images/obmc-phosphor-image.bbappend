@@ -8,7 +8,7 @@ IMAGE_INSTALL:append = " pldm pldmtool mctpd sentinel-mctp-lanes sentinel-daemon
 # rebuilds everything), and root must change the factory password at first login (shadow "last change" = 0, as `passwd --expire root`).
 SENTINEL_VARIANT ?= "default"
 FEATURE_PACKAGES_obmc-net-ipmi = "${@'' if d.getVar('SENTINEL_VARIANT') == 'hardened' else 'phosphor-ipmi-net'}"
-ROOTFS_POSTPROCESS_COMMAND += "${@'sentinel_expire_root; ' if d.getVar('SENTINEL_VARIANT') == 'hardened' else ''}"
+ROOTFS_POSTPROCESS_COMMAND += "${@'sentinel_expire_root; sentinel_pam_no_ipmi; ' if d.getVar('SENTINEL_VARIANT') == 'hardened' else ''}"
 sentinel_expire_root() {
     sed -i 's/^root:\([^:]*\):[0-9]*:/root:\1:0:/' ${IMAGE_ROOTFS}/etc/shadow
     grep -q '^root:[^:]*:0:' ${IMAGE_ROOTFS}/etc/shadow || bbfatal "sentinel_expire_root: root entry not changed"
@@ -27,3 +27,13 @@ python sentinel_clean_stale_pubkeys() {
                 os.rmdir(p)
 }
 do_copy_signing_pubkey[prefuncs] += "sentinel_clean_stale_pubkeys"
+
+# Without IPMI-over-LAN the PAM password stack must not mention the IPMI modules: their package is gone, and "Module is unknown" makes
+# EVERY password change fail (found building the hardened variant: PATCH Password -> HTTP 500). Upstream gets the same result through the
+# distro feature (libpam-no-ipmi-rmcp/pam.d/common-password); here the same three edits are made on the image.
+sentinel_pam_no_ipmi() {
+    f=${IMAGE_ROOTFS}/etc/pam.d/common-password
+    sed -i -e '/pam_ipmicheck.so/d' -e '/pam_ipmisave.so/d' -e 's/^\(password[[:space:]]*\)\[success=ok default=die\]\([[:space:]]*pam_unix.so\)/\1[success=1 default=die]\2/' $f
+    grep -q 'pam_ipmi' $f && bbfatal "sentinel_pam_no_ipmi: IPMI modules still referenced"
+    grep -q 'success=1 default=die\]\s*pam_unix.so' $f || bbfatal "sentinel_pam_no_ipmi: pam_unix line not adjusted"
+}

@@ -1,0 +1,31 @@
+# P06: hardened image with verify-signature on but WITHOUT enforcement patch: a bit-flipped package is detected, logged, and still staged/Active. 2026-10-21T14:21:54Z. Emulated.
+Oct 21 14:19:35 evb-ast2600 phosphor-software-manager[322]: Failed to find the Data or signature file /tmp/image-full
+Oct 21 14:19:35 evb-ast2600 phosphor-software-manager[322]: Signature Validation failed for image version.
+Oct 21 14:19:35 evb-ast2600 phosphor-software-manager[322]: BMC image activating - BMC reboots are disabled.
+Oct 21 14:19:35 evb-ast2600 phosphor-software-manager[322]: BMC activation has ended - BMC reboots are re-enabled.
+Oct 21 14:19:35 evb-ast2600 phosphor-software-manager[322]: BMC image ready; need reboot to get activated.
+Oct 21 14:19:55 evb-ast2600 phosphor-software-manager[478]: Creating Activation object for id: e07b5b60
+Oct 21 14:19:55 evb-ast2600 phosphor-software-manager[478]: EVP_DigestVerifyFinal:Signature validation failed on /tmp/images/e07b5b60/image-bmc.sig
+Oct 21 14:19:55 evb-ast2600 phosphor-software-manager[478]: Image file Signature Validation failed on image-bmc
+Oct 21 14:19:55 evb-ast2600 phosphor-software-manager[478]: Signature Validation failed for image version.
+Oct 21 14:19:55 evb-ast2600 phosphor-software-manager[478]: BMC image activating - BMC reboots are disabled.
+Oct 21 14:19:56 evb-ast2600 phosphor-software-manager[478]: BMC activation has ended - BMC reboots are re-enabled.
+Oct 21 14:19:56 evb-ast2600 phosphor-software-manager[478]: BMC image ready; need reboot to get activated.
+s "xyz.openbmc_project.Software.Activation.Activations.Active"
+## source (phosphor-bmc-code-mgmt bd9b2c5, bmc/activation.cpp:93-105): after a failed verifySignature the activation is stopped ONLY if fieldMode is enabled; FieldMode is stored in a u-boot environment variable by the BMC updater service, which this static-layout evb image does not run.
+    {
+#ifdef WANT_SIGNATURE_VERIFY
+        fs::path uploadDir(IMG_UPLOAD_DIR);
+        if (!verifySignature(uploadDir / versionId, SIGNED_IMAGE_CONF_PATH))
+        {
+            using InvalidSignatureErr = sdbusplus::error::xyz::openbmc_project::
+                software::version::InvalidSignature;
+            report<InvalidSignatureErr>();
+            // Stop the activation process, if fieldMode is enabled.
+            if (parent.control::FieldMode::fieldModeEnabled())
+            {
+                return softwareServer::Activation::activation(
+                    softwareServer::Activation::Activations::Failed);
+            }
+        }
+#endif

@@ -1,0 +1,9 @@
+story: e17a-first-login-hardened
+title: "E17a · The hardened image: the factory password only opens the password-change page"
+audience_note: "Boots the hardened image. With the factory password every normal page answers 403 until the administrator sets a new password; afterwards everything works and the bench continues with the new password. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {image: hardened, ssh: false}
+  - pause: "The BMC is up, but SSH is closed to the factory password: it has expired. Only the web interface's password-change page is open."
+  - use: shield/first-login
+    with: {expect_forced: true, change: true}

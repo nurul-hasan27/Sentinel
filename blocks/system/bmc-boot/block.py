@@ -9,9 +9,11 @@ class Impl(Block):
         t0 = time.monotonic()
         ctx.emit(title_plain="Starting the emulated BMC", result="QEMU launched", frm="operator", to="qemu-host",
                  kind="send", ref="bmc-boot:start", plain="We press the power button on the emulated BMC.")
+        ctx.bench.image_name = p.get("image", "current")
         await ctx.bench.start_qemu(p["execute_in_place"], lanes=p["lanes"])
         await ctx.bench.wait_redfish(p["timeout_s"])
-        await ctx.bench.open_ssh_probes()
+        if p.get("ssh", True):
+            await ctx.bench.open_ssh_probes()
         return {"boot_seconds": round(time.monotonic() - t0, 1), "redfish_ready": True}
 
     async def verify(self, ctx, p):

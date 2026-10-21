@@ -1,0 +1,19 @@
+id: shield/first-login
+version: 1
+plane: shield
+kind: check
+status: built
+features: [H3]
+title_plain: "Is the factory password forced to change at first login?"
+summary_plain: "Looks at what a first-time administrator sees with the factory password: is access refused until a new password is set, and does everything work normally afterwards?"
+analogy: "Like a new hotel key card that only opens the lobby until you set your own PIN at the desk."
+summary_eng: "GET /redfish/v1/AccountService/Accounts/root with the factory password (PasswordChangeRequired), GET a normal page (bmcweb answers 403 PasswordChangeRequired for ConfigureSelf-only sessions), then (optionally) PATCH the Password on the account and repeat. The bench adopts the new password for the rest of the run and opens SSH afterwards. The default image does NOT expire root (finding); the hardened variant does (shadow last-change = 0, as 'passwd --expire root')."
+params:
+  expect_forced: {type: boolean, default: true}
+  change: {type: boolean, default: true}
+  new_password: {type: string, default: "Sentinel-P06-ok-2026"}
+outputs: [password_change_required, page_status_before, page_status_after, message_id, ssh_ok]
+requires: [bmc.running]
+provides: [password.checked]
+nodes: [operator, bmcweb]
+probes: [redfish]

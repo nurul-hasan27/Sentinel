@@ -1,0 +1,8 @@
+story: e17a-first-login-default
+title: "E17a · The default image: the factory password is never forced to change"
+audience_note: "Boots the default image and looks at what a first-time administrator sees with the factory password. This is a finding, shown as it is: full access, no request to change. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {image: default}
+  - use: shield/first-login
+    with: {expect_forced: false, change: false}
