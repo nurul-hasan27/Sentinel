@@ -103,7 +103,7 @@ Verify: E15–E18; the CI gate fails on a deliberately broken route.
   rollback; post-update attestation; BMC self-healing; hitless experiments (research).
 - Blocks: `lifecycle/stage-update`, `lifecycle/activate`, `fault/corrupt-image`,
   `lifecycle/rollback-check`, `lifecycle/heal-check`.
-Verify: E19–E23; dark-time baseline vs staged recorded.
+Verify: E20–E23c (E19 is the P06 CVE watch); dark-time baseline vs staged recorded.
 
 ## P08 · Scale and power (A1, A2, F5–F7, S8)
 - Aggregation across satellite BMCs (start with 2; more if the host allows);
