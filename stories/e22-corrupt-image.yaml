@@ -1,0 +1,39 @@
+story: e22-corrupt-image
+title: "E22 · Damaged firmware: a flipped bit, a power cut, a damaged spare copy"
+audience_note: "Three things that go wrong with firmware, each injected into the emulated accelerator. (1) One bit of the image flips on its way: the device's own check refuses it and the running firmware is untouched. (2) The power fails half way through an update: the half-written copy is thrown away, the device restarts on the firmware it had, and the BMC's update agent gives up and the failure is written to the ledger. (3) A staged image is damaged in the spare bank: after the reset the device ignores it and keeps its old firmware, and the BMC notices that the awaited firmware never arrived. Emulated device, test keys; not real hardware."
+vars:
+  image: evb-ast2600-p07d
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 64}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - pause: "Fault 1: one bit of the next firmware image flips on its way to the device."
+  - use: fault/corrupt-image
+    with: {where: transfer, offset: 4000}
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", expect_outcome: failed}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none, expect_bmc_version: "1.0.0"}
+  - pause: "The device refused the damaged image and still runs 1.0.0. Fault 2: the power fails during the next update."
+  - use: fault/corrupt-image
+    with: {where: power-loss, after_chunks: 40, dark_s: 3}
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", wait_s: 260, expect_outcome: failed}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none, expect_bmc_version: "1.0.0"}
+  - pause: "The half-written copy is gone and the device kept its firmware. Fault 3: a staged image is damaged in the spare bank."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: true, expect_outcome: staged}
+  - use: fault/corrupt-image
+    with: {where: spare-bank}
+  - use: lifecycle/activate
+    with: {expect: stays}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none, expect_record: update_failed, record_wait_s: 120}
+  - use: core/ledger-verify
+    with: {expect: ok}

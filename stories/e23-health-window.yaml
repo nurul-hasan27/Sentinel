@@ -1,0 +1,25 @@
+story: e23-health-window
+title: "E23 · New firmware that starts fine and then hangs: the BMC notices and goes back"
+audience_note: "The new firmware passes every check at start-up and then stops responding. During its health window the BMC sees the device go silent, resets it into recovery mode (a device whose firmware never confirmed itself starts only its update loader), sends the previous firmware through the normal update path, checks that this worked, and sets a hold. Emulated device, test keys; not real hardware."
+vars:
+  image: evb-ast2600-p07d
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 128}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", form: hangs, wait_s: 240, expect_outcome: activated}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - pause: "The new firmware passed the trust check. Now it hangs, during the health window."
+  - use: lifecycle/rollback-check
+    with: {expect: rolled_back, expect_version: "1.0.0", expect_hold: update-rolled-back, wait_s: 500}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none, expect_bmc_version: "1.0.0"}
+  - use: core/ledger-verify
+    with: {expect: ok}

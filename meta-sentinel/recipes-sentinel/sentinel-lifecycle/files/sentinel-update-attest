@@ -10,14 +10,14 @@ LOG_TAG=sentinel-update-attest
 args="$1"
 apply=$(printf '%s' "$args" | sed -n 's/.*applyTime=\([A-Za-z]*\).*/\1/p')
 want=$(cat "$STORE/incoming.version" 2>/dev/null)
-[ -e "$RUN/rollback" ] && want=$(cat "$STORE/rollback.version" 2>/dev/null)
+rollback_active && want=$(cat "$STORE/rollback.version" 2>/dev/null)
 
 start_window() {   # detached: the window outlives this unit
     systemd-run --no-block --unit="sentinel-update-window-$(now)" --description="Sentinel update health window" \
         /usr/bin/sentinel-update-window "$1" "$want" >/dev/null 2>&1 || log "could not start the health window"
 }
 
-if [ "$apply" = OnReset ] && [ ! -e "$RUN/rollback" ]; then
+if [ "$apply" = OnReset ] && ! rollback_active; then
     record update_staged "$(printf '{"device":"%s","version":"%s","note":"image stored in the inactive bank; the device keeps running the old firmware until it is reset"}' "$DEVICE" "$want")"
     start_window waiting
     exit 0

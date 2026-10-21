@@ -9,7 +9,7 @@ LOG_TAG=sentinel-update-gate
 args="$1"
 apply=$(printf '%s' "$args" | sed -n 's/.*applyTime=\([A-Za-z]*\).*/\1/p')
 board=$(printf '%s' "$args" | sed -n 's/.*boardName=\([A-Za-z0-9_]*\).*/\1/p')
-if [ -e "$RUN/rollback" ]; then action=firmware.rollback
+if rollback_active; then action=firmware.rollback
 elif [ "$apply" = OnReset ]; then action=firmware.stage        # copying the image into the inactive bank does not disturb the device
 else action=firmware.activate; fi                              # the update will switch the device to the new firmware
 ctx=$(printf '{"device":"%s","board":"%s","apply_time":"%s","asked_by":"sentinel-update-gate"}' "$DEVICE" "$board" "$apply")

@@ -34,7 +34,7 @@ rollback() {   # $1 = reason
     fi
     res=$(decide firmware.rollback "$(printf '{"device":"%s","asked_by":"sentinel-update-window","reason":"%s"}' "$DEVICE" "$reason")")
     [ "${res%%|*}" = allow ] || { log "rollback not allowed"; return 1; }
-    touch "$RUN/rollback"
+    now > "$RUN/rollback"
     old=$(cat "$STORE/rollback.version" 2>/dev/null)
     if ! device_alive; then
         log "the device does not answer: resetting it (recovery mode) before the rollback"

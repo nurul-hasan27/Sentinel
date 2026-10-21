@@ -64,7 +64,7 @@ check_units() {
 check_drift() {
     [ -r "$STORE/confirmed.version" ] || return 0
     [ -d "$RUN/window.lock" ] && return 0
-    [ -e "$RUN/rollback" ] && return 0
+    rollback_active && return 0
     device_alive || return 0
     want=$(cat "$STORE/confirmed.version"); got=$(device_version)
     [ -n "$got" ] && [ "$got" != "$want" ] || { rm -f "$RUN/drift-reported"; return 0; }

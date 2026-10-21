@@ -41,9 +41,20 @@ def test_gate_asks_the_right_question_for_each_apply_time(box):
     assert "firmware.activate" in box.busctl()
     box.run("sentinel-update-gate", "boardName=B,applyTime=OnReset")
     assert "firmware.stage" in box.busctl()
-    (box.tmp / "run").mkdir(exist_ok=True); (box.tmp / "run" / "rollback").write_text("")
+    run = box.tmp / "run"; run.mkdir(exist_ok=True); (run / "window.lock").mkdir(exist_ok=True); (run / "rollback").write_text(str(int(time.time())))
+    (box.state / "busctl").unlink()
     box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate")
     assert "firmware.rollback" in box.busctl()
+
+
+def test_a_stale_rollback_marker_does_not_weaken_the_gate(box):
+    run = box.tmp / "run"; run.mkdir(exist_ok=True)
+    (run / "rollback").write_text(str(int(time.time()) - 5000)); (run / "window.lock").mkdir(exist_ok=True)      # too old
+    box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate")
+    assert "firmware.activate" in box.busctl() and "firmware.rollback" not in box.busctl()
+    (box.state / "busctl").unlink(); (run / "rollback").write_text(str(int(time.time()))); (run / "window.lock").rmdir()      # no window running
+    box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate")
+    assert "firmware.activate" in box.busctl() and "firmware.rollback" not in box.busctl()
 
 
 def test_gate_stops_the_update_on_defer_and_deny_and_records_it(box):

@@ -90,3 +90,10 @@ pulse_reset() {
     pid=$!; sleep 2; kill "$pid" 2>/dev/null
     now > "$RUN/reset-requested"
 }
+
+# rollback_active: a rollback is really in progress (marker, the window's lock, marker younger than 15 min). A stale marker must not weaken the gate.
+rollback_active() {
+    [ -e "$RUN/rollback" ] && [ -d "$RUN/window.lock" ] || return 1
+    t=$(cat "$RUN/rollback" 2>/dev/null); [ -n "$t" ] || return 1
+    [ $(( $(now) - t )) -lt 900 ]
+}
