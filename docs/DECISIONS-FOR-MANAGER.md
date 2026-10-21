@@ -84,3 +84,9 @@ Format per entry: date · decision · why · alternatives · cost/impact · evid
 - **What the live runs found:** the web server's event route is off when the log-entry feature is on, and it silently drops unknown event ids; the board has no power-off unit; the first reaction to a leak was 14 s until the emulated BMC settled; late acknowledgements come from a busy host, not from the BMC's services.
 - **Honest limits:** cooling unit is a simulator; power-off is a request only; Redfish leak page is a prototype; a first version of the three-lane failover story passed only 4 of 6 runs; two bench-side causes were found and fixed (6 of 6 after).
 - **Cost:** about 1.6 VM hours, roughly $0.31 of a $1.6 cap.
+
+## 2026-10-21 · D-014 · The OpenBMC reporting rules changed; route for the pldmd robustness bug (P06)
+- **What changed:** since 2026-09-11 OpenBMC takes security reports as private GitHub advisories and says issues discovered with AI assistance must not use that route; they go to normal public Gerrit review instead.
+- **Decision (Nurul, 2026-10-21):** option 3: first ask the OpenBMC security list one question (is a direct public Gerrit patch right for this low-severity crash?), then, if yes, submit the small fix publicly with the AI assistance stated. Nothing is sent by Claude. Manager is consulted first, as in D-010.
+- **Effect on the gate:** once the patch is public the repo no longer needs to stay private because of this bug. The SPDM observations stay private (they concern other people's unmerged code).
+- **Risk accepted:** the bug becomes public with the patch; impact is a 2-second restart needing a bad device on the management bus; no exploit details are published.
