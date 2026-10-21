@@ -1,0 +1,111 @@
+From d208dc2da4e1d097a828481cc75d529072cd031a Mon Sep 17 00:00:00 2001
+From: Jagpal Singh Gill <paligill@gmail.com>
+Date: Mon, 13 Jul 2026 18:21:07 -0700
+Subject: [PATCH] leakdetector: guard leak event D-Bus calls
+
+generateLeakEvent() commits and resolves phosphor-logging events over
+D-Bus via lg2::commit()/lg2::resolve(). These calls can throw when the
+logging daemon is unreachable or the referenced entry no longer exists
+(e.g. cleared externally or evicted when the error cap wraps around).
+
+Catch internal_exception rather than SdBusError so the handling keeps
+covering the finer-grained sd-bus event types sdbusplus is moving
+to [1].
+
+[1] https://gerrit.openbmc.org/c/openbmc/dbus-sensors/+/89627
+
+Change-Id: Ida0b84003c837454f51669ed1cbcf2b9ecae03d5
+Signed-off-by: Jagpal Singh Gill <paligill@gmail.com>
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/dbus-sensors/+/92317]
+---
+ src/leakdetector/LeakEvents.cpp | 53 +++++++++++++++++++++++++--------
+ 1 file changed, 40 insertions(+), 13 deletions(-)
+
+diff --git a/src/leakdetector/LeakEvents.cpp b/src/leakdetector/LeakEvents.cpp
+index 22f5cb8..6525fa9 100644
+--- a/src/leakdetector/LeakEvents.cpp
++++ b/src/leakdetector/LeakEvents.cpp
+@@ -5,6 +5,7 @@
+ #include <phosphor-logging/commit.hpp>
+ #include <phosphor-logging/lg2.hpp>
+ #include <sdbusplus/async.hpp>
++#include <sdbusplus/exception.hpp>
+ #include <sdbusplus/message/native_types.hpp>
+ #include <xyz/openbmc_project/State/Leak/Detector/event.hpp>
+ 
+@@ -28,12 +29,28 @@ auto Events::generateLeakEvent(sdbusplus::object_path detectorPath,
+         auto pendingEvent = pendingEvents.find(eventName);
+         if (pendingEvent != pendingEvents.end())
+         {
+-            co_await lg2::resolve(ctx, pendingEvent->second);
++            try
++            {
++                co_await lg2::resolve(ctx, pendingEvent->second);
++            }
++            catch (const sdbusplus::exception::internal_exception& e)
++            {
++                error("Failed to resolve leak event for {PATH}: {ERROR}",
++                      "PATH", detectorPath, "ERROR", e);
++            }
+ 
+             using DetectorNormal = sdbusplus::event::xyz::openbmc_project::
+                 state::leak::Detector::LeakDetectedNormal;
+-            co_await lg2::commit(ctx,
+-                                 DetectorNormal("DETECTOR_NAME", detectorPath));
++            try
++            {
++                co_await lg2::commit(
++                    ctx, DetectorNormal("DETECTOR_NAME", detectorPath));
++            }
++            catch (const sdbusplus::exception::internal_exception& e)
++            {
++                error("Failed to commit normal leak event for {PATH}: {ERROR}",
++                      "PATH", detectorPath, "ERROR", e);
++            }
+ 
+             pendingEvents.erase(eventName);
+         }
+@@ -44,20 +61,30 @@ auto Events::generateLeakEvent(sdbusplus::object_path detectorPath,
+         sdbusplus::error::xyz::openbmc_project::state::leak::Detector;
+     sdbusplus::object_path eventPath{};
+ 
+-    if (level == config::DetectorLevel::critical)
++    try
+     {
+-        eventPath = co_await lg2::commit(
+-            ctx,
+-            error_intf::LeakDetectedCritical("DETECTOR_NAME", detectorPath));
+-        error("Critical leak detected for {PATH}", "PATH", detectorPath);
++        if (level == config::DetectorLevel::critical)
++        {
++            eventPath =
++                co_await lg2::commit(ctx, error_intf::LeakDetectedCritical(
++                                              "DETECTOR_NAME", detectorPath));
++            error("Critical leak detected for {PATH}", "PATH", detectorPath);
++        }
++        else
++        {
++            eventPath = co_await lg2::commit(
++                ctx,
++                error_intf::LeakDetectedWarning("DETECTOR_NAME", detectorPath));
++            warning("Warning leak detected for {PATH}", "PATH", detectorPath);
++        }
+     }
+-    else
++    catch (const sdbusplus::exception::internal_exception& e)
+     {
+-        eventPath = co_await lg2::commit(
+-            ctx,
+-            error_intf::LeakDetectedWarning("DETECTOR_NAME", detectorPath));
+-        warning("Warning leak detected for {PATH}", "PATH", detectorPath);
++        error("Failed to commit leak event for {PATH}: {ERROR}", "PATH",
++              detectorPath, "ERROR", e);
++        co_return;
+     }
++
+     pendingEvents[eventName] = eventPath;
+ }
+ 
+-- 
+2.56.0
+
