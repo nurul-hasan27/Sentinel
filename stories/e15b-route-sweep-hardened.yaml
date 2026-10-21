@@ -1,0 +1,10 @@
+story: e15b-route-sweep-hardened
+title: "E15b · The same sweep on the hardened image"
+audience_note: "The web-interface sweep (every page as stranger, read-only user, operator and administrator) repeated on the hardened image after the administrator has set a new password. The hardening changes nothing in who may open which page, so the result should match the default image. Safe methods only for allowed calls; websocket pages and authorized writes are not exercised. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {image: hardened, ssh: false}
+  - use: shield/first-login
+    with: {expect_forced: true, change: true}
+  - use: shield/probe-routes
+    expect: [{key: open_routes, equals: 0}]

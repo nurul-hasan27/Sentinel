@@ -3,12 +3,13 @@ title: "E01 · One thousand error reports over one cable"
 audience_note: "The emulated accelerator sends 1,000 hardware-error reports over lane A; the BMC must store every one, byte for byte. Emulated, not real hardware."
 vars:
   count: 1000
+  ack_timeout: 1.0
 steps:
   - use: system/bmc-boot
     with: {lanes: serial}
     expect: [{key: redfish_ready, equals: true}]
   - use: signal/accelerator
-    with: {primary_lane: serial-a, second_lane: none}
+    with: {primary_lane: serial-a, second_lane: none, ack_timeout_s: "${ack_timeout}"}
   - pause: "The BMC has introduced itself to the accelerator over the cable. Now the accelerator reports errors."
   - use: signal/cper-replay
     with: {record: hbm_uncorrectable, count: "${count}"}
