@@ -469,6 +469,12 @@ class LocalBench:
                 if code != 0 or self._lanes()[l].rx_frames <= before:
                     raise RuntimeError(f"no discovery traffic seen on lane {l} via {ifc}: mctpd could not set up the endpoint (see ssh.jsonl)")
                 mapping[l] = {"iface": ifc, "eid": eid}
+        if any(l in fixed for l in lane_names):
+            # The bench restarted mctpd above, which leaves pldmd holding stale endpoints ("DEGRADED endpoint", "Failed to query device identifiers"):
+            # in ~30 % of three-lane runs pldmd then never discovered the I2C device (no PLDM request on the lane, so no acknowledgement). Restarting
+            # pldmd after the endpoints exist makes it discover every lane from scratch.
+            await self.ssh("systemctl restart pldmd")
+            await asyncio.sleep(3)
         free = list(want_serial)
         for ifc in serial_ifs:                                 # serial lanes: learn the mapping by observation
             if not free: break
