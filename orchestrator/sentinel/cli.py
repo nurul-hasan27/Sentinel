@@ -39,7 +39,10 @@ def _sets(items):
     out = {}
     for it in items or []:
         k, _, v = it.partition("=")
-        out[k] = int(v) if v.isdigit() else v
+        if v.isdigit(): out[k] = int(v)
+        else:
+            try: out[k] = float(v)
+            except ValueError: out[k] = {"true": True, "false": False}.get(v.lower(), v)
     return out
 
 
