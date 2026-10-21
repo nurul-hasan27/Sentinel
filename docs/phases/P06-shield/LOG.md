@@ -26,3 +26,11 @@ Type: decision (ADR 0027). sbom-cve-check 1.3.5 from PyPI in its own venv; CVE L
 
 ## 2026-10-21 · T5 fuzz tooling
 Type: dead ends then success (ADR 0026). Homebrew LLVM already present. Hurdles on macOS: libpldm needs `asm/byteorder.h` and `uchar.h` (shims), its Linux-only transport and C++ bindings do not build (libc++ rejects its `extern "C"` includes), meson option names. Both targets build and run (about 100,000 executions per second). Third target (MANIFEST reader) cut, see ADR 0026.
+
+## 2026-10-21/22 · Final runs: three more findings
+Type: discovery.
+1. **Event stream after restart: reproduced (8/10) and fixed (10/10).** In the two failed cycles the bench's stream request never connected (not even an HTTP status); the stream probe now reconnects every 3 s and re-subscribes by itself after a BMC restart. This also explains the lost leak events of the P05 flagship.
+2. **E01 timeout experiment was invalid the first time:** `--set ack_timeout=2.0` reached the story as the text "2.0" and failed validation; the evidence script then copied the previous bundle six times (identical timestamps gave it away). Fixed `--set` typing, made the script refuse when no new bundle exists, reran: 1.0 s -> 8/8/4 unconfirmed per 1,000, 2.0 s -> 2/1/1, so the default is now 2.0 s (0 unconfirmed in a final run).
+3. **I²C failover did not get reliable.** After the discovery-wait fix: 6/6, then 1 failure in the regression run, then 3/6 in a repeat (9/13). A second change (restart pldmd after the I²C/USB endpoints exist) gave 3/6 and was reverted. The captures show that in failing runs the BMC never sends a PLDM request on the I²C endpoint. Time-boxed (3 attempts) and handed to P08 with the narrowed cause.
+Also: E18 on the hardened image failed once because the update manager aborted after the accepted package (private finding); the story now allows the abort for the accepted package and reports it.
+Cost: VM session B ran 13:43Z-15:54Z (about 2.2 h, left running while debugging); total P06 about 2.5 h, about $0.48.

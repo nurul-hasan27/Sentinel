@@ -27,3 +27,7 @@
 | dbus-sensors valve monitor | openbmc/dbus-sensors | 82574 | watched, not carried (our CDU is a simulator) | Gill | |
 | bmcweb: /var/log/redfish watcher does not run when redfish-dbus-log is enabled | openbmc/bmcweb | – | local patches/bmcweb/0005; **not posted** | – | would need discussion: the D-Bus subscription path is marked non-functional upstream |
 | bmcweb: Environmental message registry is not included in registries_selector.hpp | openbmc/bmcweb | – | local patches/bmcweb/0006; **not posted** | – | one-line change; could be offered upstream with Nurul's go |
+| phosphor-bmc-code-mgmt: failed signature only stops activation in field mode (bmc/activation.cpp) | openbmc/phosphor-bmc-code-mgmt | - | local patches/phosphor-bmc-code-mgmt/0001 (hardened variant); **not posted** | - | design question for upstream: advisory by design? needs Nurul's go and D-014 |
+| phosphor-software-manager aborts after some accepted BMC-image uploads | openbmc/phosphor-bmc-code-mgmt | - | **private finding**, not analysed, not reported | - | D-014: after the manager is asked |
+| bmcweb ManagerNetworkProtocol: IPMI/SSH ProtocolEnabled read-only at our pin | openbmc/bmcweb | 95313 (NetworkProtocol refactor, Yuvakumar Selvamani, in review) | observation only | - | the brief's "IPMI toggle via Redfish" does not hold at our pin |
+| phosphor-net-ipmid CVE-2026-16141 (fixed initial RAKP key) | openbmc/phosphor-net-ipmid | - | watched; no fix of ours (ADR 0025); detect + mitigate by configuration | Vernon Mauery | repo move 80540/80543 |

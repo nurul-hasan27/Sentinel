@@ -37,3 +37,9 @@
 | Valve / pump | Parts of the cooling unit. The valve can be told to close (and the unit confirms); a pump can fail, which lowers the flow. |
 | Push event (SSE) | The BMC announcing an event the moment it happens, on a stream a client keeps open, instead of the client asking again and again. |
 | Message id | The registered name of an event, such as Environmental.1.1.LeakDetectedCritical. The BMC's web server only pushes events whose id it knows. |
+| Auth boundary | The line between what a stranger or a low-privilege user may do and what needs more login. The prober checks that every web page is on the right side of it. |
+| Posture score | A weighted yes/no checklist of how locked-down the BMC is, with the evidence and a public source per item. Ours, not a standard. |
+| Hardened image | The second build of the same system: IPMI left out, factory password forced to change, firmware signatures checked and enforced. |
+| Fuzzing | Throwing millions of random or mutated inputs at a program with memory-error detectors on, to find crashes. A clean run is not proof of safety. |
+| CVE watch | A daily comparison of the image's parts list with the public CVE List that reports only advisories that are new since last time. |
+| Field mode | An OpenBMC setting under which a failed firmware signature stops the update. Off by default, and this emulated board cannot enter it. |

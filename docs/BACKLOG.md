@@ -78,3 +78,13 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 | Offer the one-line bmcweb Environmental-registry include and the watcher fix upstream (needs Nurul's go) | after the pldmd report is sent |
 | Leak/valve/pump poll is ours; adopt a real CDU/valve interface when dbus-sensors 82574 merges | later |
 | E01 default timeout (1.0 s) still shows ~5 unconfirmed reports per 1,000 on a quiet host; consider 2 s default | P06 |
+
+## Added during P06
+| Item | Owner phase |
+|---|---|
+| I²C failover reliability (three-lane-failover 9 of 13 since the first bench fix): in failing runs pldmd never sends a PLDM request on the I²C endpoint; the bench restarts mctpd, pldmd keeps stale endpoints. Candidates: do not restart mctpd for I²C/USB; give pldmd the endpoint through mctpd's own discovery; test with `busctl monitor` on mctpd/pldmd during bring-up | P08 |
+| Update manager abort after some accepted packages (private note docs/private/software-manager-finding.md): triage with ASan/valgrind, then decide the route under D-014 | after the manager has been asked |
+| Offer upstream: code-mgmt enforce a failed signature without field mode (or make the advisory behaviour visible); Redfish NetworkProtocol IPMI toggle; bmcweb watcher + registry patches (P05) | after the pldmd route of D-014 is settled |
+| Account lockout is off by default (AccountLockoutThreshold 0): hardened variant could set it; mDNS (avahi) is the one undocumented open door | P07/P08 hardening round |
+| Triage the 123 advisories (37 at CVSS 7+): which packages are really reachable, which are backported | P09 |
+| Hardened image smoke runs of the older stories (they open SSH at boot): add a `first-login` option to bmc-boot | P07 |
