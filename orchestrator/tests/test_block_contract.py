@@ -14,6 +14,8 @@ def test_block_is_documented_and_labelled(d):
     for k in ("title_plain", "summary_plain", "summary_eng"):
         assert m.get(k), f"{k} missing"
     assert (d / "block.py").exists() and (d / "README.md").exists()
+    tests = list((d / "tests").glob("test_*.py")) if (d / "tests").is_dir() else []
+    assert tests, "every block needs tests/ with at least one test_*.py (unit test against a fake bench; the live proof is a story)"
     assert "mulated" in (d / "README.md").read_text(), "README must say emulated, not real hardware"
 
 

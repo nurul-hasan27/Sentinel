@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import importlib.util
 from pathlib import Path
 
-P = Path(__file__).resolve().parents[2] / "blocks/core/enforcement-check/block.py"
+P = Path(__file__).resolve().parents[1] / "block.py"
 spec = importlib.util.spec_from_file_location("enf", P); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 

@@ -17,6 +17,18 @@ RAW_FILES = {"emulator": "serial.jsonl", "journal": "journal.jsonl", "dbus": "db
 LANE_NODE = {"serial-a": "lane-a", "serial-b": "lane-b", "i2c": "lane-i2c", "i2c-b": "lane-i2c", "usb": "lane-usb"}
 
 
+def bmc_time_us(rec: dict):
+    """The BMC's own timestamp carried by journal (__REALTIME_TIMESTAMP) and D-Bus (timestamp-realtime) records, else None."""
+    raw = rec.get("raw") or {}
+    for k in ("__REALTIME_TIMESTAMP", "timestamp-realtime"):
+        v = raw.get(k)
+        try:
+            if v is not None: return int(v)
+        except (TypeError, ValueError):
+            pass
+    return None
+
+
 class LocalBench:
     def __init__(self, creds: dict | None = None):
         self.c = creds or yaml.safe_load((ROOT / "bench/dev-credentials.yaml").read_text())
@@ -46,7 +58,10 @@ class LocalBench:
         if name not in self._raw: self._raw[name] = (self.run_dir / name).open("w")
         self._raw[name].write(json.dumps(rec, default=str) + "\n"); self._raw[name].flush()
         ev = rec.get("event") or self.norm.to_event(rec)
-        if ev: self.em.emit(**ev)
+        if ev:
+            t = bmc_time_us(rec)
+            if t is not None and "source_time_us" not in ev: ev = {**ev, "source_time_us": t}
+            self.em.emit(**ev)
 
     def _sh(self, *args: str) -> str:
         return subprocess.run([str(ROOT / "bench/qemu-local.sh"), *args], capture_output=True, text=True).stdout.strip()

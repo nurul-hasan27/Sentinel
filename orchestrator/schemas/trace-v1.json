@@ -58,6 +58,7 @@
     },
     "evidence_id": {"type": "string"},
     "metrics": {"type": "object"},
+    "source_time_us": {"type": "integer", "minimum": 0, "description": "the BMC's own clock (microseconds since the epoch) when the probe saw it; journal and D-Bus probes batch differently, so arrival order and this time can differ"},
     "sample": {"type": "boolean"}
   }
 }

@@ -3,7 +3,7 @@ export interface TraceEvent {
   schema: string; scenario_id: string; run_id: string; seq: number; t_ms: number; ts: string;
   plane: Plane; block_id: string; from: string; to: string; kind: "send" | "process" | "decision" | "result" | "error";
   title_plain: string; result: string; status: "ok" | "fail" | "skipped";
-  source: { probe: string; ref: string };
+  source: { probe: string; ref: string }; source_time_us?: number;
   detail_eng?: string; plain?: string; analogy?: string; component?: string; sample?: boolean;
   bytes_hex?: string; fields?: { name: string; value: unknown; byte_range: [number, number] | null }[];
   correlation?: Record<string, unknown>; metrics?: Record<string, unknown>;

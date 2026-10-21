@@ -105,7 +105,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
           <div className="hops card" data-testid="hops">
             {events.map((e, i) => (
               <div key={e.seq} className={`hop ${cur === e ? "sel" : ""}`} onClick={() => { setSel(i); setRaw(null); }} data-testid="hop">
-                <span className="t">{e.t_ms} ms</span>
+                <span className="t" title={e.source_time_us ? `BMC clock ${new Date(e.source_time_us / 1000).toISOString().slice(11, 23)} (probes batch differently, so this can differ from arrival order)` : "orchestrator clock"}>{e.t_ms} ms{e.source_time_us ? <span data-testid="bmc-time" style={{ color: "var(--ink3)" }}> · BMC {new Date(e.source_time_us / 1000).toISOString().slice(14, 23)}</span> : null}</span>
                 <span className="dot" style={{ background: e.status === "fail" ? "var(--bad)" : colour(e.plane) }} />
                 <span>{e.title_plain} <span style={{ color: "var(--ink3)" }}>· {e.source.probe}</span></span>
               </div>
