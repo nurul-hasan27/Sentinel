@@ -74,7 +74,7 @@ log "started; checking every ${TICK}s"
 while :; do
     RESTORED_ANY=0
     check_files
-    [ "$RESTORED_ANY" = 1 ] && { systemctl restart sentinel-coordinator.service 2>/dev/null; sleep 2; }
+    [ "$RESTORED_ANY" = 1 ] && { systemctl reset-failed sentinel-coordinator.service 2>/dev/null; systemctl restart sentinel-coordinator.service 2>/dev/null; sleep 2; }
     check_units
     flush_spool
     n=$((n+1)); [ $((n % 6)) -eq 0 ] && check_drift

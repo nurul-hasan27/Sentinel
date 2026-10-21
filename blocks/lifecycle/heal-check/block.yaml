@@ -1,0 +1,19 @@
+id: lifecycle/heal-check
+version: 1
+plane: lifecycle
+kind: fault
+status: prototype
+features: [L6]
+title_plain: "Break something on the BMC and watch it repair itself"
+summary_plain: "Kills or stops the Safety Coordinator, or damages one of Sentinel's configuration files, and checks that the BMC repairs itself: the service comes back, the damaged file is restored from a read-only golden copy, and each repair is written into the evidence ledger."
+analogy: "Like a building that notices a dead lamp or a bent door frame, fixes it from the spare parts room, and writes it in the maintenance log."
+summary_eng: "Targets: coordinator-killed (SIGKILL; systemd Restart=on-failure brings it back), coordinator-stopped (clean stop; sentinel-heal restarts it and records service_healed), rules-file / trust-file (file damaged; sentinel-heal compares SHA-256 with the golden manifest, restores from /usr/share/sentinel/golden, restarts the Coordinator and records config_restored with fingerprints only). The ledger itself is never repaired: its hash chain must still verify. Prototype: scope is Sentinel's own services and files, not the BMC image."
+params:
+  target: {type: string, enum: [coordinator-killed, coordinator-stopped, rules-file, trust-file], default: rules-file}
+  wait_s: {type: integer, minimum: 10, default: 60}
+outputs: [target, recovered, recovery_s, record_types, ledger_before, ledger_after, file]
+requires: [bmc.running]
+provides: [bmc.healed]
+nodes: [heal, coord, ledger]
+probes: [ssh, journal]
+reuse: [systemd Restart=, libgpiod-independent shell service]

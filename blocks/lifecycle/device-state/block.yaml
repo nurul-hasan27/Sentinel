@@ -1,0 +1,21 @@
+id: lifecycle/device-state
+version: 1
+plane: lifecycle
+kind: observe
+status: built
+features: [L1, L2]
+title_plain: "Look at the accelerator's two banks and what the BMC sees"
+summary_plain: "Shows which firmware the device is running, what waits in its spare bank, and the version the BMC itself reads from the device over the management link."
+analogy: "Like checking both the label on the shelf and what the stock-keeper's list says."
+summary_eng: "Device side: the emulated device's bank table (active bank, versions in A and B, pending). BMC side: pldmtool fw_update GetFirmwareParameters and base GetTID to the device over MCTP (ssh, dev only). Two independent views of the same fact."
+params:
+  expect_version: {type: string, default: ""}
+  expect_pending: {type: string, default: ""}
+  expect_bmc_version: {type: string, default: ""}
+  expect_alive: {type: boolean, default: true}
+outputs: [version, active_bank, banks, pending, bmc_alive, bmc_version]
+requires: [device.attached]
+provides: []
+nodes: [fw-device, bank-a, bank-b, pldm-fwupdate]
+probes: [ssh, emulator]
+reuse: [pldmtool]
