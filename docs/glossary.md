@@ -43,3 +43,14 @@
 | Fuzzing | Throwing millions of random or mutated inputs at a program with memory-error detectors on, to find crashes. A clean run is not proof of safety. |
 | CVE watch | A daily comparison of the image's parts list with the public CVE List that reports only advisories that are new since last time. |
 | Field mode | An OpenBMC setting under which a failed firmware signature stops the update. Off by default, and this emulated board cannot enter it. |
+| Bank (A/B) | One of two firmware slots in the accelerator. New firmware is written into the slot that is not running, so the running firmware is never half-written. |
+| Staged update | Firmware is sent and stored in the spare bank first; it only starts running at a later, chosen moment (a reset). The device keeps working during the long transfer. |
+| Activation | The moment the device starts running the stored new firmware. |
+| Update gate | A check the BMC runs before an update starts: it asks the Safety Coordinator "may I?" and stops the update if the answer is no. |
+| Health window | A set time after new firmware starts, during which the BMC watches the device; healthy to the end = confirmed, otherwise rolled back. |
+| Rollback | Putting the previous firmware back, by the normal update path, after a bad update. |
+| Recovery mode | What a device does when its firmware never confirmed itself: only its update loader runs, so it can still be given a good firmware. |
+| Dark time | How long something does not answer: last answer before to first answer after. |
+| Golden copy | A read-only copy of the configuration files made when the image was built, used to repair damaged copies. |
+| Drift | The device runs different firmware than the one last confirmed, without an update from us. |
+

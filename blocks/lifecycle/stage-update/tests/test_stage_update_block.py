@@ -36,7 +36,7 @@ P = {"version": "1.1.0", "form": "good", "staged": False, "wait_s": 5, "expect_o
 
 
 def test_uploads_new_and_rollback_packages_and_reports_activation():
-    b = FakeBench([{"index": 1, "type": "update_activated", "body": {}}])
+    b = FakeBench([{"index": 1, "type": "update_activated", "body": {}}, {"index": 2, "type": "verdict", "body": {"kind": "attestation", "recommendation": "trusted"}}])
     ctx, a = run(b, {**P, "expect_outcome": "activated"})
     assert set(b.uploads) == {"incoming.pldm", "incoming.version", "rollback.pldm", "rollback.version"}
     assert b.uploads["incoming.version"] == b"1.1.0" and b.uploads["rollback.version"] == b"1.0.0"

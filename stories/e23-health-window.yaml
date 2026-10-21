@@ -2,7 +2,7 @@ story: e23-health-window
 title: "E23 · New firmware that starts fine and then hangs: the BMC notices and goes back"
 audience_note: "The new firmware passes every check at start-up and then stops responding. During its health window the BMC sees the device go silent, resets it into recovery mode (a device whose firmware never confirmed itself starts only its update loader), sends the previous firmware through the normal update path, checks that this worked, and sets a hold. Emulated device, test keys; not real hardware."
 vars:
-  image: evb-ast2600-p07f
+  image: evb-ast2600-p07g
 steps:
   - use: system/bmc-boot
     with: {lanes: serial, image: "${image}"}

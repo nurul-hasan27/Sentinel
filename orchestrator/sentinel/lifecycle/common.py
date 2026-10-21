@@ -52,11 +52,15 @@ async def store_packages(bench, files: dict[str, bytes]):
 
 
 def outcome_from(entries: list[dict]) -> str | None:
-    """What happened to the update, from the ledger entries written since it started (None = not decided yet)."""
+    """What happened to the update, from the ledger entries written since it started (None = not decided yet).
+    'activated' needs the new firmware's trusted attestation: the post-update check can still fail the update after it was activated."""
     failed = [e for e in entries if e["type"] == "update_failed"]
     if failed:
         return "refused_gate" if failed[0]["body"].get("stage") == "gate" else "failed"
     if any(e["type"] == "update_rolled_back" for e in entries): return "rolled_back"
     if any(e["type"] == "update_staged" for e in entries): return "staged"
-    if any(e["type"] == "update_activated" for e in entries): return "activated"
+    act = [e for e in entries if e["type"] == "update_activated"]
+    if act:
+        trusted = [e for e in entries if e["index"] > act[0]["index"] and e["type"] == "verdict" and e["body"].get("kind") == "attestation" and e["body"].get("recommendation") == "trusted"]
+        return "activated" if trusted else None
     return None

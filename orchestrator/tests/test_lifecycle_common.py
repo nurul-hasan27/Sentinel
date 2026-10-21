@@ -10,9 +10,13 @@ def test_outcome_from_ledger_entries():
     assert C.outcome_from([]) is None
     assert C.outcome_from([e(1, "decision")]) is None
     assert C.outcome_from([e(1, "update_staged")]) == "staged"
-    assert C.outcome_from([e(1, "update_activated")]) == "activated"
+    assert C.outcome_from([e(1, "update_activated")]) is None                       # not decided until the new firmware has been judged
+    trusted = e(2, "verdict", {"kind": "attestation", "recommendation": "trusted"})
+    assert C.outcome_from([e(1, "update_activated"), trusted]) == "activated"
+    assert C.outcome_from([e(1, "update_activated"), e(2, "verdict", {"kind": "attestation", "recommendation": "quarantine"})]) is None
     assert C.outcome_from([e(1, "update_failed", {"stage": "gate"})]) == "refused_gate"
     assert C.outcome_from([e(1, "update_activated"), e(2, "update_failed", {"stage": "post"})]) == "failed"
+    assert C.outcome_from([e(1, "update_failed", {"stage": "device"})]) == "failed"
     assert C.outcome_from([e(1, "update_activated"), e(2, "update_rolled_back")]) == "rolled_back"
 
 

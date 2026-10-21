@@ -2,7 +2,7 @@ story: e23c-dark-time
 title: "E23c · How long is the BMC out of service: full reboot against a soft reboot (research)"
 audience_note: "Research slot, not a feature claim. The BMC's web interface and shell are polled from outside while the BMC restarts, once with a full reboot and once with systemd's soft reboot (user-space only, the kernel stays). Kernel live-patching is not possible on this 32-bit ARM BMC, and a soft reboot cannot apply a kernel or bootloader update. Emulated timings (QEMU on a laptop): the ratio matters, the seconds are not hardware numbers."
 vars:
-  image: evb-ast2600-p07f
+  image: evb-ast2600-p07g
 steps:
   - use: system/bmc-boot
     with: {lanes: "off", image: "${image}"}

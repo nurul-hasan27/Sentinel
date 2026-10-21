@@ -31,3 +31,10 @@
 | phosphor-software-manager aborts after some accepted BMC-image uploads | openbmc/phosphor-bmc-code-mgmt | - | **private finding**, not analysed, not reported | - | D-014: after the manager is asked |
 | bmcweb ManagerNetworkProtocol: IPMI/SSH ProtocolEnabled read-only at our pin | openbmc/bmcweb | 95313 (NetworkProtocol refactor, Yuvakumar Selvamani, in review) | observation only | - | the brief's "IPMI toggle via Redfish" does not hold at our pin |
 | phosphor-net-ipmid CVE-2026-16141 (fixed initial RAKP key) | openbmc/phosphor-net-ipmid | - | watched; no fix of ours (ADR 0025); detect + mitigate by configuration | Vernon Mauery | repo move 80540/80543 |
+| pldm fw-update: report Staged / wait for manual activation | openbmc/pldm | 93800 (Abhist Chauhan, Intel; open) | carried as patches/pldm/0003 (three hunks moved by hand to pin 71b1b2b675; compiled and exercised in E20/E21); **not posted by us** | Abhist Chauhan | offer our test results to the author after the manager has been asked (D-014) |
+| bmcweb: complete Staged tasks | openbmc/bmcweb | 95483 (open) | watched only; Redfish upload route not used in P07 | Abhist Chauhan | – |
+| pldm legacy package decoder accepts only header format revision 1 | openbmc/pldm + libpldm | – | observation: `decode_pldm_package_header_info` pins revision FR01H, so packages made with the tool's default (format 4) are refused at our pin | – | candidate question for the pldm maintainers; nothing posted |
+| pldm inventory: the device-level software object has an empty component table | openbmc/pldm | – | observation (inventory_manager.cpp creates it before parsing the table); updates must target the Component object | – | candidate question; nothing posted |
+| libpldm FD: activation-method modification in ApplyComplete not handled ("isn't currently handled") | openbmc/libpldm | – | observation | Code Construct | – |
+| QEMU Aspeed GPIO model ignores a data write while a pin is still an input | qemu | – | observation (bench works around it by making the line an output first) | – | candidate for the QEMU Aspeed maintainers |
+
