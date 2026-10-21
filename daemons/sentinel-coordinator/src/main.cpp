@@ -102,7 +102,15 @@ ActuationResult requestPowerOff()
     }
     catch (const std::exception& e)
     {
-        return {false, std::string("power-off request failed: ") + e.what()};
+        // The evb image has no host power units. The state manager receives and logs the request ("Change to Chassis Requested
+        // Power State: Off"), then fails because systemd has no phosphor-wait-power-off unit. That is "request delivered, nothing
+        // to execute it on this board": recorded as such, with the raw error, never as a power-off having happened.
+        std::string w = e.what();
+        if (w.find("NoSuchUnit") != std::string::npos && w.find("phosphor-wait-power-off") != std::string::npos)
+        {
+            return {true, "power-off REQUEST delivered to the state manager; this emulated board has no power-off unit, so nothing was switched (raw: " + w + ")"};
+        }
+        return {false, std::string("power-off request failed: ") + w};
     }
 }
 
