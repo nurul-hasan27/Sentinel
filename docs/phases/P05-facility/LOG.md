@@ -56,3 +56,10 @@ Type: decision
 - Flagship Act 5 first deferred the activation because of the old memory-error hold, not the leak. Fixed: the story now releases that hold first; the deferral is by `leak-blocks-firmware` (ledger entry 20). The plan's "activation allowed before the leak" and "release then allow" steps are not in the flagship (E12/E14 show them).
 - Power-off step reads "request delivered" (the ledger ok means the state manager received it). `observe/redfish-events` relabelled prototype. VERIFY lists the other review points (image size, SSE timing scope, E01 once, untraced handler hop).
 Time lost: ~25 min. Worth showing in "What it took"? yes (independent review caught an overclaim)
+
+## 2026-10-21 · I²C lane fixed (three-lane-failover 4/6 -> 6/6)
+Type: error + fix
+Exact errors: r2 `active_lane == 'i2c'` got 'usb' (no acknowledgement on i2c for 8 s); r5 `SetupEndpoint mctpi2c9 -> Call failed: Request failed`.
+Cause: (1) the accelerator block waited for discovery on the first lane only; the first report after the switch hit an I²C lane pldmd was still discovering. (2) the first SetupEndpoint after the mctpd restart can fail once.
+Fix: per-lane PLDM request record in the emulator, block waits for PDR requests on every attached lane; bring_up_lanes retries SetupEndpoint 3x (4 s apart). No image change. Tests +2.
+Result: 6/6 three-lane-failover; six other multi-lane stories re-run, all pass. Time: ~50 min (investigation 15, fix 10, runs 25). Worth showing in "What it took"? yes

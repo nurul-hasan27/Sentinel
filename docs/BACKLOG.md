@@ -73,7 +73,7 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 ## Added during P05
 | Item | Owner phase |
 |---|---|
-| I²C lane bring-up is intermittent: `three-lane-failover` passed 4 of 6 runs (no answer after the switch; endpoint set-up failed once). Investigate with hot-plug re-discovery | P08 |
+| ~~I²C lane intermittent (three-lane-failover 4/6)~~ FIXED in P05 (discovery wait on every lane, SetupEndpoint retry): 6/6. Hot-plug re-discovery after a cable cut remains | P08 |
 | After a BMC restart, events written to /var/log/redfish were once not delivered on the re-opened stream (not reproduced by hand) | P06 (investigate) |
 | Offer the one-line bmcweb Environmental-registry include and the watcher fix upstream (needs Nurul's go) | after the pldmd report is sent |
 | Leak/valve/pump poll is ours; adopt a real CDU/valve interface when dbus-sensors 82574 merges | later |

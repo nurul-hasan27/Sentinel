@@ -15,7 +15,7 @@ A server rack cooled by liquid has a new way to fail: a leak. The emulated BMC n
 | Blocks: facility/cdu, leak, pump-fail, leak-state, observe/redfish-events, fault/unplug-accelerator | new (cdu and pump-fail = simulator, leak-state Redfish part = prototype) | blocks/ |
 | Stories: E12, E12b, E13, E14, bad-night-in-the-rack; E04/E05 extended | new | stories/ |
 | Console: graded-response panel | new | console |
-| Carried 1 SSE and carried 3 `tests/` for all 28 blocks: done. Carried 2 latency: measured and explained, explicit timeouts and a host-busy warning added; the 3/3 failover criterion is met for four stories and **not** for three-lane-failover (4/6, I²C lane) | LATENCY.md, tests |
+| Carried 1 SSE and carried 3 `tests/` for all 28 blocks: done. Carried 2 latency: measured and explained, explicit timeouts and a host-busy warning added; all five failover stories pass 3/3 (three-lane-failover needed a fix first, see Deviations) | LATENCY.md, tests |
 
 ## Evidence
 VERIFY.md: 42 evidence runs from a clean tree, 41 pass; E12 leak → SSE event in 0.67 s; flagship passes end to end; 19 older stories pass on the new image; 240 Python tests, 55 C++ tests under ASan/UBSan, 15 Playwright tests. Files: evidence/P05, evidence/P05-failover, evidence/P05-regression, evidence/P05/latency.
@@ -27,7 +27,7 @@ Reading the open-source pieces before trusting them paid off five times. (1) The
 - Two local bmcweb patches (0005, 0006) for SSE: the plan allowed "a local bmcweb registry patch if needed"; the watcher patch was not foreseen (LOG.md, ADR 0021). Nothing was posted upstream.
 - Coordinator, not the leak daemon, announces `Environmental.1.1.*` ids (daemon events have no Redfish id in the journal).
 - Flagship order: the leak act comes before the BMC restart (one lost stream after a restart was seen once and not reproduced).
-- **Failover 3/3 criterion**: met for e02, hbm-error-cable-cut, e03 and path-switch. `three-lane-failover` passed 4 of 6 runs; both failures are the I²C lane (no answer after a switch; endpoint set-up failed once), not latency. Reported, added to BACKLOG, not fixed here (hot-plug and lane re-discovery belong to P08).
+- **Failover 3/3 criterion**: first met for e02, hbm-error-cable-cut, e03 and path-switch; `three-lane-failover` passed only 4 of 6 runs. Nurul asked for it to be fixed before closing: two bench-side causes (a report sent to an I²C lane pldmd had not finished discovering; one failed first `SetupEndpoint`), fixed without an image change, then **6/6** passes and a re-run of six other multi-lane stories (all pass). Details in VERIFY.md.
 - Variant images (unfixed, nobindfix) were not rebuilt; P04 evidence for e10u and forged-part-refused-unfixed stands.
 - Cloud: 1 VM session, about 1.6 h, ≈ $0.31 of the $1.6 cap (5 BitBake builds, the first 23 min).
 
@@ -35,4 +35,4 @@ Reading the open-source pieces before trusting them paid off five times. (1) The
 Emulated, not real hardware. Cooling unit: **simulator** (no real CDU physics or timing). Power-off: a **request** to the real state manager; no effect on a host is claimed. Redfish LeakDetection: **prototype**, depends on unmerged change 94207, and reports every active detector as Critical (it has no level). Edge and reaction times are emulator times. SSE ids must exist in bmcweb's registries. The leak/valve/pump poll is our simplification (a real unit would push its own events). Post-quantum and enforcement by firmware update remain as in P04/P07.
 
 ## Next phase preview
-P06 (Shield, hardening): authentication-boundary prober, key-hygiene scanner, posture self-check. Open items carried: I²C lane bring-up reliability and hot-plug re-discovery (P08), the open SSE-after-restart observation, and the pldmd report gate (repo stays private).
+P06 (Shield, hardening): authentication-boundary prober, key-hygiene scanner, posture self-check. Open items carried: hot-plug re-discovery (P08), the open SSE-after-restart observation, and the pldmd report gate (repo stays private).
