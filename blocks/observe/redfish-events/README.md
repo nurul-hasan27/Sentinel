@@ -1,5 +1,5 @@
 # Block · observe/redfish-events
-Status: built · Features: S7, C4 · Since: P05
+Status: prototype (depends on two unposted local bmcweb patches) · Features: S7, C4 · Since: P05
 
 ## In plain words
 Checks that the BMC announced a specific event on its live event stream, not only wrote it into a log, and how soon after the cause it did so. Like listening for the building's loudspeaker after you pull the alarm.

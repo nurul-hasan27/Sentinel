@@ -2,7 +2,7 @@ id: observe/redfish-events
 version: 1
 plane: observe
 kind: check
-status: built
+status: prototype
 features: [S7, C4]
 title_plain: "Wait for the BMC's live announcement of an event"
 summary_plain: "Checks that the BMC pushed a specific, named event on its live event stream (not just wrote it into a log), and how soon after the cause."

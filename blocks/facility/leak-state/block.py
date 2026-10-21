@@ -82,7 +82,7 @@ class Impl(Block):
                 title, res, status = {
                     "facility_received": ("The Coordinator received a facility report", f"{body.get('kind')} {body.get('name')} {body.get('level')} {body.get('state')}", "ok"),
                     "verdict": (f"Coordinator graded it {body.get('grade')}: {body.get('recommendation')}", body.get("text", ""), "ok"),
-                    "actuation": (f"Step {body.get('step')}: {'done' if body.get('ok') else 'FAILED'}", body.get("detail", ""), "ok" if body.get("ok") else "fail"),
+                    "actuation": (f"Step {body.get('step')}: {('request delivered' if body.get('step') == 'request_power_off' else 'done') if body.get('ok') else 'FAILED'}", body.get("detail", ""), "ok" if body.get("ok") else "fail"),
                     "hold_set": (f"Hold set: {body.get('hold')}", body.get("text", ""), "ok"),
                     "hold_released": (f"Hold released: {body.get('hold')}", f"by {body.get('by')}", "ok"),
                     "escalation": ("A safety step failed: a person must act", body.get("text", ""), "fail")}[e["type"]]

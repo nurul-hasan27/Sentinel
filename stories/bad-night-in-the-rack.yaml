@@ -41,9 +41,9 @@ steps:
     with: {expect_verdict: rejected, expect_failed_step: CHALLENGE}
   - use: trust/quarantine-check
     with: {action: device.use, expect: deny}
-  - pause: "Act 5 - an update in the middle of it. A firmware activation is requested while the leak is still open; the hold survived the BMC restart because it is rebuilt from the ledger."
+  - pause: "Act 5 - an update in the middle of it. A person has acknowledged the earlier memory-error hold, so the only thing still in the way is the leak. A firmware activation is requested and deferred: the leak hold survived the BMC restart because it is rebuilt from the ledger."
   - use: core/coordinator-decision
-    with: {action: firmware.activate, expect_verdict: defer}
+    with: {release_hold: drain-recommended, released_by: operator, action: firmware.activate, expect_verdict: defer}
   - pause: "Act 6 - the evidence. The ledger holds all of it in one chain. We check it, edit one line, and check again."
   - use: core/ledger-verify
     with: {expect: ok}

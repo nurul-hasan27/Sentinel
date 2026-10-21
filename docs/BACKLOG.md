@@ -69,3 +69,12 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 | Ack-latency spikes (2 % of reports over 1 s in emulation): make failover stories insensitive (longer ack timeout by default) or find the source | P05 |
 | Hot-plug re-discovery after a cable cut (today bench-driven for I²C/USB; serial starts by itself) | P05/P08 |
 | `Release(who)` records a name given by a root caller, not an authenticated identity | P07 |
+
+## Added during P05
+| Item | Owner phase |
+|---|---|
+| I²C lane bring-up is intermittent: `three-lane-failover` passed 4 of 6 runs (no answer after the switch; endpoint set-up failed once). Investigate with hot-plug re-discovery | P08 |
+| After a BMC restart, events written to /var/log/redfish were once not delivered on the re-opened stream (not reproduced by hand) | P06 (investigate) |
+| Offer the one-line bmcweb Environmental-registry include and the watcher fix upstream (needs Nurul's go) | after the pldmd report is sent |
+| Leak/valve/pump poll is ours; adopt a real CDU/valve interface when dbus-sensors 82574 merges | later |
+| E01 default timeout (1.0 s) still shows ~5 unconfirmed reports per 1,000 on a quiet host; consider 2 s default | P06 |
