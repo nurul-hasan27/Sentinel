@@ -115,21 +115,32 @@ class RedfishSseProbe(Probe):
     async def start(self, sink):
         self._task = asyncio.create_task(self._run(sink))
     async def _run(self, sink):
+        """Subscribe and read events. If the stream cannot be opened (found in P06: 2 of 10 restarts, the request never connected) or breaks, try again
+        every 3 s until stopped; the 'SSE subscribe -> 200' record is written once per successful (re)connection, with the attempt number."""
         import httpx
-        async with httpx.AsyncClient(base_url=self.base, auth=self.auth, verify=False, timeout=None) as c:
-            async with c.stream("GET", "/redfish/v1/EventService/SSE", headers={"Accept": "text/event-stream"}) as r:
-                if r.status_code != 200:
-                    sink({"probe": "redfish", "ref": f"sse:status:{r.status_code}", "text": f"SSE subscribe -> {r.status_code}", "raw": {"status": r.status_code}})
-                    return
-                sink({"probe": "redfish", "ref": "sse:open", "text": "SSE subscribe -> 200", "raw": {"status": 200}})
-                ev_id, data = None, []
-                async for line in r.aiter_lines():
-                    if line.startswith("id:"): ev_id = line[3:].strip()
-                    elif line.startswith("data:"): data.append(line[5:].strip())
-                    elif line == "" and data:
-                        self.n += 1
-                        sink({"probe": "redfish", "ref": f"sse:{ev_id or self.n}", "text": "SSE event " + " ".join(data)[:900], "raw": {"id": ev_id, "data": data}})
+        attempt = 0
+        while True:
+            attempt += 1
+            try:
+                async with httpx.AsyncClient(base_url=self.base, auth=self.auth, verify=False, timeout=httpx.Timeout(None, connect=20)) as c:
+                    async with c.stream("GET", "/redfish/v1/EventService/SSE", headers={"Accept": "text/event-stream"}) as r:
+                        if r.status_code != 200:
+                            sink({"probe": "redfish", "ref": f"sse:status:{r.status_code}", "text": f"SSE subscribe -> {r.status_code}", "raw": {"status": r.status_code, "attempt": attempt}})
+                            await asyncio.sleep(3); continue
+                        sink({"probe": "redfish", "ref": "sse:open" if attempt == 1 else f"sse:open:{attempt}", "text": "SSE subscribe -> 200", "raw": {"status": 200, "attempt": attempt}})
                         ev_id, data = None, []
+                        async for line in r.aiter_lines():
+                            if line.startswith("id:"): ev_id = line[3:].strip()
+                            elif line.startswith("data:"): data.append(line[5:].strip())
+                            elif line == "" and data:
+                                self.n += 1
+                                sink({"probe": "redfish", "ref": f"sse:{ev_id or self.n}", "text": "SSE event " + " ".join(data)[:900], "raw": {"id": ev_id, "data": data}})
+                                ev_id, data = None, []
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:
+                sink({"probe": "redfish", "ref": f"sse:retry:{attempt}", "text": f"SSE stream not available ({type(e).__name__}); retrying", "raw": {"attempt": attempt, "error": str(e)[:120]}})
+            await asyncio.sleep(3)
     async def stop(self):
         if self._task: self._task.cancel()
 

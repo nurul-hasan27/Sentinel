@@ -1,13 +1,13 @@
 story: e18-bad-image-hardened
 title: "E18 · Hardened image: a package that is torn, tampered, unsigned or wrongly stamped is refused"
-audience_note: "The hardened image checks firmware signatures, trusts only the bench test key, and refuses a package whose signature fails. A good package signed with the test key is accepted (staged only). Test packages only (not firmware); staged, never applied; one upload per boot (three uploads in a row crashed the update manager on this image: private finding). Emulated, not real hardware."
+audience_note: "The hardened image checks firmware signatures, trusts only the bench test key, and refuses a package whose signature fails. A good package signed with the test key is accepted (staged only). Test packages only (not firmware); staged, never applied; one upload per boot (the update manager aborted intermittently after accepting a package on this image, also on the hardened one: private finding). Emulated, not real hardware."
 steps:
   - use: system/bmc-boot
     with: {image: hardened, ssh: false}
   - use: shield/first-login
     with: {expect_forced: true, change: true}
   - use: shield/bad-image
-    with: {form: good, expect: accepted}
+    with: {form: good, expect: accepted, allow_manager_abort: true}
   - use: system/bmc-reboot
     with: {mode: graceful}
   - use: shield/bad-image

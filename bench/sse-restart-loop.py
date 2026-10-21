@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "orchestrator"))
 from qemu.qmp import QMPClient
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 BASE, AUTH = "https://127.0.0.1:2443", ("root", "0penBmc")
-OUT = ROOT / "evidence/P06/sse-restart.jsonl"
+OUT = ROOT / (sys.argv[2] if len(sys.argv) > 2 else "evidence/P06/sse-restart.jsonl")
 
 
 async def redfish_up(timeout=300):
@@ -25,13 +25,11 @@ async def redfish_up(timeout=300):
 
 
 async def listen(events: list, stop: asyncio.Event):
-    async with httpx.AsyncClient(verify=False, timeout=None, auth=AUTH) as c:
-        async with c.stream("GET", BASE + "/redfish/v1/EventService/SSE", headers={"Accept": "text/event-stream"}) as r:
-            events.append({"t": time.time(), "line": f"HTTP {r.status_code}"})
-            async for line in r.aiter_lines():
-                if line.startswith("data:") and "MessageId" in line:
-                    events.append({"t": time.time(), "line": line.strip()})
-                if stop.is_set(): return
+    """The bench's own event-stream probe (reconnects when the stream cannot be opened), so the loop tests what the stories use."""
+    from sentinel.probes import RedfishSseProbe
+    probe = RedfishSseProbe(BASE, *AUTH)
+    await probe.start(lambda rec: events.append({"t": time.time(), "line": rec["text"][:900]}))
+    await stop.wait(); await probe.stop()
 
 
 async def qmp_gpio(value: bool):
@@ -44,6 +42,7 @@ async def main():
     subprocess.run([str(ROOT / "bench/qemu-local.sh"), "down"], capture_output=True)
     subprocess.run([str(ROOT / "bench/qemu-local.sh"), "up"], capture_output=True, env={**__import__("os").environ, "LANES": "0"})
     OUT.parent.mkdir(parents=True, exist_ok=True); OUT.write_text("")
+    OUT = OUT
     for i in range(1, N + 1):
         boot_s = await redfish_up()
         events, stop = [], asyncio.Event()
