@@ -1,0 +1,14 @@
+{
+  "format": "sentinel.refvals/v1",
+  "device_class": "sentinel-sample-accelerator",
+  "source": "corim:3c6f3a7c01fbb369a713feb61ea96cef8b3262e96fd9175d424d089b071eac4e",
+  "measurements": {
+    "1": "6265003eada1b92d32f5b292fd5aed4f4fbf2704b7aa527932517e7dbe069d60a5e589e97eff13ee104edb07ed2a2348f076ecc5878f1c7aa34f949659366da6",
+    "2": "46a840dc4e5f4f8164ee81e126e4fb91e3fd0e3893915c518b424e9dbbe3bce6d2a28370f566f84b772a452c36b79e0e810176dbfd9779e6222ed900a4ae2a74",
+    "3": "615d8d54bbfd9ea501365970b0f1570496979509457b0a47abe88f0e089ae199b88be8e57e30adfe6f779e53d260c925e94d5fd2a08a29dcff9c966e117a8fcb",
+    "4": "1bdd564bacf6fed831ed8d3b1c6e760df4380ad674cc5dc7b80293b2c6084a88e50f4d263eae2c01ae377ba49d28dceda109aedc96915971f92397d488cb1fcb"
+  },
+  "key_id": "96636c3919f41cbc",
+  "firmware_version": "1.1.0",
+  "signature": "rjyxZZCZUbcxKiSDOpanxNb3gSmR/hKWbG8GZyBc+Cr8xWpLhLXJ3ZhrFuFXbscvYzwYdppbSzRhHG0INWkQCg=="
+}

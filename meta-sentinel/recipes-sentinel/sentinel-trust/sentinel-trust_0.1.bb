@@ -8,6 +8,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/Apache-2.0;md5=89aea4e17d99a7ca
 SRC_URI = " \
     file://provisioning.pub \
     file://refvals.json \
+    file://refvals.d/refvals-1.1.0.json \
     file://anchors/test-dmtf-sample-ca.der \
     "
 S = "${UNPACKDIR}"
@@ -19,6 +20,8 @@ do_install() {
         install -d ${D}${sysconfdir}/sentinel/trust/anchors
         install -m 0644 ${UNPACKDIR}/provisioning.pub ${D}${sysconfdir}/sentinel/trust/provisioning.pub
         install -m 0644 ${UNPACKDIR}/refvals.json ${D}${sysconfdir}/sentinel/trust/refvals.json
+        install -d ${D}${sysconfdir}/sentinel/trust/refvals.d
+        install -m 0644 ${UNPACKDIR}/refvals.d/refvals-1.1.0.json ${D}${sysconfdir}/sentinel/trust/refvals.d/refvals-1.1.0.json
         install -m 0644 ${UNPACKDIR}/anchors/test-dmtf-sample-ca.der ${D}${sysconfdir}/sentinel/trust/anchors/
     fi
 }

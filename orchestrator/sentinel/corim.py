@@ -93,7 +93,7 @@ def display(path: Path) -> dict:
     return {"tags": tags}
 
 
-def compile_refvals(corim: Path, out: Path) -> dict:
+def compile_refvals(corim: Path, out: Path, firmware_version: str | None = None) -> dict:
     """Verify the CoRIM (issuer signature), read its reference values, sign them for the BMC. Returns the bundle."""
     from cryptography.hazmat.primitives.asymmetric import ed25519
     verify_corim(corim)
@@ -114,6 +114,8 @@ def compile_refvals(corim: Path, out: Path) -> dict:
     key = ed25519.Ed25519PrivateKey.from_private_bytes(seed)
     body = {"format": "sentinel.refvals/v1", "device_class": MODEL, "source": "corim:" + hashlib.sha256(Path(corim).read_bytes()).hexdigest(),
             "measurements": meas, "key_id": (TRUST / "provisioning.pub").read_text().strip()[:16]}
+    if firmware_version:
+        body["firmware_version"] = firmware_version        # P07: which firmware these known-good values describe (signed with the rest)
     body["signature"] = base64.b64encode(key.sign(canonical(body))).decode()
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(json.dumps(body, indent=2))

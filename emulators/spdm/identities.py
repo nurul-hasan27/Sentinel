@@ -20,7 +20,7 @@ def available() -> bool:
     return (EMU / "spdm_responder_emu").exists() and (IDS / "genuine").exists()
 
 
-def responder_cmd(identity: str, port: int, trans: str = "TCP") -> tuple[list[str], dict, Path]:
+def responder_cmd(identity: str, port: int, trans: str = "TCP", meas_xor: int | None = None) -> tuple[list[str], dict, Path]:
     """Command line, extra environment and working folder for the responder of one identity.
     trans TCP = DMTF's own TCP binding (used to probe a device directly); MCTP = bare MCTP message bodies in the
     emulator socket protocol (used by the lane bridge)."""
@@ -30,6 +30,8 @@ def responder_cmd(identity: str, port: int, trans: str = "TCP") -> tuple[list[st
         base += ["--ver", "1.4", "--pqc_asym", "ML_DSA_65", "--asym", "NONE"]
     if identity == "tampered-fw":
         env["SPDM_EMU_MEAS_XOR"] = TAMPER_XOR
+    if meas_xor:                      # P07: the running firmware changes what the device measures (combined with the identity's own change, if any)
+        env["SPDM_EMU_MEAS_XOR"] = hex((int(env.get("SPDM_EMU_MEAS_XOR", "0"), 0)) ^ (meas_xor & 0xFF))
     return base, env, IDS / identity
 
 
@@ -82,10 +84,10 @@ def parse(identity: str, log: str) -> Result:
     return r
 
 
-def probe(identity: str, timeout: float = 60.0) -> Result:
+def probe(identity: str, timeout: float = 60.0, meas_xor: int | None = None) -> Result:
     """Run one full requester session against the identity's responder and report what was verified."""
     port = free_port()
-    cmd, env, cwd = responder_cmd(identity, port)
+    cmd, env, cwd = responder_cmd(identity, port, meas_xor=meas_xor)
     resp = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **env}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     try:
         time.sleep(1.0)   # the responder serves one connection; a readiness probe would use it up

@@ -1,7 +1,7 @@
 {
   "format": "sentinel.refvals/v1",
   "device_class": "sentinel-sample-accelerator",
-  "source": "corim:d7a31f1e4b6982a3eb1ae9f53a552e8ef57765ba5349a54dd579ccd8335c1047",
+  "source": "corim:f8261c6b4ef88e11e0bdaa3cc720f1261b75a5ae00553a1cb00c24257fd95cf9",
   "measurements": {
     "1": "8d531d77d821e167114d1eb07e0ae19cfb565152408843c768f1135b548fdfa13a203e5c7f129ceacc017df26c999f62da26dbf2e1128345ec0f65d37f87ca41",
     "2": "9effd8a668f76d3fce35451a136f8ef6710260e9ca28beef897f559fcdba48a4c066560fb4900195cae4d4fab1f7d11243421008af8614d92a3fcabbbf75248f",
@@ -9,5 +9,6 @@
     "4": "3a0bd5b08436b1d386122090cfa0446cf2571b74f2a15f44df735695dab84bbb1bebb3aef39af6a0f97279b5fb04d513a52dd16547fe88d0455815520c861ed4"
   },
   "key_id": "96636c3919f41cbc",
-  "signature": "tAblLUaCH5HzOM7u28mAVg6/l8GvwDMXbxFkL9tuoBjjJiABhb/mM+RLrDD6EUk98tNSVQBwc/klFgJFTV5dBg=="
+  "firmware_version": "1.0.0",
+  "signature": "K6a+Qdo9BrqhEVyP1ZbTEjpmSeSID3IvfUTpC8CblYFmCoCJwoQ5GBxqEIGzzIzMaXt1GfAL7MG11shIq9LTAw=="
 }
