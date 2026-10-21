@@ -134,3 +134,5 @@ Block READMEs (7) with `tests/`; ADRs 0023 (two image variants), 0024 (prober: s
 7. CVE watch output: trace events plus a daily diff file only (proposed), or also ledger entries (needs a new Coordinator method)?
 8. The posture score is **our checklist mapped to the CISA/NSA "Harden BMCs" sheet and OpenBMC's own security docs**, labelled "not a certification". OK, since no CIS/OCP/DMTF BMC standard exists?
 9. Prober scope: safe methods only on a fresh boot with test users; no write-style probing of real configuration. OK?
+
+**Answers (Nurul, 2026-10-21): "Accept all nine proposals in section 12 as written."** Note for question 1: the proposal was to re-plan the reporting gate with Nurul; no report is sent by me, and the repo stays private until that is settled.
