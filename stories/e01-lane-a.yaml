@@ -3,7 +3,7 @@ title: "E01 · One thousand error reports over one cable"
 audience_note: "The emulated accelerator sends 1,000 hardware-error reports over lane A; the BMC must store every one, byte for byte. Emulated, not real hardware."
 vars:
   count: 1000
-  ack_timeout: 1.0
+  ack_timeout: 2.0
 steps:
   - use: system/bmc-boot
     with: {lanes: serial}

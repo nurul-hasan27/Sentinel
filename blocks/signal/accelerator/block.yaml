@@ -14,7 +14,7 @@ params:
   second_lane: {type: string, enum: [none, serial-a, serial-b, i2c, i2c-b, usb], default: serial-b}
   third_lane: {type: string, enum: [none, serial-a, serial-b, i2c, i2c-b, usb], default: none}
   retries: {type: integer, minimum: 0, default: 1}
-  ack_timeout_s: {type: number, minimum: 0.1, default: 1.0}
+  ack_timeout_s: {type: number, minimum: 0.1, default: 2.0}   # P06: was 1.0; E01 x3 each: unconfirmed reports per 1,000 = 8/8/4 at 1.0 s and 2/1/1 at 2.0 s
   require_discovery: {type: boolean, default: true}
   discovery_timeout_s: {type: integer, minimum: 1, default: 90}
 outputs: [lanes, discovery_seen, requests_from_bmc]

@@ -14,7 +14,7 @@ Plugs an emulated accelerator (a fake GPU-like device) into the BMC over one or 
 |---|---|---|---|
 | vendor | amd/generic | amd | Sample record family |
 | primary_lane, second_lane, third_lane | serial-a / serial-b / i2c / i2c-b / usb / none | serial-a, serial-b, none | Lanes to attach, in failover order. `i2c-b` is a second endpoint on the same I²C bus (path switch). I²C and USB need the patched OpenBMC QEMU (`bmc-boot` with `lanes: all`) |
-| retries, ack_timeout_s | int, number | 1, 1.0 | Failover tuning. The BMC can stall for up to ~3 s when the host computer is busy or the BMC has just booted (docs/phases/P05-facility/LATENCY.md), so stories that cut cables set `ack_timeout_s: 4.0` explicitly. A warning event is shown when the host is busy |
+| retries, ack_timeout_s | int, number | 1, 2.0 | Failover tuning (default raised from 1.0 to 2.0 s in P06: three E01 runs of 1,000 reports each left 8, 8 and 4 reports unconfirmed at 1.0 s and 2, 1 and 1 at 2.0 s). The BMC can stall for up to ~3 s when the host computer is busy or the BMC has just booted (docs/phases/P05-facility/LATENCY.md), so stories that cut cables set `ack_timeout_s: 4.0` explicitly. A warning event is shown when the host is busy |
 | require_discovery | bool | true | Fail if the BMC never asks us anything |
 
 ## Requires / provides
