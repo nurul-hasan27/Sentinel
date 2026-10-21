@@ -1,0 +1,8 @@
+story: e18c-default-wrongkey
+title: "E18c · Default image: a package signed with the public insecure upstream key is taken in"
+audience_note: "The default image does not check firmware signatures: a package with a corrupted image, no signature, or a signature from the public insecure key is accepted and staged. Only packages that cannot even be unpacked or read are refused. This is a finding, shown as measured. Test packages only (not firmware); staged, never applied. A second ACCEPTED package in the same boot aborted the update manager on this image (private finding), so each story ends with at most one accepted package. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {image: default}
+  - use: shield/bad-image
+    with: {form: wrongkey, expect: accepted}
