@@ -1,0 +1,10 @@
+story: e16b-ipmi-hardened
+title: "E16b · The hardened image: the IPMI service is not installed at all"
+audience_note: "The hardened image leaves out the IPMI-over-network service: nothing carries the known weak default and nothing listens on UDP 623. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {image: hardened, ssh: false}
+  - use: shield/first-login
+    with: {expect_forced: true, change: true}
+  - use: shield/rakp-default-key
+    with: {image: hardened, expect_constant: false, expect_port_open: false}

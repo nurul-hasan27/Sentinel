@@ -1,0 +1,12 @@
+story: e17-posture-hardened
+title: "E17 · Hardened image: the same checks, a higher score"
+audience_note: "The same open-door list and ten-question score on the hardened image: IPMI gone, the factory password forced to change, firmware signatures checked with a test key. Two doors are still open (remote console 5900 and mDNS 5353): the score shows that too. Our checklist, not a certification. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {image: hardened, ssh: false}
+  - use: shield/first-login
+    with: {expect_forced: true, change: true}
+  - use: shield/exposure
+    with: {expect_undocumented: "5353/udp,5900/tcp"}
+  - use: shield/posture
+    with: {image: hardened, min_score: 70}

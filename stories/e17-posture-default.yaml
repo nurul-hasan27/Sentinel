@@ -1,0 +1,11 @@
+story: e17-posture-default
+title: "E17 · Default image: which doors are open and how locked-down is it? (score with evidence)"
+audience_note: "Lists the open network doors against OpenBMC's own documented list and scores ten hardening questions with evidence and a public source for each. Our checklist, mapped to public guidance (CISA/NSA BMC hardening sheet, NIST SP 800-193, OpenBMC docs); not a certification. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {image: default}
+  - use: shield/exposure
+    with: {expect_undocumented: "5353/udp,5900/tcp"}
+  - pause: "Now the ten questions, each with its evidence."
+  - use: shield/posture
+    with: {image: default, max_score: 60}

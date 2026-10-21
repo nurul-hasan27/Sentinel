@@ -1,0 +1,9 @@
+story: e16-ipmi-default-key
+title: "E16 · The IPMI-over-network door: open, carrying a known weak default, and closed by one switch"
+audience_note: "Public advisory CVE-2026-16141 describes a fixed initial secret in OpenBMC's IPMI-over-network service; no fix has been published. On the default image the service is installed and listening. The block only looks: it never sends an attack. Then IPMI is switched off through the web interface (the documented switch) and the door is checked again. Emulated, not real hardware."
+steps:
+  - use: system/bmc-boot
+    with: {image: default}
+  - pause: "The default image: is the IPMI service there, and is it listening?"
+  - use: shield/rakp-default-key
+    with: {image: default, mitigate: redfish-off, expect_constant: true, expect_port_open: true, expect_port_open_after: closed}
