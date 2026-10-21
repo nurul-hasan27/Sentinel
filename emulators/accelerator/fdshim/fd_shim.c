@@ -20,8 +20,9 @@ typedef struct {
 struct sfd {
 	struct pldm_fd *fd;
 	sfd_cb cb;
-	struct pldm_descriptor desc;
+	struct pldm_descriptor desc[2];
 	uint8_t uuid[16];
+	uint8_t vendor[64];
 	struct pldm_firmware_component_standalone comp;
 	const struct pldm_firmware_component_standalone *comps[1];
 	struct pldm_firmware_update_component cur;
@@ -30,7 +31,7 @@ struct sfd {
 
 static struct sfd *S(void *c) { return c; }
 
-static int op_ids(void *c, uint8_t *n, const struct pldm_descriptor **d) { *n = 1; *d = &S(c)->desc; return 0; }
+static int op_ids(void *c, uint8_t *n, const struct pldm_descriptor **d) { *n = 2; *d = S(c)->desc; return 0; }
 static int op_comps(void *c, uint16_t *n, const struct pldm_firmware_component_standalone ***e) {
 	*n = 1; *e = (const struct pldm_firmware_component_standalone **)S(c)->comps; return 0; }
 static int op_imageset(void *c, struct pldm_firmware_string *a, struct pldm_firmware_string *p) {
@@ -67,11 +68,15 @@ static void set_ver(struct pldm_firmware_version *v, const char *s, uint32_t sta
 struct sfd *sfd_new(const uint8_t uuid[16], uint16_t cls, uint16_t id, const char *active, uint32_t stamp, const sfd_cb *cb, uint32_t xfer) {
 	struct sfd *s = calloc(1, sizeof(*s)); if (!s) return NULL;
 	s->cb = *cb; s->xfer = xfer; memcpy(s->uuid, uuid, 16);
-	s->desc.descriptor_type = 0x0002; s->desc.descriptor_length = 16; s->desc.descriptor_data = s->uuid;   /* UUID descriptor */
+	s->desc[0].descriptor_type = 0x0002; s->desc[0].descriptor_length = 16; s->desc[0].descriptor_data = s->uuid;   /* UUID descriptor */
+	/* vendor-defined descriptor titled "OpenBMC.Name": the BMC's update agent names the device after it (pldm inventory_manager.cpp) */
+	{ const char *title = "OpenBMC.Name", *name = "Sentinel_Accelerator"; uint8_t *v = s->vendor;
+	  *v++ = 1; *v++ = (uint8_t)strlen(title); memcpy(v, title, strlen(title)); v += strlen(title); memcpy(v, name, strlen(name)); v += strlen(name);
+	  s->desc[1].descriptor_type = 0xFFFF; s->desc[1].descriptor_length = (uint16_t)(v - s->vendor); s->desc[1].descriptor_data = s->vendor; }
 	s->comp.comp_classification = cls; s->comp.comp_identifier = id; s->comp.comp_classification_index = 0;
 	set_ver(&s->comp.active_ver, active, stamp);
 	s->comp.pending_ver.str.str_type = PLDM_STR_TYPE_UNKNOWN;
-	s->comp.comp_activation_methods.value = 0x0001;           /* bit 0: automatic (self-contained) */
+	s->comp.comp_activation_methods.value = 0x0005;           /* bit 0 automatic, bit 2 medium-specific reset */
 	s->comps[0] = &s->comp;
 	s->fd = pldm_fd_new(&OPS, s, NULL);
 	if (!s->fd) { free(s); return NULL; }

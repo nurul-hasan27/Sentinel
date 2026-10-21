@@ -32,7 +32,7 @@ def test_full_update_then_boot_switches_bank(tmp_path):
 
 def test_staged_no_activation_keeps_old_firmware_and_pending_image(tmp_path):
     b, d, act = mk(tmp_path)
-    out = Ua(d).update(banks.build_image("1.1.0", 0x11), "1.1.0", activate="manual")
+    out = Ua(d).update(banks.build_image("1.1.0", 0x11, needs_reset=True), "1.1.0", activate="manual")
     assert out["results"][0x18] == 0 and not act                       # manual activation: the device did not restart itself
     assert b.version == "1.0.0" and b.pending == "B"
     b.boot(activate_pending=False)                                     # a reboot that does not take the pending image
@@ -80,3 +80,9 @@ def test_state_survives_restart(tmp_path):
     Ua(d).update(banks.build_image("1.1.0", 0x11), "1.1.0"); b.boot()
     b2 = banks.Banks(tmp_path / "dev")
     assert b2.version == "1.1.0" and b2.active == "B"
+
+
+def test_image_that_needs_reset_stays_pending_after_activate_command(tmp_path):
+    b, d, act = mk(tmp_path)
+    out = Ua(d).update(banks.build_image("1.1.0", 0x11, needs_reset=True), "1.1.0", activate="self")
+    assert out["codes"]["activate"] == 0 and not act and b.version == "1.0.0" and b.pending == "B"

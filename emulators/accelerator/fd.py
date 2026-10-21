@@ -96,10 +96,13 @@ class FirmwareDevice:
     def _activate(self, self_contained, est):
         if not self.banks.pending:
             return 0x85                                  # PLDM_FWUP_INCOMPLETE_UPDATE: nothing was applied
-        if self_contained:
-            est[0] = self.activation_s
-            self.stats["activations"] += 1
-            if self.on_activate: self.on_activate({"self_contained": True, "estimated_s": self.activation_s})
+        pend = self.banks.pending_info() or {}
+        if pend.get("needs_reset"):
+            self.log("waiting-for-reset", f"{pend.get('version')} needs a device reset to take effect; it stays in bank {self.banks.pending} until then", bank=self.banks.pending)
+            return 0                                     # accepted, but the device does not switch: a reset (medium-specific) does
+        est[0] = self.activation_s
+        self.stats["activations"] += 1
+        if self.on_activate: self.on_activate({"self_contained": bool(self_contained), "estimated_s": self.activation_s})
         return 0
 
     # ---- message plumbing ----
