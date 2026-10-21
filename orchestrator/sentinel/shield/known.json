@@ -1,0 +1,4 @@
+{
+  "Operator GET /redfish/v1/AccountService/Accounts/<str>/": "bmcweb checks inside the handler that a non-admin user asks for their own account only (resource-level rule, not in the privilege table)",
+  "ReadOnly GET /redfish/v1/AccountService/Accounts/<str>/": "same: own account only"
+}
