@@ -96,6 +96,7 @@ class LocalBench:
                 if r.status_code == 200:
                     self.redfish.sink = self.sink
                     sse = RedfishSseProbe(base, self.c["bmc_user"], self.c["bmc_password"]); await sse.start(self.sink); self.probes.append(sse)
+                    self._ready_at = asyncio.get_running_loop().time()
                     return int(asyncio.get_running_loop().time() - t0)
             except Exception:
                 pass
@@ -280,6 +281,17 @@ class LocalBench:
                              "title_plain": title, "result": res, "status": "fail" if res in ("failed",) else "ok", "plain": plain,
                              "detail_eng": "emulators/cdu (simulator, not real hardware): " + json.dumps({a: b for a, b in ev.items() if a != 't'}),
                              "source": {"probe": "emulator", "ref": ref}, "sample": False}})
+
+    async def wait_facility_ready(self, name: str, settle_s: float):
+        """Leak detector object present on D-Bus, and `settle_s` seconds since Redfish came up: the emulated BMC is still busy
+        starting services for a while after Redfish answers, which would show up as a slow reaction (measured: 14 s vs 1 s)."""
+        loop = asyncio.get_running_loop(); t0 = loop.time()
+        while loop.time() - t0 < 120:
+            code, _ = await self.ssh(f"busctl introspect xyz.openbmc_project.leakdetector /xyz/openbmc_project/state/leak/detector/{name} >/dev/null 2>&1")
+            if code == 0: break
+            await asyncio.sleep(2)
+        wait = settle_s - (loop.time() - getattr(self, "_ready_at", loop.time()))
+        if wait > 0: await asyncio.sleep(wait)
 
     async def qmp_set_gpio(self, prop: str, value: bool):
         """Drives one input pin of the emulated AST2600 GPIO controller from the host (ADR 0019). The BMC kernel and daemons see a real edge."""

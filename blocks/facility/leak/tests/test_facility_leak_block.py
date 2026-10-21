@@ -28,16 +28,16 @@ class Bench:
 
 def test_each_location_drives_its_own_line():
     for loc, prop in Bench.GPIO_LINES.items():
-        b = Bench(); ctx, _, a = run(b, {"location": loc, "action": "assert"})
+        b = Bench(); ctx, _, a = run(b, {"location": loc, "action": "assert", "settle_s": 0})
         assert b.calls == [(prop, True)] and all(x.ok for x in a)
 
 
 def test_clear_drives_the_line_back_down():
-    b = Bench(); ctx, _, a = run(b, {"location": "tray", "action": "clear"})
+    b = Bench(); ctx, _, a = run(b, {"location": "tray", "action": "clear", "settle_s": 0})
     assert b.calls == [("gpioV4", False)] and ctx.outputs["line_state"] == 0 and all(x.ok for x in a)
 
 
 def test_unknown_location_is_an_error():
     import pytest
     with pytest.raises(KeyError):
-        run(Bench(), {"location": "roof", "action": "assert"})
+        run(Bench(), {"location": "roof", "action": "assert", "settle_s": 0})

@@ -24,6 +24,7 @@ sequenceDiagram
 |---|---|---|---|
 | location | tray, manifold, drip_pan | tray | which sensor: V4 / V5 / V6 (line names LEAK_TRAY / LEAK_MANIFOLD / LEAK_DRIP_PAN). tray and manifold are Critical, drip_pan is Warning |
 | action | assert, clear | assert | line active / inactive |
+| settle_s | integer | 30 | before an assert, wait until the leak detector is on D-Bus and this many seconds have passed since Redfish came up (the emulated BMC is still busy starting services right after boot; measured 14 s reaction instead of 1 s) |
 
 ## Requires / provides
 Requires `bmc.running`. Provides `leak.injected`.

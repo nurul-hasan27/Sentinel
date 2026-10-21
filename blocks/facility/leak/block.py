@@ -7,6 +7,8 @@ class Impl(Block):
     async def run(self, ctx, p):
         prop = ctx.bench.GPIO_LINES[p["location"]]
         on = p["action"] == "assert"
+        if on and p["settle_s"] and hasattr(ctx.bench, "wait_facility_ready"):
+            await ctx.bench.wait_facility_ready(p["location"], p["settle_s"])
         await ctx.bench.qmp_set_gpio(prop, on)
         return {"gpio_property": prop, "line_state": int(on), "location": p["location"]}
 

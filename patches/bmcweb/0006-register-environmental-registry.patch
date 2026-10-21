@@ -1,0 +1,20 @@
+Subject: [PATCH] bmcweb: compile the Environmental message registry into the event path
+
+registries_selector.hpp includes only Base, Heartbeat, OpenBMC, ResourceEvent, TaskEvent and Telemetry, so an
+Environmental.1.1.* message id (leak detected, pump failed) is not a known message and is dropped from event
+subscriptions. Including the header registers the registry (it ships in the tree already).
+
+Upstream-Status: Pending [Sentinel local change; see docs/adr/0021]
+Signed-off-by: Nurul Hasan <mdnurulhasan361@gmail.com>
+---
+--- a/redfish-core/include/registries_selector.hpp
++++ b/redfish-core/include/registries_selector.hpp
+@@ -6,6 +6,8 @@
+ // NOLINTNEXTLINE(misc-include-cleaner)
+ #include "registries/base_message_registry.hpp"
+ // NOLINTNEXTLINE(misc-include-cleaner)
++#include "registries/environmental_message_registry.hpp"
++// NOLINTNEXTLINE(misc-include-cleaner)
+ #include "registries/heartbeat_event_message_registry.hpp"
+ // NOLINTNEXTLINE(misc-include-cleaner)
+ #include "registries/openbmc_message_registry.hpp"

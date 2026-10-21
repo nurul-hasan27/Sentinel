@@ -114,13 +114,13 @@ ActuationResult requestPowerOff()
     }
 }
 
-// Writes a journal entry that carries a registered Redfish message id (ResourceEvent.1.3.0.ResourceStatusChanged*), so rsyslog
+// Writes a journal entry that carries a registered Redfish message id (ResourceEvent.1.3.ResourceStatusChanged*), so rsyslog
 // copies it to /var/log/redfish and bmcweb pushes it to EventService subscribers (SSE). `resource` must not contain commas.
 void emitRedfishEvent(const std::string& severity, std::string resource, const std::string& text)
 {
     for (auto& c : resource)
         if (c == ',' || c == '\n') c = ';';
-    std::string id = "ResourceEvent.1.3.0.ResourceStatusChanged" + severity;
+    std::string id = "ResourceEvent.1.3.ResourceStatusChanged" + severity;
     std::string args = resource + "," + severity;
     sd_journal_send("MESSAGE=%s", text.c_str(), "PRIORITY=%i", severity == "Critical" ? 2 : (severity == "Warning" ? 4 : 6), "SYSLOG_IDENTIFIER=sentinel-coordinator",
                     "REDFISH_MESSAGE_ID=%s", id.c_str(), "REDFISH_MESSAGE_ARGS=%s", args.c_str(), NULL);
@@ -194,6 +194,14 @@ int main(int argc, char** argv)
             json in = {{"kind", kind}, {"name", name}, {"level", level}, {"state", state}};
             try
             {
+                // The leak detector's own phosphor event has no Redfish message id in the journal on this image, so the
+                // registered Environmental event is announced here, first (before the slower valve and power steps).
+                if (kind == "leak")
+                {
+                    const char* key = state == "deasserted" ? "LeakDetectedNormal" : (level == "critical" ? "LeakDetectedCritical" : "LeakDetectedWarning");
+                    const char* sev = state == "deasserted" ? "OK" : (level == "critical" ? "Critical" : "Warning");
+                    emitRedfishEvent2(std::string("Environmental.1.1.") + key, sev, name, "Leak detector " + name + " reports " + key);
+                }
                 auto r = coord.onFacility(in);
                 emitRedfishEvent(eventSeverity(r.recommendation), "Sentinel facility response " + r.ruleId + " (" + name + ")", r.text);
                 return std::make_tuple(r.recommendation, r.ruleId, r.text, r.holdName, r.ledgerVerdict, static_cast<int32_t>(r.grade));
@@ -442,8 +450,8 @@ int main(int argc, char** argv)
                             json in = {{"kind", "pump"}, {"name", id}, {"level", isOk ? "normal" : "critical"}, {"state", isOk ? "deasserted" : "asserted"}};
                             try
                             {
-                                auto r = coord.onFacility(in);
                                 if (!isOk) emitRedfishEvent2("Environmental.1.1.PumpFailed", "Critical", id, "Cooling pump " + id + " failed");
+                                auto r = coord.onFacility(in);
                                 emitRedfishEvent(eventSeverity(r.recommendation), "Sentinel facility response " + r.ruleId + " (pump " + id + ")", r.text);
                             }
                             catch (const std::exception& e) { ledger.append("facility_rejected", {{"reason", e.what()}, {"report", in}}); }

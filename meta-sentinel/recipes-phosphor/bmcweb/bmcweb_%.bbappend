@@ -6,7 +6,7 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/../../../patches/bmcweb:"
 SRC_URI:append = " file://0001-cper-logentry-93952.patch file://0002-component-integrity-88828.patch \
     file://0003-leak-detection-94207.patch file://0004-leak-detection-tests-94266.patch \
-    file://0005-event-watcher-with-dbus-log.patch"
+    file://0005-event-watcher-with-dbus-log.patch file://0006-register-environmental-registry.patch"
 # 94207 adds schema symlinks (file mode 120000); plain patch cannot create them
 PATCHTOOL = "git"
 PACKAGECONFIG:append = " redfish-dbus-log"

@@ -11,6 +11,7 @@ summary_eng: "QMP qom-set on /machine/soc/gpio (tray = gpioV4, manifold = gpioV5
 params:
   location: {type: string, enum: [tray, manifold, drip_pan], default: tray}
   action: {type: string, enum: [assert, clear], default: assert}
+  settle_s: {type: integer, minimum: 0, default: 30}
 outputs: [gpio_property, line_state]
 requires: [bmc.running]
 provides: [leak.injected]

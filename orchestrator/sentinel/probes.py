@@ -128,7 +128,7 @@ class RedfishSseProbe(Probe):
                     elif line.startswith("data:"): data.append(line[5:].strip())
                     elif line == "" and data:
                         self.n += 1
-                        sink({"probe": "redfish", "ref": f"sse:{ev_id or self.n}", "text": "SSE event " + " ".join(data)[:300], "raw": {"id": ev_id, "data": data}})
+                        sink({"probe": "redfish", "ref": f"sse:{ev_id or self.n}", "text": "SSE event " + " ".join(data)[:900], "raw": {"id": ev_id, "data": data}})
                         ev_id, data = None, []
     async def stop(self):
         if self._task: self._task.cancel()
