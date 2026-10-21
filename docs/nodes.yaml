@@ -37,3 +37,10 @@ valve:              {label: "Cooling valve (simulator)", plane: facility, where:
 pump:               {label: "Cooling pump (simulator)", plane: facility, where: host, icon: fan}
 redfish-events:     {label: "Redfish event stream (SSE)", plane: observe, where: bmc, icon: radio}
 chassis-state:      {label: "Chassis state manager", plane: facility, where: bmc, icon: power}
+prober:             {label: "Auth-boundary prober", plane: shield, where: host, icon: scan-search}
+route-table:        {label: "bmcweb route and privilege table", plane: shield, where: host, icon: table}
+ipmi-net:           {label: "IPMI over LAN (phosphor-net-ipmid)", plane: shield, where: bmc, icon: network}
+posture-checker:    {label: "Posture checker", plane: shield, where: host, icon: gauge}
+update-service:     {label: "Redfish UpdateService", plane: shield, where: bmc, icon: upload}
+image-verifier:     {label: "Image verifier (code-mgmt)", plane: shield, where: bmc, icon: file-check}
+cve-feed:           {label: "CVE list (cvelistV5, local copy)", plane: shield, where: host, icon: database}
