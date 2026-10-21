@@ -1,5 +1,5 @@
 {
-  "run_id": "20261021T032515-bad-night-in-the-rack",
+  "run_id": "20261021T045701-bad-night-in-the-rack",
   "story": "bad-night-in-the-rack",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 79.5,
+        "boot_seconds": 58.7,
         "redfish_ready": true
       }
     },
@@ -193,7 +193,7 @@
         "switched": true,
         "active_lane": "serial-b",
         "attempts": 3,
-        "switch_ms": 8106
+        "switch_ms": 8124
       }
     },
     {
@@ -348,13 +348,13 @@
         {
           "name": "within 5 s of 'Sensor line'",
           "ok": true,
-          "detail": "latency 0.65 s"
+          "detail": "latency 0.59 s"
         }
       ],
       "outputs": {
         "events_seen": 1,
-        "latency_s": 0.65,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"5\", \"EventTimestamp\": \"2026-10-21T03:26:46+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
+        "latency_s": 0.59,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"5\", \"EventTimestamp\": \"2026-10-21T04:58:21+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
       }
     },
     {
@@ -384,7 +384,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 83.5
+        "reboot_seconds": 79.9
       }
     },
     {
@@ -406,7 +406,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-b": 7
+          "serial-b": 4
         },
         "lane_map": {
           "serial-b": {
@@ -493,11 +493,10 @@
         "rule": "fatal-gpu-memory",
         "hold": null,
         "verdict": "defer",
-        "decision_rule": "hold-blocks-firmware",
-        "ledger_index": 19,
+        "decision_rule": "leak-blocks-firmware",
+        "ledger_index": 20,
         "holds_now": [
           "device-untrusted:1_9",
-          "drain-recommended",
           "leak-critical"
         ],
         "received_count": 1,
@@ -518,11 +517,11 @@
       ],
       "outputs": {
         "ok": true,
-        "entries": 21,
+        "entries": 22,
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "9d0873a1ecb41ba78f4c13414730e1d600916cbcebfc9b5b8c6955c0f7c303f3"
+        "root": "1977b99ef24db5e268685fbff345dfe5e6b62c7b2b5c7d8653699e3bc014c88e"
       }
     },
     {
@@ -539,8 +538,8 @@
       "outputs": {
         "mode": "edit_entry",
         "index": 1,
-        "entries_before": 21,
-        "entries_after": 21,
+        "entries_before": 22,
+        "entries_after": 22,
         "changed": true
       }
     },
@@ -562,7 +561,7 @@
       ],
       "outputs": {
         "ok": false,
-        "entries": 21,
+        "entries": 22,
         "first_bad_index": 1,
         "reason": "the entry's content does not match its hash (this entry was edited)",
         "checkpoints_ok": 0,

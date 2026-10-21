@@ -137,3 +137,10 @@ test("grade panel: critical leak shows grade 2 and the steps in order, with the 
   await expect(steps.nth(2)).toContainText("request_power_off");
   await expect(g).toContainText("Cooling unit = simulator");
 });
+
+test("flagship replay: the recorded bad night shows the leak response and the verified-then-broken ledger", async ({ page }) => {
+  await page.goto(B + "#/run/replay/20261021T045701-bad-night-in-the-rack");
+  await expect(page.getByTestId("mode-badge")).toHaveText("REPLAY");
+  await expect(page.getByTestId("grade-card").first()).toContainText("2 · critical");
+  await expect(page.getByTestId("hops")).toContainText("LEDGER TAMPERING FOUND at entry 1");
+});

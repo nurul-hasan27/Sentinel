@@ -49,3 +49,10 @@ Type: discovery
 2. A new device plugged into a lane whose old endpoint mctpd still knows was never discovered (120 s timeout). Fix: new block `fault/unplug-accelerator` and a BMC restart before the forged part is attached.
 3. After a BMC restart the bench's event-stream subscription was dead (bmcweb restarted); the bench now re-subscribes. In one flagship run the leak events still did not arrive on the re-subscribed stream although they were in /var/log/redfish and the journal; a manual reboot-then-leak test delivered them. NOT reproduced, cause unknown (the stream was re-opened right after Redfish came up, while the BMC was still starting). The flagship therefore puts the leak before the restart. Open observation for the report.
 Worth showing in "What it took"? yes
+
+## 2026-10-21 · Review findings and decisions
+Type: decision
+- three-lane-failover passed 4 of 6 runs (r2: I²C gave no answer after the switch; r5: mctpd could not set up the I²C endpoint). Not an ack-latency effect (4 s timeouts, quiet host). The 3/3 criterion of PLAN section 7 is therefore NOT met for that story; reported in VERIFY/REPORT/BACKLOG and put to Nurul as a decision.
+- Flagship Act 5 first deferred the activation because of the old memory-error hold, not the leak. Fixed: the story now releases that hold first; the deferral is by `leak-blocks-firmware` (ledger entry 20). The plan's "activation allowed before the leak" and "release then allow" steps are not in the flagship (E12/E14 show them).
+- Power-off step reads "request delivered" (the ledger ok means the state manager received it). `observe/redfish-events` relabelled prototype. VERIFY lists the other review points (image size, SSE timing scope, E01 once, untraced handler hop).
+Time lost: ~25 min. Worth showing in "What it took"? yes (independent review caught an overclaim)

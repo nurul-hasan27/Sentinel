@@ -23,3 +23,6 @@ Method: `bench/latency-experiment.py` boots the P04 (fixed) image, sends 1,000 C
 - Lane stories take an explicit `ack_timeout_s` (the block already had it, default 1.0 s) and the failover stories set it to 4.0 s so a ≤3 s host stall is not mistaken for a dead cable; a real cable cut still costs one timeout per try and is detected.
 - The bench prints a host-load warning before lane stories (load average over cores) so a noisy run is recognised instead of blamed on the BMC.
 - Verified in task 11: each failover story passes 3/3 in a row.
+
+## Check on the P05 image (story conditions)
+E01 (1,000 reports, default 1.0 s timeout) run once from the evidence batch: 5 reports unconfirmed (10 "no answer" events) on a quiet host. The isolated experiment above gave about 2 per 1,000 on the P04 image. The remaining difference is inside run-to-run noise of this experiment (1 to 6), but E01 was not repeated three times.

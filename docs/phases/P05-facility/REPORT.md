@@ -15,7 +15,7 @@ A server rack cooled by liquid has a new way to fail: a leak. The emulated BMC n
 | Blocks: facility/cdu, leak, pump-fail, leak-state, observe/redfish-events, fault/unplug-accelerator | new (cdu and pump-fail = simulator, leak-state Redfish part = prototype) | blocks/ |
 | Stories: E12, E12b, E13, E14, bad-night-in-the-rack; E04/E05 extended | new | stories/ |
 | Console: graded-response panel | new | console |
-| Carried 1 SSE; carried 2 latency (measured, explicit timeouts, host-busy warning); carried 3 `tests/` for all 28 blocks | done | LATENCY.md, tests |
+| Carried 1 SSE and carried 3 `tests/` for all 28 blocks: done. Carried 2 latency: measured and explained, explicit timeouts and a host-busy warning added; the 3/3 failover criterion is met for four stories and **not** for three-lane-failover (4/6, I²C lane) | LATENCY.md, tests |
 
 ## Evidence
 VERIFY.md: 42 evidence runs from a clean tree, 41 pass; E12 leak → SSE event in 0.67 s; flagship passes end to end; 19 older stories pass on the new image; 240 Python tests, 55 C++ tests under ASan/UBSan, 15 Playwright tests. Files: evidence/P05, evidence/P05-failover, evidence/P05-regression, evidence/P05/latency.

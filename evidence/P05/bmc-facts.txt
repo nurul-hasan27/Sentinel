@@ -1,0 +1,27 @@
+== df /
+Filesystem                Size      Used Available Use% Mounted on
+cow                      22.0M    744.0K     21.3M   3% /
+== sizes of added packages
+ls: /usr/bin/xyz.openbmc_project.leakdetector: No such file or directory
+ls: /usr/bin/leakdetector: No such file or directory
+-rwxr-xr-x    1 root     root           518 Mar  9  2018 /usr/bin/sentinel-facility-report
+-rwxr-xr-x    1 root     root       1041068 Mar  9  2018 /usr/libexec/entity-manager/entity-manager
+-rwxr-xr-x    1 root     root       1041068 Mar  9  2018 entity-manager
+== services
+active
+active
+active
+active
+== /var/log/redfish
+2026-10-21T05:01:04.801548+00:00 OpenBMC.0.1.InventoryAdded,Unknown,Board,Unknown
+2026-10-21T05:01:28.568523+00:00 Environmental.1.1.LeakDetectedCritical,tray
+2026-10-21T05:01:28.859100+00:00 ResourceEvent.1.3.ResourceStatusChangedCritical,Sentinel facility response leak-critical (tray),Critical
+== leak detector objects
+`- /xyz
+  `- /xyz/openbmc_project
+    `- /xyz/openbmc_project/state
+      `- /xyz/openbmc_project/state/leak
+        `- /xyz/openbmc_project/state/leak/detector
+          |- /xyz/openbmc_project/state/leak/detector/drip_pan
+          |- /xyz/openbmc_project/state/leak/detector/manifold
+          `- /xyz/openbmc_project/state/leak/detector/tray

@@ -1,0 +1,572 @@
+{
+  "run_id": "20261021T045701-bad-night-in-the-rack",
+  "story": "bad-night-in-the-rack",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 58.7,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "16da73aefa01d038"
+      }
+    },
+    {
+      "step": 4,
+      "block": "signal/accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "BMC discovered the accelerator",
+          "ok": true,
+          "detail": "the BMC never sent a PLDM request over the lane: check that the lane is up on the BMC (mctp link) and mctpd registered the endpoint"
+        }
+      ],
+      "outputs": {
+        "lanes": [
+          "serial-a",
+          "serial-b"
+        ],
+        "discovery_seen": true,
+        "requests_from_bmc": 21,
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          },
+          "serial-b": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 10
+          }
+        }
+      }
+    },
+    {
+      "step": 5,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": false,
+        "active_lane": "serial-a",
+        "attempts": 1,
+        "switch_ms": null
+      }
+    },
+    {
+      "step": 6,
+      "block": "signal/cper-stored",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "no report missing on the BMC",
+          "ok": true,
+          "detail": "0 of 1 reports not found in /var/cper"
+        },
+        {
+          "name": "expect missing == 0",
+          "ok": true,
+          "detail": "got 0"
+        }
+      ],
+      "outputs": {
+        "sent_unique": 1,
+        "stored_files": 1,
+        "stored_unique_matching": 1,
+        "missing": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "step": 7,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "every received copy of the report got exactly one verdict",
+          "ok": true,
+          "detail": "received=1 verdicts=1"
+        },
+        {
+          "name": "recommendation",
+          "ok": true,
+          "detail": "got 'drain', wanted 'drain'"
+        },
+        {
+          "name": "hold set",
+          "ok": true,
+          "detail": "got 'drain-recommended', wanted 'drain-recommended'"
+        }
+      ],
+      "outputs": {
+        "recommendation": "drain",
+        "rule": "fatal-gpu-memory",
+        "hold": "drain-recommended",
+        "verdict": null,
+        "decision_rule": null,
+        "ledger_index": 4,
+        "holds_now": [
+          "drain-recommended"
+        ],
+        "received_count": 1,
+        "verdict_count": 1,
+        "hold_count": 1
+      }
+    },
+    {
+      "step": 9,
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-a"
+      }
+    },
+    {
+      "step": 10,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "serial-b",
+        "attempts": 3,
+        "switch_ms": 8124
+      }
+    },
+    {
+      "step": 11,
+      "block": "signal/cper-stored",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "no report missing on the BMC",
+          "ok": true,
+          "detail": "0 of 2 reports not found in /var/cper"
+        },
+        {
+          "name": "expect missing == 0",
+          "ok": true,
+          "detail": "got 0"
+        }
+      ],
+      "outputs": {
+        "sent_unique": 2,
+        "stored_files": 2,
+        "stored_unique_matching": 2,
+        "missing": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "step": 13,
+      "block": "facility/cdu",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "cooling unit answers and is healthy",
+          "ok": true,
+          "detail": "health OK"
+        },
+        {
+          "name": "valve starts open",
+          "ok": true,
+          "detail": "valve at 100 %"
+        }
+      ],
+      "outputs": {
+        "cdu_port": 8070,
+        "pumps": 2,
+        "valve_setpoint": 100,
+        "health": "OK"
+      }
+    },
+    {
+      "step": 14,
+      "block": "facility/leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "line driven as asked",
+          "ok": true,
+          "detail": "gpioV4 = 1"
+        }
+      ],
+      "outputs": {
+        "gpio_property": "gpioV4",
+        "line_state": 1,
+        "location": "tray"
+      }
+    },
+    {
+      "step": 15,
+      "block": "facility/leak-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the Coordinator received and judged the report",
+          "ok": true,
+          "detail": "found=True rule=leak-critical"
+        },
+        {
+          "name": "grade",
+          "ok": true,
+          "detail": "got 2, wanted 2"
+        },
+        {
+          "name": "rule",
+          "ok": true,
+          "detail": "got 'leak-critical', wanted 'leak-critical'"
+        },
+        {
+          "name": "valve is closed (read back from the simulator)",
+          "ok": true,
+          "detail": "valve at 0 %"
+        },
+        {
+          "name": "valve close step was recorded ok",
+          "ok": true,
+          "detail": "steps ['close_valve:ok', 'request_power_off:ok']"
+        },
+        {
+          "name": "hold set",
+          "ok": true,
+          "detail": "got 'leak-critical', wanted 'leak-critical'"
+        },
+        {
+          "name": "chassis power-off was requested",
+          "ok": true,
+          "detail": "steps ['close_valve:ok', 'request_power_off:ok']"
+        },
+        {
+          "name": "order: valve before power-off",
+          "ok": true,
+          "detail": "steps ['close_valve', 'request_power_off']"
+        },
+        {
+          "name": "Redfish LeakDetector shows the state (prototype route)",
+          "ok": true,
+          "detail": "/redfish/v1/Chassis/Sentinel_Rack_Leak_Detectors: DetectorState Critical"
+        }
+      ],
+      "outputs": {
+        "redfish_detector_state": "Critical",
+        "redfish_note": "/redfish/v1/Chassis/Sentinel_Rack_Leak_Detectors: DetectorState Critical",
+        "grade": 2,
+        "rule": "leak-critical",
+        "recommendation": "isolate-and-power-off",
+        "steps": [
+          "close_valve:ok",
+          "request_power_off:ok"
+        ],
+        "hold": "leak-critical",
+        "released": null,
+        "valve_setpoint": 0,
+        "escalated": false,
+        "ledger_indexes": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "found": true
+      }
+    },
+    {
+      "step": 16,
+      "block": "observe/redfish-events",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the stream carried LeakDetectedCritical",
+          "ok": true,
+          "detail": "saw 1, wanted 1"
+        },
+        {
+          "name": "within 5 s of 'Sensor line'",
+          "ok": true,
+          "detail": "latency 0.59 s"
+        }
+      ],
+      "outputs": {
+        "events_seen": 1,
+        "latency_s": 0.59,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"5\", \"EventTimestamp\": \"2026-10-21T04:58:21+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
+      }
+    },
+    {
+      "step": 18,
+      "block": "fault/unplug-accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "no accelerator is attached any more",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "unplugged": true
+      }
+    },
+    {
+      "step": 19,
+      "block": "system/bmc-reboot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "came back",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "reboot_seconds": 79.9
+      }
+    },
+    {
+      "step": 20,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "stolen-cert",
+            "lane": "serial-b"
+          }
+        ],
+        "spdm_requests": {
+          "serial-b": 4
+        },
+        "lane_map": {
+          "serial-b": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        }
+      }
+    },
+    {
+      "step": 21,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "1 verdict(s) arrived",
+          "ok": true,
+          "detail": "got 1"
+        },
+        {
+          "name": "verdict is rejected",
+          "ok": true,
+          "detail": "verdicts: ['rejected']"
+        },
+        {
+          "name": "refused at CHALLENGE",
+          "ok": true,
+          "detail": "failed step: CHALLENGE"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "rejected",
+            "rule": "attest-identity-failed",
+            "identity": "failed",
+            "measurements": "missing"
+          }
+        ],
+        "failed_step": "CHALLENGE",
+        "mismatched_blocks": [],
+        "hold": "device-untrusted:1_9",
+        "rule": "attest-identity-failed",
+        "ledger_index": 16,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 22,
+      "block": "trust/quarantine-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "device.use on 1_9 is deny",
+          "ok": true,
+          "detail": "got 'deny' by rule quarantine-blocks-use"
+        }
+      ],
+      "outputs": {
+        "device": "1_9",
+        "verdict": "deny",
+        "rule": "quarantine-blocks-use",
+        "holds": [
+          "device-untrusted:1_9",
+          "drain-recommended",
+          "leak-critical"
+        ]
+      }
+    },
+    {
+      "step": 24,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'defer', wanted 'defer'"
+        }
+      ],
+      "outputs": {
+        "recommendation": "drain",
+        "rule": "fatal-gpu-memory",
+        "hold": null,
+        "verdict": "defer",
+        "decision_rule": "leak-blocks-firmware",
+        "ledger_index": 20,
+        "holds_now": [
+          "device-untrusted:1_9",
+          "leak-critical"
+        ],
+        "received_count": 1,
+        "verdict_count": 1,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 26,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 22,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "1977b99ef24db5e268685fbff345dfe5e6b62c7b2b5c7d8653699e3bc014c88e"
+      }
+    },
+    {
+      "step": 27,
+      "block": "fault/ledger-tamper",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the file really changed",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "mode": "edit_entry",
+        "index": 1,
+        "entries_before": 22,
+        "entries_after": 22,
+        "changed": true
+      }
+    },
+    {
+      "step": 28,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "tampering is detected",
+          "ok": true,
+          "detail": "the verifier accepted a tampered ledger"
+        },
+        {
+          "name": "the exact entry is named",
+          "ok": true,
+          "detail": "named entry 1, expected 1"
+        }
+      ],
+      "outputs": {
+        "ok": false,
+        "entries": 22,
+        "first_bad_index": 1,
+        "reason": "the entry's content does not match its hash (this entry was edited)",
+        "checkpoints_ok": 0,
+        "root": ""
+      }
+    }
+  ]
+}
