@@ -3,8 +3,8 @@ Emulated, not real hardware. Raw output: `evidence/P06/baseline.txt`. This is "b
 
 | Question | Measured on the P05 image | Meaning |
 |---|---|---|
-| Listening TCP | 53 (name-service stub), **5900 (remote console / VNC, obmc-ikvm)**, 22 (ssh), 443 (HTTPS), 2200 (host-console ssh) | one more open door than the upstream doc lists (5900, 2200 are documented); 53 is local resolver |
-| Listening UDP | 53, 5353 (mDNS / avahi), **623 (IPMI over LAN)** | IPMI-over-LAN is on |
+| Listening TCP | 53 (name-service stub, loopback), 5900 (remote console / VNC, obmc-ikvm, **loopback only**), 22 (ssh), 443 (HTTPS), 2200 (host-console ssh) | all external doors are on the documented list. (Correction: the first reading listed 5900 as open to the network; the socket table shows it bound to 127.0.0.1.) |
+| Listening UDP | 53 (loopback), 5353 (mDNS / avahi, **not on the documented list**), **623 (IPMI over LAN)** | IPMI-over-LAN is on; mDNS is the one undocumented external door |
 | Redfish NetworkProtocol | IPMI `ProtocolEnabled: true`, SSH true, HTTPS true | the switch exists and is on |
 | root account | `PasswordChangeRequired: false`, password never expires, last change 2011-04-05 (the build's reference date) | factory password `0penBmc` is never forced to change |
 | Anonymous Redfish | `/redfish/v1/` 200 (allowed), `/Systems` 401, `/AccountService/Accounts` 401 | as expected |

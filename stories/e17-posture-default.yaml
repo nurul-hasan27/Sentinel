@@ -5,7 +5,7 @@ steps:
   - use: system/bmc-boot
     with: {image: default}
   - use: shield/exposure
-    with: {expect_undocumented: "5353/udp,5900/tcp"}
+    with: {expect_undocumented: "5353/udp"}
   - pause: "Now the ten questions, each with its evidence."
   - use: shield/posture
     with: {image: default, max_score: 60}
