@@ -1,0 +1,38 @@
+# Block · shield/exposure
+Status: built · Features: H4 · Since: P06
+
+## In plain words
+Lists every network door the BMC leaves open to the outside and compares the list with the doors OpenBMC's own security notes say it opens. Anything not on that list stands out, like a forgotten side door on the building plan. It reads the BMC's own list of open sockets; it does not scan from outside. Emulated, not real hardware.
+
+## What happens inside (step by step)
+1. operator → BMC (SSH, dev only): read the socket tables of the BMC.
+2. Sockets that only listen on the BMC itself (loopback) are dropped.
+3. The rest is diffed against the documented ports (22, 443, 2200, 623, and the discovery ports 5355/427).
+```mermaid
+flowchart LR
+  P[/proc/net on the BMC/] --> F[drop loopback] --> D[diff with documented list] --> R[undocumented + closed lists]
+```
+
+## Parameters
+| Name | Type | Default | Effect |
+|---|---|---|---|
+| documented | string | 22/tcp,443/tcp,2200/tcp,623/udp,5355/udp,5355/tcp,427/udp,427/tcp | the plan |
+| expect_undocumented | string | "" | exactly the undocumented doors the story expects (e.g. 5353/udp,5900/tcp) |
+
+## Requires / provides
+Requires `bmc.running` (SSH must be open: on the hardened image after `shield/first-login`). Provides `exposure.checked`.
+
+## Engineering detail
+`LocalBench.listening_ports()` parses `/proc/net/{tcp,tcp6,udp,udp6}` (tcp LISTEN, udp bound; the resolver stub on 127.0.0.53 is loopback). On the P05 image the undocumented doors are 5900/tcp (remote console, obmc-ikvm) and 5353/udp (mDNS, avahi). The upstream list is a document, not an enforced allowlist, so this is a review aid.
+
+## Reused vs new code
+Reuse: OpenBMC docs `security/network-security-considerations.md` as the plan; openbmc-test-automation `test_bmc_network_security.robot` for ideas. New: the check.
+
+## How it is verified
+`blocks/shield/exposure/tests`, story E17.
+
+## Known limits
+Sees the BMC's view, not what a firewall or the emulator's port forwarding exposes. Says nothing about how strong each service is.
+
+## History
+LOG.md (P06).

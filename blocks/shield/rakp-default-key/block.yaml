@@ -1,0 +1,21 @@
+id: shield/rakp-default-key
+version: 1
+plane: shield
+kind: check
+status: built
+features: [H2, H5]
+title_plain: "Is the IPMI-over-network door open, and does it carry the known weak default?"
+summary_plain: "Looks for the factory-default secret that a known, still-unfixed weakness (CVE-2026-16141) is about, checks whether the IPMI-over-network door is open, and shows that switching IPMI off closes the door. It looks only; it never sends an attack."
+analogy: "Like checking whether the side door is unlocked and still uses the factory key everyone knows, then locking it and checking again, without ever trying the key."
+summary_eng: "Static: scans the image rootfs for the constant '0penBmc' in phosphor-net-ipmid (shield/secrets.py; reports where and a fingerprint, never the secret material). Live: reads UDP 623 from /proc/net over SSH. Optional mitigation: PATCH Managers/bmc/NetworkProtocol IPMI.ProtocolEnabled=false and re-read. No RAKP message is sent. The upstream fix is not ours to write (maintainer is on it); we detect and mitigate by configuration (ADR 0025)."
+params:
+  image: {type: string, enum: [default, hardened], default: default}
+  mitigate: {type: string, enum: [none, redfish-off], default: none}
+  expect_constant: {type: boolean, default: true}
+  expect_port_open: {type: boolean, default: true}
+  expect_port_open_after: {type: string, enum: ["", "open", "closed"], default: ""}
+outputs: [constant_found, port_open, port_open_after, fingerprint, redfish_state]
+requires: [bmc.running]
+provides: [ipmi.checked]
+nodes: [operator, ipmi-net, bmcweb]
+probes: [ssh, redfish]

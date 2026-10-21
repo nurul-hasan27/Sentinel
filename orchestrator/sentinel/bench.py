@@ -121,6 +121,23 @@ class LocalBench:
         for p in (journal_probe(self.conn), dbus_probe(self.conn)):
             await p.start(self.sink); self.probes.append(p)
 
+    async def listening_ports(self) -> list[dict]:
+        """Sockets the BMC listens on, read from /proc/net over SSH: [{proto, port, addr, loopback}] (tcp LISTEN, udp bound)."""
+        out = []
+        for proto, st in (("tcp", "0A"), ("tcp6", "0A"), ("udp", "07"), ("udp6", "07")):
+            code, text = await self.ssh(f"cat /proc/net/{proto}")
+            for line in text.splitlines()[1:]:
+                f = line.split()
+                if len(f) > 3 and f[3] == st:
+                    addr_hex, port_hex = f[1].split(":")
+                    loop = addr_hex in ("0100007F", "00000000000000000000000001000000") or addr_hex.startswith("0000000000000000FFFF00000100007F") or addr_hex.endswith("35007F") and False
+                    # systemd-resolved listens on 127.0.0.53 / 127.0.0.54: first byte 0x7F in the little-endian IPv4 address
+                    if proto in ("tcp", "udp") and addr_hex.endswith("7F"):
+                        loop = True
+                    out.append({"proto": "tcp" if proto.startswith("tcp") else "udp", "port": int(port_hex, 16), "addr": addr_hex, "loopback": loop})
+        uniq = {(d["proto"], d["port"], d["loopback"]): d for d in out}
+        return sorted(uniq.values(), key=lambda d: (d["proto"], d["port"]))
+
     def use_password(self, new: str):
         """After a forced first-login change: every later request (Redfish, SSH) uses the new password."""
         import httpx
