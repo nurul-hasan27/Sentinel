@@ -1,0 +1,124 @@
+"""banks.py — the accelerator's two firmware banks (A and B) and the firmware image format.
+Plain English: the fake GPU keeps two copies of its firmware. An update is written into the bank that is NOT running, checked,
+and only then does the device switch to it. If the new one is bad (or power fails half way) the old bank is still there.
+Image format "SENTFW1" (ours, test only): magic(8) | version(16, ascii, zero padded) | meas_xor(1) | reserved(7) | payload | sha256(all before).
+`meas_xor` is what this firmware makes the device's SPDM measurements look like (0 = the genuine sample values), so a changed
+firmware really changes what the trust plane sees. Emulated, not real hardware. Docs: docs/adr/0028-device-side-firmware-and-banks.md."""
+from __future__ import annotations
+import hashlib, json, os, tempfile
+from pathlib import Path
+
+MAGIC = b"SENTFW1\0"
+HDR = 32
+MAX_IMAGE = 256 * 1024
+OK, VERIFY_FAIL, INCOMPLETE = 0x00, 0x01, 0x04          # PLDM VerifyComplete result values (DSP0267)
+
+
+def stamp_of(version: str) -> int:
+    """Comparison stamp from "major.minor.patch": 1.1.0 -> 10100."""
+    a = (version.split(".") + ["0", "0", "0"])[:3]
+    return int(a[0]) * 10000 + int(a[1]) * 100 + int(a[2])
+
+
+def build_image(version: str, meas_xor: int = 0, payload_size: int = 16 * 1024, seed: str = "") -> bytes:
+    body = MAGIC + version.encode().ljust(16, b"\0") + bytes([meas_xor & 0xFF]) + bytes(7)
+    h, pay = hashlib.sha256((seed or version).encode()), bytearray()
+    while len(pay) < payload_size:
+        h = hashlib.sha256(h.digest()); pay += h.digest()
+    body += bytes(pay[:payload_size])
+    return body + hashlib.sha256(body).digest()
+
+
+def parse_image(img: bytes) -> dict | None:
+    """Header fields if `img` is a well-formed image whose trailing digest matches, else None."""
+    if len(img) < HDR + 32 or img[:8] != MAGIC or hashlib.sha256(img[:-32]).digest() != img[-32:]:
+        return None
+    return {"version": img[8:24].rstrip(b"\0").decode(errors="replace"), "meas_xor": img[24], "size": len(img), "digest": hashlib.sha256(img).hexdigest()}
+
+
+class Banks:
+    def __init__(self, state_dir: str | os.PathLike | None = None, version: str = "1.0.0", meas_xor: int = 0):
+        self.dir = Path(state_dir) if state_dir else Path(tempfile.mkdtemp(prefix="sentinel-banks-"))
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.xfer: bytearray | None = None; self.xfer_size = 0
+        if (self.dir / "state.json").exists():
+            self.state = json.loads((self.dir / "state.json").read_text())
+        else:
+            self.state = {"active": "A", "pending": None, "boots": 0, "events": []}
+            self._put("A", build_image(version, meas_xor)); self._save()
+        self.events: list[dict] = []          # what the device itself noticed (healing, refusals): shown by the blocks
+
+    # ---- storage ----
+    def _path(self, b: str) -> Path: return self.dir / f"bank-{b.lower()}.bin"
+    def _put(self, b: str, img: bytes): self._path(b).write_bytes(img)
+    def _get(self, b: str) -> bytes: return self._path(b).read_bytes() if self._path(b).exists() else b""
+    def _save(self): (self.dir / "state.json").write_text(json.dumps(self.state))
+    def other(self, b: str | None = None) -> str: return "B" if (b or self.state["active"]) == "A" else "A"
+    def info(self, b: str) -> dict | None: return parse_image(self._get(b))
+    @property
+    def active(self) -> str: return self.state["active"]
+    def active_info(self) -> dict: return self.info(self.active) or {"version": "", "meas_xor": 0, "size": 0, "digest": ""}
+    @property
+    def version(self) -> str: return self.active_info()["version"]
+    @property
+    def pending(self) -> str | None: return self.state["pending"]
+    def pending_info(self) -> dict | None: return self.info(self.pending) if self.pending else None
+    def _note(self, kind: str, text: str, **kw): self.events.append({"kind": kind, "text": text, **kw})
+
+    # ---- an update (all into the bank that is not running) ----
+    def begin(self, size: int) -> bool:
+        if size < HDR + 32 or size > MAX_IMAGE:
+            return False
+        self.xfer, self.xfer_size = bytearray(), size
+        if self.state["pending"] == self.other():
+            self.state["pending"] = None; self._save()       # a new transfer replaces an older staged image
+        return True
+
+    def write(self, offset: int, data: bytes) -> bool:
+        if self.xfer is None or offset != len(self.xfer) or offset + len(data) > self.xfer_size:
+            return False
+        self.xfer += data; return True
+
+    def verify(self) -> int:
+        if self.xfer is None or len(self.xfer) != self.xfer_size:
+            return INCOMPLETE
+        if parse_image(bytes(self.xfer)) is None:
+            self._note("refused", "the image failed its integrity check (bad magic or digest); the running bank was not touched")
+            return VERIFY_FAIL
+        return OK
+
+    def apply(self) -> int:
+        """Commit the verified image to the inactive bank and mark it pending (it runs only after the next boot / activation)."""
+        if self.xfer is None or parse_image(bytes(self.xfer)) is None:
+            return VERIFY_FAIL
+        tgt = self.other(); self._put(tgt, bytes(self.xfer)); self.state["pending"] = tgt; self._save()
+        self.xfer = None; self._note("staged", f"image {self.info(tgt)['version']} stored in bank {tgt}", bank=tgt)
+        return OK
+
+    def abort(self):
+        self.xfer = None
+
+    def power_loss(self):
+        """Power fails mid-transfer: the half-written data is simply gone; the running bank was never touched."""
+        self.xfer = None; self._note("power-loss", "power lost during a transfer; the transfer is discarded")
+
+    # ---- boot: choose the bank to run ----
+    def boot(self, activate_pending: bool = True) -> dict:
+        """Start-up decision. Returns {active, version, healed(bool), switched(bool)}."""
+        st = self.state; switched = healed = False
+        if activate_pending and st["pending"] and self.info(st["pending"]):
+            st["active"], st["pending"] = st["pending"], None; switched = True
+        if not self.info(st["active"]):                       # the running bank is damaged: use the other one if it is good
+            alt = self.other(st["active"])
+            if self.info(alt):
+                self._note("healed", f"bank {st['active']} failed its check at boot; running from bank {alt} instead", bank=alt)
+                st["active"], st["pending"] = alt, None; healed = True
+        st["boots"] += 1; self._save()
+        return {"active": st["active"], "version": self.version, "healed": healed, "switched": switched, "meas_xor": self.active_info()["meas_xor"]}
+
+    # ---- faults used by fault/corrupt-image ----
+    def corrupt(self, bank: str, nbytes: int = 4):
+        img = bytearray(self._get(bank))
+        if img:
+            for i in range(nbytes): img[HDR + 17 + i * 7 % max(1, len(img) - HDR - 40)] ^= 0xA5
+            self._put(bank, bytes(img))
