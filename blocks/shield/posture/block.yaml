@@ -1,0 +1,20 @@
+id: shield/posture
+version: 1
+plane: shield
+kind: check
+status: built
+features: [H4, H5]
+title_plain: "How locked-down is this BMC? A score with the reason for every point"
+summary_plain: "Asks ten yes/no questions about how well the BMC is locked down (IPMI off, factory password forced to change, firmware signatures, open doors, strangers refused ...), adds up a weighted score, and shows the evidence and the public source behind every question."
+analogy: "Like a safety inspection checklist for a building: each item is pass or fail, each carries a weight, and each says which public guideline it comes from."
+summary_eng: "Facts: live (Redfish NetworkProtocol / AccountService / five anonymous GETs, BMC socket table over SSH) and static (shield/secrets.py over the exported image rootfs). Ten items with weights summing to 100 (orchestrator/sentinel/shield/posture.py); unknown facts fail. Our checklist mapped to public guidance (CISA/NSA 'Harden BMCs' sheet, OpenBMC docs, NIST SP 800-193), not a certification."
+params:
+  image: {type: string, enum: [default, hardened], default: default}
+  min_score: {type: integer, minimum: 0, maximum: 100, default: 0}
+  max_score: {type: integer, minimum: 0, maximum: 100, default: 100}
+  expect_failed: {type: string, default: ""}
+outputs: [score, passed, failed, items]
+requires: [bmc.running]
+provides: [posture.scored]
+nodes: [operator, posture-checker, bmcweb]
+probes: [ssh, redfish]
