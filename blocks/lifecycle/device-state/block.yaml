@@ -13,7 +13,9 @@ params:
   expect_pending: {type: string, default: ""}
   expect_bmc_version: {type: string, default: ""}
   expect_alive: {type: boolean, default: true}
-outputs: [version, active_bank, banks, pending, bmc_alive, bmc_version]
+  expect_record: {type: string, default: ""}
+  record_wait_s: {type: integer, minimum: 1, default: 60}
+outputs: [version, active_bank, banks, pending, bmc_alive, bmc_version, record_seen]
 requires: [device.attached]
 provides: []
 nodes: [fw-device, bank-a, bank-b, pldm-fwupdate]

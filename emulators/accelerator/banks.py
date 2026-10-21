@@ -44,7 +44,7 @@ class Banks:
         if (self.dir / "state.json").exists():
             self.state = json.loads((self.dir / "state.json").read_text())
         else:
-            self.state = {"active": "A", "pending": None, "boots": 0, "events": []}
+            self.state = {"active": "A", "pending": None, "boots": 0, "events": [], "unclean": False}
             self._put("A", build_image(version, meas_xor)); self._save()
         self.events: list[dict] = []          # what the device itself noticed (healing, refusals): shown by the blocks
         self.listener = None                  # optional callable(dict): told about each event as it happens
@@ -119,8 +119,19 @@ class Banks:
             if self.info(alt):
                 self._note("healed", f"bank {st['active']} failed its check at boot; running from bank {alt} instead", bank=alt)
                 st["active"], st["pending"] = alt, None; healed = True
+        # boot confirmation: the firmware must run healthily for a while (confirm_boot) or the next start finds the flag still set and
+        # enters recovery mode (the boot ROM answers firmware updates, the firmware does not run). Standard A/B pattern.
+        if switched or healed:
+            st["unclean"] = False                          # a fresh image (or the repaired choice) starts a fresh confirmation
+        recovery = bool(st.get("unclean"))
+        if recovery:
+            self._note("recovery", "the previous start never confirmed itself: the device starts in recovery mode (it answers firmware updates only)")
+        st["unclean"] = True
         st["boots"] += 1; self._save()
-        return {"active": st["active"], "version": self.version, "healed": healed, "switched": switched, "meas_xor": self.active_info()["meas_xor"]}
+        return {"active": st["active"], "version": self.version, "healed": healed, "switched": switched, "meas_xor": self.active_info()["meas_xor"], "recovery": recovery}
+
+    def confirm_boot(self):
+        self.state["unclean"] = False; self._save()
 
     # ---- faults used by fault/corrupt-image ----
     def corrupt(self, bank: str, nbytes: int = 4):

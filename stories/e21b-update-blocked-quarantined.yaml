@@ -1,0 +1,22 @@
+story: e21b-update-blocked-quarantined
+title: "E21b · A device that failed its trust check cannot be updated"
+audience_note: "The accelerator reports firmware fingerprints that differ from the signed known-good values, so it is quarantined. The update gate refuses both a one-step update and staging for it: new firmware must not be pushed onto a device nobody trusts. Emulated, test keys; not real hardware."
+vars:
+  image: evb-ast2600-p07c
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: tampered-fw, firmware: "1.0.0"}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: quarantine}
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: false, expect_outcome: refused_gate}
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: true, expect_outcome: refused_gate}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none}
+  - use: core/ledger-verify
+    with: {expect: ok}

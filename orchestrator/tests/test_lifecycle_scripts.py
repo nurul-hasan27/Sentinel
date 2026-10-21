@@ -17,7 +17,7 @@ def box(tmp_path):
     for c in ("logger",): stub(bindir, c, 'echo "$@" >> "$STATE/log"\n')
     stub(bindir, "sha256sum", 'for f in "$@"; do h=$(shasum -a 256 "$f" 2>/dev/null | cut -d" " -f1) || exit 1; [ -n "$h" ] && echo "$h  $f" || exit 1; done\n')
     stub(bindir, "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in\n  *Decide*) cat "$STATE/decide" 2>/dev/null || echo \'(ssst) "allow" "default-allow" "ok" 1\';;\n  *Record*) cat "$STATE/record_rc" >/dev/null 2>&1 && exit 1; echo "t 1";;\n  *Holds*) echo "as 0";;\nesac\n')
-    stub(bindir, "systemctl", 'echo "$@" >> "$STATE/systemctl"\ncase "$1" in is-active) [ -f "$STATE/down_$(echo $3$2 | tr -d \' -\')" ] && exit 3; exit 0;; esac\nexit 0\n')
+    stub(bindir, "systemctl", 'echo "$@" >> "$STATE/systemctl"\ncase "$1" in is-active) u=$2; [ "$u" = --quiet ] && u=$3; st=$(cat "$STATE/state_$u" 2>/dev/null || echo active); [ "$2" = --quiet ] || echo $st; [ $st = active ] && exit 0 || exit 3;; esac\nexit 0\n')
     stub(bindir, "pldmtool", 'exit 0\n')
     env = {**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}", "STATE": str(state), "RUN": str(tmp_path / "run"), "STORE": str(tmp_path / "store"),
            "SENTINEL_LIFECYCLE_CONF": str(tmp_path / "none.conf")}
@@ -73,7 +73,7 @@ def _golden(box, content="rules-v1"):
 def test_heal_restores_a_damaged_config_file_and_records_fingerprints_only(box):
     f, gold = _golden(box)
     f.write_text("GARBAGE{{")
-    p = subprocess.Popen(["sh", str(box.script("sentinel-heal"))], env={**box.env, "GOLD": str(gold), "TICK": "1", "UNITS": "x.service", "SPOOL": str(box.tmp / "spool")}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    p = subprocess.Popen(["sh", str(box.script("sentinel-heal"))], env={**box.env, "GOLD": str(gold), "TICK": "1", "STARTUP_GRACE_S": "0", "UNITS": "x.service", "SPOOL": str(box.tmp / "spool")}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     time.sleep(3); p.terminate()
     assert f.read_text() == "rules-v1"
     b = box.busctl()
@@ -86,9 +86,38 @@ def test_heal_keeps_the_fact_when_the_coordinator_is_down_and_sends_it_later(box
     f.write_text("damaged")
     (box.state / "record_rc").write_text("1")                   # every Record fails: the Coordinator is down
     spool = box.tmp / "spool"
-    p = subprocess.Popen(["sh", str(box.script("sentinel-heal"))], env={**box.env, "GOLD": str(gold), "TICK": "1", "UNITS": "x.service", "SPOOL": str(spool)}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    p = subprocess.Popen(["sh", str(box.script("sentinel-heal"))], env={**box.env, "GOLD": str(gold), "TICK": "1", "STARTUP_GRACE_S": "0", "UNITS": "x.service", "SPOOL": str(spool)}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     time.sleep(2.5)
     assert spool.exists() and "config_restored" in spool.read_text()
     (box.state / "record_rc").unlink()                           # the Coordinator is back
     time.sleep(3); p.terminate()
     assert not spool.exists() or spool.read_text() == ""
+
+
+def _heal(box, gold, units, secs):
+    p = subprocess.Popen(["sh", str(box.script("sentinel-heal"))], env={**box.env, "GOLD": str(gold), "TICK": "1", "STARTUP_GRACE_S": "0", "UNITS": units, "SPOOL": str(box.tmp / "spool")},
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    time.sleep(secs); p.terminate()
+
+
+def test_heal_does_not_touch_a_unit_that_is_still_starting(box):
+    f, gold = _golden(box)
+    (box.state / "state_mctpd.service").write_text("activating")
+    _heal(box, gold, "mctpd.service", 3.5)
+    assert "restart mctpd.service" not in (box.state / "systemctl").read_text()
+
+
+def test_heal_restarts_a_unit_that_stays_down_and_records_it(box):
+    f, gold = _golden(box)
+    (box.state / "state_pldmd.service").write_text("failed")
+    _heal(box, gold, "pldmd.service", 4)
+    assert "restart pldmd.service" in (box.state / "systemctl").read_text()
+
+
+def test_heal_waits_before_its_first_look(box):
+    f, gold = _golden(box)
+    f.write_text("damaged")
+    p = subprocess.Popen(["sh", str(box.script("sentinel-heal"))], env={**box.env, "GOLD": str(gold), "TICK": "1", "STARTUP_GRACE_S": "30", "UNITS": "x.service", "SPOOL": str(box.tmp / "spool")},
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    time.sleep(2); p.terminate()
+    assert f.read_text() == "damaged"        # nothing touched during the start-up grace period

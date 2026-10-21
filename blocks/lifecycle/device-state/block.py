@@ -14,7 +14,10 @@ class Impl(Block):
         ctx.emit(title_plain=f"Device runs {bk.version} from bank {bk.active}" + (f"; {pend} waits in the spare bank" if pend else ""), result=f"A={banks['A']} B={banks['B']}; BMC sees {ver or 'nothing'}",
                  frm="fw-device", to="operator", kind="result", ref="device-state",
                  plain="The device's two banks and the version the BMC reads from it over the management link.", detail_eng=f"banks {banks}, active {bk.active}, pending {bk.pending}; BMC: alive={alive} version={ver!r}")
-        return {"version": bk.version, "active_bank": bk.active, "banks": banks, "pending": pend, "bmc_alive": alive, "bmc_version": ver}
+        seen = None
+        if p["expect_record"]:
+            seen, _ = await C.wait_for(b, getattr(b, "_lc_mark", 0), lambda es: any(e["type"] == p["expect_record"] for e in es), p["record_wait_s"], every_s=3)
+        return {"version": bk.version, "active_bank": bk.active, "banks": banks, "pending": pend, "bmc_alive": alive, "bmc_version": ver, "record_seen": bool(seen)}
 
     async def verify(self, ctx, p):
         o = ctx.outputs; a = []
@@ -22,5 +25,6 @@ class Impl(Block):
         if p["expect_pending"]: a.append(Assertion("what waits in the spare bank" if p["expect_pending"] != "none" else "nothing waits in the spare bank",
                                                    (o["pending"] or "none") == p["expect_pending"], f"pending {o['pending']!r}"))
         if p["expect_bmc_version"]: a.append(Assertion(f"the BMC reads {p['expect_bmc_version']} from the device", o["bmc_version"] == p["expect_bmc_version"], f"BMC reads {o['bmc_version']!r}"))
+        if p["expect_record"]: a.append(Assertion(f"the BMC recorded {p['expect_record']}", o["record_seen"], f"no {p['expect_record']} entry within {p['record_wait_s']} s"))
         if p["expect_alive"]: a.append(Assertion("the device answers the BMC", o["bmc_alive"]))
         return a

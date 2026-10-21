@@ -17,7 +17,7 @@ def run(params, out="ALIVE\nVERSION=1.0.0\n"):
     async def ssh(cmd): return 0, out
     bench = SimpleNamespace(devices={"a": SimpleNamespace(banks=Banks())}, accel=None, ssh=ssh)
     ctx = SimpleNamespace(bench=bench, emit=lambda **k: None, outputs={})
-    p = {"expect_version": "", "expect_pending": "", "expect_bmc_version": "", "expect_alive": True, **params}
+    p = {"expect_version": "", "expect_pending": "", "expect_bmc_version": "", "expect_alive": True, "expect_record": "", "record_wait_s": 1, **params}
     blk = m.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, p)); return ctx.outputs, asyncio.run(blk.verify(ctx, p))
 
 

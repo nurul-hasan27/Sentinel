@@ -14,6 +14,7 @@ params:
   lane: {type: string, enum: [serial-a, serial-b], default: serial-a}
   second_lane: {type: string, enum: [serial-a, serial-b], default: serial-b}
   firmware: {type: string, default: ""}
+  firmware_xfer: {type: integer, minimum: 0, default: 0}
   firmware_dark_s: {type: number, minimum: 0.5, default: 3.0}
   wait_s: {type: integer, minimum: 1, default: 90}
   expect_asks: {type: string, enum: ["yes", "no", "first_only"], default: "yes"}

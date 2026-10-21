@@ -1,0 +1,21 @@
+id: lifecycle/dark-time
+version: 1
+plane: lifecycle
+kind: observe
+status: built
+features: [L2, L7]
+title_plain: "Measure how long something is out of service"
+summary_plain: "For a firmware update: how long the device had to be taken out of service, and how long it was silent. For the BMC itself: how long its web interface and its shell were unreachable during a full reboot compared with a 'soft' reboot that keeps the kernel."
+analogy: "Like timing how long a shop's door is locked: the whole renovation, or only the moment the new sign is swapped in."
+summary_eng: "target device: from the emulated device's events since the update started: transfer time, maintenance window (one-step: update start to ready on the new firmware; staged: reset to ready), device dark time (silent to answering). target bmc: polls Redfish and SSH from the host every 0.5 s around `systemctl reboot` or `systemctl soft-reboot` and reports last-answer-before to first-answer-after. Emulated timings (QEMU TCG on a laptop); they show the method and the ratio, not hardware numbers."
+params:
+  target: {type: string, enum: [device, bmc], default: device}
+  method: {type: string, enum: [reboot, soft-reboot], default: reboot}
+  runs: {type: integer, minimum: 1, default: 1}
+  timeout_s: {type: integer, minimum: 30, default: 300}
+outputs: [target, kind, transfer_s, window_s, device_dark_s, method, runs, redfish_dark_s, ssh_dark_s, median_redfish_dark_s, note]
+requires: [bmc.running]
+provides: [timing.measured]
+nodes: [fw-device, bmc-systemd, bmcweb, bmc-ssh]
+probes: [emulator, redfish, ssh]
+reuse: [systemd soft-reboot (v254+)]

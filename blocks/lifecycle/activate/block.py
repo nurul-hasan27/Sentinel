@@ -30,5 +30,11 @@ class Impl(Block):
         if p["expect"] == "refused":
             return [Assertion("the BMC refused to reset the device", o["exit_code"] == 3, f"exit code {o['exit_code']}"),
                     Assertion("the device kept running the old firmware", o["version_after"] == o["version_before"] and "reboot" not in o["device_events"], f"events {o['device_events']}")]
+        if p["expect"] == "stays":
+            return [Assertion("the BMC reset the device", o["reset"], f"exit code {o['exit_code']}, device events {o['device_events']}"),
+                    Assertion("the device came back on the same firmware (the damaged spare image was ignored)", o["version_after"] == o["version_before"] and "refused" in o["device_events"], f"{o['version_before']} -> {o['version_after']}; events {o['device_events']}")]
+        if p["expect"] == "heals":
+            return [Assertion("the BMC reset the device", o["reset"], f"exit code {o['exit_code']}, device events {o['device_events']}"),
+                    Assertion("the device repaired itself by starting the other bank", "healed" in o["device_events"] and o["version_after"] != o["version_before"], f"{o['version_before']} -> {o['version_after']}; events {o['device_events']}")]
         return [Assertion("the BMC reset the device", o["reset"], f"exit code {o['exit_code']}, device events {o['device_events']}"),
                 Assertion("the device runs a different firmware now", o["version_after"] != o["version_before"], f"{o['version_before']} -> {o['version_after']}")]

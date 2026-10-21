@@ -14,6 +14,7 @@ POLL_S=${POLL_S:-3}
 ATTEST_WAIT_S=${ATTEST_WAIT_S:-90}
 SPDM_UNIT=${SPDM_UNIT:-spdmd.service}
 RESET_CHIP=${RESET_CHIP:-gpiochip0}
+RESET_GRACE_S=${RESET_GRACE_S:-60}   # after a reset the device must run the awaited firmware within this time
 RESET_LINE=${RESET_LINE:-175}         # output line that holds the device in reset while high (BMC-controlled; the bench watches it)
 COORD_DEST=xyz.openbmc_project.Sentinel.Coordinator
 COORD_PATH=/xyz/openbmc_project/sentinel/coordinator
@@ -81,4 +82,11 @@ start_update() {
     # a watcher follows the update agent's task object to its end and writes the ledger entry if the agent itself reports a failure
     [ $rc -eq 0 ] && [ -n "$task" ] && systemd-run --no-block --unit="sentinel-update-task-$(now)" --description="Sentinel update task watcher" /usr/bin/sentinel-update-task-watch "$task" >/dev/null 2>&1
     return $rc
+}
+
+# pulse_reset: raise the device's reset line for about 2 s (libgpiod v2 syntax; v1 as fallback), and note when
+pulse_reset() {
+    if gpioset --help 2>&1 | grep -q -- '--chip'; then gpioset -c "$RESET_CHIP" "$RESET_LINE=1" >/dev/null 2>&1 & else gpioset "$RESET_CHIP" "$RESET_LINE=1" >/dev/null 2>&1 & fi
+    pid=$!; sleep 2; kill "$pid" 2>/dev/null
+    now > "$RUN/reset-requested"
 }

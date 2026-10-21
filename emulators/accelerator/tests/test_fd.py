@@ -108,3 +108,13 @@ def test_image_damaged_at_rest_in_spare_bank_is_ignored_at_boot(tmp_path):
     b.corrupt("B"); info = b.boot()
     assert not info["switched"] and b.version == "1.0.0" and b.pending is None
     assert any(e["kind"] == "refused" for e in b.events)
+
+
+def test_unconfirmed_boot_leads_to_recovery_mode_and_an_update_clears_it(tmp_path):
+    b, d, _ = mk(tmp_path)
+    assert b.boot(activate_pending=False)["recovery"] is False       # first start: fine, but not yet confirmed
+    assert b.boot(activate_pending=False)["recovery"] is True        # the firmware never confirmed itself: recovery mode
+    Ua(d).update(banks.build_image("1.1.0", 0x11), "1.1.0", force=True)
+    info = b.boot()                                                 # the update switched the bank: a fresh start
+    assert info["switched"] and info["recovery"] is False
+    b.confirm_boot(); assert b.boot(activate_pending=False)["recovery"] is False

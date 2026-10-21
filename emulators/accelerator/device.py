@@ -228,12 +228,19 @@ class Accelerator:
         left = self.dark_until - time.monotonic()
         if left > 0:
             await asyncio.sleep(left)
-        if self.banks.active_info().get("hangs"):
-            hang_after = getattr(self, "hang_after_s", 5.0)
-            def hang():
-                self.dark_until = float("inf")                       # stays silent until the next reset
-                self._fw_note({"t": time.time(), "kind": "firmware-hang", "text": f"firmware {self.banks.version} stopped responding {hang_after:g} s after it started"})
-            asyncio.get_running_loop().call_later(hang_after, hang)
+        self.recovery = bool(info.get("recovery"))
+        if not self.recovery:
+            gen = self.boot_gen = getattr(self, "boot_gen", 0) + 1
+            if self.banks.active_info().get("hangs"):
+                hang_after = getattr(self, "hang_after_s", 20.0)
+                def hang():
+                    if gen != self.boot_gen: return
+                    self.dark_until = float("inf")                       # stays silent until the next reset
+                    self._fw_note({"t": time.time(), "kind": "firmware-hang", "text": f"firmware {self.banks.version} stopped responding {hang_after:g} s after it started"})
+                asyncio.get_running_loop().call_later(hang_after, hang)
+            def confirm():
+                if gen == self.boot_gen and time.monotonic() < self.dark_until: self.banks.confirm_boot()
+            asyncio.get_running_loop().call_later(getattr(self, "confirm_after_s", 24.0), confirm)
         self._fw_note({"t": time.time(), "kind": "ready", "text": f"device answering again on {info['version']}", "version": info["version"], "dark_measured_s": round(time.monotonic() - t0, 3)})
 
     async def _answer_spdm(self, lane: Lane, src: int, tag: int, msg: bytes):

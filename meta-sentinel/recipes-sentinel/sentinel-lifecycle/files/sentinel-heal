@@ -43,16 +43,20 @@ check_files() {   # returns 0; sets RESTORED_ANY=1 when something was put back
 
 check_units() {
     for u in $UNITS; do
-        if ! systemctl is-active --quiet "$u"; then
-            state=$(systemctl is-active "$u" 2>/dev/null)
-            log "$u is $state: starting it again"
-            systemctl reset-failed "$u" 2>/dev/null; systemctl restart "$u"
-            i=0; while [ $i -lt 10 ] && ! systemctl is-active --quiet "$u"; do sleep 1; i=$((i+1)); done
-            if systemctl is-active --quiet "$u"; then
-                record_or_spool service_healed "$(printf '{"unit":"%s","was":"%s"}' "$u" "${state:-unknown}")"; log "$u is running again"
-            else
-                log "$u did not come back"
-            fi
+        st=$(systemctl is-active "$u" 2>/dev/null)
+        case "$st" in
+            active|activating|reloading|deactivating) rm -f "$RUN/down.$u"; continue;;     # starting up or shutting down is not broken
+        esac
+        # inactive / failed / unknown: act only when it is still so at the next look (a unit that is between restarts is not broken either)
+        if [ ! -e "$RUN/down.$u" ]; then : > "$RUN/down.$u"; continue; fi
+        rm -f "$RUN/down.$u"
+        log "$u is ${st:-unknown}: starting it again"
+        systemctl reset-failed "$u" 2>/dev/null; systemctl restart "$u"
+        i=0; while [ $i -lt 10 ] && ! systemctl is-active --quiet "$u"; do sleep 1; i=$((i+1)); done
+        if systemctl is-active --quiet "$u"; then
+            record_or_spool service_healed "$(printf '{"unit":"%s","was":"%s"}' "$u" "${st:-unknown}")"; log "$u is running again"
+        else
+            log "$u did not come back"
         fi
     done
 }
@@ -70,7 +74,8 @@ check_drift() {
     record_or_spool firmware_drift "$(printf '{"device":"%s","confirmed":"%s","running":"%s"}' "$DEVICE" "$want" "$got")"
 }
 
-log "started; checking every ${TICK}s"
+log "started; first check in ${STARTUP_GRACE_S:-60}s, then every ${TICK}s"
+sleep "${STARTUP_GRACE_S:-60}"      # let the system finish starting up: restarting a service that is still coming up breaks the start-up (found in P07)
 while :; do
     RESTORED_ANY=0
     check_files

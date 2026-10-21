@@ -11,7 +11,5 @@ if [ "$verdict" != allow ]; then
     record_failed "$(printf '{"device":"%s","stage":"activate","verdict":"%s","rule":"%s"}' "$DEVICE" "$verdict" "${res#*|}")"
     log "device reset refused: $verdict"; exit 3
 fi
-# hold the line high for ~1.5 s (libgpiod v2 syntax; v1 as fallback), then release it
-if gpioset --help 2>&1 | grep -q -- '--chip'; then gpioset -c "$RESET_CHIP" "$RESET_LINE=1" >/dev/null 2>&1 & else gpioset "$RESET_CHIP" "$RESET_LINE=1" >/dev/null 2>&1 & fi
-pid=$!; sleep 2; kill "$pid" 2>/dev/null
+pulse_reset
 log "reset line pulsed"; exit 0

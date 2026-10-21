@@ -17,7 +17,7 @@ class Impl(Block):
                  plain="A signed-by-us test package is copied to the BMC. A copy of the package that restores the current firmware is stored next to it, in case the new one has to be undone.",
                  detail_eng=f"package form {p['form']}, staged={p['staged']}, apply time {apply}; rollback package for {prev_version} (force flag set), sha256 {old.sha256[:12]}")
         await C.store_packages(b, {"incoming.pldm": new.data, "incoming.version": p["version"].encode(), "rollback.pldm": old.data, "rollback.version": prev_version.encode()})
-        start = await C.ledger_size(b); b._lc_mark = start; n_dev = len(acc.fw_events); t0 = time.monotonic()
+        start = await C.ledger_size(b); b._lc_mark = start; n_dev = b._lc_dev_mark = len(acc.fw_events); t0 = time.monotonic()
         code, out = await b.ssh(f". /usr/lib/sentinel/lifecycle.sh; start_update {C.STORE}/incoming.pldm {apply}")
         if code != 0:
             raise RuntimeError(f"the update agent did not accept the package: {out.strip()[:300]}")

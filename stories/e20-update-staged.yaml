@@ -1,0 +1,34 @@
+story: e20-update-staged
+title: "E20 · A staged firmware update: store it first, switch later when it is safe"
+audience_note: "The new firmware (1.1.0) is sent and stored in the accelerator's spare bank while the device keeps working on 1.0.0. Later, when the Safety Coordinator allows it, the BMC resets the device; it restarts on the new firmware, proves itself again with the signed values for 1.1.0, and after a healthy window the update is confirmed. Compare the out-of-service time with E20b (one step). Emulated device; the staged state uses an open upstream change (pldm 93800). Test keys; not real hardware."
+vars:
+  image: evb-ast2600-p07c
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 64}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none, expect_bmc_version: "1.0.0"}
+  - pause: "Pass 1: the operator sends firmware 1.1.0 as a staged update. The device must keep working."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: true, expect_outcome: staged}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: "1.1.0", expect_bmc_version: "1.0.0"}
+  - pause: "The new firmware waits in the spare bank. The old one is still running and trusted. Now it is time to switch."
+  - use: lifecycle/activate
+    with: {expect: reset}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.1.0", expect_pending: none, expect_bmc_version: "1.1.0"}
+  - use: core/ledger-verify
+    with: {expect: ok}

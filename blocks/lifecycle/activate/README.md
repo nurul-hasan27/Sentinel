@@ -14,7 +14,7 @@ Pass two of a staged update. The new firmware is already in the spare bank; to m
 ## Parameters
 | Name | Type | Default | Effect |
 |---|---|---|---|
-| expect | enum | reset | `reset` or `refused` |
+| expect | enum | reset | `reset` (device switches), `refused` (the Coordinator said no), `stays` (reset, but the damaged pending image is ignored), `heals` (reset, the damaged running bank makes the device start the other one) |
 | wait_s | int | 90 | time allowed for the device to come back |
 
 ## Requires / provides
