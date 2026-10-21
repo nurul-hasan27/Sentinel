@@ -4,7 +4,7 @@ a way to ask the BMC questions. Every probe record is saved raw in the run bundl
 when a mapping rule matches, also becomes a trace event.
 See docs/phases/P01-demo-spine/PLAN.md section 4."""
 from __future__ import annotations
-import asyncio, hashlib, json, subprocess, sys
+import asyncio, hashlib, json, os, subprocess, sys
 from pathlib import Path
 import asyncssh, yaml
 from .blocks import ROOT
@@ -321,7 +321,7 @@ class LocalBench:
     async def _reset_line_watcher(self, acc):
         """The BMC's device-reset line is a GPIO output (gpioV7). On the real board it would hold the accelerator in reset; here the bench watches
         the emulated pin and restarts the pretend device when the BMC raises it. The BMC decides (Coordinator gate); this only carries it out."""
-        q = None; prev = False
+        q = None; prev = False; err_seen = False
         while True:
             try:
                 q = q or next((p for p in self.probes if p.name == "qmp"), None)
@@ -329,8 +329,12 @@ class LocalBench:
                 # (0x1e780088) through the monitor; bit 15 = V7 (the BMC's device-reset line; bits 8-11 are the boards' straps)
                 r = await q.client.execute("human-monitor-command", {"command-line": "xp /1wx 0x1e780088"}) if q else ""
                 cur = bool(int(r.strip().rsplit("0x", 1)[-1], 16) & (1 << 15)) if r.strip() else False
-            except Exception:
+                if os.environ.get("SENTINEL_DEBUG_WATCH") and cur != prev: print("reset-watch:", r.strip(), flush=True)
+            except Exception as e:
                 cur = prev
+                if not err_seen:                       # say it once, in the raw QMP record: a silent watcher would look like "the BMC never asked"
+                    err_seen = True
+                    self.sink({"probe": "qmp", "ref": "qmp:reset-watch-error", "text": f"reset-line watcher could not read the GPIO register: {e!r}", "raw": {"error": repr(e)}})
             if cur and not prev:
                 self._fw_n = getattr(self, "_fw_n", 0) + 1; ref = f"qmp:reset:{self._fw_n}"
                 self.sink({"probe": "qmp", "ref": ref, "text": "xp 0x1e780088 bit 15 (V7) = 1 (device reset line raised by the BMC)", "raw": {"register": "0x1e780088", "bit": 15, "value": True},
@@ -340,6 +344,7 @@ class LocalBench:
                                      "detail_eng": "QMP human-monitor-command xp /1wx 0x1e780088, bit 15 = GPIO V7 output (emulated pin; the bench restarts the pretend device)", "source": {"probe": "qmp", "ref": ref}}})
                 asyncio.get_running_loop().create_task(acc.reboot(reason="reset line raised by the BMC"))
             prev = cur
+            self._watch_polls = getattr(self, "_watch_polls", 0) + 1
             await asyncio.sleep(0.2)
 
     async def _restart_spdm_responder(self, acc, meas_xor: int):

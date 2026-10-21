@@ -2,7 +2,7 @@ story: e20b-update-one-pass
 title: "E20b · A one-step firmware update: send, check, switch, prove, confirm"
 audience_note: "The BMC updates the emulated accelerator's firmware from 1.0.0 to 1.1.0 in one go: the gate asks the Coordinator first, the image goes into the spare bank and is checked by the device, the device restarts on it, the trust plane checks it again with the signed values for 1.1.0, and after a healthy window the update is confirmed. Emulated device, test keys; not real hardware."
 vars:
-  image: evb-ast2600-p07e
+  image: evb-ast2600-p07f
 steps:
   - use: system/bmc-boot
     with: {lanes: serial, image: "${image}"}

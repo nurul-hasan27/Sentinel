@@ -87,6 +87,9 @@ start_update() {
 # pulse_reset: raise the device's reset line for about 2 s, and note when. libgpiod v2 has --chip and holds the line until the process ends;
 # v1 (what the image has) needs "-m time -s 2" because by default it releases the line as soon as it has set it (found in P07).
 pulse_reset() {
+    # make the line an output at a low level first: QEMU's AST2600 GPIO model ignores a data write while the pin is still an input, so the very
+    # first pulse after a boot was lost (found in P07). A real board design sets its reset line to a defined level at start-up anyway.
+    if gpioset --help 2>&1 | grep -q -- '--chip'; then gpioset -c "$RESET_CHIP" "$RESET_LINE=0" >/dev/null 2>&1 & sleep 1; kill $! 2>/dev/null; else gpioset "$RESET_CHIP" "$RESET_LINE=0" >/dev/null 2>&1; fi
     if gpioset --help 2>&1 | grep -q -- '--chip'; then
         gpioset -c "$RESET_CHIP" "$RESET_LINE=1" >/dev/null 2>&1 &
         pid=$!; sleep 2; kill "$pid" 2>/dev/null

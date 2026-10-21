@@ -2,7 +2,7 @@ story: e21-update-blocked-by-leak
 title: "E21 · A leak appears: the update does not start, staging is still fine, activation waits"
 audience_note: "Cooling-unit simulator, emulated accelerator. A critical leak makes the Coordinator hold risky actions. The BMC's update gate then refuses a one-step update before a single byte is sent; copying a staged image into the spare bank is allowed (it does not disturb the device); the reset that would switch the device is refused. After the leak clears and a named person releases the hold, the activation goes ahead and the new firmware is verified. Emulated, not real hardware."
 vars:
-  image: evb-ast2600-p07e
+  image: evb-ast2600-p07f
 steps:
   - use: system/bmc-boot
     with: {lanes: serial, image: "${image}"}
