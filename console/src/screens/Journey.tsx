@@ -39,6 +39,27 @@ function BytesView({ hex, fields }: { hex: string; fields: NonNullable<TraceEven
   );
 }
 
+const GRADE_WORDS = ["0 · dry / normal", "1 · warning", "2 · critical"];
+const GRADE_COLOURS = ["var(--ok)", "var(--warn)", "var(--bad)"];
+
+/** The Coordinator's graded response, assembled from the trace: latest grade, then every step in the order it happened. */
+function GradePanel({ events }: { events: TraceEvent[] }) {
+  const idx = events.map((e, i) => (/^Coordinator graded it (\d)/.test(e.title_plain) ? i : -1)).filter((i) => i >= 0);
+  if (!idx.length) return null;
+  const last = idx[idx.length - 1];
+  const g = Number(/graded it (\d)/.exec(events[last].title_plain)![1]);
+  const steps = events.filter((e, i) => i >= last && e.plane === "facility" && /^(Step |Hold |A safety step)/.test(e.title_plain));
+  return (
+    <div className="card" data-testid="grade-panel" style={{ margin: "8px 0", borderLeft: `6px solid ${GRADE_COLOURS[g] ?? "var(--ink3)"}` }}>
+      <b>Response grade {GRADE_WORDS[g] ?? g}</b> <span style={{ color: "var(--ink3)" }}>· {events[last].title_plain.replace(/^Coordinator graded it \d: /, "")}</span>
+      <ol style={{ margin: "6px 0 0 18px" }}>
+        {steps.map((e) => <li key={e.seq} data-testid="grade-step" className={e.status === "fail" ? "err" : ""}>{e.title_plain}</li>)}
+      </ol>
+      <div style={{ color: "var(--ink3)", fontSize: 12 }}>Cooling unit = simulator · power-off is a request, its effect on the emulated host is not claimed · emulated, not real hardware</div>
+    </div>
+  );
+}
+
 export default function Journey({ mode, runId }: { mode: Mode; runId: string }) {
   const [events, setEvents] = useState<TraceEvent[]>([]);
   const [done, setDone] = useState<string | null | undefined>(undefined);
@@ -99,6 +120,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
         <button onClick={() => setEng(!eng)} data-testid="toggle-eng">{eng ? "Plain" : "Engineering"}</button>
         {waiting && <button className="primary" onClick={() => api.next(runId)} data-testid="next-step">Next step ({waiting.step}: {waiting.label})</button>}
       </div>
+      <GradePanel events={events} />
       <div className="journey">
         <div>
           <div className="flow" data-testid="flow"><ReactFlow key={rfNodes.length} nodes={rfNodes} edges={rfEdges} fitView nodesDraggable={false}><Background /><Controls showInteractive={false} /></ReactFlow></div>

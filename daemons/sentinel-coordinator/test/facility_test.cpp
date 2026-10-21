@@ -2,11 +2,13 @@
 
 #include <arpa/inet.h>
 #include <netinet/in.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
 #include <atomic>
 #include <filesystem>
+#include <fstream>
 #include <thread>
 
 #include "actuators.hpp"
@@ -175,8 +177,8 @@ struct FakeCdu
         t = std::thread([this] {
             while (!stop)
             {
-                timeval tv{0, 200000};
-                setsockopt(lsock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
+                pollfd pf{lsock, POLLIN, 0};
+                if (::poll(&pf, 1, 100) <= 0) continue;
                 int c = ::accept(lsock, nullptr, nullptr);
                 if (c < 0) continue;
                 char buf[4096];

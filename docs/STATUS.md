@@ -7,4 +7,4 @@
 - Open decisions: see the latest PLAN.md "Questions for Nurul"
 - Blockers: none
 - Next action: Nurul reads docs/phases/P05-facility/PLAN.md, answers section 12, and approves it in his own terminal. GATE: repo stays private until the pldmd report is sent.
-- Cloud host: sentinel-vm DEALLOCATED; spend so far ~$1.9 (P00) + ~$0.01 (P01) + ~$0.15 (P02) + ~$0.30 (P03) + ~$0.32 (P04). Lanes run on the Mac (bench/qemu-local.sh; patched QEMU via bench/build-qemu-openbmc.sh).
+- Cloud host: sentinel-vm RUNNING for P05 session A (started 01:12Z) - deallocate when the image is copied. Spend so far ~$1.9 (P00) + ~$0.01 (P01) + ~$0.15 (P02) + ~$0.30 (P03) + ~$0.32 (P04).
