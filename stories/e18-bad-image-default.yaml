@@ -13,4 +13,4 @@ steps:
   - use: system/bmc-reboot
     with: {mode: graceful}
   - use: shield/bad-image
-    with: {form: bitflip, expect: accepted}
+    with: {form: bitflip, expect: accepted, allow_manager_abort: true}

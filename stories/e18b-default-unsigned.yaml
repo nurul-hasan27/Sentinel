@@ -5,4 +5,4 @@ steps:
   - use: system/bmc-boot
     with: {image: default}
   - use: shield/bad-image
-    with: {form: unsigned, expect: accepted}
+    with: {form: unsigned, expect: accepted, allow_manager_abort: true}

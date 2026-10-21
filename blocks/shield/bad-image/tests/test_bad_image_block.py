@@ -80,3 +80,12 @@ def test_wrong_expectation_and_unhealthy_service_fail():
     assert not a[0].ok
     ctx, a = run(Bench(activation="Failed", services="active\ninactive\n"), {})
     assert not a[1].ok
+
+
+def test_classify_reads_the_update_managers_own_lines():
+    c = blockmod.classify
+    assert c("x Signature Validation failed for image version.\n y image ready; need reboot")[0] == "refused"
+    assert c("An error occurred during untar.")[0] == "refused"
+    assert c("An error when reading the Manifest file.")[0] == "refused"
+    assert c("BMC image ready; need reboot to get activated.")[0] == "accepted"
+    assert c("nothing interesting")[0] == "unknown"

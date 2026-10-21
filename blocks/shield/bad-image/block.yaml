@@ -7,12 +7,13 @@ features: [H6]
 title_plain: "Offer the BMC a damaged or untrustworthy firmware package"
 summary_plain: "Sends the BMC a small test firmware package that is good, cut in half, slightly corrupted, unsigned, signed with the wrong key, or has a garbage label, and checks whether the BMC accepts or refuses it and stays healthy. Nothing is flashed or activated."
 analogy: "Like handing the night guard a sealed parcel that is intact, torn, tampered with, unsealed or sealed with someone else's stamp, and seeing which ones he lets through."
-summary_eng: "Builds a tiny tar (image-bmc, MANIFEST, publickey, .sig files; shield/packages.py) signed with the bench TEST key (or damaged in one way) and POSTs it to /redfish/v1/UpdateService/update-multipart with Targets=Managers/bmc and ApplyTime OnReset (staged, never applied). Outcome: refused (HTTP error, no new FirmwareInventory entry, or Activation Failed/Invalid) or accepted (new entry, Activation Active/Ready). Health: Redfish answers and the update service stays active. The default image checks nothing; the hardened image enforces signatures (patch) and trusts only the test key."
+summary_eng: "Builds a tiny tar (image-bmc, MANIFEST, publickey, .sig files; shield/packages.py) signed with the bench TEST key (or damaged in one way) and POSTs it to /redfish/v1/UpdateService/update-multipart with Targets=Managers/bmc and ApplyTime OnReset (staged, never applied). Outcome: refused (HTTP error, no new FirmwareInventory entry, or Activation Failed/Invalid) or accepted (new entry, Activation Active/Ready). Outcome is read from the update manager's own journal lines for this upload (signature failure, untar/manifest error, 'image ready') with the firmware inventory as cross-check. Health: Redfish answers and the update service is active again within 20 s; an abort of the update manager (seen on the default image after some accepted packages, private finding) is reported as its own finding. The default image checks nothing; the hardened image enforces signatures (patch) and trusts only the test key."
 params:
   form: {type: string, enum: [good, truncated, bitflip, unsigned, wrongkey, garbage-manifest], default: bitflip}
   expect: {type: string, enum: [accepted, refused], default: refused}
+  allow_manager_abort: {type: boolean, default: false}
   wait_s: {type: integer, minimum: 3, default: 25}
-outputs: [http_status, outcome, reason, healthy, inventory_added]
+outputs: [http_status, outcome, reason, healthy, inventory_added, manager_aborted]
 requires: [bmc.running]
 provides: [image.offered]
 nodes: [operator, update-service, image-verifier, bmcweb]
