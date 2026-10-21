@@ -22,3 +22,8 @@
 | spdmd: trust-anchor provisioning | openbmc/spdm | – | local 0022; a PDI truststore property would be needed to upstream | – | |
 | spdmd: measurement-answer protection | openbmc/spdm | 84019 | observation only, private note | – | follow-ups exist |
 | spdmd: PQC (95216) needs 93245, 92689, 85916 | openbmc/spdm | 95216 | not carried (E11 is emulator level) | Jino Abraham | |
+| bmcweb Redfish LeakDetection + LeakDetectors 94207 (ps8), tests 94266 (ps6) | openbmc/bmcweb | Gerrit 94207, 94266 | carried as patches/bmcweb/0003, 0004; E12 reads the route live | Eric Liu (NVIDIA) | maps any active detector to Critical (no level) - observation only, not posted |
+| dbus-sensors leakdetector: check event before event_read(), guard leak-event D-Bus calls | openbmc/dbus-sensors | 83809 (ps5), 92317 (ps2) | carried as patches/dbus-sensors/0001, 0002 | – | |
+| dbus-sensors valve monitor | openbmc/dbus-sensors | 82574 | watched, not carried (our CDU is a simulator) | Gill | |
+| bmcweb: /var/log/redfish watcher does not run when redfish-dbus-log is enabled | openbmc/bmcweb | – | local patches/bmcweb/0005; **not posted** | – | would need discussion: the D-Bus subscription path is marked non-functional upstream |
+| bmcweb: Environmental message registry is not included in registries_selector.hpp | openbmc/bmcweb | – | local patches/bmcweb/0006; **not posted** | – | one-line change; could be offered upstream with Nurul's go |

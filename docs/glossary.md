@@ -31,3 +31,9 @@
 | Appraisal | Comparing the device's reported fingerprints with the reference values and deciding trusted, rejected or quarantine. |
 | Quarantine | A hold on one device: it may not be used and its firmware may not be updated until a person releases it. |
 | Trust on first use | Believing the first certificate a device shows. The weakness this phase removes by provisioning the trust anchors in advance. |
+| Leak detector | A sensor strip that closes a circuit when liquid touches it. Here a GPIO line the BMC watches; tray and manifold are critical places, the drip pan is only a warning. |
+| CDU (cooling distribution unit) | The cabinet that pumps cooling liquid to the servers. In this project a simulator, not real hardware. |
+| Graded response | The Coordinator answers a problem in levels: 0 dry, 1 warning (inspect), 2 critical (close the valve, hold risky actions, ask for a power-off). Every step is a ledger entry. |
+| Valve / pump | Parts of the cooling unit. The valve can be told to close (and the unit confirms); a pump can fail, which lowers the flow. |
+| Push event (SSE) | The BMC announcing an event the moment it happens, on a stream a client keeps open, instead of the client asking again and again. |
+| Message id | The registered name of an event, such as Environmental.1.1.LeakDetectedCritical. The BMC's web server only pushes events whose id it knows. |
