@@ -8,7 +8,7 @@ LOG_TAG=sentinel-device-reset
 ctx=$(printf '{"device":"%s","asked_by":"sentinel-device-reset"}' "$DEVICE")
 res=$(decide firmware.activate "$ctx"); verdict=${res%%|*}
 if [ "$verdict" != allow ]; then
-    record update_failed "$(printf '{"device":"%s","stage":"activate","verdict":"%s","rule":"%s"}' "$DEVICE" "$verdict" "${res#*|}")"
+    record_failed "$(printf '{"device":"%s","stage":"activate","verdict":"%s","rule":"%s"}' "$DEVICE" "$verdict" "${res#*|}")"
     log "device reset refused: $verdict"; exit 3
 fi
 # hold the line high for ~1.5 s (libgpiod v2 syntax; v1 as fallback), then release it

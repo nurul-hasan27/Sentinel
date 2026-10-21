@@ -16,7 +16,7 @@ trap 'rmdir "$LOCK" 2>/dev/null' EXIT
 rollback() {   # $1 = reason
     reason="$1"; log "rolling back: $reason"
     if [ ! -r "$STORE/rollback.pldm" ]; then
-        record update_failed "$(printf '{"device":"%s","stage":"rollback","reason":"no rollback package stored"}' "$DEVICE")"; return 1
+        record_failed "$(printf '{"device":"%s","stage":"rollback","reason":"no rollback package stored"}' "$DEVICE")"; return 1
     fi
     res=$(decide firmware.rollback "$(printf '{"device":"%s","asked_by":"sentinel-update-window","reason":"%s"}' "$DEVICE" "$reason")")
     [ "${res%%|*}" = allow ] || { log "rollback not allowed"; return 1; }
@@ -36,7 +36,7 @@ rollback() {   # $1 = reason
         echo "$old" > "$STORE/confirmed.version"
         log "rolled back to $old"; return 0
     fi
-    record update_failed "$(printf '{"device":"%s","stage":"rollback","reason":"the previous firmware could not be restored and verified"}' "$DEVICE")"
+    record_failed "$(printf '{"device":"%s","stage":"rollback","reason":"the previous firmware could not be restored and verified"}' "$DEVICE")"
     return 1
 }
 

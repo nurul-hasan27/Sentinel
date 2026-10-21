@@ -40,6 +40,8 @@ decide() {
 
 # record <type> <json>  -> one ledger entry (the Coordinator only accepts its fixed list of update types)
 record() { coord Record ss "$1" "$2" >/dev/null 2>&1 || log "Record $1 failed"; }
+# record_failed <json>: an update_failed entry, and a marker so the task watcher does not write a second one for the same failure
+record_failed() { record update_failed "$1"; : > "$RUN/failed.marker"; }
 
 # device_alive: does the device answer a PLDM base command?
 device_alive() { pldmtool base GetTID -m "$EID" >/dev/null 2>&1; }
@@ -72,5 +74,11 @@ component_object() {
 # start_update <package-file> <Immediate|OnReset>: hand a package to the update agent
 start_update() {
     obj=$(component_object); [ -n "$obj" ] || { log "no update object for the device"; return 1; }
-    sh -c "busctl call $PLDM_DEST $obj xyz.openbmc_project.Software.Update StartUpdate hs 3 xyz.openbmc_project.Software.ApplyTime.RequestedApplyTimes.$2 3<'$1'" 2>&1
+    rm -f "$RUN/failed.marker"
+    out=$(sh -c "busctl call $PLDM_DEST $obj xyz.openbmc_project.Software.Update StartUpdate hs 3 xyz.openbmc_project.Software.ApplyTime.RequestedApplyTimes.$2 3<'$1'" 2>&1); rc=$?
+    echo "$out"
+    task=$(printf '%s' "$out" | q1)
+    # a watcher follows the update agent's task object to its end and writes the ledger entry if the agent itself reports a failure
+    [ $rc -eq 0 ] && [ -n "$task" ] && systemd-run --no-block --unit="sentinel-update-task-$(now)" --description="Sentinel update task watcher" /usr/bin/sentinel-update-task-watch "$task" >/dev/null 2>&1
+    return $rc
 }

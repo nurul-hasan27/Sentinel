@@ -14,6 +14,7 @@ SRC_URI = " \
     file://sentinel-update-attest \
     file://sentinel-update-window \
     file://sentinel-device-reset \
+    file://sentinel-update-task-watch \
     file://sentinel-heal \
     file://sentinel-heal.service \
     file://sentinel-update-gate@.service \
@@ -30,7 +31,7 @@ do_install() {
     install -m 0644 ${UNPACKDIR}/lifecycle.sh ${D}${libdir}/sentinel/lifecycle.sh
     install -m 0644 ${UNPACKDIR}/lifecycle.conf ${D}${sysconfdir}/sentinel/lifecycle.conf
     install -m 0644 ${UNPACKDIR}/fw-update-targets.json ${D}${datadir}/sentinel/fw-update-targets.json
-    for b in sentinel-update-gate sentinel-update-attest sentinel-update-window sentinel-device-reset sentinel-heal; do
+    for b in sentinel-update-gate sentinel-update-attest sentinel-update-window sentinel-device-reset sentinel-update-task-watch sentinel-heal; do
         install -m 0755 ${UNPACKDIR}/$b ${D}${bindir}/$b
     done
     install -m 0644 ${UNPACKDIR}/sentinel-update-gate@.service ${D}${systemd_system_unitdir}/

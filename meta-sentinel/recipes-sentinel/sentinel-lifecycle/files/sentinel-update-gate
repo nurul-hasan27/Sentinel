@@ -15,6 +15,6 @@ else action=firmware.activate; fi                              # the update will
 ctx=$(printf '{"device":"%s","board":"%s","apply_time":"%s","asked_by":"sentinel-update-gate"}' "$DEVICE" "$board" "$apply")
 res=$(decide "$action" "$ctx"); verdict=${res%%|*}; rule=${res#*|}
 if [ "$verdict" = allow ]; then exit 0; fi
-record update_failed "$(printf '{"device":"%s","stage":"gate","action":"%s","verdict":"%s","rule":"%s"}' "$DEVICE" "$action" "$verdict" "$rule")"
+record_failed "$(printf '{"device":"%s","stage":"gate","action":"%s","verdict":"%s","rule":"%s"}' "$DEVICE" "$action" "$verdict" "$rule")"
 log "update refused before it started: $action is $verdict ($rule)"
 exit 1
