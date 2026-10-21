@@ -15,6 +15,8 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <algorithm>
+#include <filesystem>
 #include <fstream>
 #include <random>
 #include <set>
@@ -180,6 +182,7 @@ int main(int argc, char** argv)
         auto conn = std::make_shared<sdbusplus::asio::connection>(io);
         conn->request_name(kService);
         auto server = sdbusplus::asio::object_server(conn);
+        std::set<std::string> attested; // "<path>|<status>" already handled (ForgetAttestation clears a device's entries so it can be attested again)
         auto iface = server.add_interface(kPath, kIface);
 
         iface->register_method("Decide", [&](const std::string& action, const std::string& context) {
@@ -218,6 +221,36 @@ int main(int argc, char** argv)
             return names;
         });
         iface->register_method("Release", [&](const std::string& hold, const std::string& who) { return coord.release(hold, who); });
+        // P07: update lifecycle. Record(type, json): the update units and the health window report what happened (whitelisted types only).
+        iface->register_method("Record", [&](const std::string& type, const std::string& bodyJson) {
+            try
+            {
+                json body = json::parse(bodyJson);
+                return coord.onUpdateRecord(type, body);
+            }
+            catch (const std::exception& e)
+            {
+                ledger.append("update_record_rejected", {{"type", type}, {"reason", e.what()}});
+                return uint64_t(0);
+            }
+        });
+        // LastAttestation(device) -> (verdict, measurements, matched firmware version, ledger index of the verdict, epoch seconds); verdict "none" if never attested.
+        iface->register_method("LastAttestation", [&](const std::string& device) {
+            auto a = coord.lastAttestation(device);
+            if (!a) return std::make_tuple(std::string("none"), std::string(), std::string(), uint64_t(0), int64_t(0));
+            return std::make_tuple(a->verdict, a->measurements, a->firmwareVersion, a->ledgerVerdict, a->at);
+        });
+        // ForgetAttestation(device): the device restarted with other firmware; the next status change of its identity object is attested again.
+        iface->register_method("ForgetAttestation", [&](const std::string& device) {
+            size_t n = 0;
+            for (auto it = attested.begin(); it != attested.end();)
+            {
+                auto bar = it->find('|');
+                std::string path = it->substr(0, bar);
+                if (path.substr(path.find_last_of('/') + 1) == device) { it = attested.erase(it); ++n; } else ++it;
+            }
+            return static_cast<uint32_t>(n);
+        });
         iface->register_method("Checkpoint", [&] { return ledger.checkpoint(); });
         iface->register_method("PublicKey", [&] { return toHex(key.publicKey()); });
         iface->register_method("LedgerPath", [&] { return ledgerPath; });
@@ -256,12 +289,30 @@ int main(int argc, char** argv)
             {
                 ledger.append("refvals_rejected", {{"reason", "no provisioning key at " + trustDir + "/provisioning.pub"}});
             }
+            // P07: known-good values for other firmware versions, each signed by the same provisioning key (refvals.d/<version>.json)
+            if (!pubHex.empty())
+            {
+                std::error_code ec;
+                std::vector<std::string> files;
+                for (const auto& f : std::filesystem::directory_iterator(trustDir + "/refvals.d", ec))
+                    if (f.path().extension() == ".json") files.push_back(f.path().string());
+                std::sort(files.begin(), files.end());
+                for (const auto& f : files)
+                {
+                    try
+                    {
+                        auto rv = loadRefValues(f, fromHex(pubHex));
+                        ledger.append("refvals_loaded", {{"sha256", rv.bundleSha256}, {"source", rv.source}, {"device_class", rv.deviceClass}, {"count", rv.value.size()}, {"firmware_version", rv.firmwareVersion}});
+                        coord.addRefValues(std::move(rv));
+                    }
+                    catch (const std::exception& e) { ledger.append("refvals_rejected", {{"reason", e.what()}, {"file", f}}); }
+                }
+            }
         }
 
         // Attestation: the SPDM daemon publishes one ComponentIntegrity object per device with IdentityAuthentication.
         // When its ResponderVerificationStatus turns to Success or Failed we (for Success) fetch the measurements with a fresh
         // nonce, then let the Coordinator compare them with the reference values and apply the attestation rules.
-        std::set<std::string> attested; // "<path>|<status>" already handled
         auto handleStatus = [&, conn](const std::string& service, const std::string& path, const std::string& status) {
             if (status != "Success" && status != "Failed") return;
             if (!attested.insert(path + "|" + status).second) return;

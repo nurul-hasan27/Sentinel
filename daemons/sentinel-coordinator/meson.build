@@ -51,6 +51,7 @@ if get_option('tests').allowed()
             'test/summary_test.cpp',
             'test/attestation_test.cpp',
             'test/facility_test.cpp',
+            'test/update_test.cpp',
             dependencies: [core_dep, gtest_dep],
             cpp_args: [
                 '-DSENTINEL_RULES_JSON="' + meson.current_source_dir() / 'rules/rules.json' + '"',

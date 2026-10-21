@@ -58,6 +58,7 @@ RefValues loadRefValues(const std::string& path, const Bytes& pub)
     RefValues rv;
     rv.deviceClass = doc.value("device_class", "");
     rv.source = doc.value("source", "");
+    rv.firmwareVersion = doc.value("firmware_version", "");
     if (!doc.contains("measurements") || !doc["measurements"].is_object() || doc["measurements"].empty())
         throw std::invalid_argument("reference values: no measurements");
     for (auto it = doc["measurements"].begin(); it != doc["measurements"].end(); ++it)

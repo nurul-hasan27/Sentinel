@@ -18,6 +18,7 @@ struct RefValues
 {
     std::string deviceClass;
     std::string source;                    // e.g. "corim:<sha256 of the CoRIM file>"
+    std::string firmwareVersion;           // optional (P07): which firmware version these values describe, e.g. "1.1.0"
     std::map<unsigned, std::string> value; // measurement block index -> expected value (lower-case hex)
     std::string bundleSha256;              // fingerprint of the file as read (goes into the ledger)
     bool present() const { return !value.empty(); }

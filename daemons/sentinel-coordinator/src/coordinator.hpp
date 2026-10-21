@@ -9,6 +9,7 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -39,6 +40,7 @@ struct AttestationResult
     std::string text;
     std::string identity;      // success | failed | unknown (as reported)
     std::string measurements;  // match | mismatch | missing | no-reference
+    std::string firmwareVersion; // known-good version matched (empty if none or the set has no version)
     std::vector<unsigned> mismatchedBlocks;
     std::string holdName;      // empty if none
     uint64_t ledgerReceived = 0;
@@ -85,6 +87,15 @@ struct Decision
     uint64_t ledgerIndex = 0;
 };
 
+struct LastAttestation
+{
+    std::string verdict;         // trusted | rejected | quarantine | pending
+    std::string measurements;    // match | mismatch | missing | no-reference
+    std::string firmwareVersion; // which known-good version the measurements matched ("" if none or unknown)
+    uint64_t ledgerVerdict = 0;
+    int64_t at = 0;              // epoch seconds
+};
+
 struct HoldInfo
 {
     std::string name;
@@ -110,7 +121,15 @@ class Coordinator
     /// "actuation" ledger entry each; a failed step is recorded and escalated, the remaining steps still run).
     FacilityResult onFacility(const nlohmann::json& in);
     void setActuator(Actuator a) { actuator_ = std::move(a); }
-    void setRefValues(RefValues rv) { ref_ = std::move(rv); }
+    void setRefValues(RefValues rv) { ref_ = std::move(rv); extra_.clear(); }
+    /// P07: further signed known-good sets (other firmware versions). A device matches if it matches the first set or any of these.
+    void addRefValues(RefValues rv) { extra_.push_back(std::move(rv)); }
+    /// P07: the newest attestation outcome for a device (what the post-update check and the health window ask).
+    std::optional<LastAttestation> lastAttestation(const std::string& device) const;
+    /// P07: facts reported by the update units and the health window. `type` must be one of update_staged, update_activated,
+    /// update_confirmed, update_rolled_back, update_failed, service_healed, config_restored (anything else throws
+    /// std::invalid_argument). update_rolled_back also opens the 'update-rolled-back' hold, which only a named person can release.
+    uint64_t onUpdateRecord(const std::string& type, const nlohmann::json& body);
     const RefValues& refValues() const { return ref_; }
     /// Releases a hold; `who` must not be empty. Returns false if no such hold.
     bool release(const std::string& hold, const std::string& who);
@@ -125,6 +144,8 @@ class Coordinator
     EpochClock now_;
     std::map<std::string, HoldInfo> holds_;
     RefValues ref_;
+    std::vector<RefValues> extra_;
+    std::map<std::string, LastAttestation> lastAtt_;
     Actuator actuator_;
     std::deque<std::tuple<int64_t, std::string, std::string>> recent_; // time, severity, section
 };

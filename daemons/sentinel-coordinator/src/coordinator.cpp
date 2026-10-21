@@ -153,23 +153,36 @@ AttestationResult Coordinator::onAttestation(const json& in)
     }
     if (ref_.present() && !reported.empty())
     {
-        measState = "match";
-        for (const auto& [idx, expected] : ref_.value)
+        // compare against one set of known-good values: match | mismatch | missing (a required block was not reported)
+        auto compare = [&](const RefValues& rv, std::vector<unsigned>& bad) {
+            for (const auto& [idx, expected] : rv.value)
+                if (!reported.count(idx)) return std::string("missing");
+            for (const auto& [idx, expected] : rv.value)
+                if (reported[idx] != expected) bad.push_back(idx);
+            return std::string(bad.empty() ? "match" : "mismatch");
+        };
+        measState = compare(ref_, res.mismatchedBlocks);
+        res.firmwareVersion = ref_.firmwareVersion;
+        if (measState != "match")
         {
-            auto it = reported.find(idx);
-            if (it == reported.end()) { measState = "missing"; break; }
+            for (const auto& rv : extra_)
+            {
+                std::vector<unsigned> bad;
+                if (rv.present() && compare(rv, bad) == "match")
+                {
+                    measState = "match";
+                    res.mismatchedBlocks.clear();
+                    res.firmwareVersion = rv.firmwareVersion;
+                    break;
+                }
+            }
         }
-        if (measState == "match")
-        {
-            for (const auto& [idx, expected] : ref_.value)
-                if (reported[idx] != expected) res.mismatchedBlocks.push_back(idx);
-            if (!res.mismatchedBlocks.empty()) measState = "mismatch";
-        }
+        if (measState != "match") res.firmwareVersion.clear();
     }
     res.measurements = measState;
     json received = {{"device", res.device}, {"endpoint", in.value("endpoint", "")}, {"identity", res.identity}, {"algorithm", in.value("algorithm", "")},
                      {"measurements", measState}, {"blocks", blocksJson}, {"mismatched_blocks", res.mismatchedBlocks},
-                     {"refvals_sha256", ref_.bundleSha256}, {"refvals_source", ref_.source}, {"measurements_note", in.value("measurements_note", "")}};
+                     {"refvals_sha256", ref_.bundleSha256}, {"refvals_source", ref_.source}, {"matched_firmware_version", res.firmwareVersion}, {"measurements_note", in.value("measurements_note", "")}};
     res.ledgerReceived = ledger_.append("attestation_received", received).index;
 
     // 2) rules
@@ -197,6 +210,7 @@ AttestationResult Coordinator::onAttestation(const json& in)
     json verdict = {{"kind", "attestation"}, {"rule", res.ruleId}, {"recommendation", res.verdict}, {"text", res.text}, {"about", res.ledgerReceived},
                     {"device", res.device}, {"identity", res.identity}, {"measurements", measState}};
     res.ledgerVerdict = ledger_.append("verdict", verdict).index;
+    lastAtt_[res.device] = LastAttestation{res.verdict, measState, res.firmwareVersion, res.ledgerVerdict, now_()};
     if (!holdName.empty() && !holds_.count(holdName))
     {
         auto e = ledger_.append("hold_set", {{"hold", holdName}, {"text", holdText}, {"rule", res.ruleId}, {"about", res.ledgerReceived}});
@@ -204,6 +218,29 @@ AttestationResult Coordinator::onAttestation(const json& in)
         res.holdName = holdName;
     }
     return res;
+}
+
+std::optional<LastAttestation> Coordinator::lastAttestation(const std::string& device) const
+{
+    auto it = lastAtt_.find(device);
+    if (it == lastAtt_.end()) return std::nullopt;
+    return it->second;
+}
+
+uint64_t Coordinator::onUpdateRecord(const std::string& type, const json& body)
+{
+    static const std::set<std::string> allowed = {"update_staged", "update_activated", "update_confirmed", "update_rolled_back", "update_failed", "service_healed", "config_restored"};
+    if (!allowed.count(type)) throw std::invalid_argument("not an update record type: " + type);
+    if (!body.is_object()) throw std::invalid_argument("update record body must be a JSON object");
+    uint64_t idx = ledger_.append(type, body).index;
+    if (type == "update_rolled_back" && !holds_.count("update-rolled-back"))
+    {
+        std::string text = "An update was rolled back automatically (" + body.value("reason", std::string("health check failed")) +
+                           "). A named person must look at why before the next update.";
+        auto e = ledger_.append("hold_set", {{"hold", "update-rolled-back"}, {"text", text}, {"rule", "update-record"}, {"about", idx}});
+        holds_["update-rolled-back"] = HoldInfo{"update-rolled-back", text, e.index};
+    }
+    return idx;
 }
 
 FacilityResult Coordinator::onFacility(const json& in)

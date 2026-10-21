@@ -254,6 +254,42 @@
       }
     },
     {
+      "id": "quarantine-blocks-stage",
+      "kind": "action",
+      "when": {
+        "action": "firmware.stage",
+        "device_hold": "device-untrusted"
+      },
+      "then": {
+        "verdict": "deny",
+        "text": "This device is quarantined (it failed attestation); staging new firmware for it is denied."
+      }
+    },
+    {
+      "id": "rolled-back-blocks-stage",
+      "kind": "action",
+      "when": {
+        "action": "firmware.stage",
+        "hold_active": "update-rolled-back"
+      },
+      "then": {
+        "verdict": "defer",
+        "text": "Staging is on hold: the last update was rolled back automatically. A named person must look at why and release the hold."
+      }
+    },
+    {
+      "id": "rolled-back-blocks-firmware",
+      "kind": "action",
+      "when": {
+        "action": "firmware.activate",
+        "hold_active": "update-rolled-back"
+      },
+      "then": {
+        "verdict": "defer",
+        "text": "Firmware activation is on hold: the last update was rolled back automatically. A named person must look at why and release the hold."
+      }
+    },
+    {
       "id": "quarantine-blocks-use",
       "kind": "action",
       "when": {
