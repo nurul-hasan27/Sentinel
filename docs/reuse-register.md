@@ -50,3 +50,10 @@ Every component we depend on or chose not to use. Update before writing new code
 | 2026-10-21 | CoRIM tooling | Veraison cocli 0.1.0 (go install) | Apache-2.0 | reuse (accepted) | build/verify CoRIM on the host | orchestrator/sentinel/corim.py | P04 |
 | 2026-10-21 | Pre-CHALLENGE and no-bind-fix image variants | the same carried patches, subsets | – | new build switch (accepted) | honest "bug vs fix" | meta-sentinel spdm bbappend | P04 |
 | 2026-10-21 | Local spdmd fixes | own patches 0021 (no bind), 0022 (anchors), 0024 (compile compat), 0025 (RTT), 0026 (unanchored = failure) | Apache-2.0 | new local patches (accepted) | found by running it | patches/spdm | P04 |
+| 2026-10-21 | Leak detection daemon | dbus-sensors `leakdetector` (Jagpal Singh Gill), PDI State/Leak, EM `leak_detector.json` | Apache-2.0 | reuse (proposed) | merged; config only | meta-sentinel | P05 |
+| 2026-10-21 | Redfish LeakDetection | bmcweb Gerrit 94207 + test 94266 (Eric Liu, NVIDIA) | Apache-2.0 | integrate: carry as patches (proposed) | in review; do not write a competing route | patches/bmcweb/ | P05 |
+| 2026-10-21 | CDU model | DMTF Redfish-Publications `public-cooling-unit` mockup, DSP2064 | BSD-3 | reuse as the shape of the simulator (proposed) | static mockup; we add behaviour | emulators/cdu | P05 |
+| 2026-10-21 | Valve monitor | dbus-sensors 82574 (Gill) | Apache-2.0 | watch, not carried (proposed) | avoid duplicating | – | P05 |
+| 2026-10-21 | Graded-response pattern | meta-facebook `mf-fb-liquid-cooled` handler units | MIT (scripts UNVERIFIED) | integrate the pattern, code fresh (proposed) | no code copied | daemons/sentinel-coordinator | P05 |
+| 2026-10-21 | Redfish event path | rsyslog rule `/var/log/redfish` (pattern of meta-intel-openbmc), Environmental registry | Apache-2.0 / DMTF | modify config (proposed) | bmcweb sources events from this file | meta-sentinel | P05 |
+| 2026-10-21 | GPIO injection | QEMU aspeed_gpio QOM properties (qom-set) | GPL-2.0 | integrate (proposed) | fastest path to a real edge | bench/ | P05 |

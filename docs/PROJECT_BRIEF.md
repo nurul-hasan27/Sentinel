@@ -113,6 +113,7 @@ Lifecycle
 - Staged two-pass flow proposed Aug 2025 (list 2025-August/037293), no merged code.
 - phosphor-bmc-code-mgmt: dual image, side-switch, golden image handling.
 Facility
+- **Update 2026-10-21 (P05 scout):** the GPIO leakdetector, its PDI/event YAMLs, the Environmental registry and an EM schema are merged; Redfish LeakDetection routes are still open (bmcweb 94207 ps8 + test 94266, NVIDIA); a valve monitor is open (dbus-sensors 82574); our image has no entity-manager/dbus-sensors, no `gpio-line-names` on the evb DTS and no `/var/log/redfish` rsyslog rule. Details: docs/phases/P05-facility/PLAN.md section 3.
 - Leak detection: design (2024), `dbus-sensors/src/leakdetector`, D-Bus
   `State/Leak/*`, NVIDIA SMA leak sensor. bmcweb has no LeakDetection, CoolingUnit
   or ThermalEquipment routes yet (checked 2026-10-15). Pump/Valve event YAMLs exist.
