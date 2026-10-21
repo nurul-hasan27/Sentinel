@@ -28,7 +28,7 @@ def d(port, proto="tcp", loop=False): return {"proto": proto, "port": port, "add
 
 def test_undocumented_open_ports_are_listed_and_loopback_is_ignored():
     ctx, a = run([d(22), d(443), d(5900), d(53, loop=True), d(5353, "udp")], expect="5353/udp,5900/tcp")
-    assert ctx.outputs["undocumented"] == ["5353/udp", "5900/tcp"] and all(x.ok for x in a) and ctx.emit[0]["status"] == "fail"
+    assert sorted(ctx.outputs["undocumented"]) == ["5353/udp", "5900/tcp"] and all(x.ok for x in a) and ctx.emit[0]["status"] == "fail"
 
 
 def test_unexpected_extra_port_fails_the_check():
