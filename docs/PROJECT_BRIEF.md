@@ -107,6 +107,7 @@ Shield
 - Password expiry exists in phosphor-user-manager; IPMI toggle via Redfish
   `ManagerNetworkProtocol`.
 - Reuse: Bootlin `sbom-cve-check`, Yocto SPDX output, gitleaks.
+- **Update 2026-10-21 (P06 scout):** CVE-2026-16141 still has no fix (NVD "Awaiting Analysis", affected bound stale; `auth_algo.hpp:119` at phosphor-net-ipmid HEAD 1d6c85f still sets the constant; sibling CVE-2026-16140; maintainer "fix in progress"; net-ipmid moving into phosphor-host-ipmid, Gerrit 80540/80543). **OpenBMC's security reporting changed on 2026-09-11:** GitHub draft security advisories; issues "discovered with AI-assistance" must not be reported that way (docs 8db3b71, fdad187; policy change 89452 open). bmcweb already enforces forced password change (ConfigureSelf only) but the default image does not expire root; code-mgmt `verify-signature` defaults on in meson but the Yocto recipe's default PACKAGECONFIG looks to leave it off (to be confirmed in P06); libpldm already has firmware-package fuzz targets; `sbom-cve-check` v1.3.5 is in OE-core. Our P05 image: IPMI-over-LAN enabled, root `PasswordChangeRequired` false, ports 22/443/623/2200 + avahi. Details: docs/phases/P06-shield/PLAN.md section 3.
 Lifecycle
 - pldm `fw-update/`: update manager, activation, `condition_collector.hpp` with
   per-component `PreUpdateTarget` / `PostUpdateTarget` systemd targets.
