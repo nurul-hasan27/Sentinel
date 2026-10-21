@@ -153,3 +153,5 @@ Proposed answers in bold; "accept all as written" is a valid reply.
 7. **Story numbers E20–E23c (E19 is taken; P08 keeps E24–E26); I update PHASES.md.** Accept?
 8. **Redfish upload route is a stretch task only if time is left.** Accept?
 9. **Cost cap 6 h / $1.2 as in P06.** Accept?
+
+**Answers (Nurul, 2026-10-22):** accepted all nine proposals as written. Approval is Nurul's own step in his terminal.
