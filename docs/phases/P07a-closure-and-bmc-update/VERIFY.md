@@ -41,5 +41,18 @@ Design demonstration in a pretend device we wrote (ADR 0035). Wording: "demonstr
 Not covered by a story (honest list): P5 (another BMC process running a whole update session) is covered only at device level (a stored image never starts without a permit, unit tests above) because `pldmtool` cannot serve image data; P1b (the apply-time label) is closed at the gate (task 3, E30a) and again by the permit; P11 and P12 (host-side and physical routes) need hardware. Limits of the design: the Coordinator's signing key is a file root can read, so root can obtain permits (threat-model T10); the permit is not bound to an image hash.
 Bugs found by these runs and fixed: E31d crashed the device's restart when the running bank had no readable version; E31c needed a wait for the BMC to rediscover the device. Finding F4 (P07 baseline): a BMC reboot between pass 1 and pass 2 of a staged update loses the waiter that checks the activation; logged, not fixed in P07a.
 
+## Task 5 · authenticated, independently approved hold release (S3), image evb-ast2600-p07a-s4 (sha 06c8c8b2156e), clean tree
+Design and limits: ADR 0036. Wording: "demonstrated in the emulator". The people's private keys are on the Mac (test keys); the BMC has only public keys in a roster signed by the provisioning key.
+| Check | Command / story | Result |
+|---|---|---|
+| C++: roster loading and signature, approvals (too few, same person, wrong roles, other hold, earlier setting of the same hold, expired, unknown person, replay incl. after a Coordinator restart, malformed input, damaged or foreign-signed roster) and all older hold tests now releasing through signed approvals | `coordinator-tests` | 102 passed |
+| Python signs, C++ judges (the checker the BMC uses) | `.venv/bin/pytest -q orchestrator/tests/test_approvals.py` | 4 passed |
+| Roster / approval parser fuzz | `bench/fuzz/run-approvals-fuzz.sh 480` (libFuzzer, ASan+UBSan) | `execs=1913501 cov: 4123 crashes=0` (evidence/P07a/fuzz-approvals) |
+| Block tests, older blocks that release holds | `.venv/bin/pytest -q blocks/core blocks/trust` | 38 passed |
+| E32 on the image | `evidence/P07a/final/e32-hold-release` | forms and replies: no-approvals `too-few`; typed-name `no-such-method` (the old method is gone); one-approval `too-few`; same-person `same-person`; wrong-roles `wrong-roles`; wrong-hold `bad-signature`; expired `expired`; every time the hold stayed open and `firmware.activate` stayed deferred. Valid (alice, carol): released, ledger entry `hold_released` lists `approvers: [alice, carol]` and the nonces, no free-text identity. A second leak opens a new hold; the previous approvals are refused `bad-signature` (they name the earlier setting). |
+| Regression: older stories that release holds | `e12-leak-tray`, `e14-leak-during-update`, `bad-night-in-the-rack` (current.mtd pointed at the new image), `e22b-update-bad-firmware`, `e20b-update-one-pass` | all pass |
+Not covered / limits (stated in every report): there is **no break-glass**; a hold whose approvers cannot be reached stays open (E32 "no-approvals" form shows it); real custody of approver keys, identity proofing and revocation of a person are not exercised; the Coordinator signs permits and the ledger with a file key root can read (threat-model T10); the roster is signed by a test provisioning key held on the Mac. Redfish-account based identity is left for the upstream identity work (ADR 0036 option 1).
+One slip found and fixed on the way: the first version of E32 sent the old approvals before the second hold had opened and was refused as "no-such-hold", which did not prove the replay refusal; the story now waits for the hold and expects `bad-signature`. Replay is also proven in the C++ unit tests.
+
 ## Still open in this file
-Tasks 5–14. Exit-criteria table update waits for the S review.
+Tasks 6–14. Exit-criteria table update waits for the S review.
