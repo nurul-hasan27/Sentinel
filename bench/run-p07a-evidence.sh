@@ -40,6 +40,10 @@ case "$GROUP" in
     one stories/e36a-timing-slow-link.yaml ""
     one stories/e36b-timing-faster-link.yaml ""
     ;;
+  timing2)
+    one stories/e36c-timing-binding-1000.yaml ""
+    one stories/e36d-timing-binding-2000.yaml ""
+    ;;
   hardened)
     for st in e35a-hardened-update-one-pass e35b-hardened-bad-firmware e35c-hardened-heal; do one stories/$st.yaml ""; done
     ;;

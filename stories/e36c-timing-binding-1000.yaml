@@ -1,0 +1,112 @@
+story: e36c-timing-binding-1000
+title: "E36c · A really slow link (1 KB/s): the link, not the protocol, decides the one-step time"
+audience_note: "Three image sizes (16, 64 and 128 KiB) updated one-step and staged, on a link so slow that it is the bottleneck. Emulated device and an emulated management link set to 1000 bytes per second; the link rate IS the bottleneck in this run (it is below the roughly 2.3 KB/s that the protocol round trips allow in the emulator). Numbers are measured from the device's own events, not typed in, and are NOT real hardware timings. Table and model: bench/timing-table.py."
+vars:
+  image: default
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 256, lane_rate_bps: 1000}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - pause: "Image size 16 KiB, link 1000 bytes per second: first the one-step update."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", payload_kib: 16, expect_outcome: activated, wait_s: 600}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: lifecycle/stage-update
+    with: {version: "1.0.0", force: true, payload_kib: 16, expect_outcome: activated, wait_s: 600}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.0.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.0.0"}
+  - pause: "Same image size, same link: now staged (copy first, switch later)."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: true, payload_kib: 16, expect_outcome: staged, wait_s: 600}
+  - use: lifecycle/activate
+    with: {expect: reset}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: lifecycle/stage-update
+    with: {version: "1.0.0", force: true, payload_kib: 16, expect_outcome: activated, wait_s: 600}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.0.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.0.0"}
+  - pause: "Image size 64 KiB, link 1000 bytes per second: first the one-step update."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", payload_kib: 64, expect_outcome: activated, wait_s: 600}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: lifecycle/stage-update
+    with: {version: "1.0.0", force: true, payload_kib: 16, expect_outcome: activated, wait_s: 600}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.0.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.0.0"}
+  - pause: "Same image size, same link: now staged (copy first, switch later)."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: true, payload_kib: 64, expect_outcome: staged, wait_s: 600}
+  - use: lifecycle/activate
+    with: {expect: reset}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: lifecycle/stage-update
+    with: {version: "1.0.0", force: true, payload_kib: 16, expect_outcome: activated, wait_s: 600}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.0.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.0.0"}
+  - pause: "Image size 128 KiB, link 1000 bytes per second: first the one-step update."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", payload_kib: 128, expect_outcome: activated, wait_s: 600}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: lifecycle/stage-update
+    with: {version: "1.0.0", force: true, payload_kib: 16, expect_outcome: activated, wait_s: 600}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.0.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.0.0"}
+  - pause: "Same image size, same link: now staged (copy first, switch later)."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: true, payload_kib: 128, expect_outcome: staged, wait_s: 600}
+  - use: lifecycle/activate
+    with: {expect: reset}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: lifecycle/stage-update
+    with: {version: "1.0.0", force: true, payload_kib: 16, expect_outcome: activated, wait_s: 600}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.0.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.0.0"}
+  - use: core/ledger-verify
+    with: {expect: ok}
