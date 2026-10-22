@@ -32,6 +32,7 @@ rollback() {   # $1 = reason
     if [ ! -r "$STORE/rollback.pldm" ]; then
         record_failed "$(printf '{"device":"%s","stage":"rollback","reason":"no rollback package stored"}' "$DEVICE")"; return 1
     fi
+    wait_coordinator 120 || { log "the Safety Coordinator does not answer: no rollback decision possible"; return 1; }
     res=$(decide firmware.rollback "$(printf '{"device":"%s","asked_by":"sentinel-update-window","reason":"%s"}' "$DEVICE" "$reason")")
     [ "${res%%|*}" = allow ] || { log "rollback not allowed"; return 1; }
     now > "$RUN/rollback"
@@ -91,6 +92,11 @@ base_holds=$(trouble)
 end=$(( $(now) + WINDOW_S )); bad=0
 while [ "$(now)" -lt "$end" ]; do
     sleep "$POLL_S"
+    if ! coord Holds >/dev/null 2>&1; then          # the Coordinator is restarting: a window without its judge proves nothing, so it waits (and does not run out)
+        wait_coordinator 120 || { log "the Safety Coordinator did not come back; the window cannot decide"; exit 1; }
+        end=$(( $(now) + WINDOW_S )); bad=0; base_holds=$(trouble)
+        continue
+    fi
     why=""
     device_alive || why="the device does not answer"
     if [ -z "$why" ]; then set -- $(last_attestation); { [ "$1" = trusted ] && [ "$3" = "$want" ]; } || why="attestation is $1 (matched $3)"; fi

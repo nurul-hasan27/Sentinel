@@ -108,3 +108,12 @@ rollback_active() {
     t=$(cat "$RUN/rollback" 2>/dev/null); [ -n "$t" ] || return 1
     [ $(( $(now) - t )) -lt 900 ]
 }
+
+# wait_coordinator [seconds]: the Safety Coordinator may be restarting (crash, or the healer putting its files back); wait for it instead of deciding without it
+wait_coordinator() {
+    n=0
+    until coord Holds >/dev/null 2>&1; do
+        n=$((n+3)); [ $n -gt "${1:-90}" ] && return 1
+        sleep 3
+    done
+}

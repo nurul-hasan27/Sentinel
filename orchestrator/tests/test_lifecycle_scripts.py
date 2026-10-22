@@ -165,3 +165,17 @@ def test_task_watch_stays_quiet_when_nothing_failed_and_when_a_unit_already_reco
     (box.state / "busctl").unlink(missing_ok=True)
     box.run("sentinel-update-task-watch", "/x", timeout=30)
     assert "Record" not in box.busctl()
+
+
+def test_wait_coordinator_waits_for_a_restarting_coordinator_and_gives_up_after_the_limit(box):
+    flag = box.state / "coord_down"
+    stub(box.tmp / "bin", "busctl", 'echo "$@" >> "$STATE/busctl"\n[ -f "$STATE/coord_down" ] && { rm -f "$STATE/coord_down"; exit 1; }\ncase "$*" in *Holds*) echo "as 0";; esac\nexit 0\n')
+    flag.write_text("")
+    probe = box.tmp / "probe.sh"
+    probe.write_text(f". {box.tmp / 'lifecycle.sh'}\nwait_coordinator 30 && echo up || echo gave-up\n")
+    r = subprocess.run(["sh", str(probe)], env=box.env, capture_output=True, text=True, timeout=30)
+    assert r.stdout.strip() == "up"
+    stub(box.tmp / "bin", "busctl", 'exit 1\n')
+    probe.write_text(f". {box.tmp / 'lifecycle.sh'}\nwait_coordinator 3 && echo up || echo gave-up\n")
+    r = subprocess.run(["sh", str(probe)], env=box.env, capture_output=True, text=True, timeout=30)
+    assert r.stdout.strip() == "gave-up"
