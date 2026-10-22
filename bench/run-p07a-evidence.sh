@@ -28,5 +28,10 @@ case "$GROUP" in
     one stories/e30a-update-path-probe.yaml "-pldmtool-direct" --set path=pldmtool-direct
     one stories/e20b-update-one-pass.yaml ""
     ;;
+  permit)
+    for st in e31a-reset-forced-line e31b-reset-power-cycle e31c-reset-bmc-reboot e31d-reset-damaged-bank e20-update-staged e20b-update-one-pass e21-update-blocked-by-leak e22-corrupt-image e22c-running-bank-heal; do
+      one stories/$st.yaml ""
+    done
+    ;;
 esac
 echo "GROUP-DONE $GROUP" >> /tmp/p07a-evidence.log
