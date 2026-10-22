@@ -1,0 +1,2 @@
+# P07h · 00 Frame (R0, adopted)
+The question tree, success criteria, approach list A1–A13 and stage plan are those of `R0-PROPOSAL-DRAFT.md`, adopted by Nurul with the P07h plan (approved 2026-10-22). Rules: labels [fact]/[reading]/[assumption]/[unknown]; "emulated, not real hardware" and what a result does not prove; public sources only; the verdict scale (works in the emulator / works with conditions / partly / not feasible with evidence / needs real hardware); a proven negative counts as success. No approach is ranked or dropped before R2.
