@@ -1,0 +1,41 @@
+story: e35b-hardened-bad-firmware
+title: "E35b · Bad new firmware on the hardened BMC image: caught, rolled back, held"
+audience_note: "A valid package whose firmware measures like tampered firmware. The device accepts it and restarts on it, but the BMC's fresh trust check does not match the signed known-good values for that version: the device is quarantined, the update fails, and the BMC puts 1.0.0 back by itself and proves that worked. Two holds then make a person look (the device is untrusted, the last update was rolled back); after they are released a good update goes through. Emulated device, test keys; not real hardware. This is the same story as the default-image one, run on the HARDENED image (forced first password change, no IPMI over LAN, image signature check on). Emulated, not real hardware."
+vars:
+  image: hardened
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}", ssh: false}
+  - pause: "The hardened BMC is up, but the factory password has expired: SSH stays closed until the administrator sets a new one."
+  - use: shield/first-login
+    with: {expect_forced: true, change: true}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 128}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - pause: "The operator sends a package that claims to be 1.1.0."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", form: bad-firmware, wait_s: 240, expect_outcome: failed}
+  - use: lifecycle/post-update-attest
+    with: {expect: quarantine}
+  - use: lifecycle/rollback-check
+    with: {expect: rolled_back, expect_version: "1.0.0", expect_hold: update-rolled-back, wait_s: 400}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_bmc_version: "1.0.0"}
+  - pause: "Back on 1.0.0. Two holds stop the next update until a named person looks."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: false, expect_outcome: refused_gate}
+  - use: core/coordinator-decision
+    with: {release_hold: update-rolled-back, released_by: operator, expect_closed: "update-rolled-back"}
+  - use: core/coordinator-decision
+    with: {release_hold: "device-untrusted:1_9", released_by: operator, expect_closed: "device-untrusted:1_9"}
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", form: good, wait_s: 240, expect_outcome: activated}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: core/ledger-verify
+    with: {expect: ok}
