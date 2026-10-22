@@ -1,6 +1,6 @@
 """lifecycle/stage-update — hand a firmware package to the BMC and see what it does. Plain English: deliver the new medicine.
 README: blocks/lifecycle/stage-update/README.md"""
-import hashlib, time
+import hashlib, json, time
 from sentinel.sdk import Assertion, Block
 from sentinel.lifecycle import common as C, packages as P
 
@@ -16,7 +16,16 @@ class Impl(Block):
                  result=f"{len(new.data)} bytes, sha256 {new.sha256[:12]}", frm="operator", to="package-store", kind="send", ref=f"stage-update:package:{new.sha256[:12]}",
                  plain="A signed-by-us test package is copied to the BMC. A copy of the package that restores the current firmware is stored next to it, in case the new one has to be undone.",
                  detail_eng=f"package form {p['form']}, staged={p['staged']}, apply time {apply}; rollback package for {prev_version} (force flag set), sha256 {old.sha256[:12]}")
-        await C.store_packages(b, {"incoming.pldm": new.data, "incoming.version": p["version"].encode(), "rollback.pldm": old.data, "rollback.version": prev_version.encode()})
+        # the release signer lists what may be installed: the new package and the way back (the package that restores the running firmware)
+        data_new = new.data
+        entries = [{"version": p["version"], "sha256": new.sha256}, {"version": prev_version, "sha256": old.sha256, "rollback_of": p["version"]}]
+        if p["release"] == "modified-package":                       # the file on the BMC is not the file the signer signed
+            tampered = bytearray(new.data); tampered[len(tampered) // 2] ^= 0x01; data_new = bytes(tampered)
+        pub = await C.publish_release(b, entries, p["release"])
+        ctx.emit(title_plain=f"The release signer publishes the list of installable packages ({p['release']})", result=f"{len(entries)} entries, signed={pub.get('signed')}", frm="release-signer", to="package-store", kind="send",
+                 ref="stage-update:release-list", plain="Before anything is sent to the device, the BMC checks that this exact file is on a list signed by the release signer. Here the signer publishes that list" + (" (but in a wrong form, to prove the check works)." if p["release"] != "signed" else "."),
+                 detail_eng=f"release form {p['release']}: {json.dumps(pub, default=str)[:300]}")
+        await C.store_packages(b, {"incoming.pldm": data_new, "incoming.version": p["version"].encode(), "rollback.pldm": old.data, "rollback.version": prev_version.encode()})
         start = await C.ledger_size(b); b._lc_mark = start; n_dev = b._lc_dev_mark = len(acc.fw_events); t0 = time.monotonic()
         code, out = await b.ssh(f". /usr/lib/sentinel/lifecycle.sh; start_update {C.STORE}/incoming.pldm {apply}")
         if code != 0:
@@ -39,6 +48,6 @@ class Impl(Block):
             a.append(Assertion(f"update outcome is {p['expect_outcome']}", o["outcome"] == p["expect_outcome"], f"got {o['outcome']!r}; ledger entries {o['ledger_indexes']}; device events {o['device_events']}"))
         if o["outcome"] in ("activated", "staged"):
             a.append(Assertion("the device received and verified the image", "update-start" in o["device_events"] and "staged" in o["device_events"], f"device events: {o['device_events']}"))
-        if o["outcome"] == "refused_gate":
+        if o["outcome"] in ("refused_gate", "refused_release"):
             a.append(Assertion("not a single byte of firmware reached the device", "update-start" not in o["device_events"], f"device events: {o['device_events']}"))
         return a

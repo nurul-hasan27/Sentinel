@@ -5,6 +5,7 @@
 CONF=${SENTINEL_LIFECYCLE_CONF:-/etc/sentinel/lifecycle.conf}
 # shellcheck disable=SC1090
 [ -r "$CONF" ] && . "$CONF"
+DEVICE_CLASS=${DEVICE_CLASS:-sentinel-sample-accelerator}   # device class named in the signed release list
 DEVICE=${DEVICE:-1_9}                 # name the SPDM daemon and the Coordinator use for the device (network_endpoint)
 EID=${EID:-9}                         # its MCTP endpoint id
 STORE=${STORE:-/var/lib/sentinel/packages}
@@ -100,6 +101,16 @@ pulse_reset() {
         gpioset "$RESET_CHIP" "$RESET_LINE=0" >/dev/null 2>&1       # drive it low again: a released output keeps its last value in the GPIO data register
     fi
     now > "$RUN/reset-requested"
+}
+
+# check_release <sha256> <package-label>: ask the Coordinator whether this exact package is on the signed release list.
+# Prints "allow|ok" or "refuse|<reason>"; anything unexpected is a refusal.
+check_release() {
+    # the package's own version string is free text (a label, "sentinel-accelerator-1.1.0"); the hash is what identifies the file, so only the label is passed on
+    ctx=$(printf '{"device":"%s","device_class":"%s","sha256":"%s","package_label":"%s","running_version":"%s"}' "$DEVICE" "$DEVICE_CLASS" "$1" "$2" "$(device_version)")
+    out=$(coord CheckRelease s "$ctx" 2>/dev/null) || { echo "refuse|coordinator-error"; return; }
+    ok=$(printf '%s' "$out" | awk '{print $2}'); reason=$(printf '%s' "$out" | q1)   # busctl prints the signature (bsst) first, then true/false
+    [ "$ok" = true ] && echo "allow|${reason:-ok}" || echo "refuse|${reason:-unknown}"
 }
 
 # rollback_pending: the window has announced a rollback and nothing has used the announcement yet (marker, the window's lock, marker younger than 15 min).

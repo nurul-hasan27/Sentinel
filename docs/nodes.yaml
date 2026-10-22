@@ -49,6 +49,7 @@ bank-a:             {label: "Firmware bank A (emulated)", plane: lifecycle, wher
 bank-b:             {label: "Firmware bank B (emulated)", plane: lifecycle, where: host, icon: hard-drive}
 pldm-fwupdate:      {label: "Update agent (pldmd fw-update)", plane: lifecycle, where: bmc, icon: download}
 update-gate:        {label: "Update gate (asks the Coordinator)", plane: lifecycle, where: bmc, icon: shield-check}
+release-signer:     {label: "Release signer (signs the list of installable packages)", plane: lifecycle, where: external, icon: key}
 update-attest:      {label: "Post-update check (fresh trust session)", plane: lifecycle, where: bmc, icon: badge-check}
 health-window:      {label: "Health window", plane: lifecycle, where: bmc, icon: heart-pulse}
 package-store:      {label: "Package store (BMC)", plane: lifecycle, where: bmc, icon: archive}

@@ -268,7 +268,7 @@ ReleaseResult Coordinator::checkRelease(const json& in)
         r.reason = w.rfind("unsigned", 0) == 0 ? "unsigned" : w.rfind("bad-signature", 0) == 0 ? "bad-signature" : "bad-list";
         r.detail = w;
     }
-    json rec = {{"device", in.value("device", std::string())}, {"device_class", cls}, {"package_sha256", hash}, {"version", version}, {"running_version", running},
+    json rec = {{"device", in.value("device", std::string())}, {"device_class", cls}, {"package_sha256", hash}, {"package_label", in.value("package_label", std::string())}, {"version", version}, {"running_version", running},
                 {"verdict", r.allowed ? "allow" : "refuse"}, {"reason", r.reason}, {"detail", r.detail}, {"list_sha256", listHash}};
     r.ledgerIndex = ledger_.append("release_checked", rec).index;
     if (!r.allowed) ledger_.append("update_failed", {{"device", in.value("device", std::string())}, {"stage", "release"}, {"reason", r.reason}, {"about", r.ledgerIndex}});

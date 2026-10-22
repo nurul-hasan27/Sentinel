@@ -16,7 +16,7 @@ def box(tmp_path):
     state = tmp_path / "state"; state.mkdir()
     for c in ("logger",): stub(bindir, c, 'echo "$@" >> "$STATE/log"\n')
     stub(bindir, "sha256sum", 'for f in "$@"; do h=$(shasum -a 256 "$f" 2>/dev/null | cut -d" " -f1) || exit 1; [ -n "$h" ] && echo "$h  $f" || exit 1; done\n')
-    stub(bindir, "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in\n  *Decide*) cat "$STATE/decide" 2>/dev/null || echo \'(ssst) "allow" "default-allow" "ok" 1\';;\n  *Record*) cat "$STATE/record_rc" >/dev/null 2>&1 && exit 1; echo "t 1";;\n  *Holds*) echo "as 0";;\nesac\n')
+    stub(bindir, "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in\n  *CheckRelease*) cat "$STATE/release" 2>/dev/null || echo \'bsst true "ok" "on the signed release list" 3\';;\n  *Decide*) cat "$STATE/decide" 2>/dev/null || echo \'(ssst) "allow" "default-allow" "ok" 1\';;\n  *Record*) cat "$STATE/record_rc" >/dev/null 2>&1 && exit 1; echo "t 1";;\n  *Holds*) echo "as 0";;\nesac\n')
     stub(bindir, "systemctl", 'echo "$@" >> "$STATE/systemctl"\ncase "$1" in is-active) u=$2; [ "$u" = --quiet ] && u=$3; st=$(cat "$STATE/state_$u" 2>/dev/null || echo active); [ "$2" = --quiet ] || echo $st; [ $st = active ] && exit 0 || exit 3;; esac\nexit 0\n')
     stub(bindir, "pldmtool", 'exit 0\n')
     env = {**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}", "STATE": str(state), "RUN": str(tmp_path / "run"), "STORE": str(tmp_path / "store"),
@@ -36,6 +36,13 @@ class SimpleBox:
     def busctl(self): return (self.state / "busctl").read_text() if (self.state / "busctl").exists() else ""
 
 
+def roll_args(box, apply="Immediate"):
+    """Gate arguments of the stored rollback package (the announcement counts only for that exact file)."""
+    import hashlib
+    store = box.tmp / "store"; store.mkdir(exist_ok=True); (store / "rollback.pldm").write_bytes(b"the old package")
+    return f"boardName=B,applyTime={apply},sha256=" + hashlib.sha256(b"the old package").hexdigest()
+
+
 def test_gate_asks_the_right_question_for_each_apply_time(box):
     assert box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate").returncode == 0
     assert "firmware.activate" in box.busctl()
@@ -43,7 +50,7 @@ def test_gate_asks_the_right_question_for_each_apply_time(box):
     assert "firmware.stage" in box.busctl()
     run = box.tmp / "run"; run.mkdir(exist_ok=True); (run / "window.lock").mkdir(exist_ok=True); (run / "rollback").write_text(str(int(time.time())))
     (box.state / "busctl").unlink()
-    box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate")
+    box.run("sentinel-update-gate", roll_args(box))
     assert "firmware.rollback" in box.busctl()
 
 
@@ -55,6 +62,34 @@ def test_a_stale_rollback_marker_does_not_weaken_the_gate(box):
     (box.state / "busctl").unlink(); (run / "rollback").write_text(str(int(time.time()))); (run / "window.lock").rmdir()      # no window running
     box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate")
     assert "firmware.activate" in box.busctl() and "firmware.rollback" not in box.busctl()
+
+
+def test_gate_refuses_a_package_that_is_not_on_the_signed_release_list(box):
+    (box.state / "release").write_text('bsst false "unlisted" "not on the list" 9\n')
+    r = box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate,sha256=" + "ab" * 32 + ",pkgversion=x,size=5")
+    assert r.returncode == 1
+    log = box.busctl()
+    assert "CheckRelease" in log and "Decide" not in log                     # the question about the leak is never even asked
+    assert '"sha256":"' + "ab" * 32 + '"' in log                                # the hash from pldmd reaches the Coordinator
+    assert (box.tmp / "run" / "failed.marker").exists()                       # the task watcher must not write a second failure
+
+
+def test_gate_refuses_when_no_hash_is_given_by_pldmd(box):
+    (box.state / "release").write_text('bsst false "unlisted" "no hash" 9\n')
+    assert box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate").returncode == 1
+
+
+def test_the_rollback_announcement_only_counts_for_the_stored_rollback_package(box):
+    run = box.tmp / "run"; run.mkdir(exist_ok=True); (run / "window.lock").mkdir(exist_ok=True); (run / "rollback").write_text(str(int(time.time())))
+    store = box.tmp / "store"; store.mkdir(exist_ok=True); (store / "rollback.pldm").write_bytes(b"the old package")
+    import hashlib
+    good = hashlib.sha256(b"the old package").hexdigest()
+    box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate,sha256=" + "cd" * 32)       # some other file
+    assert "firmware.activate" in box.busctl() and "firmware.rollback" not in box.busctl()
+    assert (run / "rollback").exists()                                                         # not consumed
+    (box.state / "busctl").unlink()
+    box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate,sha256=" + good)
+    assert "firmware.rollback" in box.busctl() and not (run / "rollback").exists()
 
 
 def test_gate_stops_the_update_on_defer_and_deny_and_records_it(box):
@@ -195,10 +230,10 @@ def test_wait_coordinator_waits_for_a_restarting_coordinator_and_gives_up_after_
 
 def test_the_rollback_announcement_is_good_for_one_update_only(box):
     run = box.tmp / "run"; run.mkdir(exist_ok=True); (run / "window.lock").mkdir(exist_ok=True); (run / "rollback").write_text(str(int(time.time())))
-    box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate")
+    box.run("sentinel-update-gate", roll_args(box))
     assert "firmware.rollback" in box.busctl() and (run / "rollback.running").exists() and not (run / "rollback").exists()
     (box.state / "busctl").unlink()
-    box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate")           # a second update during the rollback gets no pass
+    box.run("sentinel-update-gate", roll_args(box))           # a second update during the rollback gets no pass
     assert "firmware.activate" in box.busctl() and "firmware.rollback" not in box.busctl()
 
 

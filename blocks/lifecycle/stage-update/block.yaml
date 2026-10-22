@@ -13,10 +13,11 @@ params:
   form: {type: string, enum: [good, corrupt, bad-firmware, hangs], default: good}
   staged: {type: boolean, default: false}
   wait_s: {type: integer, minimum: 10, default: 180}
-  expect_outcome: {type: string, enum: ["", activated, staged, refused_gate, failed], default: ""}
+  release: {type: string, enum: [signed, unsigned, wrong-key, expired, revoked, modified-package, below-minimum, changed-list, none], default: signed}
+  expect_outcome: {type: string, enum: ["", activated, staged, refused_gate, refused_release, failed], default: ""}
 outputs: [outcome, package, rollback_package, previous_version, transfer_s, device_events, ledger_indexes, apply_time]
 requires: [device.attached]
 provides: [update.started]
-nodes: [operator, package-store, pldm-fwupdate, update-gate, coord, fw-device, bank-a, bank-b, ledger]
+nodes: [operator, release-signer, package-store, pldm-fwupdate, update-gate, coord, fw-device, bank-a, bank-b, ledger]
 probes: [ssh, journal, wire, emulator]
 reuse: [pldm fw-update (update agent), libpldm firmware device (pldm_fd), pldm_fwup_pkg_creator.py, pldm Gerrit 93800 (carried)]

@@ -51,12 +51,46 @@ async def store_packages(bench, files: dict[str, bytes]):
         await put_file(bench, f"{STORE}/{name}", data)
 
 
+RELEASE_FORMS = ("signed", "unsigned", "wrong-key", "expired", "revoked", "modified-package", "below-minimum", "changed-list", "none")
+RELEASE_DIR = "/etc/sentinel/trust"
+DEVICE_CLASS = "sentinel-sample-accelerator"
+
+
+async def publish_release(bench, entries: list[dict], form: str = "signed", min_version: str = "1.0.0") -> dict:
+    """Act as the release signer: sign a list of the packages that may be installed (entries: [{version, sha256, rollback_of?}]) and put it on the BMC
+    (the Coordinator reads it again at every check). `form` produces the wrong lists of story E30. Returns what was published (for the trace).
+    The BMC's own clock is used for the validity times, so a bench clock that differs from the BMC's cannot fake an expiry."""
+    from . import release as R
+    if form not in RELEASE_FORMS:
+        raise ValueError(f"unknown release form {form!r}")
+    if form == "none":
+        await bench.ssh(f"rm -f {RELEASE_DIR}/release.json")
+        return {"form": form, "published": False}
+    seed, _ = R.make_keys()
+    other, _ = R.make_keys(R.TRUST / "wrongkey", "release")
+    _, now_s = await bench.ssh("date +%s")
+    now = int(now_s.strip())
+    kw = dict(device_class=DEVICE_CLASS, releases=entries, min_version=min_version, issued=now - 60, valid_s=30 * 24 * 3600)
+    key = seed
+    if form == "expired": kw.update(issued=now - 7200, valid_s=3600)
+    if form == "revoked": kw["revoked"] = [entries[0]["sha256"]]
+    if form == "below-minimum": kw["min_version"] = "9.0.0"
+    if form == "unsigned": kw["sign"] = False
+    if form == "wrong-key": key = other
+    doc = R.build(key, **kw)
+    if form == "changed-list":                     # an attacker lowers the minimum after the signer signed
+        doc["min_version"] = "0.0.1"
+    await put_file(bench, f"{RELEASE_DIR}/release.json", json.dumps(doc, indent=2).encode())
+    return {"form": form, "published": True, "entries": entries, "min_version": doc["min_version"], "signed": "signature" in doc}
+
+
 def outcome_from(entries: list[dict]) -> str | None:
     """What happened to the update, from the ledger entries written since it started (None = not decided yet).
     'activated' needs the new firmware's trusted attestation: the post-update check can still fail the update after it was activated."""
     failed = [e for e in entries if e["type"] == "update_failed"]
     if failed:
-        return "refused_gate" if failed[0]["body"].get("stage") == "gate" else "failed"
+        stage = failed[0]["body"].get("stage")
+        return "refused_release" if stage == "release" else "refused_gate" if stage == "gate" else "failed"
     if any(e["type"] == "update_rolled_back" for e in entries): return "rolled_back"
     if any(e["type"] == "update_staged" for e in entries): return "staged"
     act = [e for e in entries if e["type"] == "update_activated"]
