@@ -29,7 +29,8 @@ def bmc_time_us(rec: dict):
     return None
 
 
-IMAGES = {"default": "evb-ast2600-p05.static.mtd", "hardened": "evb-ast2600-p06-hardened.static.mtd"}   # named images; any other name N means bench/.cache/N.static.mtd
+IMAGES = {"default": "evb-ast2600-p07.static.mtd", "hardened": "evb-ast2600-p07-hardened.static.mtd",       # P07 images (default has the lifecycle units)
+          "p06-default": "evb-ast2600-p05.static.mtd", "p06-hardened": "evb-ast2600-p06-hardened.static.mtd"}   # the P06 images, kept for comparison   # named images; any other name N means bench/.cache/N.static.mtd
 
 
 def image_file(name: str):

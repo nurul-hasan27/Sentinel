@@ -2,7 +2,7 @@ story: e22c-running-bank-heal
 title: "E22c · The running firmware is damaged: the device repairs itself and the BMC notices the change"
 audience_note: "After a confirmed update the device has 1.1.0 in bank B and the old 1.0.0 in bank A. The running copy in bank B is damaged. At its next start the device fails its own check and starts bank A instead (self-healing on the device). The BMC did not ask for that: its healing service sees that the device now runs another firmware than the one it last confirmed and writes a firmware_drift record into the ledger. Emulated device, test keys; not real hardware."
 vars:
-  image: evb-ast2600-p07j
+  image: default
 steps:
   - use: system/bmc-boot
     with: {lanes: serial, image: "${image}"}
