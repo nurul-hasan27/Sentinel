@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T025355-e01-lane-a",
+  "run_id": "20261022T062755-e01-lane-a",
   "story": "e01-lane-a",
   "ok": true,
   "steps": [
@@ -20,7 +20,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 70.6,
+        "boot_seconds": 66.0,
         "redfish_ready": true
       }
     },

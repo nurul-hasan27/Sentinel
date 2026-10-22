@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T030108-e05-fatal-drain",
+  "run_id": "20261022T063528-e05-fatal-drain",
   "story": "e05-fatal-drain",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 68.7,
+        "boot_seconds": 69.2,
         "redfish_ready": true
       }
     },
@@ -61,7 +61,7 @@
         "unconfirmed": 0,
         "switched": false,
         "active_lane": "serial-a",
-        "attempts": 1,
+        "attempts": 2,
         "switch_ms": null
       }
     },
@@ -184,7 +184,7 @@
               }
             }
           },
-          "Created": "2026-10-22T03:02:27.981+00:00",
+          "Created": "2026-10-22T06:36:40.542+00:00",
           "DiagnosticDataType": "CPER",
           "EntryType": "Event",
           "Id": "2",
@@ -197,7 +197,7 @@
             "RelatedLogEntries@odata.count": 1
           },
           "Message": "xyz.openbmc_project.State.CPER.Fatal",
-          "Modified": "2026-10-22T03:02:27.981+00:00",
+          "Modified": "2026-10-22T06:36:40.542+00:00",
           "Name": "System Event Log Entry",
           "Resolved": false,
           "Severity": "Critical"
@@ -213,13 +213,13 @@
         {
           "name": "the stream carried ResourceStatusChangedCritical",
           "ok": true,
-          "detail": "saw 1, wanted 1"
+          "detail": "saw 2, wanted 1"
         }
       ],
       "outputs": {
-        "events_seen": 1,
+        "events_seen": 2,
         "latency_s": null,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"2\", \"EventTimestamp\": \"2026-10-22T03:02:28+00:00\", \"Message\": \"The health of resource `Sentinel verdict fatal-gpu-memor"
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"2\", \"EventTimestamp\": \"2026-10-22T06:36:41+00:00\", \"Message\": \"The health of resource `Sentinel verdict fatal-gpu-memor"
       }
     },
     {
@@ -230,7 +230,7 @@
         {
           "name": "every received copy of the report got exactly one verdict",
           "ok": true,
-          "detail": "received=1 verdicts=1"
+          "detail": "received=2 verdicts=2"
         },
         {
           "name": "recommendation",
@@ -254,12 +254,12 @@
         "hold": "drain-recommended",
         "verdict": "defer",
         "decision_rule": "hold-blocks-firmware",
-        "ledger_index": 7,
+        "ledger_index": 9,
         "holds_now": [
           "drain-recommended"
         ],
-        "received_count": 1,
-        "verdict_count": 1,
+        "received_count": 2,
+        "verdict_count": 2,
         "hold_count": 1
       }
     },
@@ -280,10 +280,10 @@
         "hold": "drain-recommended",
         "verdict": "allow",
         "decision_rule": "default-allow",
-        "ledger_index": 9,
+        "ledger_index": 11,
         "holds_now": [],
-        "received_count": 1,
-        "verdict_count": 1,
+        "received_count": 2,
+        "verdict_count": 2,
         "hold_count": 1
       }
     },
@@ -300,11 +300,11 @@
       ],
       "outputs": {
         "ok": true,
-        "entries": 11,
+        "entries": 13,
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "a5adb6cb195a47328a2a18df221034bcb5fc353fca2ce5ff13397145886698ba"
+        "root": "55a776f5fd85af3bc88e94d539931668691115f3d553587deeac5555c15cf09d"
       }
     }
   ]

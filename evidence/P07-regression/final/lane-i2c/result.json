@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T032400-lane-i2c",
+  "run_id": "20261022T070058-lane-i2c",
   "story": "lane-i2c",
   "ok": true,
   "steps": [
@@ -20,7 +20,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 71.3,
+        "boot_seconds": 91.5,
         "redfish_ready": true
       }
     },
@@ -62,11 +62,11 @@
       ],
       "outputs": {
         "sent": 200,
-        "acked": 197,
-        "unconfirmed": 3,
+        "acked": 199,
+        "unconfirmed": 1,
         "switched": false,
         "active_lane": "i2c",
-        "attempts": 204,
+        "attempts": 202,
         "switch_ms": null
       }
     },
@@ -88,10 +88,10 @@
       ],
       "outputs": {
         "sent_unique": 200,
-        "stored_files": 204,
+        "stored_files": 202,
         "stored_unique_matching": 200,
         "missing": 0,
-        "duplicates": 4
+        "duplicates": 2
       }
     }
   ]

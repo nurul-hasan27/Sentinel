@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T023426-e16-ipmi-default-key",
+  "run_id": "20261022T060703-e16-ipmi-default-key",
   "story": "e16-ipmi-default-key",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 72.3,
+        "boot_seconds": 67.6,
         "redfish_ready": true
       }
     },

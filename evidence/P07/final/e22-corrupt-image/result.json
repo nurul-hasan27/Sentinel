@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T012553-e22-corrupt-image",
+  "run_id": "20261022T045701-e22-corrupt-image",
   "story": "e22-corrupt-image",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 64.2,
+        "boot_seconds": 84.0,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 6
+          "serial-a": 10
         },
         "lane_map": {
           "serial-a": {
@@ -164,7 +164,7 @@
           6,
           7
         ],
-        "wall_s": 30.2
+        "wall_s": 35.5
       }
     },
     {
@@ -175,7 +175,7 @@
         {
           "name": "the device runs 1.0.0",
           "ok": true,
-          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'damaged/empty'}"
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'empty'}"
         },
         {
           "name": "nothing waits in the spare bank",
@@ -198,7 +198,7 @@
         "active_bank": "A",
         "banks": {
           "A": "1.0.0",
-          "B": "damaged/empty"
+          "B": "empty"
         },
         "pending": null,
         "bmc_alive": true,
@@ -262,7 +262,7 @@
           8,
           9
         ],
-        "wall_s": 79.3
+        "wall_s": 76.1
       }
     },
     {
@@ -273,7 +273,7 @@
         {
           "name": "the device runs 1.0.0",
           "ok": true,
-          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'damaged/empty'}"
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'empty'}"
         },
         {
           "name": "nothing waits in the spare bank",
@@ -296,7 +296,7 @@
         "active_bank": "A",
         "banks": {
           "A": "1.0.0",
-          "B": "damaged/empty"
+          "B": "empty"
         },
         "pending": null,
         "bmc_alive": true,
@@ -335,7 +335,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 0.31,
+        "transfer_s": 0.59,
         "device_events": [
           "update-start",
           "staged",
@@ -345,7 +345,7 @@
           10,
           11
         ],
-        "wall_s": 3.9
+        "wall_s": 5.7
       }
     },
     {
@@ -405,7 +405,7 @@
         {
           "name": "the device runs 1.0.0",
           "ok": true,
-          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'damaged/empty'}"
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'damaged'}"
         },
         {
           "name": "nothing waits in the spare bank",
@@ -428,7 +428,7 @@
         "active_bank": "A",
         "banks": {
           "A": "1.0.0",
-          "B": "damaged/empty"
+          "B": "damaged"
         },
         "pending": null,
         "bmc_alive": true,
@@ -453,7 +453,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "c6da024a767e56fce07c0c5abd4e5afbe2922d2b55f7344e08028c775db0cc95"
+        "root": "452920b2d77f4a40d16595cd6fa60db724a7b0994d038c01a2382b3ddab8e8e3"
       }
     }
   ]

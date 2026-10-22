@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T013022-e22b-update-bad-firmware",
+  "run_id": "20261022T050144-e22b-update-bad-firmware",
   "story": "e22b-update-bad-firmware",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 58.3,
+        "boot_seconds": 67.9,
         "redfish_ready": true
       }
     },
@@ -134,7 +134,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 3.84,
+        "transfer_s": 7.54,
         "device_events": [
           "update-start",
           "staged",
@@ -146,7 +146,7 @@
           7,
           11
         ],
-        "wall_s": 34.0
+        "wall_s": 32.9
       }
     },
     {
@@ -202,7 +202,7 @@
         "version": "1.0.0",
         "active_bank": "A",
         "window_s": null,
-        "time_to_settle_s": 37.3,
+        "time_to_settle_s": 28.1,
         "holds": [
           "device-untrusted:1_9",
           "update-rolled-back"
@@ -286,14 +286,20 @@
           19,
           20
         ],
-        "wall_s": 3.7
+        "wall_s": 4.9
       }
     },
     {
       "step": 12,
       "block": "core/coordinator-decision",
       "ok": true,
-      "assertions": [],
+      "assertions": [
+        {
+          "name": "hold 'update-rolled-back' is closed",
+          "ok": true,
+          "detail": "open holds: ['device-untrusted:1_9']"
+        }
+      ],
       "outputs": {
         "recommendation": null,
         "rule": null,
@@ -313,7 +319,13 @@
       "step": 13,
       "block": "core/coordinator-decision",
       "ok": true,
-      "assertions": [],
+      "assertions": [
+        {
+          "name": "hold 'device-untrusted:1_9' is closed",
+          "ok": true,
+          "detail": "open holds: []"
+        }
+      ],
       "outputs": {
         "recommendation": null,
         "rule": null,
@@ -358,7 +370,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 6.05,
+        "transfer_s": 11.25,
         "device_events": [
           "update-start",
           "staged",
@@ -369,7 +381,7 @@
           23,
           25
         ],
-        "wall_s": 23.0
+        "wall_s": 29.3
       }
     },
     {
@@ -420,7 +432,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 33.7,
+        "time_to_settle_s": 33.8,
         "holds": [],
         "ledger_indexes": [
           25,
@@ -445,7 +457,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "ba11653d3ef2cee2702188ce6da04ebde188a8f7ac9ca368473e2abc6504e957"
+        "root": "fc69ecc09bca643fce31cf0e525405f19f5853987bdb9f0e899f6d4495f0a50e"
       }
     }
   ]

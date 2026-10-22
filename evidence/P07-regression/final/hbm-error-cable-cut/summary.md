@@ -1,65 +1,59 @@
-# Run 20261022T031536-hbm-error-cable-cut — PASSED
+# Run 20261022T065143-hbm-error-cable-cut — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [117 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [118 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [61065 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [66872 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [66875 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
-- [67610 ms] **BMC asks the accelerator on serial-b** (wire): 3-byte MCTP control message
-- [67611 ms] **Accelerator answers the BMC on serial-b** (wire): 7-byte MCTP control message
-- [67645 ms] **BMC asks the accelerator on serial-b** (wire): 3-byte MCTP control message
-- [69276 ms] **The BMC set up the device's endpoint on serial-b by itself** (emulator): EID 9
-- [69332 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [70151 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [70151 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [70580 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [76302 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 10
-- [76803 ms] **Accelerator attached** (orchestrator): lanes: serial-a, serial-b (serial-b = set up by the BMC itself (sentinel-mctp-auto), EID 9) (serial-a = set up by the BMC itself (sentinel-mctp-auto), EID 10)
-- [77246 ms] **The BMC found the accelerator** (journal): EID 10 discovered
-- [77611 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [77611 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [77616 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [80325 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
-- [80326 ms] **Presenter pause** (orchestrator): The accelerator is connected by two cables. We make it report a memory (HBM) error that cannot be repaired.
-- [80328 ms] **Make the accelerator report an error** (orchestrator): step 4 started
-- [80329 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [80446 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
-- [80446 ms] **Make the accelerator report an error** (orchestrator): passed
-- [80448 ms] **Check the BMC stored every report** (orchestrator): step 5 started
-- [80525 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [80618 ms] **The log entry now exists** (dbus): entry 2
-- [80651 ms] **Check the BMC stored every report** (orchestrator): passed
-- [80652 ms] **Presenter pause** (orchestrator): The report arrived and is stored on the BMC. Now we cut cable A.
-- [80653 ms] **Cut a cable** (orchestrator): step 7 started
-- [80653 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
-- [80653 ms] **Cut a cable** (orchestrator): passed
-- [80654 ms] **Make the accelerator report an error** (orchestrator): step 8 started
-- [80654 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
-- [80656 ms] **Error report #2 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [80668 ms] **The original report bytes are fetched** (dbus): entry 2
-- [80739 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [80869 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-22T03:16:57+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "3", "Name": "Event Log" }
-- [80988 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-22T03:16:57+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "4", "Name": "Event Log" }
-- [81007 ms] **The log entry now exists** (dbus): entry 3
-- [81732 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
-- [81770 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
-- [81771 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [81784 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [81859 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [81883 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [84659 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
-- [84660 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
-- [84661 ms] **Error report #3 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [88664 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
-- [88665 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
-- [88753 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [88758 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=8103
-- [88758 ms] **Make the accelerator report an error** (orchestrator): passed
-- [88759 ms] **Check the BMC stored every report** (orchestrator): step 9 started
-- [88818 ms] **The log entry now exists** (dbus): entry 4
-- [88871 ms] **The original report bytes are fetched** (dbus): entry 4
-- [88950 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-10-22T03:17:03+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "5", "Name": "Event Log" }
-- [89005 ms] **Check the BMC stored every report** (orchestrator): passed
-- [89005 ms] **Presenter pause** (orchestrator): The second report took cable B. Nothing was lost.
+- [119 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [119 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [56464 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [64330 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [64333 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [64821 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [64822 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [64866 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [65238 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [65630 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [65739 ms] **The BMC set up the device's endpoint on serial-b by itself** (emulator): EID 10
+- [66240 ms] **Accelerator attached** (orchestrator): lanes: serial-a, serial-b (serial-a = set up by the BMC itself (sentinel-mctp-auto), EID 9) (serial-b = set up by the BMC itself (sentinel-mctp-auto), EID 10)
+- [66363 ms] **The BMC found the accelerator** (journal): EID 10 discovered
+- [66688 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [66689 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [67047 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [70232 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [70232 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [70971 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [73483 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [73545 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [73545 ms] **Presenter pause** (orchestrator): The accelerator is connected by two cables. We make it report a memory (HBM) error that cannot be repaired.
+- [73546 ms] **Make the accelerator report an error** (orchestrator): step 4 started
+- [73548 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [74450 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [74609 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
+- [74610 ms] **Make the accelerator report an error** (orchestrator): passed
+- [74611 ms] **Check the BMC stored every report** (orchestrator): step 5 started
+- [74838 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [74840 ms] **Check the BMC stored every report** (orchestrator): passed
+- [74840 ms] **Presenter pause** (orchestrator): The report arrived and is stored on the BMC. Now we cut cable A.
+- [74841 ms] **Cut a cable** (orchestrator): step 7 started
+- [74841 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
+- [74842 ms] **Cut a cable** (orchestrator): passed
+- [74842 ms] **Make the accelerator report an error** (orchestrator): step 8 started
+- [74843 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
+- [74844 ms] **Error report #2 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [75002 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-22T06:52:52+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "3", "Name": "Event Log" }
+- [75086 ms] **The log entry now exists** (dbus): entry 2
+- [75180 ms] **The original report bytes are fetched** (dbus): entry 2
+- [78848 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
+- [78848 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
+- [78850 ms] **Error report #3 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [82853 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
+- [82854 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
+- [84250 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [84264 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [84292 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=9449
+- [84292 ms] **Make the accelerator report an error** (orchestrator): passed
+- [84294 ms] **Check the BMC stored every report** (orchestrator): step 9 started
+- [84341 ms] **The log entry now exists** (dbus): entry 3
+- [84406 ms] **The original report bytes are fetched** (dbus): entry 3
+- [84487 ms] **Check the BMC stored every report** (orchestrator): passed
+- [84488 ms] **Presenter pause** (orchestrator): The second report took cable B. Nothing was lost.
+- [84785 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-22T06:53:06+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }

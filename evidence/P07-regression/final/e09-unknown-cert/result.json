@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T033334-e09-unknown-cert",
+  "run_id": "20261022T071128-e09-unknown-cert",
   "story": "e09-unknown-cert",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 62.7,
+        "boot_seconds": 68.3,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 1
+          "serial-a": 6
         },
         "lane_map": {
           "serial-a": {
@@ -150,7 +150,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "43106913944ffcebdc222f4233ea7c81a26aa332831f4c2435021d09c49366c5"
+        "root": "78d8ea52b85d69761be5c7fadefeb962b86738d36e225249e0c7a2b407ff8846"
       }
     }
   ]

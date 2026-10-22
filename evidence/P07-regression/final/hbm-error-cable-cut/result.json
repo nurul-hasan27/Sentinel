@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T031536-hbm-error-cable-cut",
+  "run_id": "20261022T065143-hbm-error-cable-cut",
   "story": "hbm-error-cable-cut",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 66.8,
+        "boot_seconds": 64.2,
         "redfish_ready": true
       }
     },
@@ -38,11 +38,11 @@
         "discovery_seen": true,
         "requests_from_bmc": 21,
         "lane_map": {
-          "serial-b": {
+          "serial-a": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 9
           },
-          "serial-a": {
+          "serial-b": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 10
           }
@@ -132,7 +132,7 @@
         "switched": true,
         "active_lane": "serial-b",
         "attempts": 3,
-        "switch_ms": 8103
+        "switch_ms": 9449
       }
     },
     {

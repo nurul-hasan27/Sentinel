@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T024007-e18-bad-image-default",
+  "run_id": "20261022T061258-e18-bad-image-default",
   "story": "e18-bad-image-default",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 59.0,
+        "boot_seconds": 83.7,
         "redfish_ready": true
       }
     },
@@ -61,7 +61,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 101.1
+        "reboot_seconds": 102.4
       }
     },
     {
@@ -106,7 +106,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 103.4
+        "reboot_seconds": 96.5
       }
     },
     {
@@ -117,7 +117,7 @@
         {
           "name": "the package was accepted",
           "ok": true,
-          "detail": "the image was staged ('BMC image ready; need reboot to get activated'); firmware entry 070e4ece appeared"
+          "detail": "the image was staged ('BMC image ready; need reboot to get activated'); firmware entry a0b3586e appeared"
         },
         {
           "name": "the BMC stayed healthy",
@@ -133,10 +133,10 @@
       "outputs": {
         "http_status": 202,
         "outcome": "accepted",
-        "reason": "the image was staged ('BMC image ready; need reboot to get activated'); firmware entry 070e4ece appeared",
+        "reason": "the image was staged ('BMC image ready; need reboot to get activated'); firmware entry a0b3586e appeared",
         "healthy": true,
         "inventory_added": [
-          "070e4ece"
+          "a0b3586e"
         ],
         "manager_aborted": true
       }

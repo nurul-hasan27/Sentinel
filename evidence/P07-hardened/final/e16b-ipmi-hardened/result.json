@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T022157-e16b-ipmi-hardened",
+  "run_id": "20261022T055335-e16b-ipmi-hardened",
   "story": "e16b-ipmi-hardened",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 55.4,
+        "boot_seconds": 59.8,
         "redfish_ready": true
       }
     },

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T033456-e10-two-endpoints",
+  "run_id": "20261022T071259-e10-two-endpoints",
   "story": "e10-two-endpoints",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 65.7,
+        "boot_seconds": 76.3,
         "redfish_ready": true
       }
     },
@@ -67,8 +67,8 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 7,
-          "serial-b": 6
+          "serial-a": 10,
+          "serial-b": 7
         },
         "lane_map": {
           "serial-a": {
@@ -136,7 +136,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "aa6aa704ab2fb959c65c75eaf88d81a0a09ed7ae273b91bdf7edadd040e0e5ad"
+        "root": "7be6e902936997714369b2557c40159137de8fcc504f4424fcf13f389e2f277f"
       }
     }
   ]

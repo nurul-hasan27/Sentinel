@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T030234-e05b-corrected-no-hold",
+  "run_id": "20261022T063655-e05b-corrected-no-hold",
   "story": "e05b-corrected-no-hold",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 75.0,
+        "boot_seconds": 81.4,
         "redfish_ready": true
       }
     },
@@ -61,7 +61,7 @@
         "unconfirmed": 0,
         "switched": false,
         "active_lane": "serial-a",
-        "attempts": 1,
+        "attempts": 2,
         "switch_ms": null
       }
     },
@@ -95,12 +95,12 @@
         "fields_match": true,
         "raw_identical": true,
         "severity": "Warning",
-        "redfish_uri": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/3",
-        "raw_uri": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/3",
+        "redfish_uri": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/2",
+        "raw_uri": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/2",
         "entry_json": {
-          "@odata.id": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/3",
+          "@odata.id": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/2",
           "@odata.type": "#LogEntry.v1_15_0.LogEntry",
-          "AdditionalDataURI": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/3/attachment",
+          "AdditionalDataURI": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/2/attachment",
           "CPER": {
             "NotificationType": "2dce8bb1-bdd7-450e-b9ad-9cf4ebd4f890",
             "Oem": {
@@ -184,20 +184,20 @@
               }
             }
           },
-          "Created": "2026-10-22T03:03:58.365+00:00",
+          "Created": "2026-10-22T06:38:22.705+00:00",
           "DiagnosticDataType": "CPER",
           "EntryType": "Event",
-          "Id": "3",
+          "Id": "2",
           "Links": {
             "RelatedLogEntries": [
               {
-                "@odata.id": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/3"
+                "@odata.id": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/2"
               }
             ],
             "RelatedLogEntries@odata.count": 1
           },
           "Message": "xyz.openbmc_project.State.CPER.Corrected",
-          "Modified": "2026-10-22T03:03:58.365+00:00",
+          "Modified": "2026-10-22T06:38:22.705+00:00",
           "Name": "System Event Log Entry",
           "Resolved": false,
           "Severity": "Warning"
@@ -213,7 +213,7 @@
         {
           "name": "every received copy of the report got exactly one verdict",
           "ok": true,
-          "detail": "received=1 verdicts=1"
+          "detail": "received=2 verdicts=2"
         },
         {
           "name": "recommendation",
@@ -237,10 +237,10 @@
         "hold": null,
         "verdict": "allow",
         "decision_rule": "default-allow",
-        "ledger_index": 6,
+        "ledger_index": 8,
         "holds_now": [],
-        "received_count": 1,
-        "verdict_count": 1,
+        "received_count": 2,
+        "verdict_count": 2,
         "hold_count": 0
       }
     },
@@ -257,11 +257,11 @@
       ],
       "outputs": {
         "ok": true,
-        "entries": 8,
+        "entries": 10,
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "535b9c25b7526f45764e158556018257794bd0f3fa7b87b92bbca5d54f764b11"
+        "root": "994de16408d5a750f71899b5daa0025d74b684ab192cb7397bfb35bcfd92ce14"
       }
     }
   ]

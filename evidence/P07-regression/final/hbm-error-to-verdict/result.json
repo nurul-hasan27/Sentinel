@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T031121-hbm-error-to-verdict",
+  "run_id": "20261022T064653-hbm-error-to-verdict",
   "story": "hbm-error-to-verdict",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 73.5,
+        "boot_seconds": 85.6,
         "redfish_ready": true
       }
     },
@@ -61,7 +61,7 @@
         "unconfirmed": 0,
         "switched": false,
         "active_lane": "serial-a",
-        "attempts": 2,
+        "attempts": 1,
         "switch_ms": null
       }
     },
@@ -184,7 +184,7 @@
               }
             }
           },
-          "Created": "2026-10-22T03:12:39.856+00:00",
+          "Created": "2026-10-22T06:48:26.024+00:00",
           "DiagnosticDataType": "CPER",
           "EntryType": "Event",
           "Id": "3",
@@ -197,7 +197,7 @@
             "RelatedLogEntries@odata.count": 1
           },
           "Message": "xyz.openbmc_project.State.CPER.Fatal",
-          "Modified": "2026-10-22T03:12:39.856+00:00",
+          "Modified": "2026-10-22T06:48:26.024+00:00",
           "Name": "System Event Log Entry",
           "Resolved": false,
           "Severity": "Critical"
@@ -213,7 +213,7 @@
         {
           "name": "every received copy of the report got exactly one verdict",
           "ok": true,
-          "detail": "received=2 verdicts=2"
+          "detail": "received=1 verdicts=1"
         },
         {
           "name": "recommendation",
@@ -237,12 +237,12 @@
         "hold": "drain-recommended",
         "verdict": "defer",
         "decision_rule": "hold-blocks-firmware",
-        "ledger_index": 9,
+        "ledger_index": 7,
         "holds_now": [
           "drain-recommended"
         ],
-        "received_count": 2,
-        "verdict_count": 2,
+        "received_count": 1,
+        "verdict_count": 1,
         "hold_count": 1
       }
     },
@@ -263,10 +263,10 @@
         "hold": "drain-recommended",
         "verdict": "allow",
         "decision_rule": "default-allow",
-        "ledger_index": 11,
+        "ledger_index": 9,
         "holds_now": [],
-        "received_count": 2,
-        "verdict_count": 2,
+        "received_count": 1,
+        "verdict_count": 1,
         "hold_count": 1
       }
     },
@@ -283,11 +283,11 @@
       ],
       "outputs": {
         "ok": true,
-        "entries": 13,
+        "entries": 11,
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "9c7856101c58bbf02a9a9834dfd5e1afcaefe121a570600c26819bc4d5bc727d"
+        "root": "a57ae3f244910d005755e42bfbcc7310e21a3416fa4f7cea611f5d19dffb450c"
       }
     },
     {
@@ -304,8 +304,8 @@
       "outputs": {
         "mode": "edit_entry",
         "index": 1,
-        "entries_before": 13,
-        "entries_after": 13,
+        "entries_before": 11,
+        "entries_after": 11,
         "changed": true
       }
     },
@@ -327,7 +327,7 @@
       ],
       "outputs": {
         "ok": false,
-        "entries": 13,
+        "entries": 11,
         "first_bad_index": 1,
         "reason": "the entry's content does not match its hash (this entry was edited)",
         "checkpoints_ok": 0,

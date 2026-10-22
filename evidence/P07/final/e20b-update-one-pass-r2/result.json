@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T015436-e20b-update-one-pass",
+  "run_id": "20261022T052624-e20b-update-one-pass",
   "story": "e20b-update-one-pass",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 56.5,
+        "boot_seconds": 92.7,
         "redfish_ready": true
       }
     },
@@ -139,7 +139,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 19.17,
+        "transfer_s": 5.73,
         "device_events": [
           "update-start",
           "staged",
@@ -150,7 +150,7 @@
           6,
           7
         ],
-        "wall_s": 41.2
+        "wall_s": 23.0
       }
     },
     {
@@ -201,7 +201,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 42.0,
+        "time_to_settle_s": 37.9,
         "holds": [],
         "ledger_indexes": [
           7,
@@ -217,14 +217,14 @@
         {
           "name": "a window and a silent time were measured",
           "ok": true,
-          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 19.17, 'window_s': 22.65, 'device_dark_s': 3.002, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
+          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 5.73, 'window_s': 9.23, 'device_dark_s': 3.002, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
         }
       ],
       "outputs": {
         "target": "device",
         "kind": "one-step",
-        "transfer_s": 19.17,
-        "window_s": 22.65,
+        "transfer_s": 5.73,
+        "window_s": 9.23,
         "device_dark_s": 3.002,
         "method": null,
         "runs": 1,
@@ -251,7 +251,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "2334442ba5ba087bedfc6474f2c17c1c09fdaef66b1dd5369addf9bd49f62a8c"
+        "root": "50ec4770a3903953ff177e8972aa669894c2adf4b0a383c9d87376fbc75eb508"
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T041158-e05c-hold-blocks-reboot",
+  "run_id": "20261022T063829-e05c-hold-blocks-reboot",
   "story": "e05c-hold-blocks-reboot",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 64.7,
+        "boot_seconds": 90.6,
         "redfish_ready": true
       }
     },
@@ -190,7 +190,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "d821cf70fddc5540926c0b104bd0c4da668e4f7aa8092165527a23dd6eabf967"
+        "root": "95169c1ac5e309a7667493079c4d6b902930da88c8a0f1760182eef53fde609b"
       }
     }
   ]

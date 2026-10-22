@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T030646-e27-ledger-tamper",
+  "run_id": "20261022T064233-e27-ledger-tamper",
   "story": "e27-ledger-tamper",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 72.7,
+        "boot_seconds": 72.6,
         "redfish_ready": true
       }
     },
@@ -113,7 +113,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "a31ca43880d9b72c1269d9bab9af76858b5589ef485fdc9b2705bcf6a664167d"
+        "root": "46a97d434f5bf144433f97369896c510586f4bb7ff8e860d9d4819312fb2c2db"
       }
     },
     {

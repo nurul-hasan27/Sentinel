@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T034405-e13-pump-fail",
+  "run_id": "20261022T072318-e13-pump-fail",
   "story": "e13-pump-fail",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 58.5,
+        "boot_seconds": 82.4,
         "redfish_ready": true
       }
     },
@@ -123,7 +123,7 @@
       "outputs": {
         "events_seen": 1,
         "latency_s": null,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"3\", \"EventTimestamp\": \"2026-10-22T03:45:28+00:00\", \"Message\": \"Pump '2' has failed.\", \"MessageArgs\": [ \"2\" ], \"MessageI"
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"2\", \"EventTimestamp\": \"2026-10-22T07:24:46+00:00\", \"Message\": \"Pump '2' has failed.\", \"MessageArgs\": [ \"2\" ], \"MessageI"
       }
     },
     {
@@ -255,7 +255,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "b2933765e2c15ac61e643401fa2e32f31f6bd507a41f28da55c0f668fa8f54fe"
+        "root": "07e29745470abc028a6695bd18ee8b84606252b4f2e8d6fae692754689e9c95d"
       }
     }
   ]

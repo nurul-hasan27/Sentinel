@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T031943-three-lane-failover",
+  "run_id": "20261022T065552-three-lane-failover",
   "story": "three-lane-failover",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 103.4,
+        "boot_seconds": 116.9,
         "redfish_ready": true
       }
     },
@@ -41,15 +41,15 @@
         "lane_map": {
           "i2c": {
             "iface": "mctpi2c9",
-            "eid": 9
+            "eid": 10
           },
           "usb": {
             "iface": "mctpusb0",
-            "eid": 10
+            "eid": 11
           },
           "serial-a": {
             "iface": "mctpserial0",
-            "eid": 11
+            "eid": 9
           }
         }
       }
@@ -82,7 +82,7 @@
         "switched": true,
         "active_lane": "i2c",
         "attempts": 32,
-        "switch_ms": 8176
+        "switch_ms": 8198
       }
     },
     {
@@ -128,7 +128,7 @@
         "switched": true,
         "active_lane": "usb",
         "attempts": 32,
-        "switch_ms": 8147
+        "switch_ms": 8159
       }
     },
     {
