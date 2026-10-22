@@ -1,0 +1,1 @@
+fuzz-release-manifest seconds=600 exit=0 execs=3081145 cov: 3627 crashes=0 corpus=1875
