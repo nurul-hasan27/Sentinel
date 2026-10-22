@@ -132,3 +132,14 @@ def test_heal_waits_before_its_first_look(box):
                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     time.sleep(2); p.terminate()
     assert f.read_text() == "damaged"        # nothing touched during the start-up grace period
+
+
+def test_attest_of_a_rollback_never_starts_a_new_window(box):
+    run = box.tmp / "run"; run.mkdir(exist_ok=True); (run / "window.lock").mkdir(exist_ok=True); (run / "rollback").write_text(str(int(time.time())))
+    (box.tmp / "store").mkdir(exist_ok=True); (box.tmp / "store" / "rollback.version").write_text("1.0.0")
+    stub(box.tmp / "bin", "systemd-run", 'echo "$@" >> "$STATE/systemd-run"\n')
+    stub(box.tmp / "bin", "pldmtool", 'case "$*" in *GetFirmwareParameters*) echo \'"ActiveComponentImageSetVersionString": "1.0.0",\';; esac\nexit 0\n')
+    (box.state / "busctl").unlink(missing_ok=True)
+    stub(box.tmp / "bin", "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in *LastAttestation*) echo \'(sssxt) "trusted" "match" "1.0.0" 7 \'$(date +%s);; *Record*) echo "t 1";; esac\nexit 0\n')
+    r = box.run("sentinel-update-attest", "boardName=B,applyTime=Immediate", timeout=60, extra={"ATTEST_WAIT_S": "6"})
+    assert not (box.state / "systemd-run").exists(), r.stdout + r.stderr

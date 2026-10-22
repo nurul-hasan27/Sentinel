@@ -5,7 +5,7 @@ Status: built · Features: L4 · Since: P07 · Emulated device
 After new firmware starts, the BMC watches the device for a set time (the **health window**). Healthy the whole time: the update is **confirmed**. Hangs, fails its trust check or raises a serious error: the BMC puts the **previous firmware back by itself**, checks that this worked, and sets a hold so a person looks before the next update. Like a trial period for a new hire.
 
 ## What happens inside (step by step)
-1. `sentinel-update-window` (on the BMC): every 3 s checks (a) the device answers a PLDM base command, (b) the last attestation is trusted for the expected version, (c) no new hold appeared. Two bad checks in a row = unhealthy.
+1. `sentinel-update-window` (on the BMC): every 3 s checks (a) the device answers a PLDM base command, (b) the last attestation is trusted for the expected version, (c) no new *trouble* hold appeared (`drain-recommended`, or `device-untrusted:<device>`); leak, cooling and update holds, and a person releasing a hold, are ignored. Two bad checks in a row = unhealthy.
 2. Healthy for `WINDOW_S` (30 s): `update_confirmed` in the ledger.
 3. Unhealthy: `Decide(firmware.rollback)`; the stored rollback package (force flag) goes through the same update agent; the gate asks `firmware.rollback`; the post unit attests the old firmware; then `update_rolled_back` and the `update-rolled-back` hold (only a named person can release it).
 4. Block: reads the ledger and the device's real bank/version.

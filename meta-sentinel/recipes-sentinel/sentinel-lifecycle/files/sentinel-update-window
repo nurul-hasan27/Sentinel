@@ -84,14 +84,19 @@ else
 fi
 
 # the window itself
-base_holds=$(holds | sort | tr '\n' ' ')
+# holds that mean "this device is in trouble": a serious error report or a failed trust check. A leak, cooling or update hold, or a person
+# releasing a hold, says nothing about the new firmware.
+trouble() { holds | grep -E "^(drain-recommended|device-untrusted:$DEVICE)$" | sort | tr '\n' ' '; }
+base_holds=$(trouble)
 end=$(( $(now) + WINDOW_S )); bad=0
 while [ "$(now)" -lt "$end" ]; do
     sleep "$POLL_S"
     why=""
     device_alive || why="the device does not answer"
     if [ -z "$why" ]; then set -- $(last_attestation); { [ "$1" = trusted ] && [ "$3" = "$want" ]; } || why="attestation is $1 (matched $3)"; fi
-    if [ -z "$why" ]; then cur=$(holds | sort | tr '\n' ' '); [ "$cur" = "$base_holds" ] || why="a new hold appeared: $cur"; fi
+    if [ -z "$why" ]; then
+        for h in $(trouble); do case " $base_holds " in *" $h "*) ;; *) why="a new hold appeared: $h";; esac; done
+    fi
     if [ -n "$why" ]; then bad=$((bad+1)); log "unhealthy ($bad): $why"; last_why="$why"; else bad=0; fi
     if [ $bad -ge 2 ]; then rollback "$last_why"; exit $?; fi
 done
