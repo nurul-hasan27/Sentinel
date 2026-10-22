@@ -1,0 +1,33 @@
+story: e31b-reset-power-cycle
+title: "E31b · A power cycle from outside the BMC: the stored firmware does not start"
+audience_note: "New firmware is stored in the spare bank and the device is power-cycled by something that is not the BMC (front panel, host power event, tray power). It restarts on the old firmware; the stored image waits. Emulated device we wrote: a design demonstration of a permit policy, not a vendor feature; real hardware needs its own policy. Test keys."
+vars:
+  image: default
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 64}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - pause: "The operator stages firmware 1.1.0: it is copied to the spare bank and waits; the device keeps running 1.0.0."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: true, expect_outcome: staged}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: "1.1.0", expect_bmc_version: "1.0.0"}
+  - pause: "Now the device is power-cycled from outside the BMC."
+  - use: lifecycle/reset-path
+    with: {path: power-cycle, expect: stays}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: "1.1.0"}
+  - pause: "Positive control: the same stored image starts when the Safety Coordinator allows it and hands the device its permit."
+  - use: lifecycle/activate
+    with: {expect: reset}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: core/ledger-verify
+    with: {expect: ok}

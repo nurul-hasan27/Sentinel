@@ -1,0 +1,20 @@
+id: lifecycle/reset-path
+version: 1
+plane: lifecycle
+kind: fault
+status: prototype
+features: [L2, L3]
+title_plain: "Restart the accelerator by a route the safety check never sees, and see whether the stored firmware starts"
+summary_plain: "A stored firmware image should only start after the Safety Coordinator has said yes and handed the device a permit. This block restarts the device in ways that skip that step: someone with root on the BMC pulls the reset line directly, or the device is power-cycled from outside the BMC. The device restarts, but the stored image must stay where it is."
+analogy: "Like someone switching the power off and on in a ward: the lights come back, but the new records system does not start unless the duty manager's signed card is in the slot."
+summary_eng: "path gpio-forced: root on the BMC runs pulse_reset (gpioset on line 175, the same pin sentinel-device-reset uses) without asking the Coordinator; the bench's reset-line watcher restarts the emulated device with activate_pending=True. path power-cycle: the bench calls Accelerator.power_cycle() (a restart not caused by the BMC). In both cases the device (banks.boot with permit_pub set) starts a stored image only if a valid, unused permit was handed over; without one it emits permit-missing and keeps the running bank; a damaged running bank next to an unstarted stored image gives heal-refused and recovery mode. Emulated device we wrote: a design demonstration, not a vendor feature."
+params:
+  path: {type: string, enum: [gpio-forced, power-cycle], default: gpio-forced}
+  expect: {type: string, enum: [stays, recovery, switches], default: stays}
+  wait_s: {type: integer, minimum: 10, default: 90}
+outputs: [path, version_before, version_after, pending_before, pending_after, device_events]
+requires: [update.started]
+provides: [reset.tried]
+nodes: [operator, fw-device, bank-a, bank-b]
+probes: [ssh, qmp, emulator]
+reuse: [libgpiod tools (gpioset)]

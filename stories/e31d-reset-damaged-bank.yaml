@@ -1,0 +1,26 @@
+story: e31d-reset-damaged-bank
+title: "E31d · The running bank is damaged next to an image nobody allowed: the device does not start it"
+audience_note: "New firmware waits in the spare bank. The running bank is damaged and the device is restarted without a permit. Its old self-repair would have started the waiting image; now it goes to recovery mode instead and keeps the image untouched. Emulated device we wrote: a design demonstration of a permit policy, not a vendor feature; real hardware needs its own policy. Test keys."
+vars:
+  image: default
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 64}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - pause: "The operator stages firmware 1.1.0: it is copied to the spare bank and waits; the device keeps running 1.0.0."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: true, expect_outcome: staged}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: "1.1.0", expect_bmc_version: "1.0.0"}
+  - pause: "Now the running bank is damaged and the device is restarted by a route without a permit."
+  - use: fault/corrupt-image
+    with: {where: running-bank}
+  - use: lifecycle/reset-path
+    with: {path: gpio-forced, expect: recovery}
+  - use: core/ledger-verify
+    with: {expect: ok}
