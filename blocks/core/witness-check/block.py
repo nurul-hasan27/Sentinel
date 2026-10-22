@@ -34,7 +34,11 @@ class Impl(Block):
         elif a == "delete-ledger-and-key":
             await b.ssh(f"systemctl stop {UNIT}; rm -f {LEDGER} {LEDGER}.checkpoint {KEY}; systemctl start {UNIT}")
         elif a == "truncate":
-            await b.ssh(f"systemctl stop {UNIT}; head -n -10 {LEDGER} > {LEDGER}.cut && mv {LEDGER}.cut {LEDGER}; rm -f {LEDGER}.checkpoint; systemctl start {UNIT}")
+            before = await self._ledger_size(b)
+            # BusyBox head has no negative counts: work out the number of lines to keep first
+            await b.ssh(f"systemctl stop {UNIT}; n=$(wc -l < {LEDGER}); head -n $((n-10)) {LEDGER} > {LEDGER}.cut && mv {LEDGER}.cut {LEDGER}; rm -f {LEDGER}.checkpoint; systemctl start {UNIT}")
+            if await self._ledger_size(b) >= before:       # the cut must really have happened, or the test proves nothing
+                raise RuntimeError(f"the ledger was not shortened ({before} lines before)")
         elif a == "acknowledge":
             w.ack()
         want = p["expect"]; t0 = time.monotonic(); matched = False; st = w.state()

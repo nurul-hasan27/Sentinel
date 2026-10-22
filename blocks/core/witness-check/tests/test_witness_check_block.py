@@ -46,3 +46,14 @@ def test_it_fails_when_the_witness_does_not_notice():
 def test_acknowledge_clears_and_expects_clear():
     w = FakeWitness(alarms=["rollback"]); ctx, a = run(FakeBench(w), action="acknowledge", expect="clear")
     assert w.acked == 1 and all(x.ok for x in a)
+
+
+def test_truncate_counts_lines_itself_because_the_bmc_shell_has_no_negative_head():
+    class Shrinking(FakeBench):
+        sizes = iter(["30\n", "20\n", "20\n"])
+        async def ssh(self, cmd):
+            self.cmds.append(cmd); return 0, next(self.sizes, "20\n") if "wc -l <" in cmd and "head" not in cmd else "30\n"
+    b = Shrinking(FakeWitness(alarms=["rollback"]))
+    ctx, a = run(b, action="truncate", expect="tamper:rollback")
+    cut = [c for c in b.cmds if "head" in c][0]
+    assert "head -n -" not in cut and "$((n-10))" in cut
