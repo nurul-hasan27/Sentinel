@@ -20,19 +20,19 @@ Emulator-based follow-ups the owner supports (they raise confidence and do not r
 ## E23 / E23b: original and revised results (nothing deleted)
 | Item | Original criterion (PLAN section 7, approved) | Revised wording | Results kept in evidence | Rationale | Sign-off |
 |---|---|---|---|---|---|
-| E23 health window | "unhealthy new firmware => rollback inside window + 10 s; 3/3 runs" | "decision to roll back <= 20 s after the hang; restoration verified in about a minute; 3/3 runs" | first batch: decision 16.9 / 20.1 / 19.0 s, restored 59 / 66 / 66 s after the hang; final run: decision 18.4 / 16.4 / 18.7 s, restored 60 / 63 / 61 s (evidence/P07/final/e23-health-window{,-r2,-r3}; earlier bundles are in git history, commit 5abb728) | the original wording did not say what ends the clock; deciding is quick, restoring includes a reset into recovery mode, a transfer and a fresh trust session, which the original did not foresee | **pending explicit sign-off** |
-| E23b self-heal | "killed Coordinator back in <= 10 s with ledger continuity" | unchanged criterion; reported as met in the final run, not guaranteed | first batch 11.4 s (not met), final run 8.7 s (met) | the time includes systemd restart (2 s), start-up and the story's 2 s polling; shown honestly in both runs | **pending explicit sign-off** (whether "met in one of two runs" is acceptable or the criterion must hold in every run) |
+| E23 health window | "unhealthy new firmware => rollback inside window + 10 s; 3/3 runs" | "decision to roll back <= 20 s after the hang; restoration verified in about a minute; 3/3 runs" | first batch: decision 16.9 / 20.1 / 19.0 s, restored 59 / 66 / 66 s after the hang; final run: decision 18.4 / 16.4 / 18.7 s, restored 60 / 63 / 61 s (evidence/P07/final/e23-health-window{,-r2,-r3}; earlier bundles are in git history, commit 5abb728) | the original wording did not say what ends the clock; deciding is quick, restoring includes a reset into recovery mode, a transfer and a fresh trust session, which the original did not foresee | **accepted (two-part wording) by Nurul in chat, 2026-10-22; a hard limit on full restoration can be added in P07a if wanted** |
+| E23b self-heal | "killed Coordinator back in <= 10 s with ledger continuity" | unchanged criterion; reported as met in the final run, not guaranteed | first batch 11.4 s (not met), final run 8.7 s (met) | the time includes systemd restart (2 s), start-up and the story's 2 s polling; shown honestly in both runs | **accepted for the prototype by Nurul in chat, 2026-10-22; not guaranteed; production needs 10+ runs with the worst case reported** |
 
 ## Deviation register
 | # | Deviation | Rationale (short) | Sign-off |
 |---|---|---|---|
-| a | E23 / E23b wording above | see table | pending |
-| b | Health window is a shell program, not part of the Coordinator | plan's risk table allowed a split; ADR 0030 | pending |
-| c | Added scope: BMC-driven device reset (GPIO), recovery mode, task watcher + CancelUpdate, explicit rollback rule, single-use rollback announcement | needed to make staged activation and rollback of a hung device work and to answer the independent review | pending |
-| d | Redfish upload route (stretch) not done | no effect on the criteria | pending |
-| e | Regression: E05c test-step fix and flagship rerun | both failing bundles kept (evidence/P07-e05c-before-fix, P07-flagship-before-rerun) | pending |
-| f | Hardened image lifecycle coverage (below) | below | pending |
-| g | Timings are emulated | stated everywhere; real numbers are criterion 6 | pending |
+| a | E23 / E23b wording above | see table | accepted by Nurul in chat, 2026-10-22 |
+| b | Health window is a shell program, not part of the Coordinator | plan's risk table allowed a split; ADR 0030 | accepted by Nurul in chat, 2026-10-22 |
+| c | Added scope: BMC-driven device reset (GPIO), recovery mode, task watcher + CancelUpdate, explicit rollback rule, single-use rollback announcement | needed to make staged activation and rollback of a hung device work and to answer the independent review | accepted by Nurul in chat, 2026-10-22 |
+| d | Redfish upload route (stretch) not done | no effect on the criteria | accepted by Nurul in chat, 2026-10-22 |
+| e | Regression: E05c test-step fix and flagship rerun | both failing bundles kept (evidence/P07-e05c-before-fix, P07-flagship-before-rerun) | accepted by Nurul in chat, 2026-10-22 |
+| f | Hardened image lifecycle coverage (below) | below | NOT accepted as is: to be closed in P07a task 9; stays open until then (Nurul, chat, 2026-10-22) |
+| g | Timings are emulated | stated everywhere; real numbers are criterion 6 | accepted by Nurul in chat, 2026-10-22 |
 Nothing in this register is treated as accepted until you say so per item. PLAN.md is untouched.
 
 ## Hardened image: lifecycle coverage
