@@ -1,5 +1,6 @@
 """lifecycle/device-state — what runs, what waits, what the BMC sees. Plain English: read the shelf labels and the stock-keeper's list.
 README: blocks/lifecycle/device-state/README.md"""
+import asyncio, time
 from sentinel.sdk import Assertion, Block
 from sentinel.lifecycle import common as C
 
@@ -9,8 +10,12 @@ class Impl(Block):
         b = ctx.bench; acc = C.device_of(b); bk = acc.banks
         banks = {n: (bk.info(n) or {}).get("version") or ("empty" if not bk._get(n) else "damaged") for n in ("A", "B")}
         pend = (bk.pending_info() or {}).get("version") if bk.pending else None
-        code, out = await b.ssh(". /usr/lib/sentinel/lifecycle.sh; if device_alive; then echo ALIVE; fi; echo VERSION=$(device_version)")
-        alive = "ALIVE" in out; ver = out.split("VERSION=")[-1].strip() if "VERSION=" in out else ""
+        t0 = time.monotonic()
+        while True:            # after a BMC reboot the update agent needs a while to find the device again
+            code, out = await b.ssh(". /usr/lib/sentinel/lifecycle.sh; if device_alive; then echo ALIVE; fi; echo VERSION=$(device_version)")
+            alive = "ALIVE" in out; ver = out.split("VERSION=")[-1].strip() if "VERSION=" in out else ""
+            if alive or time.monotonic() - t0 >= p["alive_wait_s"]: break
+            await asyncio.sleep(3)
         ctx.emit(title_plain=f"Device runs {bk.version} from bank {bk.active}" + (f"; {pend} waits in the spare bank" if pend else ""), result=f"A={banks['A']} B={banks['B']}; BMC sees {ver or 'nothing'}",
                  frm="fw-device", to="operator", kind="result", ref="device-state",
                  plain="The device's two banks and the version the BMC reads from it over the management link.", detail_eng=f"banks {banks}, active {bk.active}, pending {bk.pending}; BMC: alive={alive} version={ver!r}")

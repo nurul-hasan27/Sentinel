@@ -21,7 +21,7 @@ steps:
   - use: system/bmc-reboot
     with: {mode: hard}
   - use: lifecycle/device-state
-    with: {expect_version: "1.0.0", expect_pending: "1.1.0"}
+    with: {expect_version: "1.0.0", expect_pending: "1.1.0", alive_wait_s: 180}
   - pause: "Positive control: the same stored image starts when the Safety Coordinator allows it and hands the device its permit."
   - use: lifecycle/activate
     with: {expect: reset}

@@ -145,3 +145,12 @@ def test_a_permit_signed_by_the_c_plus_plus_side_is_accepted_by_the_device(tmp_p
     tampered = bytearray(bytes.fromhex(bad)); tampered[2] ^= 1
     b2, d2 = mk(tmp_path / "second"); stage(b2, d2)
     assert b2.receive_permit(bytes(tampered)) == (False, "signature")
+
+
+def test_a_damaged_running_bank_has_no_version_and_the_device_can_still_restart_into_recovery(tmp_path):
+    from accelerator import banks as bk
+    assert bk.stamp_of("") == 0 and bk.stamp_of("1.x.0") == 0 and bk.stamp_of("1.1.0") == 10100
+    b, d = mk(tmp_path); stage(b, d)
+    b.corrupt("A"); info = b.boot()
+    assert b.version == "" and info["recovery"]
+    d.sync()                                     # used to raise ValueError on the empty version (found by story E31d)

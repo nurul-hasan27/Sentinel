@@ -17,7 +17,10 @@ OK, VERIFY_FAIL, INCOMPLETE = 0x00, 0x01, 0x04          # PLDM VerifyComplete re
 def stamp_of(version: str) -> int:
     """Comparison stamp from "major.minor.patch": 1.1.0 -> 10100."""
     a = (version.split(".") + ["0", "0", "0"])[:3]
-    return int(a[0]) * 10000 + int(a[1]) * 100 + int(a[2])
+    try:
+        return int(a[0]) * 10000 + int(a[1]) * 100 + int(a[2])
+    except ValueError:
+        return 0        # no readable version (a damaged running bank): stamp 0, so any image counts as newer
 
 
 def build_image(version: str, meas_xor: int = 0, payload_size: int = 16 * 1024, seed: str = "", needs_reset: bool = False, hangs: bool = False) -> bytes:

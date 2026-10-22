@@ -13,6 +13,7 @@ params:
   expect_pending: {type: string, default: ""}
   expect_bmc_version: {type: string, default: ""}
   expect_alive: {type: boolean, default: true}
+  alive_wait_s: {type: integer, minimum: 0, default: 0}   # wait up to this long for the BMC to see the device (after a BMC reboot)
   expect_record: {type: string, default: ""}
   record_wait_s: {type: integer, minimum: 1, default: 60}
 outputs: [version, active_bank, banks, pending, bmc_alive, bmc_version, record_seen]
