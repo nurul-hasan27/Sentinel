@@ -6,6 +6,7 @@ from sentinel.sdk import Assertion, Block
 from sentinel.lifecycle import common as C, packages as P
 
 TARGETS = "/usr/share/sentinel/fw-update-targets.json"
+PLDM_DEST = "xyz.openbmc_project.PLDM"          # the update agent's bus name (also set in lifecycle.sh)
 
 
 class Impl(Block):
@@ -23,7 +24,7 @@ class Impl(Block):
         if path == "item-dbus":
             _, out = await self._item_path(b)
         elif path == "legacy-dbus":
-            _, out = await b.ssh(f"busctl call {C.PLDM_DEST} /xyz/openbmc_project/software/pldm xyz.openbmc_project.Software.Update StartUpdate hs 3 "
+            _, out = await b.ssh(f"busctl call {PLDM_DEST} /xyz/openbmc_project/software/pldm xyz.openbmc_project.Software.Update StartUpdate hs 3 "
                                  f"xyz.openbmc_project.Software.ApplyTime.RequestedApplyTimes.Immediate 3<{C.STORE}/incoming.pldm 2>&1; echo EXIT=$?")
         elif path in ("redfish-no-targets", "redfish-targets"):
             import json
@@ -38,19 +39,19 @@ class Impl(Block):
             _, obj = await b.ssh(". /usr/lib/sentinel/lifecycle.sh; component_object")
             obj = obj.strip()
             script = (f". /usr/lib/sentinel/lifecycle.sh; start_update {C.STORE}/incoming.pldm Immediate & "
-                      f"for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do busctl set-property {C.PLDM_DEST} {obj} xyz.openbmc_project.Software.Activation "
+                      f"for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do busctl set-property {PLDM_DEST} {obj} xyz.openbmc_project.Software.Activation "
                       f"RequestedActivation s xyz.openbmc_project.Software.Activation.RequestedActivations.Active 2>&1 | head -n 1; sleep 0.1; done; wait")
             _, out = await b.ssh(script)
         elif path == "no-targets-json":
-            await b.ssh(f"mv {TARGETS} {TARGETS}.off && systemctl restart xyz.openbmc_project.PLDM.service")
+            await b.ssh(f"mv {TARGETS} {TARGETS}.off && systemctl restart pldmd.service")
             try:
                 await asyncio.sleep(25)
                 _, out = await self._item_path(b)
                 await asyncio.sleep(p["wait_s"] / 2)
             finally:
-                await b.ssh(f"mv {TARGETS}.off {TARGETS}; systemctl restart xyz.openbmc_project.PLDM.service")
+                await b.ssh(f"mv {TARGETS}.off {TARGETS}; systemctl restart pldmd.service")
         elif path == "pldmtool-direct":
-            _, out = await b.ssh(f". /usr/lib/sentinel/lifecycle.sh; pldmtool fw_update RequestUpdate -m $EID 2>&1 | head -n 20; echo EXIT=$?")
+            _, out = await b.ssh(f". /usr/lib/sentinel/lifecycle.sh; pldmtool fw_update RequestUpdate -m $EID --max_transfer_size 4096 --num_comps 1 --max_transfer_reqs 1 --package_data_length 0 --comp_img_ver_str_type 1 --comp_img_ver_str_len 5 --comp_img_set_ver_str probe 2>&1 | head -n 20; echo EXIT=$?")
         await asyncio.sleep(p["wait_s"] if path != "no-targets-json" else 5)
         dev = [e["kind"] for e in acc.fw_events[n_dev:]]
         types = [e["type"] for e in C.since(await C.ledger(b), start)]
