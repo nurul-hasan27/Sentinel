@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # run-release-fuzz.sh <seconds> — build and run the release-list parser fuzz target with Homebrew LLVM (Apple clang has no libFuzzer).
 # Plain English: 10 minutes of random input against the release-list reader, with memory and undefined-behaviour checkers on.
-# Output: evidence/P07a/fuzz/approvals.log and summary.txt. Crash inputs would go to docs/private/fuzz-crashes (gitignored).
+# Output: evidence/P07a/fuzz-approvals/approvals.log and summary.txt. Crash inputs would go to docs/private/fuzz-crashes (gitignored).
 set -uo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; SECS="${1:-600}"; B="$ROOT/bench/.cache/p07a/fuzz-approvals"; OUT="$ROOT/evidence/P07a/fuzz"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; SECS="${1:-600}"; B="$ROOT/bench/.cache/p07a/fuzz-approvals"; OUT="$ROOT/evidence/P07a/fuzz-approvals"
 CXX=/opt/homebrew/opt/llvm/bin/clang++; S="$ROOT/daemons/sentinel-coordinator/src"
 mkdir -p "$B/corpus" "$B/crashes" "$OUT" "$ROOT/docs/private/fuzz-crashes"
 INC="$(pkg-config --cflags nlohmann_json openssl 2>/dev/null)"; LIBS="$(pkg-config --libs openssl 2>/dev/null)"

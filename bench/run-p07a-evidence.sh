@@ -28,6 +28,9 @@ case "$GROUP" in
     one stories/e30a-update-path-probe.yaml "-pldmtool-direct" --set path=pldmtool-direct
     one stories/e20b-update-one-pass.yaml ""
     ;;
+  holds)
+    for st in e32-hold-release e12-leak-tray e14-leak-during-update e22b-update-bad-firmware bad-night-in-the-rack e20b-update-one-pass; do one stories/$st.yaml ""; done
+    ;;
   permit-redo)
     for st in e31c-reset-bmc-reboot; do one stories/$st.yaml ""; done
     ;;
