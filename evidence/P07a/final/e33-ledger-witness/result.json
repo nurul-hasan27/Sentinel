@@ -1,0 +1,256 @@
+{
+  "run_id": "20261022T170714-e33-ledger-witness",
+  "story": "e33-ledger-witness",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 64.4,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "facility/cdu",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "cooling unit answers and is healthy",
+          "ok": true,
+          "detail": "health OK"
+        },
+        {
+          "name": "valve starts open",
+          "ok": true,
+          "detail": "valve at 100 %"
+        }
+      ],
+      "outputs": {
+        "cdu_port": 8070,
+        "pumps": 2,
+        "valve_setpoint": 100,
+        "health": "OK"
+      }
+    },
+    {
+      "step": 3,
+      "block": "core/witness-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the witness shows 'ok'",
+          "ok": true,
+          "detail": "witness holds 4 entries, BMC ledger has 5; alarms []; silent=False"
+        }
+      ],
+      "outputs": {
+        "action": "start",
+        "witness_size": 4,
+        "ledger_size": 5,
+        "alarms": [],
+        "silent": false,
+        "tamper": false,
+        "matched": true
+      }
+    },
+    {
+      "step": 5,
+      "block": "core/witness-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the witness shows 'ok'",
+          "ok": true,
+          "detail": "witness holds 4 entries, BMC ledger has 8; alarms []; silent=False"
+        }
+      ],
+      "outputs": {
+        "action": "restart",
+        "witness_size": 4,
+        "ledger_size": 8,
+        "alarms": [],
+        "silent": false,
+        "tamper": false,
+        "matched": true
+      }
+    },
+    {
+      "step": 7,
+      "block": "core/witness-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the witness shows 'silent'",
+          "ok": true,
+          "detail": "witness holds 4 entries, BMC ledger has 8; alarms []; silent=True"
+        }
+      ],
+      "outputs": {
+        "action": "stop",
+        "witness_size": 4,
+        "ledger_size": 8,
+        "alarms": [],
+        "silent": true,
+        "tamper": false,
+        "matched": true
+      }
+    },
+    {
+      "step": 8,
+      "block": "core/witness-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the witness shows 'ok'",
+          "ok": true,
+          "detail": "witness holds 11 entries, BMC ledger has 12; alarms []; silent=False"
+        }
+      ],
+      "outputs": {
+        "action": "restart",
+        "witness_size": 11,
+        "ledger_size": 12,
+        "alarms": [],
+        "silent": false,
+        "tamper": false,
+        "matched": true
+      }
+    },
+    {
+      "step": 10,
+      "block": "core/witness-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the witness shows 'tamper'",
+          "ok": true,
+          "detail": "witness holds 11 entries, BMC ledger has 6; alarms ['history-rewritten']; silent=True"
+        },
+        {
+          "name": "the witness kept its copy of the history (it did not shrink)",
+          "ok": true,
+          "detail": "witness holds 11"
+        }
+      ],
+      "outputs": {
+        "action": "truncate",
+        "witness_size": 11,
+        "ledger_size": 6,
+        "alarms": [
+          "history-rewritten"
+        ],
+        "silent": true,
+        "tamper": true,
+        "matched": true
+      }
+    },
+    {
+      "step": 12,
+      "block": "core/witness-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the witness shows 'ok'",
+          "ok": true,
+          "detail": "witness holds 7 entries, BMC ledger has 7; alarms []; silent=False"
+        }
+      ],
+      "outputs": {
+        "action": "start",
+        "witness_size": 7,
+        "ledger_size": 7,
+        "alarms": [],
+        "silent": false,
+        "tamper": false,
+        "matched": true
+      }
+    },
+    {
+      "step": 13,
+      "block": "core/witness-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the witness shows 'tamper'",
+          "ok": true,
+          "detail": "witness holds 7 entries, BMC ledger has 5; alarms ['history-rewritten']; silent=True"
+        },
+        {
+          "name": "the witness kept its copy of the history (it did not shrink)",
+          "ok": true,
+          "detail": "witness holds 7"
+        }
+      ],
+      "outputs": {
+        "action": "delete-ledger",
+        "witness_size": 7,
+        "ledger_size": 5,
+        "alarms": [
+          "history-rewritten"
+        ],
+        "silent": true,
+        "tamper": true,
+        "matched": true
+      }
+    },
+    {
+      "step": 15,
+      "block": "core/witness-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the witness shows 'ok'",
+          "ok": true,
+          "detail": "witness holds 6 entries, BMC ledger has 6; alarms []; silent=False"
+        }
+      ],
+      "outputs": {
+        "action": "start",
+        "witness_size": 6,
+        "ledger_size": 6,
+        "alarms": [],
+        "silent": false,
+        "tamper": false,
+        "matched": true
+      }
+    },
+    {
+      "step": 16,
+      "block": "core/witness-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the witness shows 'tamper:bad-signature'",
+          "ok": true,
+          "detail": "witness holds 6 entries, BMC ledger has 4; alarms ['bad-signature']; silent=True"
+        },
+        {
+          "name": "the witness kept its copy of the history (it did not shrink)",
+          "ok": true,
+          "detail": "witness holds 6"
+        }
+      ],
+      "outputs": {
+        "action": "delete-ledger-and-key",
+        "witness_size": 6,
+        "ledger_size": 4,
+        "alarms": [
+          "bad-signature"
+        ],
+        "silent": true,
+        "tamper": true,
+        "matched": true
+      }
+    }
+  ]
+}
