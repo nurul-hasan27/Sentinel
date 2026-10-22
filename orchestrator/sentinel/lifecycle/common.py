@@ -84,6 +84,49 @@ async def publish_release(bench, entries: list[dict], form: str = "signed", min_
     return {"form": form, "published": True, "entries": entries, "min_version": doc["min_version"], "signed": "signature" in doc}
 
 
+RELEASE_HOLD_FORMS = ("valid", "no-approvals", "typed-name", "one-approval", "same-person", "wrong-roles", "wrong-hold", "expired", "reuse-last")
+
+
+async def hold_set_at(bench, hold: str) -> int | None:
+    """The ledger index at which the named hold was last set (what the approvals must name)."""
+    for e in reversed(await ledger(bench)):
+        if e["type"] == "hold_set" and e["body"].get("hold") == hold:
+            return e["index"]
+    return None
+
+
+async def release_hold(bench, hold: str, form: str = "valid") -> dict:
+    """Act as the people on the approver roster: sign approvals for releasing `hold` and ask the Coordinator. `form` makes the wrong requests of story E32.
+    Returns {released, reason, detail, ledger_index, approvers, form}. The private keys of the people are on this machine only (approvals.py)."""
+    from . import approvals as A
+    if form not in RELEASE_HOLD_FORMS:
+        raise ValueError(f"unknown hold-release form {form!r}")
+    if form == "typed-name":                                   # the old way: a name typed in. The method no longer exists.
+        code, out = await bench.ssh(f"busctl call xyz.openbmc_project.Sentinel.Coordinator /xyz/openbmc_project/sentinel/coordinator xyz.openbmc_project.Sentinel.Coordinator1 Release ss '{hold}' 'operator' 2>&1")
+        return {"form": form, "released": code == 0 and " true" in out, "reason": "no-such-method" if code != 0 else "accepted", "detail": out.strip()[:160], "ledger_index": 0, "approvers": []}
+    set_at = await hold_set_at(bench, hold)
+    if set_at is None:
+        raise RuntimeError(f"hold {hold!r} is not open: there is nothing to release")
+    _, now_s = await bench.ssh("date +%s")
+    now = int(now_s.strip())
+    need = A.roles_for(hold)
+    if form == "valid": apps = A.approvals_for(hold, set_at, now=now)
+    elif form == "no-approvals": apps = []
+    elif form == "one-approval": apps = A.approvals_for(hold, set_at, now=now)[:1]
+    elif form == "same-person":
+        first = A.approvals_for(hold, set_at, now=now)[0]["approver"]; apps = [A.approval(hold, set_at, first, now=now), A.approval(hold, set_at, first, now=now)]
+    elif form == "wrong-roles":                                # two valid people, but not in the roles this hold needs
+        wrong = [i for i, r in A.PEOPLE if r not in need][:2]
+        apps = [A.approval(hold, set_at, w, now=now) for w in wrong]
+    elif form == "wrong-hold": apps = [{**a, "approver": a["approver"]} for a in (A.approval("some-other-hold", set_at, i, now=now) for i, _ in A.PEOPLE[:2])]
+    elif form == "expired": apps = [A.approval(hold, set_at, i, now=now - 7200, ttl_s=900) for i in [p for p, r in A.PEOPLE if r in need]]
+    else: apps = getattr(bench, "_last_hold_approvals", [])  # reuse-last: the approvals of the previous successful release, sent again
+    reply = (await bench.coord_call("ReleaseHold", "ss", hold, json.dumps(apps)))[0]
+    released, reason, detail, idx = reply
+    if released: bench._last_hold_approvals = apps
+    return {"form": form, "released": bool(released), "reason": reason, "detail": detail, "ledger_index": idx, "approvers": [a["approver"] for a in apps]}
+
+
 def outcome_from(entries: list[dict]) -> str | None:
     """What happened to the update, from the ledger entries written since it started (None = not decided yet).
     'activated' needs the new firmware's trusted attestation: the post-update check can still fail the update after it was activated."""

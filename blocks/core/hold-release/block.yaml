@@ -1,0 +1,21 @@
+id: core/hold-release
+version: 1
+plane: core
+kind: stimulus
+status: prototype
+features: [C3, L6]
+title_plain: "Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures"
+summary_plain: "A safety hold (for example after a leak) must only be lifted by accountable people. The Coordinator accepts a release only when two different people, in the roles the signed roster asks for, have each signed 'I release this hold'. A typed-in name, one person twice, the wrong roles, an old or expired signature, or no signatures at all, change nothing. The ledger names the people by their keys."
+analogy: "Like a safe that needs two different keyholders to turn their keys at the same time: shouting 'I am the manager' opens nothing."
+summary_eng: "Calls the Coordinator method ReleaseHold(hold, approvals) with approvals built on the Mac from the test people's private keys (sentinel.lifecycle.approvals). Forms: valid, no-approvals (the approvers cannot be reached), typed-name (the old Release(hold, who) method, which no longer exists), one-approval, same-person, wrong-roles, wrong-hold (signed for another hold), expired, reuse-last (the previous successful approvals sent again). The roster (sentinel.approvers/v1) is signed by the provisioning key and read again at every call; replay protection is rebuilt from the ledger. No break-glass path exists (ADR 0036). Test keys; the people's keys are on the Mac only."
+params:
+  hold: {type: string, default: "leak-critical"}
+  form: {type: string, enum: [valid, no-approvals, typed-name, one-approval, same-person, wrong-roles, wrong-hold, expired, reuse-last], default: valid}
+  expect: {type: string, enum: [released, refused], default: released}
+  expect_reason: {type: string, default: ""}
+outputs: [hold, form, released, reason, detail, approvers, holds_after]
+requires: [coordinator.decided]
+provides: [hold.release.tried]
+nodes: [operator, coord, ledger]
+probes: [ssh, dbus]
+reuse: [Ed25519 (OpenSSL / cryptography)]

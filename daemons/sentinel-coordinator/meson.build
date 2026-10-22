@@ -39,6 +39,7 @@ executable(
 executable('sentinel-refvals-tool', 'src/refvals_tool.cpp', dependencies: [core_dep], install: get_option('daemon').allowed())
 executable('sentinel-release-tool', 'src/release_tool.cpp', dependencies: [core_dep], install: get_option('daemon').allowed())
 executable('sentinel-permit-tool', 'src/permit_tool.cpp', dependencies: [core_dep])
+executable('sentinel-approvals-tool', 'src/approvals_tool.cpp', dependencies: [core_dep])
 executable('sentinel-cper-summary', 'src/summary_tool.cpp', dependencies: [core_dep])
 
 if get_option('tests').allowed()

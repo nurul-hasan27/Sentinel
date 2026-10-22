@@ -34,7 +34,9 @@ class Bench:
         self.calls.append((method, args))
         if method == "Decide": return [["defer" if self.holds else "allow", "r", "t", 9]]
         if method == "Holds": return [self.holds]
+        if method == "ReleaseHold": return [[True, "ok", "released by 2 approvers", 9]]
         return [True]
+    async def ssh(self, cmd): return 0, "1700000000\n"
     def ssh_event(self, *a, **k): self.events.append((a, k))
 
 
@@ -65,7 +67,7 @@ def test_a_resent_report_must_get_its_own_verdict_and_still_one_hold():
 def test_release_happens_before_the_decision_and_decision_is_asserted():
     b = Bench(FATAL)
     ctx, em, a = run(b, params(release_hold="drain-recommended", action="firmware.activate", expect_verdict="allow"))
-    assert [c[0] for c in b.calls][:2] == ["Release", "Decide"] and all(x.ok for x in a)
+    assert [c[0] for c in b.calls][:2] == ["ReleaseHold", "Decide"] and all(x.ok for x in a)
 
 
 def test_no_hold_expectation():
@@ -77,7 +79,7 @@ def test_no_hold_expectation():
 def test_expect_closed_checks_the_hold_is_really_gone():
     class Releasing(Bench):
         async def coord_call(self, method, sig="", *args):
-            if method == "Release": self.holds = [h for h in self.holds if h != args[0]]
+            if method == "ReleaseHold": self.holds = [h for h in self.holds if h != args[0]]
             return await super().coord_call(method, sig, *args)
     ctx, em, a = run(Releasing(FATAL, ["drain-recommended"]), params(release_hold="drain-recommended", expect_closed="drain-recommended"))
     assert all(x.ok for x in a) and any("closed" in x.name for x in a)

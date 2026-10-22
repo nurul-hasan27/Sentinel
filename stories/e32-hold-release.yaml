@@ -1,0 +1,44 @@
+story: e32-hold-release
+title: "E32 · Two keyholders or nothing: how a safety hold can and cannot be released"
+audience_note: "A critical leak opens a safety hold. Releasing it must be done by accountable people: the Coordinator accepts a release only when two different people, in the roles the signed roster asks for (here a safety officer and a facility engineer), have each signed 'I release this hold'. This story tries to release it wrongly seven ways (nobody reachable, a typed-in name, one person, the same person twice, the wrong roles, a signature for another hold, an expired signature); each is refused, the hold stays open, and the ledger says why. Then two right people release it, the ledger names them, and the same signatures sent again for a later leak are refused. There is no emergency back door in this prototype: if the approvers cannot be reached the hold stays (safe, but stuck). Emulated bench, test keys: real key custody and identity proofing need hardware and operations."
+vars:
+  image: default
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: facility/cdu
+  - use: facility/leak
+    with: {location: tray, action: assert}
+  - use: facility/leak-state
+    with: {name: tray, state: asserted, expect_grade: 2, expect_valve: closed, expect_hold: leak-critical}
+  - pause: "The hold is open. First the wrong ways."
+  - use: core/hold-release
+    with: {form: no-approvals, expect: refused, expect_reason: too-few}
+  - use: core/hold-release
+    with: {form: typed-name, expect: refused}
+  - use: core/hold-release
+    with: {form: one-approval, expect: refused, expect_reason: too-few}
+  - use: core/hold-release
+    with: {form: same-person, expect: refused, expect_reason: same-person}
+  - use: core/hold-release
+    with: {form: wrong-roles, expect: refused, expect_reason: wrong-roles}
+  - use: core/hold-release
+    with: {form: wrong-hold, expect: refused, expect_reason: bad-signature}
+  - use: core/hold-release
+    with: {form: expired, expect: refused, expect_reason: expired}
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: defer}
+  - pause: "Seven refusals, the hold is still open and the dangerous action is still deferred. Now the leak is dealt with and two keyholders sign."
+  - use: facility/leak
+    with: {location: tray, action: clear}
+  - use: core/hold-release
+    with: {form: valid, expect: released}
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: allow}
+  - pause: "Another leak opens a new hold. The old signatures are sent again."
+  - use: facility/leak
+    with: {location: tray, action: assert}
+  - use: core/hold-release
+    with: {form: reuse-last, expect: refused}
+  - use: core/ledger-verify
+    with: {expect: ok}

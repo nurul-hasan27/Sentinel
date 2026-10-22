@@ -1,0 +1,45 @@
+{
+  "format": "sentinel.approvers/v1",
+  "approvers": [
+    {
+      "id": "alice",
+      "role": "safety-officer",
+      "pub": "3fe1a9e454eb9a7a691740b6551cfbc4cbca2c3b4a5ac308751c55e4c01d739c"
+    },
+    {
+      "id": "bob",
+      "role": "operator",
+      "pub": "09343e8aa61ea384895d962158c63bd23723a33f2242b6ef570b5b24f965c618"
+    },
+    {
+      "id": "carol",
+      "role": "facility-engineer",
+      "pub": "548ea931f60dc547c3e7ce34aa88da993cece0f48c59c0bb4d164410cd23adee"
+    },
+    {
+      "id": "dave",
+      "role": "security-officer",
+      "pub": "e40285d9b6c72d73928312007cb686179f1455acc7080d335740b4ec5b504ba0"
+    }
+  ],
+  "holds": {
+    "leak-critical": [
+      "safety-officer",
+      "facility-engineer"
+    ],
+    "device-untrusted": [
+      "security-officer",
+      "operator"
+    ],
+    "update-rolled-back": [
+      "operator",
+      "safety-officer"
+    ],
+    "default": [
+      "operator",
+      "safety-officer"
+    ]
+  },
+  "key_id": "96636c3919f41cbc",
+  "signature": "tVaxQavqXsWL5ZYzEVvJHnqdeq6cRt8xkPdAjusQC0fqgWOW1RXqEJpm82DeA+O1VBI94M2Hr27AUbUx3qCyAg=="
+}

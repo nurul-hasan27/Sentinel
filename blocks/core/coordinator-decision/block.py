@@ -39,9 +39,12 @@ class Impl(Block):
                 b.ssh_event(f"hold:{h['index']}", f"Hold set: {h['body']['hold']}", h["body"]["text"], plain="Some actions are now on hold until a person acknowledges.",
                             frm="coord", to="ledger", block="core/coordinator-decision", corr={"ledger_index": h["index"], "ledger_hash": h["hash"][:16]}, raw=h)
         if p["release_hold"]:
-            ok = (await b.coord_call("Release", "ss", p["release_hold"], p["released_by"]))[0]
-            b.ssh_event(f"release:{p['release_hold']}", f"Hold released: {p['release_hold']}", f"by {p['released_by']}", plain="A person acknowledged the recommendation and released the hold.",
-                        frm="operator", to="coord", kind="process", block="core/coordinator-decision", raw={"released": ok})
+            from sentinel.lifecycle import common as LC
+            rel = await LC.release_hold(b, p["release_hold"], "valid")
+            b.ssh_event(f"release:{p['release_hold']}", f"Hold released: {p['release_hold']}", "by " + " and ".join(rel["approvers"]) if rel["released"] else f"refused: {rel['reason']}",
+                        plain="Two different people, in the roles the roster asks for, signed the release." if rel["released"] else "The release was not accepted: " + rel["detail"],
+                        frm="operator", to="coord", kind="process", block="core/coordinator-decision", raw={"released": rel["released"], "reason": rel["reason"], "approvers": rel["approvers"]})
+            ok = rel["released"]
         if p["action"]:
             ctxj = json.dumps({"asked_by": "sentinel story", "run": ctx.run_dir.name})
             verdict, rule, text, idx = (await b.coord_call("Decide", "ss", p["action"], ctxj))[0]

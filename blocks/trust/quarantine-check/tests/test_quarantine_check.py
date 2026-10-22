@@ -12,10 +12,13 @@ class FakeBench:
     def __init__(self, names, verdict):
         self.names, self.verdict, self.calls, self.events = names, verdict, [], []
     async def ledger_lines(self):
-        return [json.dumps({"type": "verdict", "body": {"kind": "attestation", "device": n}, "index": i}) for i, n in enumerate(self.names)]
+        rows = [json.dumps({"type": "verdict", "body": {"kind": "attestation", "device": n}, "index": i}) for i, n in enumerate(self.names)]
+        return rows + [json.dumps({"type": "hold_set", "body": {"hold": f"device-untrusted:{n}"}, "index": 50 + i}) for i, n in enumerate(self.names)]
+    async def ssh(self, cmd): return 0, "1700000000\n"
     async def coord_call(self, method, sig="", *args):
         self.calls.append((method, args))
         if method == "Decide": return [[self.verdict, "rule-x", "text", 7]]
+        if method == "ReleaseHold": return [[True, "ok", "released by 2 approvers", 9]]
         if method == "Holds": return [[f"device-untrusted:{n}" for n in self.names] if self.verdict == "deny" else []]
         return [True]
     def ssh_event(self, *a, **k): self.events.append((a, k))
@@ -47,5 +50,5 @@ def test_no_verdict_at_all_asks_without_a_device():
 
 def test_release_happens_before_the_question():
     ctx, a = run(["1_9"], "allow", expect="allow", release_hold=True)
-    assert [c[0] for c in ctx.bench.calls][:2] == ["Release", "Decide"]
+    assert [c[0] for c in ctx.bench.calls][:2] == ["ReleaseHold", "Decide"]
     assert ctx.bench.calls[0][1][0] == "device-untrusted:1_9"
