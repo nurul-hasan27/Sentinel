@@ -31,6 +31,8 @@ steps:
   - pause: "Seven refusals, the hold is still open and the dangerous action is still deferred. Now the leak is dealt with and two keyholders sign."
   - use: facility/leak
     with: {location: tray, action: clear}
+  - use: facility/leak-state
+    with: {name: tray, state: deasserted, expect_grade: 0}
   - use: core/hold-release
     with: {form: valid, expect: released}
   - use: core/coordinator-decision
@@ -38,7 +40,9 @@ steps:
   - pause: "Another leak opens a new hold. The old signatures are sent again."
   - use: facility/leak
     with: {location: tray, action: assert}
+  - use: facility/leak-state
+    with: {name: tray, state: asserted, expect_grade: 2, expect_valve: closed, expect_hold: leak-critical}
   - use: core/hold-release
-    with: {form: reuse-last, expect: refused}
+    with: {form: reuse-last, expect: refused, expect_reason: bad-signature}
   - use: core/ledger-verify
     with: {expect: ok}
