@@ -88,3 +88,16 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 | Account lockout is off by default (AccountLockoutThreshold 0): hardened variant could set it; mDNS (avahi) is the one undocumented open door | P07/P08 hardening round |
 | Triage the 123 advisories (37 at CVSS 7+): which packages are really reachable, which are backported | P09 |
 | Hardened image smoke runs of the older stories (they open SSH at boot): add a `first-login` option to bmc-boot | P07 |
+
+## Added during P07
+| Item | Owner phase |
+|---|---|
+| A signed release list the update gate checks (package hash + version) before the first byte is sent: packages carry no signature at our pin | P09 or a hardening round |
+| BMC image A/B update and rollback (needs a real second flash bank or a board with one in QEMU) and the Coordinator gate on `phosphor-software-manager` activations | P09 / hardware |
+| Per-device SPDM re-negotiation after a device restart (today `spdmd` is restarted and every SPDM device is re-attested) | with the spdm authors |
+| The host state manager is slower to publish than the stories assume (E05c start-up race): give every story step that needs it an explicit "ready" wait | P08 |
+| Offer the QEMU Aspeed GPIO observation (data write ignored while the pin is an input) and the pldm observations (package format, component object, cancel request) once the manager has been asked | after D-014 |
+| Share test results of the carried staged-update patch with its author (Gerrit 93800) | after D-014 |
+| A Redfish `UpdateService` route that uses the same gate (stretch not done) | P09 |
+| The 24-72 h soak should include repeated update/rollback cycles | P09 |
+

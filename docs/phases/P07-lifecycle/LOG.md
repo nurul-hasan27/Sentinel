@@ -26,5 +26,23 @@ Type: error (my own design). The first `sentinel-heal` restarted `mctpd.service`
 ## 2026-10-22 · Rollback of a hung device
 Type: design finding. A hung firmware cannot receive its own rollback. Added the standard A/B pattern: a start that never confirms itself (24 s healthy) makes the next start a **recovery mode** where the device answers firmware updates only; the BMC resets the hung device through its reset line first. An applied update clears the flag. The hang is placed 20 s after start so the trust check passes and the window (not the post-update check) catches it.
 
+
+
+## 2026-10-22 · A rollback started its own window; releasing a hold looked like a fault
+Type: error. E22b: after "rolled back to 1.0.0" the rollback's post-update check started a second health window (the first had already removed its rollback marker), and when the story released the `update-rolled-back` hold the new window saw "a new hold appeared" (any change of the hold list) and rolled back again; the next stage-update got "temporarily unavailable". Fix: the post-update check decides once, at its start, whether it belongs to a rollback and then starts no window; windows count only trouble holds (`drain-recommended`, `device-untrusted:<device>`), a hold that goes away or an unrelated hold (leak) is not a fault. The rollback marker now also needs the window lock and a time stamp younger than 15 min, so a stale marker cannot weaken the gate.
+
+## 2026-10-22 · The boot confirmation counted a hung device as healthy
+Type: error. E23: the hung firmware (hangs 20 s after start) never confirmed its start, but the next start was still not in recovery mode, so the rollback hit the same hung firmware again. Cause: `time.monotonic() < dark_until` in the confirm timer (inverted: a hung device has dark_until = infinity). Fix: confirm only while the device is answering; unit tests for hung and healthy firmware.
+
+## 2026-10-22 · The first reset pulse after boot is lost (QEMU GPIO model)
+Type: error + discovery. The BMC's reset line (GPIO V7, line 175) is an output the bench reads through the monitor. Three things: (1) libgpiod in the image is v1.6.5 whose `gpioset` releases the line at once unless `-m time -s 2`; (2) the model's `qom-get gpioV7` shows only inputs, so the bench reads the data register `0x1e780088` (bit 15) with `xp`; (3) the very first pulse after a boot did nothing, later ones worked: the model ignores a data write while the pin is still an input (the kernel writes data, then direction). The script now makes the line an output at a low level first, and drives it low again after the pulse (a released output keeps its last value in the register, so a second pulse would not look like an edge). Time lost: about 1 h. Possible upstream observation (QEMU Aspeed GPIO), nothing posted.
+
+## 2026-10-22 · The update agent after a failed verify
+Type: discovery (details in docs/private/pldm-fwupdate-failure-path.md, not here). After a device refuses an image, the agent's cancel request goes to a wrong endpoint and the device stays in update mode, refusing the next update ("already in update mode", completion code 129) until its own timer. The BMC side now sends `CancelUpdate` after it has recorded the failure. Also: the agent deletes its task object right after a failure, so the task watcher decides from the agent's log (an update that ended without "apply complete" failed).
+
+## 2026-10-22 · Evidence batch
+`bench/run-p07-final.sh` from a clean tree on the final images: 14/14 P07 runs, 5/5 hardened smoke, 39/40 regression. The one failure, E05c (HTTP 404 from bmcweb at the moment the story asked for a host restart), is a start-up race of the test step (the host state manager is not on the bus yet); reruns on the new image: 2 of 3 passed before the fix, the previous image passed 4 of 4 (its story ran later in the boot, 77-102 s against 71 s). The enforcement check now repeats the request while bmcweb answers 404; 5/5 after. Evidence of the failed run is kept (evidence/P07-e05c-before-fix). Not a product defect, but the product (state manager start-up) is slower to publish than the story assumed: worth remembering for P08.
+
 ## 2026-10-22 · Cost
-VM session A 22:06:51Z to 22:18Z (first builds, about 0.2 h), session B 22:35:41Z to 22:41Z (0.1 h), session C from 22:51:06Z (in progress).
+VM sessions (UTC): 22:06-22:18, 22:35-22:41, 22:51-22:55, 23:05-23:08, 23:28-23:31, 00:25-00:28, 00:39-00:42, 00:52-00:55, 00:59-01:10: nine sessions, about 0.8 h in total (most builds were incremental, 2-3 minutes), about $0.16. The VM was deallocated after every build.
+
