@@ -29,3 +29,4 @@ Budget lines: alert at 50/80/100% of a $60 budget; cut line — if >70% of the c
 | 2026-10-22 00:00Z (P07, 9 sessions 22:06Z-01:10Z, UTC of 21-22 Oct) | P07: first image with the lifecycle recipe and the patched pldm (11 min), then eight incremental rebuilds (2-3 min each) while the stories ran on the Mac, and the hardened + default final builds; deallocated after each | D4s_v4 | ≈0.8 | ≈0.16 | – | P07 total ≈ 0.8 h ≈ $0.16, cap 6 h / $1.2 |
 | 2026-10-22 04:41Z-04:46Z (P07, session 10) | P07: both final images rebuilt after the independent review (single build each, incremental); deallocated | D4s_v4 | ≈0.09 | ≈0.02 | – | P07 total ≈ 0.9 h ≈ $0.17 |
 
+| 2026-10-22 13:05Z → 13:18Z | P07a session 1: first image with patch 0004 (pldm cannot-be-skipped) + release check; one failed build (2 compile errors, 5 min) and one good build (7 min); deallocated | D4s_v4 | ≈0.22 | ≈0.04 | – | P07a so far ≈ 0.22 h ≈ $0.04, cap 6 h / $1.2 |
