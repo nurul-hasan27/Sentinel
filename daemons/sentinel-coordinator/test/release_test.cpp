@@ -7,6 +7,7 @@
 #include <functional>
 #include <vector>
 
+#include "coordinator.hpp"
 #include "ledger.hpp"
 #include "release.hpp"
 
@@ -165,4 +166,79 @@ TEST(Versions, CompareNumerically)
     EXPECT_GT(compareVersions("2.0.0", "1.99.99"), 0);
     EXPECT_THROW(compareVersions("1.x", "1.0"), std::invalid_argument);
     EXPECT_THROW(compareVersions("", "1.0"), std::invalid_argument);
+}
+
+// ---- the Coordinator asks the list and writes the answer to the ledger ----
+struct RelCoordFixture : ::testing::Test
+{
+    fs::path ledgerFile = fs::temp_directory_path() / "sentinel-relc-test.jsonl";
+    Ed25519Key ledgerKey = Ed25519Key::generate();
+    Ed25519Key rel = Ed25519Key::generate();
+    std::unique_ptr<Ledger> ledger;
+    std::unique_ptr<Coordinator> c;
+    int64_t t = 2000;
+    fs::path list = fs::temp_directory_path() / "sentinel-relc-list.json";
+    void SetUp() override
+    {
+        fs::remove(ledgerFile);
+        ledger = std::make_unique<Ledger>(ledgerFile, &ledgerKey, "sentinel-test", [] { return std::string("2026-10-22T10:00:00Z"); });
+        c = std::make_unique<Coordinator>(RuleSet::load(SENTINEL_RULES_JSON), *ledger, [this] { return t; });
+        auto f = write("relc", baseBody(), &rel);
+        fs::copy_file(f, list, fs::copy_options::overwrite_existing);
+        c->setReleasePolicy(list.string(), toHex(rel.publicKey()));
+    }
+    json ask(const std::string& hash, const std::string& version = "1.1.0") { return {{"device", "acc0"}, {"device_class", "test-accel"}, {"sha256", hash}, {"version", version}, {"running_version", "1.0.0"}}; }
+    size_t count(const std::string& type) { size_t n = 0; for (auto& e : ledger->entries()) if (e.type == type) ++n; return n; }
+};
+
+TEST_F(RelCoordFixture, AllowedPackageIsRecorded)
+{
+    auto r = c->checkRelease(ask(H2));
+    EXPECT_TRUE(r.allowed);
+    EXPECT_EQ(count("release_checked"), 1u);
+    EXPECT_EQ(count("update_failed"), 0u);
+}
+
+TEST_F(RelCoordFixture, RefusedPackageIsRecordedTwiceOverAndNothingIsAllowed)
+{
+    auto r = c->checkRelease(ask(H4));
+    EXPECT_FALSE(r.allowed);
+    EXPECT_EQ(r.reason, "unlisted");
+    EXPECT_EQ(count("release_checked"), 1u);
+    EXPECT_EQ(count("update_failed"), 1u);
+}
+
+TEST_F(RelCoordFixture, NoKeyMeansEverythingIsRefused)
+{
+    c->setReleasePolicy(list.string(), "");
+    auto r = c->checkRelease(ask(H2));
+    EXPECT_FALSE(r.allowed);
+    EXPECT_EQ(r.reason, "no-release-key");
+}
+
+TEST_F(RelCoordFixture, ListIsReadAgainAtEveryCheckSoARevocationTakesEffectAtOnce)
+{
+    EXPECT_TRUE(c->checkRelease(ask(H2)).allowed);
+    auto b = baseBody();
+    b["revoked"] = json::array({H2});
+    fs::copy_file(write("relc2", b, &rel), list, fs::copy_options::overwrite_existing);
+    auto r = c->checkRelease(ask(H2));
+    EXPECT_FALSE(r.allowed);
+    EXPECT_EQ(r.reason, "revoked");
+}
+
+TEST_F(RelCoordFixture, DeletedOrReplacedListFailsClosed)
+{
+    fs::remove(list);
+    auto r = c->checkRelease(ask(H2));
+    EXPECT_FALSE(r.allowed);
+    EXPECT_EQ(r.reason, "bad-list");
+    std::ofstream(list) << "{}"; // an attacker with root writes an empty file
+    EXPECT_FALSE(c->checkRelease(ask(H2)).allowed);
+}
+
+TEST_F(RelCoordFixture, ExpiryUsesTheCoordinatorClock)
+{
+    t = 6000;
+    EXPECT_EQ(c->checkRelease(ask(H2)).reason, "expired");
 }

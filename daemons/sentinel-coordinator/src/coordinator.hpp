@@ -16,6 +16,7 @@
 
 #include "ledger.hpp"
 #include "refvals.hpp"
+#include "release.hpp"
 #include "rules.hpp"
 
 namespace sentinel
@@ -96,6 +97,14 @@ struct LastAttestation
     int64_t at = 0;              // epoch seconds
 };
 
+struct ReleaseResult
+{
+    bool allowed = false;
+    std::string reason; // see release.hpp; plus no-release-key, bad-list, unsigned, bad-signature when the list itself cannot be used
+    std::string detail;
+    uint64_t ledgerIndex = 0;
+};
+
 struct HoldInfo
 {
     std::string name;
@@ -130,6 +139,12 @@ class Coordinator
     /// update_confirmed, update_rolled_back, update_failed, service_healed, config_restored, firmware_drift (anything else throws
     /// std::invalid_argument). update_rolled_back also opens the 'update-rolled-back' hold, which only a named person can release.
     uint64_t onUpdateRecord(const std::string& type, const nlohmann::json& body);
+    /// P07a: where the signed release list and its public key live. The list is read again at every check (a new list needs no restart);
+    /// with no key configured every check is refused (fail closed).
+    void setReleasePolicy(std::string listPath, std::string publicKeyHex) { releaseList_ = std::move(listPath); releasePubHex_ = std::move(publicKeyHex); }
+    /// `in` keys: device_class, sha256, version (optional), running_version (optional), device (optional). Writes a ledger entry
+    /// "release_checked" and, when refused, an "update_failed" record with stage "release". Never throws for a bad list: that is a refusal.
+    ReleaseResult checkRelease(const nlohmann::json& in);
     const RefValues& refValues() const { return ref_; }
     /// Releases a hold; `who` must not be empty. Returns false if no such hold.
     bool release(const std::string& hold, const std::string& who);
@@ -143,6 +158,8 @@ class Coordinator
     Ledger& ledger_;
     EpochClock now_;
     std::map<std::string, HoldInfo> holds_;
+    std::string releaseList_;
+    std::string releasePubHex_;
     RefValues ref_;
     std::vector<RefValues> extra_;
     std::map<std::string, LastAttestation> lastAtt_;

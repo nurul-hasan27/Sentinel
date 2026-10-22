@@ -251,6 +251,18 @@ int main(int argc, char** argv)
             }
             return static_cast<uint32_t>(n);
         });
+        // P07a: CheckRelease(json) -> (allowed, reason, detail, ledger index): is this package on the signed release list? Fail closed.
+        iface->register_method("CheckRelease", [&](const std::string& inJson) {
+            try
+            {
+                auto r = coord.checkRelease(json::parse(inJson));
+                return std::make_tuple(r.allowed, r.reason, r.detail, r.ledgerIndex);
+            }
+            catch (const std::exception& e)
+            {
+                return std::make_tuple(false, std::string("bad-request"), std::string(e.what()), uint64_t(0));
+            }
+        });
         iface->register_method("Checkpoint", [&] { return ledger.checkpoint(); });
         iface->register_method("PublicKey", [&] { return toHex(key.publicKey()); });
         iface->register_method("LedgerPath", [&] { return ledgerPath; });
@@ -288,6 +300,13 @@ int main(int argc, char** argv)
             else
             {
                 ledger.append("refvals_rejected", {{"reason", "no provisioning key at " + trustDir + "/provisioning.pub"}});
+            }
+            // P07a: the release signer's public key and the signed list of installable packages (read again at every CheckRelease)
+            {
+                std::ifstream rp(trustDir + "/release.pub");
+                std::string releaseHex;
+                if (rp >> releaseHex) coord.setReleasePolicy(trustDir + "/release.json", releaseHex);
+                else ledger.append("release_policy_missing", {{"reason", "no release key at " + trustDir + "/release.pub: every package will be refused"}});
             }
             // P07: known-good values for other firmware versions, each signed by the same provisioning key (refvals.d/<version>.json)
             if (!pubHex.empty())

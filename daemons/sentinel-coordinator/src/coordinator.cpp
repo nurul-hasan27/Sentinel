@@ -243,6 +243,38 @@ uint64_t Coordinator::onUpdateRecord(const std::string& type, const json& body)
     return idx;
 }
 
+ReleaseResult Coordinator::checkRelease(const json& in)
+{
+    ReleaseResult r;
+    std::string cls = in.value("device_class", std::string());
+    std::string hash = in.value("sha256", std::string());
+    std::string version = in.value("version", std::string());
+    std::string running = in.value("running_version", std::string());
+    std::string listHash;
+    try
+    {
+        if (releasePubHex_.empty()) { r.reason = "no-release-key"; r.detail = "no release public key is configured, so no package can be checked"; }
+        else
+        {
+            auto m = loadReleaseManifest(releaseList_, fromHex(releasePubHex_));
+            listHash = m.fileSha256;
+            auto v = sentinel::checkRelease(m, cls, hash, version, running, now_());
+            r.allowed = v.allowed; r.reason = v.reason; r.detail = v.detail;
+        }
+    }
+    catch (const std::invalid_argument& e)
+    {
+        std::string w = e.what();
+        r.reason = w.rfind("unsigned", 0) == 0 ? "unsigned" : w.rfind("bad-signature", 0) == 0 ? "bad-signature" : "bad-list";
+        r.detail = w;
+    }
+    json rec = {{"device", in.value("device", std::string())}, {"device_class", cls}, {"package_sha256", hash}, {"version", version}, {"running_version", running},
+                {"verdict", r.allowed ? "allow" : "refuse"}, {"reason", r.reason}, {"detail", r.detail}, {"list_sha256", listHash}};
+    r.ledgerIndex = ledger_.append("release_checked", rec).index;
+    if (!r.allowed) ledger_.append("update_failed", {{"device", in.value("device", std::string())}, {"stage", "release"}, {"reason", r.reason}, {"about", r.ledgerIndex}});
+    return r;
+}
+
 FacilityResult Coordinator::onFacility(const json& in)
 {
     FacilityResult res;
