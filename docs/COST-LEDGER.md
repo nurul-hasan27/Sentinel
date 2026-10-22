@@ -30,3 +30,4 @@ Budget lines: alert at 50/80/100% of a $60 budget; cut line — if >70% of the c
 | 2026-10-22 04:41Z-04:46Z (P07, session 10) | P07: both final images rebuilt after the independent review (single build each, incremental); deallocated | D4s_v4 | ≈0.09 | ≈0.02 | – | P07 total ≈ 0.9 h ≈ $0.17 |
 
 | 2026-10-22 13:05Z → 13:18Z | P07a session 1: first image with patch 0004 (pldm cannot-be-skipped) + release check; one failed build (2 compile errors, 5 min) and one good build (7 min); deallocated | D4s_v4 | ≈0.22 | ≈0.04 | – | P07a so far ≈ 0.22 h ≈ $0.04, cap 6 h / $1.2 |
+| 2026-10-22 13:42Z → 13:50Z | P07a session 2: rebuild (gate units without start limit, gate test hook); deallocated | D4s_v4 | ≈0.13 | ≈0.03 | – | P07a so far ≈ 0.35 h ≈ $0.07, cap 6 h / $1.2 |
