@@ -33,6 +33,9 @@ case "$GROUP" in
   holds)
     for st in e32-hold-release e12-leak-tray e14-leak-during-update e22b-update-bad-firmware bad-night-in-the-rack e20b-update-one-pass; do one stories/$st.yaml ""; done
     ;;
+  e32-redo)
+    one stories/e32-hold-release.yaml ""
+    ;;
   holds-redo)
     for st in e12-leak-tray e14-leak-during-update bad-night-in-the-rack; do one stories/$st.yaml ""; done
     ;;
