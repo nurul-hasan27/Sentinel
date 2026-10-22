@@ -119,14 +119,15 @@ Roster loadRoster(const std::string& path, const Bytes& pub)
     catch (const nlohmann::json::exception& e) { throw std::invalid_argument(std::string("approver roster has a field of the wrong type: ") + e.what()); }
 }
 
-Bytes approvalMessage(const std::string& hold, uint64_t setAt, const std::string& nonce, int64_t expires, const std::string& approver)
+Bytes approvalMessage(const std::string& hold, uint64_t setAt, const std::string& nonce, int64_t expires, const std::string& approver, const std::string& bmcId)
 {
-    json body = {{"v", 1}, {"hold", hold}, {"set_at", setAt}, {"nonce", nonce}, {"expires", expires}, {"approver", approver}};
-    std::string text = std::string("sentinel-hold-release/v1\0", 25) + canonicalJson(body);
+    // v2 (P07a review): the approval names the BMC (its ledger public key), so a pair captured on one BMC does not work on another, nor on the same BMC after its key was replaced
+    json body = {{"v", 2}, {"bmc", bmcId}, {"hold", hold}, {"set_at", setAt}, {"nonce", nonce}, {"expires", expires}, {"approver", approver}};
+    std::string text = std::string("sentinel-hold-release/v2\0", 25) + canonicalJson(body);
     return Bytes(text.begin(), text.end());
 }
 
-ApprovalCheck checkApprovals(const Roster& roster, const std::string& hold, uint64_t setAt, const json& approvals, int64_t now, const std::set<std::string>& usedNonces)
+ApprovalCheck checkApprovals(const Roster& roster, const std::string& hold, uint64_t setAt, const json& approvals, int64_t now, const std::set<std::string>& usedNonces, const std::string& bmcId)
 {
     ApprovalCheck res;
     auto no = [&](const char* reason, std::string detail) {
@@ -153,9 +154,10 @@ ApprovalCheck checkApprovals(const Roster& roster, const std::string& hold, uint
             if (!who) return no("unknown-approver", "'" + id + "' is not on the roster");
             if (!seenIds.insert(id).second) return no("same-person", "the same person signed twice (" + id + ")");
             if (!seenNonces.insert(nonce).second) return no("replayed", "the same nonce appears twice");
-            Bytes msg = approvalMessage(hold, setAt, nonce, expires, id);
+            Bytes msg = approvalMessage(hold, setAt, nonce, expires, id, bmcId);
             if (!Ed25519Key::verify(who->pub, msg, fromHex(sigHex))) return no("bad-signature", "the signature of " + id + " does not verify for this hold");
             if (now > expires) return no("expired", "the approval of " + id + " has expired");
+            if (expires - now > kMaxApprovalLifetimeS) return no("too-long", "the approval of " + id + " is valid for longer than " + std::to_string(kMaxApprovalLifetimeS) + " s: refused (a stolen approval must have a short life)");
             if (usedNonces.count(nonce)) return no("replayed", "the approval of " + id + " was already used");
             counted.push_back(who);
             res.approvers.push_back(id);

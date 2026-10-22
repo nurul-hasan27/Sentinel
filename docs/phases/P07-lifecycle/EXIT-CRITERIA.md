@@ -42,3 +42,15 @@ Today the hardened image was exercised with the five P06 hardened stories (first
 
 ## What will be asked at each follow-up
 Every follow-up above gets a short plan with measurable exit tests, your approval, run evidence from a clean tree, and an update of this table (status Not started -> Met only with evidence).
+
+## Status after P07a Part S (appended 2026-10-23; the table above is the P07 baseline and is not changed)
+Wording: "demonstrated in the emulator" is not "Met"; a criterion becomes Met only when Nurul accepts the evidence. Evidence is in `evidence/P07a/final/` and docs/phases/P07a-closure-and-bmc-update/VERIFY.md.
+| # | Gap | State after Part S | What only hardware or operations can settle |
+|---|---|---|---|
+| 1 | Pre-installation authenticity | demonstrated in the emulator: signed release list, eight wrong forms refused with no byte sent (E30), five bypassing update routes closed (E30a), freshness rule, parser fuzz | custody and rotation of the release key, root of trust for its public key on the BMC |
+| 2 | Activation through other reset paths | demonstrated as a design demonstration: permit bound to the exact image, checked again at use, discarded by a failed transfer; forced reset line, power cycle, BMC reboot and damaged running bank leave the stored image untouched (E31a-d); direct PLDM session and replay at unit level only | who owns the reset wiring on the board, a real device's own policy, in-band and physical routes |
+| 3 | Authenticated, auditable hold release | demonstrated in the emulator with a different design from the criterion's wording: signed approvals from different people in the roles of a signed roster, bound to the hold, the ledger entry and this BMC, short-lived (E32); Redfish-account identity and refusal of root-only D-Bus callers are NOT implemented (waits for the upstream identity work); no break-glass path | approver key custody, identity proofing, revocation of a person, break-glass design |
+| 4 | Ledger checkpoints and key protection | demonstrated in the emulator: off-box witness with its own copy, lasting alarms for cut, deleted, rewritten, re-keyed ledgers and for lost heartbeat (E33); the ledger key is still a file (TPM stretch not achieved) | key held in a TPM or secure element (and Ed25519 vs the TPM's ECDSA/RSA), an independent witness machine |
+| 5 | BMC firmware recovery | bench-emulated fallback only (E34): 3 of 3 recovered in 360-388 s; NOT a hardware watchdog, boot-source switch, secure boot or flash-programmer recovery | everything real |
+| 6 | Hardware validation | not started; emulated timing comparison only (E36, with a labelled model) | all of it |
+P07 deviation (f), hardened-image lifecycle coverage: evidence offered (E35a-c); Nurul decides.

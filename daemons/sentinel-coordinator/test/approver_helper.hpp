@@ -50,8 +50,9 @@ struct TestApprovers
     }
 
     /// Every approver signs: enough for any hold in the test roster. `now` must be before the expiry.
-    HoldReleaseResult releaseAll(Coordinator& c, const std::string& hold, int64_t expires = 4102444800) const
+    HoldReleaseResult releaseAll(Coordinator& c, const std::string& hold, int64_t expires = 0) const
     {
+        if (expires == 0) expires = c.clockNow() + 900;
         static int n = 0;
         nlohmann::json list = nlohmann::json::array();
         for (size_t i = 0; i < people.size(); ++i)

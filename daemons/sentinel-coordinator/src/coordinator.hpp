@@ -171,11 +171,13 @@ class Coordinator
     PermitResult issuePermit(const std::string& action, const nlohmann::json& context = nlohmann::json::object(), int ttlSeconds = 600);
     const RefValues& refValues() const { return ref_; }
     /// P07a: where the signed approver roster lives and the key that signed it (the provisioning key). Read again at every release (a new roster needs no restart).
-    void setApprovalPolicy(std::string rosterPath, std::string provisioningPubHex) { rosterPath_ = std::move(rosterPath); provisioningPubHex_ = std::move(provisioningPubHex); }
+    void setApprovalPolicy(std::string rosterPath, std::string provisioningPubHex, std::string bmcId = "") { rosterPath_ = std::move(rosterPath); provisioningPubHex_ = std::move(provisioningPubHex); bmcId_ = std::move(bmcId); }
     /// Releases a hold only on enough valid, distinct, role-correct, unused signed approvals (see approvals.hpp). A typed-in name no longer releases anything.
     /// Every outcome is a ledger entry: "hold_released" (with the approvers' key ids and the nonces) or "release_refused" (with the reason).
     HoldReleaseResult releaseHold(const std::string& hold, const nlohmann::json& approvals);
     /// Test helper: the ledger index at which the hold was set (0 if there is no such hold).
+    /// The Coordinator's own clock reading (tests use it to make approvals that expire soon enough).
+    int64_t clockNow() const { return now_(); }
     uint64_t holdSetAt(const std::string& hold) const { auto it = holds_.find(hold); return it == holds_.end() ? 0 : it->second.setAt; }
     std::vector<HoldInfo> holds() const;
     const RuleSet& rules() const { return rules_; }
@@ -188,7 +190,8 @@ class Coordinator
     EpochClock now_;
     std::map<std::string, HoldInfo> holds_;
     std::function<Bytes(const Bytes&)> permitSigner_;
-    std::string rosterPath_, provisioningPubHex_;
+    std::string rosterPath_, provisioningPubHex_, bmcId_;
+    int64_t maxListIssued_ = 0; // the newest 'issued' time of any release list this Coordinator has accepted: an older list is refused (no undoing a revocation)
     std::set<std::string> usedApprovalNonces_;
     std::string releaseList_;
     std::string releasePubHex_;

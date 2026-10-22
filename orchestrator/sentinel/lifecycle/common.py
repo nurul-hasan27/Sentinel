@@ -110,16 +110,17 @@ async def release_hold(bench, hold: str, form: str = "valid") -> dict:
     _, now_s = await bench.ssh("date +%s")
     now = int(now_s.strip())
     need = A.roles_for(hold)
-    if form == "valid": apps = A.approvals_for(hold, set_at, now=now)
+    bmc = (await bench.coord_call("PublicKey"))[0]            # the approvals name this BMC (its ledger public key), so they do not work on another one
+    if form == "valid": apps = A.approvals_for(hold, set_at, now=now, bmc=bmc)
     elif form == "no-approvals": apps = []
-    elif form == "one-approval": apps = A.approvals_for(hold, set_at, now=now)[:1]
+    elif form == "one-approval": apps = A.approvals_for(hold, set_at, now=now, bmc=bmc)[:1]
     elif form == "same-person":
-        first = A.approvals_for(hold, set_at, now=now)[0]["approver"]; apps = [A.approval(hold, set_at, first, now=now), A.approval(hold, set_at, first, now=now)]
+        first = A.approvals_for(hold, set_at, now=now, bmc=bmc)[0]["approver"]; apps = [A.approval(hold, set_at, first, now=now, bmc=bmc), A.approval(hold, set_at, first, now=now, bmc=bmc)]
     elif form == "wrong-roles":                                # two valid people, but not in the roles this hold needs
         wrong = [i for i, r in A.PEOPLE if r not in need][:2]
-        apps = [A.approval(hold, set_at, w, now=now) for w in wrong]
-    elif form == "wrong-hold": apps = [{**a, "approver": a["approver"]} for a in (A.approval("some-other-hold", set_at, i, now=now) for i, _ in A.PEOPLE[:2])]
-    elif form == "expired": apps = [A.approval(hold, set_at, i, now=now - 7200, ttl_s=900) for i in [p for p, r in A.PEOPLE if r in need]]
+        apps = [A.approval(hold, set_at, w, now=now, bmc=bmc) for w in wrong]
+    elif form == "wrong-hold": apps = [A.approval("some-other-hold", set_at, i, now=now, bmc=bmc) for i, _ in A.PEOPLE[:2]]
+    elif form == "expired": apps = [A.approval(hold, set_at, i, now=now - 7200, ttl_s=900, bmc=bmc) for i in [p for p, r in A.PEOPLE if r in need]]
     else: apps = getattr(bench, "_last_hold_approvals", [])  # reuse-last: the approvals of the previous successful release, sent again
     reply = (await bench.coord_call("ReleaseHold", "ss", hold, json.dumps(apps)))[0]
     released, reason, detail, idx = reply

@@ -6,7 +6,9 @@
 # Docs: docs/adr/0029-staged-flow-and-safety-gate.md. The line is a GPIO output; on the emulated bench the bench watches it and restarts the pretend device.
 LOG_TAG=sentinel-device-reset
 . /usr/lib/sentinel/lifecycle.sh
-ctx=$(printf '{"device":"%s","asked_by":"sentinel-device-reset"}' "$DEVICE")
+# the permit is bound to the stored image: name the package that was staged (its hash is looked up in the signed release list)
+sha=$(sha256sum "$STORE/incoming.pldm" 2>/dev/null | cut -d' ' -f1)
+ctx=$(printf '{"device":"%s","package_sha256":"%s","asked_by":"sentinel-device-reset"}' "$DEVICE" "$sha")
 res=$(permit_for firmware.activate "$ctx"); verdict=${res%%|*}
 if [ "$verdict" != allow ]; then
     record_failed "$(printf '{"device":"%s","stage":"activate","verdict":"%s","rule":"%s"}' "$DEVICE" "$verdict" "${res#*|}")"

@@ -18,6 +18,10 @@ void Coordinator::restore()
         {
             holds_[e.body.value("hold", "")] = HoldInfo{e.body.value("hold", ""), e.body.value("text", ""), e.index};
         }
+        else if (e.type == "release_checked" && e.body.contains("list_issued") && e.body["list_issued"].is_number_integer())
+        {
+            maxListIssued_ = std::max<int64_t>(maxListIssued_, e.body["list_issued"].get<int64_t>());
+        }
         else if (e.type == "hold_released")
         {
             holds_.erase(e.body.value("hold", ""));
@@ -253,13 +257,25 @@ PermitResult Coordinator::issuePermit(const std::string& action, const json& con
     auto d = decide(action, context);
     PermitResult r{d.verdict, d.ruleId, d.text, "", d.ledgerIndex};
     if (d.verdict != "allow") return r;
-    if (!permitSigner_)
-    {
-        r.verdict = "error";
-        r.text = "no signing key for permits is set up";
-        r.ledgerIndex = ledger_.append("permit_refused", {{"action", action}, {"reason", r.text}, {"decision_index", d.ledgerIndex}}).index;
+    auto refuse = [&](const std::string& why) {
+        r.verdict = "error"; r.text = why;
+        r.ledgerIndex = ledger_.append("permit_refused", {{"action", action}, {"reason", why}, {"decision_index", d.ledgerIndex}, {"package_sha256", context.value("package_sha256", std::string())}}).index;
         return r;
+    };
+    if (!permitSigner_) return refuse("no signing key for permits is set up");
+    // The permit is bound to the exact component image the signed release list names for this package (the device compares it with the image it holds).
+    std::string pkg = context.value("package_sha256", std::string());
+    if (pkg.empty()) return refuse("a permit needs the package hash so that it can be bound to the image");
+    std::string imageHex;
+    try
+    {
+        auto m = loadReleaseManifest(releaseList_, fromHex(releasePubHex_));
+        const ReleaseEntry* e = findRelease(m, pkg);
+        if (!e) return refuse("the package is not on the signed release list: no permit");
+        imageHex = e->imageSha256;
     }
+    catch (const std::exception& ex) { return refuse(std::string("the release list cannot be used: ") + ex.what()); }
+    if (imageHex.size() != 64) return refuse("the release list does not give the image digest of this package: no permit");
     const uint8_t kind = action == "firmware.rollback" ? 2 : 1;
     Bytes nonce = randomBytes(8);
     uint64_t issued = static_cast<uint64_t>(now_());
@@ -268,7 +284,9 @@ PermitResult Coordinator::issuePermit(const std::string& action, const json& con
     for (int i = 7; i >= 0; --i) head.push_back(static_cast<uint8_t>((issued >> (8 * i)) & 0xFF));
     head.push_back(static_cast<uint8_t>((ttlSeconds >> 8) & 0xFF));
     head.push_back(static_cast<uint8_t>(ttlSeconds & 0xFF));
-    static const std::string domain("sentinel-permit/v1\0", 19);
+    Bytes image = fromHex(imageHex);
+    head.insert(head.end(), image.begin(), image.end());
+    static const std::string domain("sentinel-permit/v2\0", 19);
     Bytes msg(domain.begin(), domain.end());
     msg.insert(msg.end(), head.begin(), head.end());
     Bytes sig = permitSigner_(msg);
@@ -276,7 +294,7 @@ PermitResult Coordinator::issuePermit(const std::string& action, const json& con
     token.insert(token.end(), sig.begin(), sig.end());
     r.tokenHex = toHex(token);
     r.ledgerIndex = ledger_.append("permit_issued", {{"action", action}, {"kind", kind}, {"nonce", toHex(nonce)}, {"ttl_s", ttlSeconds}, {"decision_index", d.ledgerIndex},
-                                                     {"device", context.value("device", std::string())}, {"package_sha256", context.value("package_sha256", std::string())}}).index;
+                                                     {"device", context.value("device", std::string())}, {"package_sha256", pkg}, {"image_sha256", imageHex}}).index;
     return r;
 }
 
@@ -297,6 +315,12 @@ ReleaseResult Coordinator::checkRelease(const json& in)
             listHash = m.fileSha256;
             auto v = sentinel::checkRelease(m, cls, hash, version, running, now_());
             r.allowed = v.allowed; r.reason = v.reason; r.detail = v.detail;
+            if (m.issued < maxListIssued_)
+            {
+                // an older, still-valid list could undo a revocation: once a newer list was accepted, an older one is refused
+                r.allowed = false; r.reason = "stale-list"; r.detail = "this release list is older than one already accepted; an older list could bring back a withdrawn package";
+            }
+            else if (v.allowed || v.reason == "revoked") maxListIssued_ = std::max(maxListIssued_, m.issued);
         }
     }
     catch (const std::invalid_argument& e)
@@ -306,7 +330,7 @@ ReleaseResult Coordinator::checkRelease(const json& in)
         r.detail = w;
     }
     json rec = {{"device", in.value("device", std::string())}, {"device_class", cls}, {"package_sha256", hash}, {"package_label", in.value("package_label", std::string())}, {"version", version}, {"running_version", running},
-                {"verdict", r.allowed ? "allow" : "refuse"}, {"reason", r.reason}, {"detail", r.detail}, {"list_sha256", listHash}};
+                {"verdict", r.allowed ? "allow" : "refuse"}, {"reason", r.reason}, {"detail", r.detail}, {"list_sha256", listHash}, {"list_issued", maxListIssued_}};
     r.ledgerIndex = ledger_.append("release_checked", rec).index;
     if (!r.allowed) ledger_.append("update_failed", {{"device", in.value("device", std::string())}, {"stage", "release"}, {"reason", r.reason}, {"about", r.ledgerIndex}});
     return r;
@@ -402,7 +426,7 @@ HoldReleaseResult Coordinator::releaseHold(const std::string& hold, const json& 
     Roster roster;
     try { roster = loadRoster(rosterPath_, fromHex(provisioningPubHex_)); }
     catch (const std::invalid_argument& e) { return refuse("bad-roster", e.what(), setAt); }
-    auto check = checkApprovals(roster, hold, setAt, approvals, now_(), usedApprovalNonces_);
+    auto check = checkApprovals(roster, hold, setAt, approvals, now_(), usedApprovalNonces_, bmcId_);
     if (!check.ok) return refuse(check.reason, check.detail, setAt);
     for (auto& n : check.nonces) usedApprovalNonces_.insert(n);
     r.ledgerIndex = ledger_.append("hold_released", {{"hold", hold}, {"approvers", check.approvers}, {"approval_nonces", check.nonces}, {"set_at", setAt}, {"roster_sha256", roster.fileSha256}}).index;

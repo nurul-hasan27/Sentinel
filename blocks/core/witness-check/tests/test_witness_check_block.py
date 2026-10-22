@@ -11,8 +11,21 @@ class Events(list):
     def __call__(self, **k): self.append(k)
 
 
+def _chain(n=3):
+    import sys; sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "orchestrator"))
+    from sentinel import ledger_verify as LV
+    out, prev = [], LV.ZERO
+    for i in range(n):
+        e = {"index": i, "ts": "2026-10-22T10:00:00Z", "type": "event", "body": {"n": i}, "prev_hash": prev}
+        e["hash"] = LV.entry_hash(e); prev = e["hash"]; out.append(e)
+    return out
+
+
 class FakeWitness:
-    def __init__(self, alarms=(), silent=False, size=30): self.al, self.silent, self.size, self.acked = list(alarms), silent, size, 0
+    pub_hex = "00" * 32
+    def __init__(self, alarms=(), silent=False, size=30):
+        self.al, self.silent, self.size, self.acked = list(alarms), silent, size, 0
+        self.entries = _chain()                                  # the witness's own copy: a valid short ledger
     def state(self): return {"size": self.size, "alarms": [{"kind": k} for k in self.al], "silent": self.silent, "tamper": bool(self.al)}
     def ack(self): self.al.clear(); self.acked += 1
 
@@ -24,7 +37,7 @@ class FakeBench:
 
 def run(bench, **params):
     p = {"action": "restart", "expect": "ok", "wait_s": 5, "silence_s": 25, **params}
-    ctx = SimpleNamespace(bench=bench, emit=Events(), outputs={})
+    ctx = SimpleNamespace(bench=bench, emit=Events(), outputs={}, run_dir=Path('/tmp'))
     blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, p)); return ctx, asyncio.run(blk.verify(ctx, p))
 
 
@@ -57,3 +70,15 @@ def test_truncate_counts_lines_itself_because_the_bmc_shell_has_no_negative_head
     ctx, a = run(b, action="truncate", expect="tamper:rollback")
     cut = [c for c in b.cmds if "head" in c][0]
     assert "head -n -" not in cut and "$((n-10))" in cut
+
+
+def test_the_witness_copy_is_checked_and_a_broken_copy_fails_the_check():
+    import sys; sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "emulators")); sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "orchestrator"))
+    from witness.witness import Witness
+    from cryptography.hazmat.primitives.asymmetric import ed25519
+    key = ed25519.Ed25519PrivateKey.generate()
+    w = Witness(key.public_key().public_bytes_raw().hex())
+    w.entries = [{"index": 0, "ts": "t", "type": "event", "body": {}, "prev_hash": "0" * 64, "hash": "ff" * 32}]          # a line whose hash is wrong
+    w.alarms = [{"kind": "rollback", "detail": "x", "at": 0, "last_at": 0, "count": 1, "witness_size": 1}]
+    ctx, a = run(FakeBench(w), action="restart", expect="tamper:rollback")
+    assert ctx.outputs["copy_verifies"] is False and not all(x.ok for x in a)

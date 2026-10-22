@@ -1,6 +1,8 @@
 # P07a task 10 · One-step against staged: how long is the device out of service (E36)
 
-Emulated device and an emulated slow management link; every number below is read from the device's own events in the run bundles (`evidence/P07a/final/e36a-*`, `e36b-*`). **Not real hardware timings.** The last section is a straight-line MODEL, not a measurement.
+**How to read the two columns.** *One-step: out of service* is the time from the first byte of the update to the device answering again on the new firmware (update start to ready; it is not a probe of the device being unreachable). *Staged: out of service* is the reset only; its 3.0 s is the silence that the emulated device is configured to have while it restarts (`dark_s = 3.0`), so the 3 s is a setting; what the measurement shows is that the staged window does **not include the transfer**, which grows with the image.
+
+Emulated device and an emulated slow management link; every number below is read from the device's own events in the run bundles (`evidence/P07a/final/e36a-*` to `e36d-*`). **Not real hardware timings.** The last section is a straight-line MODEL, not a measurement.
 
 ## Link set to 8000 bytes per second (e36a-timing-slow-link)
 
@@ -12,7 +14,7 @@ Emulated device and an emulated slow management link; every number below is read
 
 **The link is NOT the bottleneck in this run: the protocol round trips are (the fastest run reached about 2.5 KB/s), so this run says nothing about link rate and gives no model.**
 
-Fit of the one-step window to a straight line in the image size: **9.2 s + 477.3 s per MiB** (about 2.15 KB/s of effective transfer, against 8 KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **3.0 s**, independent of the size.
+Fit of the one-step window to a straight line in the image size: **9.2 s + 477.3 s per MiB** (about 2.15 KB/s of effective transfer, against 8 KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **3.0 s**, independent of the size. Fit error: the largest distance of a measured point from the line is **3.0 s (16.6 % of that point)** with 3 sizes.
 
 ## Link set to 32000 bytes per second (e36b-timing-faster-link)
 
@@ -23,7 +25,7 @@ Fit of the one-step window to a straight line in the image size: **9.2 s + 477.3
 
 **The link is NOT the bottleneck in this run: the protocol round trips are (the fastest run reached about 2.5 KB/s), so this run says nothing about link rate and gives no model.**
 
-Fit of the one-step window to a straight line in the image size: **16.3 s + 412.8 s per MiB** (about 2.48 KB/s of effective transfer, against 32 KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **3.0 s**, independent of the size.
+Fit of the one-step window to a straight line in the image size: **16.3 s + 412.8 s per MiB** (about 2.48 KB/s of effective transfer, against 32 KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **3.0 s**, independent of the size. Fit error: the largest distance of a measured point from the line is **0.0 s (0.0 % of that point)** with 2 sizes.
 
 ## Link set to 1000 bytes per second (e36c-timing-binding-1000)
 
@@ -35,7 +37,7 @@ Fit of the one-step window to a straight line in the image size: **16.3 s + 412.
 
 **The link is the bottleneck in this run (it is clearly slower than the fastest speed the protocol reached in any run, about 2.5 KB/s).**
 
-Fit of the one-step window to a straight line in the image size: **11.6 s + 1524.6 s per MiB** (about 0.67 KB/s of effective transfer, against 1 KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **3.0 s**, independent of the size.
+Fit of the one-step window to a straight line in the image size: **11.6 s + 1524.6 s per MiB** (about 0.67 KB/s of effective transfer, against 1 KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **3.0 s**, independent of the size. Fit error: the largest distance of a measured point from the line is **1.3 s (2.1 % of that point)** with 3 sizes.
 
 ## Link set to 2000 bytes per second (e36d-timing-binding-2000)
 
@@ -47,7 +49,7 @@ Fit of the one-step window to a straight line in the image size: **11.6 s + 1524
 
 **The link is the bottleneck in this run (it is clearly slower than the fastest speed the protocol reached in any run, about 2.5 KB/s).**
 
-Fit of the one-step window to a straight line in the image size: **10.7 s + 967.3 s per MiB** (about 1.06 KB/s of effective transfer, against 2 KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **3.0 s**, independent of the size.
+Fit of the one-step window to a straight line in the image size: **10.7 s + 967.3 s per MiB** (about 1.06 KB/s of effective transfer, against 2 KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **3.0 s**, independent of the size. Fit error: the largest distance of a measured point from the line is **2.8 s (6.6 % of that point)** with 3 sizes.
 
 ## MODEL (extrapolation, not a measurement)
 

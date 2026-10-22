@@ -1,5 +1,5 @@
 // approvals_tool.cpp — test helper: would the Coordinator accept these approvals? Plain English: lets the Python tests check approvals that Python signed with the
-// C++ checker. Usage: sentinel-approvals-tool <roster.json> <provisioning-public-key-hex> <hold> <set-at> <approvals.json> <now-epoch>. Prints "ok|<approvers>" or
+// C++ checker. Usage: sentinel-approvals-tool <roster.json> <provisioning-public-key-hex> <hold> <set-at> <approvals.json> <now-epoch> [bmc-id]. Prints "ok|<approvers>" or
 // "<reason>|<detail>". Not installed on the BMC. Docs: docs/adr/0036-two-person-hold-release.md.
 #include <fstream>
 #include <iostream>
@@ -8,9 +8,9 @@
 
 int main(int argc, char** argv)
 {
-    if (argc != 7)
+    if (argc != 7 && argc != 8)
     {
-        std::cerr << "usage: sentinel-approvals-tool <roster.json> <provisioning-pub-hex> <hold> <set-at> <approvals.json> <now>\n";
+        std::cerr << "usage: sentinel-approvals-tool <roster.json> <provisioning-pub-hex> <hold> <set-at> <approvals.json> <now> [bmc-id]\n";
         return 2;
     }
     try
@@ -18,7 +18,7 @@ int main(int argc, char** argv)
         auto roster = sentinel::loadRoster(argv[1], sentinel::fromHex(argv[2]));
         std::ifstream in(argv[5]);
         auto approvals = nlohmann::json::parse(in);
-        auto r = sentinel::checkApprovals(roster, argv[3], std::stoull(argv[4]), approvals, std::stoll(argv[6]), {});
+        auto r = sentinel::checkApprovals(roster, argv[3], std::stoull(argv[4]), approvals, std::stoll(argv[6]), {}, argc == 8 ? argv[7] : "");
         if (r.ok)
         {
             std::cout << "ok|";

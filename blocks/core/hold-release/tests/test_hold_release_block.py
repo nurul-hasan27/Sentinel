@@ -18,6 +18,7 @@ class FakeBench:
     async def ssh(self, cmd): return 0, "1700000000\n"
     async def coord_call(self, method, sig="", *args):
         self.calls.append((method, args))
+        if method == "PublicKey": return ["ab" * 32]
         if method == "ReleaseHold":
             apps = json.loads(args[1])
             if self.accept and len(apps) >= 2: self.holds = [h for h in self.holds if h != args[0]]; return [[True, "ok", "released", 11]]
@@ -34,14 +35,14 @@ def run(bench, **params):
 
 def test_a_valid_release_sends_two_signed_approvals_of_different_people():
     b = FakeBench(); ctx, a = run(b)
-    apps = json.loads(b.calls[0][1][1])
+    apps = json.loads([c for c in b.calls if c[0] == "ReleaseHold"][0][1][1])
     assert len(apps) == 2 and len({x["approver"] for x in apps}) == 2 and all(len(x["signature"]) == 128 for x in apps)
     assert all(x.ok for x in a) and ctx.outputs["approvers"]
 
 
 def test_no_approvals_is_refused_and_the_hold_stays():
     b = FakeBench(); ctx, a = run(b, form="no-approvals", expect="refused", expect_reason="too-few")
-    assert json.loads(b.calls[0][1][1]) == [] and all(x.ok for x in a) and "leak-critical" in ctx.outputs["holds_after"]
+    assert json.loads([c for c in b.calls if c[0] == "ReleaseHold"][0][1][1]) == [] and all(x.ok for x in a) and "leak-critical" in ctx.outputs["holds_after"]
 
 
 def test_the_block_fails_if_a_wrong_release_is_accepted():

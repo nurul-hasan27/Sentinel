@@ -3,9 +3,11 @@
 // two-language round trip with the real Python witness is orchestrator/tests/test_witness_roundtrip.py. Test keys only.
 #include <gtest/gtest.h>
 
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 
+#include "http_client.hpp"
 #include "witness.hpp"
 
 using namespace sentinel;
@@ -144,4 +146,35 @@ TEST(WitnessConfigTest, ReadsAddressAndIntervalAndIgnoresJunk)
     EXPECT_EQ(c.hostPort, "10.0.2.2:8071");
     EXPECT_EQ(c.intervalSeconds, 7);
     EXPECT_TRUE(loadWitnessConfig("/nonexistent/witness.conf").hostPort.empty());
+}
+
+#include <chrono>
+#include <thread>
+
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+
+// A peer that accepts the connection and then sends one byte at a time must not hold the caller for longer than the overall deadline.
+TEST(HttpClientTest, ADrippingPeerCannotHoldTheCallerLongerThanTheOverallDeadline)
+{
+    int srv = ::socket(AF_INET, SOCK_STREAM, 0);
+    sockaddr_in a{}; a.sin_family = AF_INET; a.sin_addr.s_addr = htonl(INADDR_LOOPBACK); a.sin_port = 0;
+    ASSERT_EQ(::bind(srv, reinterpret_cast<sockaddr*>(&a), sizeof a), 0);
+    ASSERT_EQ(::listen(srv, 1), 0);
+    socklen_t len = sizeof a; ::getsockname(srv, reinterpret_cast<sockaddr*>(&a), &len);
+    std::thread t([srv] {
+        int c = ::accept(srv, nullptr, nullptr);
+        char junk[64]; (void)!::recv(c, junk, sizeof junk, 0);
+        const char* head = "HTTP/1.1 200 OK\r\nContent-Length: 100000\r\n\r\n";
+        (void)!::send(c, head, std::strlen(head), 0);
+        for (int i = 0; i < 40; ++i) { if (::send(c, "x", 1, MSG_NOSIGNAL) < 0) break; std::this_thread::sleep_for(std::chrono::milliseconds(150)); }
+        ::close(c);
+    });
+    auto t0 = std::chrono::steady_clock::now();
+    auto r = httpRequest("127.0.0.1:" + std::to_string(ntohs(a.sin_port)), "GET", "/state", "", 400);
+    auto took = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+    t.join(); ::close(srv);
+    EXPECT_FALSE(r.error.empty());
+    EXPECT_LT(took, 1800) << "3 x 400 ms overall deadline plus slack, not 40 drips of 150 ms";
 }

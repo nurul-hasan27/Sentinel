@@ -92,6 +92,7 @@ class Banks:
             return INCOMPLETE
         if parse_image(bytes(self.xfer)) is None:
             self._note("refused", "the image failed its integrity check (bad magic or digest); the running bank was not touched")
+            self._drop_permit("the image failed its check")
             return VERIFY_FAIL
         return OK
 
@@ -105,10 +106,12 @@ class Banks:
 
     def abort(self):
         self.xfer = None
+        self._drop_permit("the update was cancelled")
 
     def power_loss(self):
         """Power fails mid-transfer: the half-written data is simply gone; the running bank was never touched."""
         self.xfer = None; self._note("power-loss", "power lost during a transfer; the transfer is discarded")
+        self._drop_permit("power was lost during the transfer")
 
     # ---- the activation permit (design demonstration, see permit.py) ----
     def receive_permit(self, token: bytes, now: float | None = None) -> tuple[bool, str]:
@@ -124,12 +127,23 @@ class Banks:
         self._note("permit-received", f"a {fields['kind']} permit was accepted for the next start-up", permit_kind=fields["kind"])
         return True, "ok"
 
-    def _take_permit(self) -> dict | None:
-        """At a start-up: a stored permit is used up now (valid or not for what happens next: it never carries over to a later start-up)."""
+    def _take_permit(self, now: float | None = None) -> dict | None:
+        """At a start-up: a stored permit is used up now (valid or not for what happens next: it never carries over to a later start-up).
+        A permit that has outlived its lifetime by this start-up is void (it was only checked when it arrived before)."""
+        from . import permit
         pm = self.state.pop("permit", None)
         if pm:
             used = self.state.setdefault("used_nonces", []); used.append(pm["nonce"]); del used[:-64]
+            if not permit.still_good(pm, time.time() if now is None else now):
+                self._note("permit-expired", "a permit was waiting but it had expired by this start-up; it is void", permit_kind=pm["kind"])
+                return None
         return pm
+
+    def _drop_permit(self, why: str):
+        """A failed or cancelled transfer takes any waiting permit with it: the permit was for that update."""
+        pm = self.state.pop("permit", None)
+        if pm:
+            self._save(); self._note("permit-dropped", f"a waiting permit was discarded ({why})", permit_kind=pm["kind"])
 
     # ---- boot: choose the bank to run ----
     def boot(self, activate_pending: bool = True) -> dict:
@@ -142,8 +156,11 @@ class Banks:
             self._note("refused", f"the image waiting in bank {st['pending']} failed its check at boot; it is ignored and the running firmware stays", bank=st["pending"])
             st["pending"] = None
         if activate_pending and st["pending"] and self.info(st["pending"]):
+            pend_digest = (self.info(st["pending"]) or {}).get("digest")
             if self.permit_pub is not None and permit is None:
                 self._note("permit-missing", f"no valid permit: the image waiting in bank {st['pending']} is NOT started, the device keeps running {self.version}", bank=st["pending"])
+            elif self.permit_pub is not None and permit.get("image") != pend_digest:
+                self._note("permit-wrong-image", f"the permit names another image than the one waiting in bank {st['pending']}: NOT started, the device keeps running {self.version}", bank=st["pending"])
             else:
                 st["active"], st["pending"] = st["pending"], None; switched = True
                 if permit: self._note("permit-used", f"the {permit['kind']} permit allowed the switch", permit_kind=permit["kind"])

@@ -338,7 +338,7 @@ int main(int argc, char** argv)
                 else ledger.append("release_policy_missing", {{"reason", "no release key at " + trustDir + "/release.pub: every package will be refused"}});
             }
             // P07a: who may release a hold: the roster is signed by the provisioning key and is read again at every ReleaseHold
-            if (!pubHex.empty()) coord.setApprovalPolicy(trustDir + "/approvers.json", pubHex);
+            if (!pubHex.empty()) coord.setApprovalPolicy(trustDir + "/approvers.json", pubHex, toHex(key.publicKey()));
             else ledger.append("approval_policy_missing", {{"reason", "no provisioning key: no hold can be released by a person"}});
             // P07: known-good values for other firmware versions, each signed by the same provisioning key (refvals.d/<version>.json)
             if (!pubHex.empty())
@@ -534,6 +534,7 @@ int main(int argc, char** argv)
                     if (!*client || (*client)->config().hostPort != cfg.hostPort) *client = std::make_unique<WitnessClient>(cfg);
                     auto r = (*client)->tick(ledger);
                     std::string state = r.status == WitnessStatus::Ok ? "ok" : r.status == WitnessStatus::Tamper ? "tamper:" + r.detail : r.status == WitnessStatus::Need ? "ok" : "unreachable";
+                    if (state == "unreachable") next = std::max(next, 30u);     // do not spend the safety loop's time on a witness that is not there
                     if (state != *lastState)
                     {
                         if (state == "ok") ledger.append("witness_reachable", {{"witness", cfg.hostPort}, {"witness_size", r.witnessSize}});

@@ -20,6 +20,7 @@ struct ReleaseEntry
     std::string version;
     std::string sha256;     // lower-case hex of the whole package file
     std::string rollbackOf; // if set: this package is the signed way back from that running version
+    std::string imageSha256; // lower-case hex SHA-256 of the component image inside the package (what the device will hold); the activation permit is bound to it
 };
 
 struct ReleaseManifest
@@ -46,6 +47,9 @@ struct ReleaseVerdict
 /// Is a package with this SHA-256 and version allowed on `deviceClass` right now? `runningVersion` may be empty. All refusals carry a reason.
 ReleaseVerdict checkRelease(const ReleaseManifest& m, const std::string& deviceClass, const std::string& packageSha256, const std::string& packageVersion,
                             const std::string& runningVersion, int64_t now);
+
+/// The entry for this package hash, or nullptr.
+const ReleaseEntry* findRelease(const ReleaseManifest& m, const std::string& packageSha256);
 
 /// Compares dotted numeric versions ("1.10.0" > "1.9.0"). Throws std::invalid_argument if either has a non-numeric part or is empty.
 int compareVersions(const std::string& a, const std::string& b);

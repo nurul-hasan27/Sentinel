@@ -1,6 +1,6 @@
 """core/witness-check — attack the BMC's ledger and see whether the independent witness notices. Plain English: tear pages out at the branch, head office keeps them.
 README: blocks/core/witness-check/README.md"""
-import asyncio, time
+import asyncio, json, time
 from sentinel.sdk import Assertion, Block
 
 LEDGER = "/var/lib/sentinel/ledger.jsonl"
@@ -41,7 +41,7 @@ class Impl(Block):
                 raise RuntimeError(f"the ledger was not shortened ({before} lines before)")
         elif a == "acknowledge":
             w.ack()
-        want = p["expect"]; t0 = time.monotonic(); matched = False; st = w.state()
+        want = p["expect"]; t0 = time.monotonic(); matched = False; st = w.state(); latency = None
         while time.monotonic() - t0 < p["wait_s"]:
             st = w.state()
             kinds = [x["kind"] for x in st["alarms"]]
@@ -50,13 +50,24 @@ class Impl(Block):
             elif want == "clear": matched = not st["tamper"]
             elif want.startswith("tamper:"): matched = want[7:] in kinds
             elif want == "tamper": matched = st["tamper"]
-            if matched: break
+            if matched:
+                latency = round(time.monotonic() - t0, 1); break
             await asyncio.sleep(1)
-        return {"action": a, "witness_size": st["size"], "ledger_size": await self._ledger_size(b), "alarms": [x["kind"] for x in st["alarms"]], "silent": st["silent"], "tamper": st["tamper"], "matched": matched}
+        # the witness's own copy must still be a valid ledger (every line, link and signed checkpoint verifies): that is what it is for. It is saved next to the run.
+        copy_ok, copy_n = None, len(w.entries)
+        if w.entries:
+            from sentinel import ledger_verify as LV
+            lines = [json.dumps(e, sort_keys=True, separators=(",", ":")) for e in w.entries]
+            try: (ctx.run_dir / "witness-copy.jsonl").write_text("\n".join(lines) + "\n")
+            except Exception: pass
+            res = LV.verify(lines, w.pub_hex)
+            copy_ok = bool(res.ok)
+        return {"action": a, "seconds_to_match": latency, "copy_verifies": copy_ok, "copy_entries": copy_n, "witness_size": st["size"], "ledger_size": await self._ledger_size(b), "alarms": [x["kind"] for x in st["alarms"]], "silent": st["silent"], "tamper": st["tamper"], "matched": matched}
 
     async def verify(self, ctx, p):
         o = ctx.outputs
         a = [Assertion(f"the witness shows '{p['expect']}'", o["matched"], f"witness holds {o['witness_size']} entries, BMC ledger has {o['ledger_size']}; alarms {o['alarms']}; silent={o['silent']}")]
         if p["expect"].startswith("tamper"):
             a.append(Assertion("the witness kept its copy of the history (it did not shrink)", o["witness_size"] >= 5, f"witness holds {o['witness_size']}"))
+            a.append(Assertion("the witness's copy is itself a valid ledger (every line, link and signed checkpoint verifies)", o["copy_verifies"] is True, f"{o['copy_entries']} entries; verifies={o['copy_verifies']}"))
         return a

@@ -4,8 +4,8 @@
 // signed file (signed by the provisioning key). The Coordinator checks every signature, the roles, that no signature is reused, and writes the people's key ids,
 // not a typed name, into the ledger.
 // Roster "sentinel.approvers/v1": {format, approvers:[{id, role, pub(hex)}], holds:{"<hold or prefix>":[role, ...], "default":[role, ...]}, key_id, signature}.
-// Approval: {approver, nonce(hex, 8..32 bytes), expires(epoch s), signature(hex, Ed25519)} over b"sentinel-hold-release/v1\0" + canonical JSON
-// {"v":1,"hold":..., "set_at":..., "nonce":..., "expires":..., "approver":...}.
+// Approval: {approver, nonce(hex, 8..32 bytes), expires(epoch s), signature(hex, Ed25519)} over b"sentinel-hold-release/v2\0" + canonical JSON
+// {"v":2,"bmc":<this BMC's ledger public key, hex>,"hold":..., "set_at":..., "nonce":..., "expires":..., "approver":...}.
 // Honest limits: root on the BMC can stop the Coordinator or replace the roster file only by breaking its signature; the approvers' private keys must live off the
 // BMC (here: test keys on the Mac, real custody is a hardware/operations matter); there is no break-glass path. Docs: docs/adr/0036-two-person-hold-release.md.
 #pragma once
@@ -50,10 +50,12 @@ struct ApprovalCheck
     std::vector<std::string> nonces;
 };
 
-/// Checks a list of approvals for releasing `hold` (set at ledger entry `setAt`) at time `now`. `usedNonces` are nonces already spent (replay protection).
-ApprovalCheck checkApprovals(const Roster& roster, const std::string& hold, uint64_t setAt, const nlohmann::json& approvals, int64_t now, const std::set<std::string>& usedNonces);
+/// Checks a list of approvals for releasing `hold` (set at ledger entry `setAt`) on the BMC named `bmcId` (its ledger public key, hex) at time `now`. `usedNonces` are nonces already
+/// spent (replay protection). An approval that expires more than kMaxApprovalLifetimeS from now is refused, so a stolen approval has a short life.
+constexpr int64_t kMaxApprovalLifetimeS = 1800;
+ApprovalCheck checkApprovals(const Roster& roster, const std::string& hold, uint64_t setAt, const nlohmann::json& approvals, int64_t now, const std::set<std::string>& usedNonces, const std::string& bmcId = "");
 
 /// The exact message an approver signs (domain string + canonical JSON). Used by the checker, the tests and the host signing tool.
-Bytes approvalMessage(const std::string& hold, uint64_t setAt, const std::string& nonce, int64_t expires, const std::string& approver);
+Bytes approvalMessage(const std::string& hold, uint64_t setAt, const std::string& nonce, int64_t expires, const std::string& approver, const std::string& bmcId = "");
 
 } // namespace sentinel

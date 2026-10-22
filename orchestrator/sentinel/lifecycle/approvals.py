@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 TRUST = ROOT / "bench/.cache/trust"
 APPROVERS_DIR = TRUST / "approvers"
-DOMAIN = b"sentinel-hold-release/v1\0"
+DOMAIN = b"sentinel-hold-release/v2\0"
 PEOPLE = [("alice", "safety-officer"), ("bob", "operator"), ("carol", "facility-engineer"), ("dave", "security-officer")]
 HOLD_ROLES = {"leak-critical": ["safety-officer", "facility-engineer"], "device-untrusted": ["security-officer", "operator"],
               "update-rolled-back": ["operator", "safety-officer"], "default": ["operator", "safety-officer"]}
@@ -51,11 +51,11 @@ def sign_roster(body: dict, provisioning_seed: bytes | None = None) -> dict:
     return doc
 
 
-def approval(hold: str, set_at: int, approver: str, *, nonce: str | None = None, ttl_s: int = 900, now: int | None = None, directory: Path = APPROVERS_DIR) -> dict:
+def approval(hold: str, set_at: int, approver: str, *, nonce: str | None = None, ttl_s: int = 900, now: int | None = None, bmc: str = "", directory: Path = APPROVERS_DIR) -> dict:
     """One approver's signed approval for releasing `hold`, which was set at ledger entry `set_at`."""
     nonce = nonce or secrets.token_hex(16)
     expires = int(time.time() if now is None else now) + ttl_s
-    msg = DOMAIN + canonical({"v": 1, "hold": hold, "set_at": set_at, "nonce": nonce, "expires": expires, "approver": approver})
+    msg = DOMAIN + canonical({"v": 2, "bmc": bmc, "hold": hold, "set_at": set_at, "nonce": nonce, "expires": expires, "approver": approver})
     return {"approver": approver, "nonce": nonce, "expires": expires, "signature": _priv(person_seed(approver, directory)).sign(msg).hex()}
 
 
@@ -63,11 +63,11 @@ def roles_for(hold: str, holds=HOLD_ROLES) -> list[str]:
     return holds.get(hold) or holds.get(hold.split(":")[0]) or holds["default"]
 
 
-def approvals_for(hold: str, set_at: int, now: int | None = None, people=PEOPLE, holds=HOLD_ROLES, directory: Path = APPROVERS_DIR) -> list[dict]:
+def approvals_for(hold: str, set_at: int, now: int | None = None, people=PEOPLE, holds=HOLD_ROLES, bmc: str = "", directory: Path = APPROVERS_DIR) -> list[dict]:
     """Two (or as many as the roles need) different people, one per required role, sign. This is what the bench does when a story says 'a named person releases'."""
     chosen, used = [], set()
     for role in roles_for(hold, holds):
         pid = next(i for i, r in people if r == role and i not in used)
         used.add(pid)
-        chosen.append(approval(hold, set_at, pid, now=now, directory=directory))
+        chosen.append(approval(hold, set_at, pid, now=now, bmc=bmc, directory=directory))
     return chosen

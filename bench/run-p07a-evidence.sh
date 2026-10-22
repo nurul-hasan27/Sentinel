@@ -5,21 +5,23 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 IMG="${1:?image name}"; GROUP="${2:-routes}"; export PHASE=P07a
+mkdir -p evidence/P07a
+note() { note "$*"; echo "$(date -u +%FT%TZ) [$IMG] $*" >> evidence/P07a/run-log.txt; }   # the runner log is kept in the repository evidence (retries and flakes are part of the record)
 one() { # story suffix sets...
   story="$1"; suffix="$2"; shift 2
   for attempt in 1 2 3; do
     pkill -f qemu-system-arm 2>/dev/null; sleep 3
     # stories without an "image" variable boot the image that bench/.cache/current.mtd points to (older P05/P06 stories): point it at $IMG first
     if grep -q '^  image:' "$story"; then sets="--set image=$IMG $*"; else ln -sf "$IMG.static.mtd" bench/.cache/current.mtd; sets="$*"; fi
-    SENTINEL_SETS="$sets" EVID_SUFFIX="$suffix" bench/run-story-evidence.sh "$story" && { echo "PASS $story$suffix attempt $attempt" >> /tmp/p07a-evidence.log; return 0; }
+    SENTINEL_SETS="$sets" EVID_SUFFIX="$suffix" bench/run-story-evidence.sh "$story" && { note "PASS $story$suffix attempt $attempt"; return 0; }
     run=$(ls -td runs/*-"$(basename "$story" .yaml)" | head -1)
     if jq -e '[.steps[] | select(.ok==false)] | length > 0' "$run/result.json" >/dev/null 2>&1; then
       first=$(jq -r '[.steps[] | select(.ok==false)][0].block' "$run/result.json")
-      case "$first" in trust/attestation-verdict|trust/attach-device|system/bmc-boot) echo "FLAKE $story$suffix at $first (attempt $attempt)" >> /tmp/p07a-evidence.log; continue;; esac
+      case "$first" in trust/attestation-verdict|trust/attach-device|system/bmc-boot) note "FLAKE $story$suffix at $first (attempt $attempt)"; continue;; esac
     fi
-    echo "FAIL $story$suffix (a check inside the story failed)" >> /tmp/p07a-evidence.log; return 1
+    note "FAIL $story$suffix (a check inside the story failed)"; return 1
   done
-  echo "FAIL $story$suffix (start-up flake three times)" >> /tmp/p07a-evidence.log; return 1
+  note "FAIL $story$suffix (start-up flake three times)"; return 1
 }
 case "$GROUP" in
   routes)
@@ -70,4 +72,4 @@ case "$GROUP" in
     done
     ;;
 esac
-echo "GROUP-DONE $GROUP" >> /tmp/p07a-evidence.log
+note "GROUP-DONE $GROUP"

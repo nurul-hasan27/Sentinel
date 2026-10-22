@@ -115,10 +115,11 @@ static ReleaseManifest loadReleaseManifestImpl(const std::string& path, const By
     {
         if (!r.is_object() || !r.contains("version") || !r["version"].is_string() || !r.contains("sha256") || !r["sha256"].is_string())
             throw std::invalid_argument("release list: every release needs a version and a sha256");
-        ReleaseEntry e{r["version"].get<std::string>(), r["sha256"].get<std::string>(), r.value("rollback_of", "")};
+        ReleaseEntry e{r["version"].get<std::string>(), r["sha256"].get<std::string>(), r.value("rollback_of", ""), r.value("image_sha256", "")};
         parseVersion(e.version);
         if (!e.rollbackOf.empty()) parseVersion(e.rollbackOf);
         if (!isHex64(e.sha256)) throw std::invalid_argument("release list: sha256 must be 64 lower-case hex characters");
+        if (!e.imageSha256.empty() && !isHex64(e.imageSha256)) throw std::invalid_argument("release list: image_sha256 must be 64 lower-case hex characters");
         for (auto& other : m.releases)
             if (other.sha256 == e.sha256) throw std::invalid_argument("release list: the same sha256 is listed twice");
         m.releases.push_back(std::move(e));
@@ -143,6 +144,13 @@ ReleaseManifest loadReleaseManifest(const std::string& path, const Bytes& pub)
 {
     try { return loadReleaseManifestImpl(path, pub); }
     catch (const nlohmann::json::exception& e) { throw std::invalid_argument(std::string("release list has a field of the wrong type: ") + e.what()); }
+}
+
+const ReleaseEntry* findRelease(const ReleaseManifest& m, const std::string& packageSha256)
+{
+    for (auto& e : m.releases)
+        if (e.sha256 == packageSha256) return &e;
+    return nullptr;
 }
 
 ReleaseVerdict checkRelease(const ReleaseManifest& m, const std::string& deviceClass, const std::string& packageSha256, const std::string& packageVersion,

@@ -7,7 +7,9 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <chrono>
 #include <cerrno>
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 
@@ -34,6 +36,12 @@ bool waitFor(int fd, short events, int timeoutMs)
 HttpResponse httpRequest(const std::string& hostPort, const std::string& method, const std::string& path, const std::string& body, int timeoutMs)
 {
     HttpResponse res;
+    // One deadline for the whole exchange (connect, send and receive together): a peer that answers a byte at a time cannot hold the caller for longer than 3 x timeoutMs.
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(3LL * timeoutMs);
+    auto left = [&]() {
+        auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now()).count();
+        return static_cast<int>(std::max<long long>(0, std::min<long long>(ms, timeoutMs)));
+    };
     auto colon = hostPort.rfind(':');
     if (colon == std::string::npos) { res.error = "address must be host:port"; return res; }
     std::string host = hostPort.substr(0, colon), port = hostPort.substr(colon + 1);
@@ -50,7 +58,7 @@ HttpResponse httpRequest(const std::string& hostPort, const std::string& method,
     if (c < 0 && errno != EINPROGRESS) { res.error = std::string("connect: ") + std::strerror(errno); return res; }
     if (c < 0)
     {
-        if (!waitFor(s.fd, POLLOUT, timeoutMs)) { res.error = "connect timed out"; return res; }
+        if (!waitFor(s.fd, POLLOUT, left())) { res.error = "connect timed out"; return res; }
         int err = 0;
         socklen_t len = sizeof err;
         ::getsockopt(s.fd, SOL_SOCKET, SO_ERROR, &err, &len);
@@ -60,7 +68,7 @@ HttpResponse httpRequest(const std::string& hostPort, const std::string& method,
                       std::to_string(body.size()) + "\r\nX-Sentinel-Who: sentinel-coordinator\r\n\r\n" + body;
     for (size_t off = 0; off < req.size();)
     {
-        if (!waitFor(s.fd, POLLOUT, timeoutMs)) { res.error = "send timed out"; return res; }
+        if (!waitFor(s.fd, POLLOUT, left())) { res.error = "send timed out"; return res; }
         ssize_t n = ::send(s.fd, req.data() + off, req.size() - off, 0);
         if (n < 0 && errno != EAGAIN && errno != EINTR) { res.error = std::string("send: ") + std::strerror(errno); return res; }
         if (n > 0) off += static_cast<size_t>(n);
@@ -69,12 +77,13 @@ HttpResponse httpRequest(const std::string& hostPort, const std::string& method,
     char buf[2048];
     for (;;)
     {
-        if (!waitFor(s.fd, POLLIN, timeoutMs)) { res.error = "receive timed out"; return res; }
+        if (!waitFor(s.fd, POLLIN, left())) { res.error = "receive timed out"; return res; }
         ssize_t n = ::recv(s.fd, buf, sizeof buf, 0);
         if (n < 0 && (errno == EAGAIN || errno == EINTR)) continue;
         if (n <= 0) break;
         raw.append(buf, static_cast<size_t>(n));
         if (raw.size() > (1u << 20)) { res.error = "answer too large"; return res; }
+        if (std::chrono::steady_clock::now() >= deadline) { res.error = "answer too slow (overall deadline)"; return res; }
     }
     auto sp = raw.find(' ');
     auto hdrEnd = raw.find("\r\n\r\n");

@@ -54,3 +54,11 @@
 | Golden copy | A read-only copy of the configuration files made when the image was built, used to repair damaged copies. |
 | Drift | The device runs different firmware than the one last confirmed, without an update from us. |
 
+## Added in P07a
+- **Release list**: a signed list of the exact firmware packages that may be installed on a device class, with an expiry, a minimum version and a list of withdrawn packages. The BMC checks it before any firmware is sent.
+- **Activation permit**: a signed, single-use, short-lived note from the Safety Coordinator that names one exact firmware image. The (emulated) device starts a stored image only if such a permit is waiting; a restart without one leaves the stored image waiting.
+- **Roster / hold approval**: the signed list of people (with roles and public keys) who may release a safety hold, and a person's signed statement "I release this hold". Two different people in the required roles are needed.
+- **Witness**: a separate machine (here an emulator on the Mac) that keeps its own copy of the BMC's evidence ledger and raises a lasting alarm if the BMC's ledger is cut, deleted, rewritten or re-keyed. Silence is only a warning until it lasts too long.
+- **Blind window**: the time while the BMC restarts, in which nothing watches fans, pumps or leak sensors.
+- **Bench-emulated**: the bench (the Mac) plays a part that the real hardware would play, for example the BMC's watchdog and second flash copy. It shows the logic, not the hardware.
+

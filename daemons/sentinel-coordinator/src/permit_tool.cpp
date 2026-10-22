@@ -1,5 +1,5 @@
 // permit_tool.cpp — test helper: make an activation permit with a key file, the same bytes the Coordinator makes. Plain English: lets the Python tests of the
-// pretend device check a permit that C++ signed. Usage: sentinel-permit-tool <key-file> <kind 1|2> <issued-epoch> <ttl-s> (prints the token as hex).
+// pretend device check a permit that C++ signed. Usage: sentinel-permit-tool <key-file> <kind 1|2> <issued-epoch> <ttl-s> <image-sha256-hex> (prints the token as hex).
 // Not installed on the BMC. Docs: docs/adr/0035-activation-permit.md.
 #include <iostream>
 
@@ -7,9 +7,9 @@
 
 int main(int argc, char** argv)
 {
-    if (argc != 5)
+    if (argc != 6)
     {
-        std::cerr << "usage: sentinel-permit-tool <key-file> <kind 1|2> <issued-epoch> <ttl-s>\n";
+        std::cerr << "usage: sentinel-permit-tool <key-file> <kind 1|2> <issued-epoch> <ttl-s> <image-sha256-hex>\n";
         return 2;
     }
     try
@@ -23,7 +23,9 @@ int main(int argc, char** argv)
         int ttl = std::stoi(argv[4]);
         head.push_back(static_cast<uint8_t>(ttl >> 8));
         head.push_back(static_cast<uint8_t>(ttl & 0xFF));
-        static const std::string domain("sentinel-permit/v1\0", 19);
+        sentinel::Bytes image = sentinel::fromHex(argv[5]);
+        head.insert(head.end(), image.begin(), image.end());
+        static const std::string domain("sentinel-permit/v2\0", 19);
         sentinel::Bytes msg(domain.begin(), domain.end());
         msg.insert(msg.end(), head.begin(), head.end());
         sentinel::Bytes token = head, sig = key.sign(msg);

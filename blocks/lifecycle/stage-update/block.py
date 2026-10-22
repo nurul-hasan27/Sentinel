@@ -18,7 +18,8 @@ class Impl(Block):
                  detail_eng=f"package form {p['form']}, staged={p['staged']}, apply time {apply}; rollback package for {prev_version} (force flag set), sha256 {old.sha256[:12]}")
         # the release signer lists what may be installed: the new package and the way back (the package that restores the running firmware)
         data_new = new.data
-        entries = [{"version": p["version"], "sha256": new.sha256}, {"version": prev_version, "sha256": old.sha256, "rollback_of": p["version"]}]
+        img_sha = lambda pkg: hashlib.sha256(pkg.image).hexdigest()          # the component image inside the package: the activation permit is bound to it
+        entries = [{"version": p["version"], "sha256": new.sha256, "image_sha256": img_sha(new)}, {"version": prev_version, "sha256": old.sha256, "image_sha256": img_sha(old), "rollback_of": p["version"]}]
         if p["release"] == "modified-package":                       # the file on the BMC is not the file the signer signed
             tampered = bytearray(new.data); tampered[len(tampered) // 2] ^= 0x01; data_new = bytes(tampered)
         pub = await C.publish_release(b, entries, p["release"])

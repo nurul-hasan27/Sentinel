@@ -1,6 +1,6 @@
 # Reset and activation paths of the emulated accelerator (P07a task 1, revised after independent review)
 
-Plain English: a staged firmware only runs after the device restarts. This page lists **every way the device can restart or switch firmware that exists in our emulator**, who can trigger it, and whether the Safety Coordinator is asked first. It is the checklist for exit criterion 2 and the base for story E31. It is written from reading our own code (commit af640fa) and was then checked by an independent reviewer subagent, whose corrections are included (15 findings, all addressed here or in the threat model). **Nothing here has been run yet**: every statement is **[reading]** until E31 tests it. Emulated, not real hardware.
+Plain English: a staged firmware only runs after the device restarts. This page lists **every way the device can restart or switch firmware that exists in our emulator**, who can trigger it, and whether the Safety Coordinator is asked first. It is the checklist for exit criterion 2 and the base for story E31. It started as a reading of our own code (commit af640fa), was checked by an independent reviewer subagent (15 findings, addressed), and section A2 records what has since been run in the emulator. The [reading] labels in the table of section A are the original readings; the results are in A2. Emulated, not real hardware.
 
 Why it matters: in the emulator any start-up that is allowed to activate a pending image switches the bank (`banks.boot(activate_pending=True)`, emulators/accelerator/banks.py:109-116), and a damaged active bank makes *any* start-up switch to the other bank (banks.py:117-121). A switch the gate never saw is an update the gate never saw.
 
@@ -40,15 +40,15 @@ Why it matters: in the emulator any start-up that is allowed to activate a pendi
 - **F3**: a forced update (the force flag skips the device's version check, fd.py:79) is also what the rollback uses; downgrade protection lives in the release list (minimum version, signed rollback entries), not in the device.
 
 ## C. What exit criterion 2 asks for, per path
-Each path must end up (a) only controllable by the BMC and gated, or (b) refused by the device unless a valid token for that image is presented, or (c) explicitly accepted by the owner in writing. Proposal (design demo in P07a):
-- P1, P1b, P2, P3: the Coordinator issues an **activation token** after the right decision (stage → no token; activate → token; rollback → single-use token); the device switches only with a valid token for that image hash. A package that would activate on its own without a token is held pending.
-- P4, P5, P6, P9, P10: a start-up **without** a token boots the old bank and leaves the image pending; the P6 self-heal enters recovery mode rather than switching to an unconfirmed bank.
+Each path must end up (a) only controllable by the BMC and gated, or (b) refused by the device unless a valid permit naming that image is presented, or (c) explicitly accepted by the owner in writing. Proposal (design demo in P07a):
+- P1, P1b, P2, P3: the Coordinator issues an **activation permit** after the right decision (stage → none; activate → permit; rollback → rollback permit), bound to the exact component image the signed release list names for the package (ADR 0035, v2); the device switches only with a valid permit for the image it holds, checked again when the permit is used, and a failed or cancelled transfer discards it. A package that would activate on its own without a permit is held pending.
+- P4, P5, P6, P9, P10: a start-up **without** a valid permit boots the old bank and leaves the image pending; the P6 self-heal enters recovery mode rather than switching to an unconfirmed bank.
 - P8: already safe except through P6.
 - P11, P12: cannot be closed in an emulator. "Needs hardware"; the real device must enforce an equivalent policy; the board design must decide who owns the reset wiring.
 
 ## D. Honest limits
-- The token policy is a **design demo** inside our own pretend device. A real vendor device may or may not offer such a feature.
-- **The token key is a file on the BMC that root can read, so root can mint tokens.** The token stops an *accidental or unauthorised* restart from activating an image and makes every authorised activation visible; it does **not** stop root. Stopping root needs the key held outside the BMC's reach (hardware).
+- The permit policy is a **design demo** inside our own pretend device. A real vendor device may or may not offer such a feature.
+- **The permit signing key is a file on the BMC that root can read, so root can obtain permits.** The permit stops an *accidental or unauthorised* restart from activating an image and makes every authorised activation visible; it does **not** stop root. Stopping root needs the key held outside the BMC's reach (hardware).
 - Root can still hold the reset line low, kill the Coordinator or send raw MCTP (denial of service).
 - Token, manifest and approval expiry depend on the BMC clock; clock manipulation is a threat (threat-model T8).
 - The list is only as complete as our reading plus the reviewer's. Task 3 adds the list of update-start paths inside pldmd and the direct-session paths (`docs/security/update-paths.md`); E31 adds a test per row that the emulator can model (P1–P10); P11 and P12 stay documented as hardware.

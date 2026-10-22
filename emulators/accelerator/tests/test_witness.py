@@ -152,3 +152,40 @@ def test_the_same_complaint_repeated_every_few_seconds_is_counted_not_listed_aga
         cut.submit_to(w, from_size=5, n=2)
     al = w.state()["alarms"]
     assert len(al) == 1 and al[0]["count"] == 4 and al[0]["kind"] == "rollback"
+
+
+def test_silence_beyond_a_restart_becomes_a_lasting_alarm_that_an_honest_return_does_not_clear(setup):
+    b, w, clk = setup
+    b.submit_to(w); clk.t += 100
+    assert w.state()["silent"] and not w.state()["tamper"]                       # a restart: silent, no alarm
+    clk.t += 400                                                                  # 500 s without a word: not a restart any more
+    st = w.state()
+    assert st["tamper"] and [a["kind"] for a in st["alarms"]] == ["heartbeat-lost"]
+    b.append(); code, _ = b.submit_to(w)                                          # the BMC returns and continues honestly
+    assert code == 200 and w.state()["tamper"]                                    # the alarm stays until a person acknowledges it
+    assert w.ack()["acknowledged"] == 1 and not w.state()["tamper"]
+
+
+def test_alarms_cannot_grow_without_limit(setup):
+    b, w, clk = setup
+    for i in range(w.MAX_ALARMS + 50):
+        w.submit({"origin": f"other-{i}"})
+    st = w.state()
+    assert len(st["alarms"]) == w.MAX_ALARMS and st["alarm_overflow"] == 50
+
+
+def test_there_is_no_network_endpoint_to_clear_alarms_and_a_bad_content_length_does_not_hang():
+    import http.client
+    from witness.witness import WitnessServer
+    b = Bmc(); w = Witness(b.pub_hex); srv = WitnessServer(w, port=0, host="127.0.0.1").start()
+    try:
+        w.submit({"origin": "x"})
+        assert w.state()["tamper"]
+        c = http.client.HTTPConnection("127.0.0.1", srv.port, timeout=3); c.request("POST", "/ack", body=b"{}"); r = c.getresponse(); r.read()
+        assert r.status == 404 and w.state()["tamper"]                             # the party the alarm is about cannot clear it
+        c = http.client.HTTPConnection("127.0.0.1", srv.port, timeout=3)
+        c.putrequest("POST", "/submit"); c.putheader("Content-Length", "-5"); c.endheaders()
+        r = c.getresponse(); r.read()
+        assert r.status == 400
+    finally:
+        srv.stop()

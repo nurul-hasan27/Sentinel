@@ -13,7 +13,7 @@ params:
   expect: {type: string, default: "ok"}
   wait_s: {type: integer, minimum: 5, default: 90}
   silence_s: {type: integer, minimum: 5, default: 25}   # with action start: how long without a message counts as 'silent'
-outputs: [action, witness_size, ledger_size, alarms, silent, tamper, matched]
+outputs: [action, seconds_to_match, copy_verifies, copy_entries, witness_size, ledger_size, alarms, silent, tamper, matched]
 requires: []
 provides: [witness.checked]
 nodes: [operator, coord, ledger, witness]

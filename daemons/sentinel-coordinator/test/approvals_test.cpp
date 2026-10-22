@@ -32,7 +32,7 @@ struct ApprovalFixture : ::testing::Test
         c->onFacility({{"kind", "leak"}, {"name", "tray"}, {"level", "critical"}, {"state", "asserted"}}); // opens the leak-critical hold
         ASSERT_NE(c->holdSetAt("leak-critical"), 0u);
     }
-    json ap(size_t who, const std::string& nonce, int64_t expires = 1700003600, const std::string& hold = "leak-critical", uint64_t setAt = 0)
+    json ap(size_t who, const std::string& nonce, int64_t expires = 1700000900, const std::string& hold = "leak-critical", uint64_t setAt = 0)
     {
         return people.approval(who, hold, setAt ? setAt : c->holdSetAt(hold), nonce, expires);
     }
@@ -79,14 +79,14 @@ TEST_F(ApprovalFixture, TheWrongRolesAreRefused)
 
 TEST_F(ApprovalFixture, ASignatureForAnotherHoldIsRefused)
 {
-    auto a = ap(0, N(1), 1700003600, "drain-recommended", c->holdSetAt("leak-critical"));
+    auto a = ap(0, N(1), 1700000900, "drain-recommended", c->holdSetAt("leak-critical"));
     a["approver"] = "alice";
     EXPECT_EQ(c->releaseHold("leak-critical", json::array({a, ap(2, N(2))})).reason, "bad-signature");
 }
 
 TEST_F(ApprovalFixture, AnApprovalForAnEarlierSettingOfTheSameHoldIsRefused)
 {
-    auto stale = ap(0, N(1), 1700003600, "leak-critical", c->holdSetAt("leak-critical") - 1);
+    auto stale = ap(0, N(1), 1700000900, "leak-critical", c->holdSetAt("leak-critical") - 1);
     EXPECT_EQ(c->releaseHold("leak-critical", json::array({stale, ap(2, N(2))})).reason, "bad-signature");
 }
 
@@ -149,5 +149,20 @@ TEST_F(ApprovalFixture, AHoldNeedsThePerHoldRolesAndTheDefaultAppliesToTheRest)
 {
     c->onCperEvent({{"severity", "fatal"}, {"section_type", "processor"}});               // some rule sets 'drain-recommended' (default roles operator + safety-officer)
     if (c->holdSetAt("drain-recommended") == 0) GTEST_SKIP() << "this rule set did not open the hold";
-    EXPECT_TRUE(c->releaseHold("drain-recommended", json::array({ap(1, N(1), 1700003600, "drain-recommended"), ap(0, N(2), 1700003600, "drain-recommended")})).released);
+    EXPECT_TRUE(c->releaseHold("drain-recommended", json::array({ap(1, N(1), 1700000900, "drain-recommended"), ap(0, N(2), 1700000900, "drain-recommended")})).released);
+}
+
+
+TEST_F(ApprovalFixture, ApprovalsAreBoundToThisBmcAndHaveAShortLife)
+{
+    c->setApprovalPolicy(people.roster.string(), toHex(people.provisioning.publicKey()), "bmc-one");
+    auto signedFor = [&](const std::string& bmc, size_t who, const std::string& nonce, int64_t expires) {
+        Bytes msg = approvalMessage("leak-critical", c->holdSetAt("leak-critical"), nonce, expires, people.people[who].first, bmc);
+        return json{{"approver", people.people[who].first}, {"nonce", nonce}, {"expires", expires}, {"signature", toHex(people.keys[who]->sign(msg))}};
+    };
+    // a pair signed for another BMC (or none) does not work here
+    EXPECT_EQ(c->releaseHold("leak-critical", json::array({signedFor("bmc-two", 0, N(1), 1700000900), signedFor("bmc-two", 2, N(2), 1700000900)})).reason, "bad-signature");
+    // an approval valid for days is refused even though everything else is right
+    EXPECT_EQ(c->releaseHold("leak-critical", json::array({signedFor("bmc-one", 0, N(3), 1700000000 + 86400), signedFor("bmc-one", 2, N(4), 1700000900)})).reason, "too-long");
+    EXPECT_TRUE(c->releaseHold("leak-critical", json::array({signedFor("bmc-one", 0, N(5), 1700000900), signedFor("bmc-one", 2, N(6), 1700000900)})).released);
 }

@@ -242,3 +242,52 @@ TEST_F(RelCoordFixture, ExpiryUsesTheCoordinatorClock)
     t = 6000;
     EXPECT_EQ(c->checkRelease(ask(H2)).reason, "expired");
 }
+
+
+TEST_F(RelFixture, ADuplicateKeyInTheJsonTakesTheLastValueAndStillMustVerify)
+{
+    // two "min_version" keys in the signed text: the parser keeps one value; whichever it keeps, the signature (over the canonical form) must match it
+    auto file = write("dupkey", baseBody(), &key);
+    std::ifstream in(file); std::string text((std::istreambuf_iterator<char>(in)), {});
+    auto pos = text.find("\"min_version\"");
+    text.insert(pos, "\"min_version\": \"0.0.1\", ");
+    std::ofstream(file) << text;
+    try { auto m = loadReleaseManifest(file.string(), key.publicKey()); EXPECT_EQ(m.minVersion, "1.0.0"); }       // the real value was the last one and the signature matches it
+    catch (const std::invalid_argument&) { SUCCEED(); }                                                         // or the parser refuses: both are safe
+}
+
+TEST_F(RelFixture, TruncatedAndOversizedListsAreRefusedWithAMessage)
+{
+    auto file = write("full", baseBody(), &key);
+    std::ifstream in(file); std::string text((std::istreambuf_iterator<char>(in)), {});
+    for (size_t cut : {size_t(0), size_t(1), text.size() / 2, text.size() - 1})
+    {
+        std::ofstream(file) << text.substr(0, cut);
+        EXPECT_THROW(loadReleaseManifest(file.string(), key.publicKey()), std::invalid_argument) << cut;
+    }
+    std::ofstream(file) << std::string(2 * 1024 * 1024, ' ');
+    EXPECT_THROW(loadReleaseManifest(file.string(), key.publicKey()), std::invalid_argument);
+}
+
+TEST_F(RelFixture, TheImageDigestIsOptionalButMustBeHexWhenGiven)
+{
+    auto b = baseBody(); b["releases"][1]["image_sha256"] = H4;
+    EXPECT_EQ(load("img", b, &key).releases[1].imageSha256, H4);
+    b["releases"][1]["image_sha256"] = "xyz";
+    EXPECT_THROW(load("imgbad", b, &key), std::invalid_argument);
+}
+
+TEST_F(RelCoordFixture, AnOlderListIsRefusedOnceANewerOneWasAccepted)
+{
+    auto older = baseBody(); older["issued"] = 900;                 // valid, unexpired, correctly signed, but issued before the list in use (1000)
+    auto newer = baseBody(); newer["issued"] = 1500; newer["revoked"] = json::array({H2});
+    fs::copy_file(write("newer", newer, &rel), list, fs::copy_options::overwrite_existing);
+    EXPECT_EQ(c->checkRelease(ask(H2)).reason, "revoked");        // the newer list revokes H2
+    fs::copy_file(write("older", older, &rel), list, fs::copy_options::overwrite_existing);
+    auto r = c->checkRelease(ask(H2));
+    EXPECT_FALSE(r.allowed);                                       // the older list would allow H2 again: it must not
+    EXPECT_EQ(r.reason, "stale-list");
+    c = std::make_unique<Coordinator>(RuleSet::load(SENTINEL_RULES_JSON), *ledger, [this] { return t; });      // restart: the newest 'issued' is rebuilt from the ledger
+    c->setReleasePolicy(list.string(), toHex(rel.publicKey()));
+    EXPECT_EQ(c->checkRelease(ask(H2)).reason, "stale-list");
+}

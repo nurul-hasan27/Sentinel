@@ -15,7 +15,7 @@ rm -f "$MARK"
 OK="$(jq -r .ok "$RUN/result.json")"
 .venv/bin/sentinel validate-run "$RUN" | tail -1
 D="evidence/$PHASE/final/$NAME${EVID_SUFFIX:-}"; mkdir -p "$D"
-for f in trace.jsonl result.json env.json summary.md terminal.cast journal.jsonl ledger.jsonl ledger.pub ledger.witness.json ssh.jsonl; do [[ -f "$RUN/$f" ]] && cp "$RUN/$f" "$D/"; done
+for f in trace.jsonl result.json env.json summary.md terminal.cast journal.jsonl ledger.jsonl ledger.pub ledger.witness.json witness-copy.jsonl ssh.jsonl; do [[ -f "$RUN/$f" ]] && cp "$RUN/$f" "$D/"; done
 cp "$RUN"/wire/*.pcap "$D/" 2>/dev/null || true
 echo "$NAME ok=$OK run=$RUN image=$(jq -r .image_sha256 "$RUN/env.json" | cut -c1-12)"
 "$ROOT/bench/qemu-local.sh" down >/dev/null 2>&1 || true

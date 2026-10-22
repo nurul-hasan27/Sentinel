@@ -33,6 +33,7 @@ class Bench:
     async def coord_call(self, method, sig="", *args):
         self.calls.append((method, args))
         if method == "Decide": return [["defer" if self.holds else "allow", "r", "t", 9]]
+        if method == "PublicKey": return ["ab" * 32]
         if method == "Holds": return [self.holds]
         if method == "ReleaseHold": return [[True, "ok", "released by 2 approvers", 9]]
         return [True]
@@ -67,7 +68,7 @@ def test_a_resent_report_must_get_its_own_verdict_and_still_one_hold():
 def test_release_happens_before_the_decision_and_decision_is_asserted():
     b = Bench(FATAL)
     ctx, em, a = run(b, params(release_hold="drain-recommended", action="firmware.activate", expect_verdict="allow"))
-    assert [c[0] for c in b.calls][:2] == ["ReleaseHold", "Decide"] and all(x.ok for x in a)
+    assert [c[0] for c in b.calls if c[0] != "PublicKey"][:2] == ["ReleaseHold", "Decide"] and all(x.ok for x in a)
 
 
 def test_no_hold_expectation():
