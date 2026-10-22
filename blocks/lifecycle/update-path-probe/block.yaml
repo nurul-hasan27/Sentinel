@@ -1,0 +1,21 @@
+id: lifecycle/update-path-probe
+version: 1
+plane: lifecycle
+kind: fault
+status: prototype
+features: [L1, L2]
+title_plain: "Try to start a firmware update by a route other than the normal one, and see whether the safety check stops it"
+summary_plain: "The update normally goes through one door where the BMC asks the Safety Coordinator first. This block tries the other doors (a second update object, a web upload without a target, setting the activation while the check runs, a missing configuration file, a direct PLDM command) while the Coordinator would say no, and reports whether any firmware byte reached the device."
+analogy: "Like trying the side doors of a hospital pharmacy after the front desk has said 'not now'."
+summary_eng: "With a closed hold (the story opens leak-critical first), each path is attempted once: item-dbus (control, lifecycle.sh start_update), legacy-dbus (busctl StartUpdate on /xyz/openbmc_project/software/pldm), redfish-no-targets / redfish-targets (multipart POST /redfish/v1/UpdateService/update-multipart), race-activation (set RequestedActivation=Active on the item object while the pre-update unit runs), no-targets-json (the targets file is moved away, pldmd restarted, then item-dbus; restored afterwards), pldmtool-direct (RequestUpdate from a root shell). Reported: bytes_reached_device (update-start in the device events), ledger entries since, command output."
+params:
+  path: {type: string, enum: [item-dbus, legacy-dbus, redfish-no-targets, redfish-targets, race-activation, no-targets-json, pldmtool-direct], default: item-dbus}
+  version: {type: string, default: "1.1.0"}
+  expect: {type: string, enum: ["", blocked, reached], default: ""}
+  wait_s: {type: integer, minimum: 5, default: 40}
+outputs: [path, reached_device, device_events, ledger_types, command_output]
+requires: [device.attached]
+provides: [update.path.probed]
+nodes: [operator, pldm-fwupdate, update-gate, coord, fw-device, ledger]
+probes: [ssh, journal, emulator, redfish]
+reuse: [pldm fw-update (update agent), pldmtool, bmcweb UpdateService]
