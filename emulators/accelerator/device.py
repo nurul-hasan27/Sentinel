@@ -239,7 +239,7 @@ class Accelerator:
                     self._fw_note({"t": time.time(), "kind": "firmware-hang", "text": f"firmware {self.banks.version} stopped responding {hang_after:g} s after it started"})
                 asyncio.get_running_loop().call_later(hang_after, hang)
             def confirm():
-                if gen == self.boot_gen and time.monotonic() < self.dark_until: self.banks.confirm_boot()
+                if gen == self.boot_gen and time.monotonic() >= self.dark_until: self.banks.confirm_boot()       # answering (not hung, not restarting) for the whole time
             asyncio.get_running_loop().call_later(getattr(self, "confirm_after_s", 24.0), confirm)
         self._fw_note({"t": time.time(), "kind": "ready", "text": f"device answering again on {info['version']}", "version": info["version"], "dark_measured_s": round(time.monotonic() - t0, 3)})
 

@@ -71,3 +71,32 @@ async def test_update_over_lane_then_dark_time_then_new_version(tmp_path):
     kinds = [e["kind"] for e in acc.fw_events]
     assert "reboot" in kinds and kinds[-1] == "ready" and acc.fw_events[-1]["version"] == "1.1.0"
     acc.close()
+
+
+async def test_hung_firmware_never_confirms_its_start_and_the_next_start_is_recovery_mode(tmp_path):
+    bmc = FakeBmc(b"")
+    acc = Accelerator(9, 8, lambda t: None); acc.add_lane(Lane("serial-a", bmc.to_dev.r, bmc.to_bmc, lambda t: None))
+    acc.enable_firmware(tmp_path / "dev", dark_s=0.05)
+    acc.hang_after_s, acc.confirm_after_s = 0.2, 0.5
+    acc.banks.state["active"] = "A"
+    # make the running image a hanging one: build it into bank A in place
+    acc.banks._put("A", banks.build_image("1.1.0", hangs=True)); acc.banks._save()
+    await acc.reboot(dark_s=0.05, activate_pending=False)
+    await asyncio.sleep(0.8)                                          # hang at 0.2 s, the confirm moment (0.5 s) passes while hung
+    kinds = [e["kind"] for e in acc.fw_events]
+    assert "firmware-hang" in kinds and acc.banks.state["unclean"] is True
+    await acc.reboot(dark_s=0.05, activate_pending=False)             # the BMC resets the hung device
+    assert acc.recovery is True and any(e["kind"] == "recovery" for e in acc.fw_events)
+    await asyncio.sleep(0.3)
+    assert time.monotonic() >= acc.dark_until                         # recovery mode answers (it did not hang again)
+    acc.close()
+
+
+async def test_healthy_firmware_confirms_its_start(tmp_path):
+    bmc = FakeBmc(b"")
+    acc = Accelerator(9, 8, lambda t: None); acc.add_lane(Lane("serial-a", bmc.to_dev.r, bmc.to_bmc, lambda t: None))
+    acc.enable_firmware(tmp_path / "dev", dark_s=0.05); acc.confirm_after_s = 0.2
+    await acc.reboot(dark_s=0.05, activate_pending=False)
+    await asyncio.sleep(0.5)
+    assert acc.banks.state["unclean"] is False
+    acc.close()
