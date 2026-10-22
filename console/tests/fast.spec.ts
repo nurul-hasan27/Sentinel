@@ -144,3 +144,18 @@ test("flagship replay: the recorded bad night shows the leak response and the ve
   await expect(page.getByTestId("grade-card").first()).toContainText("2 · critical");
   await expect(page.getByTestId("hops")).toContainText("LEDGER TAMPERING FOUND at entry 1");
 });
+
+// --- P07: firmware update panel on a recorded real run (E20, staged update) ---------------------------------
+test("lifecycle panel: a staged update shows the milestones, the two banks before and after, and the out-of-service time", async ({ page }) => {
+  await page.goto(B + "#/run/replay/20261021T233124-e20-update-staged");
+  const p = page.getByTestId("lifecycle-panel");
+  await expect(p).toContainText("emulated device");
+  for (const k of ["gate", "sent", "checked", "stored", "reset", "proved", "window"]) {
+    await expect(p.locator(`[data-step="${k}"]`)).toHaveAttribute("data-state", "done");
+  }
+  await expect(p.locator('[data-step="back"]')).toHaveAttribute("data-state", "none");
+  const banks = page.getByTestId("bank-state");
+  await expect(banks.first()).toContainText("Bank A: 1.0.0 · running");
+  await expect(banks.last()).toContainText("Bank B: 1.1.0 · running");
+  await expect(page.getByTestId("dark-time")).toContainText("emulated timing");
+});

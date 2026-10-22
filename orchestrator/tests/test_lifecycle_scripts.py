@@ -143,3 +143,23 @@ def test_attest_of_a_rollback_never_starts_a_new_window(box):
     stub(box.tmp / "bin", "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in *LastAttestation*) echo \'(sssxt) "trusted" "match" "1.0.0" 7 \'$(date +%s);; *Record*) echo "t 1";; esac\nexit 0\n')
     r = box.run("sentinel-update-attest", "boardName=B,applyTime=Immediate", timeout=60, extra={"ATTEST_WAIT_S": "6"})
     assert not (box.state / "systemd-run").exists(), r.stdout + r.stderr
+
+
+def test_task_watch_records_a_failure_even_when_the_task_object_is_already_gone(box):
+    stub(box.tmp / "bin", "journalctl", 'echo "Oct 22 00:12:30 evb pldmd[269]: Failed to verify component endpoint ID \'9\' and version \'1.1.0\' with transfer result - \'1\'"\n')
+    stub(box.tmp / "bin", "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in *get-property*) exit 1;; *Record*) echo "t 1";; esac\nexit 0\n')
+    box.run("sentinel-update-task-watch", "/xyz/openbmc_project/software/x", timeout=30)
+    b = box.busctl()
+    assert "Record ss update_failed" in b and "Failed to verify component" in b and '"stage":"device"' in b
+
+
+def test_task_watch_stays_quiet_when_nothing_failed_and_when_a_unit_already_recorded_it(box):
+    stub(box.tmp / "bin", "journalctl", 'echo "Oct 22 00:12:30 evb pldmd[269]: Firmware update time: 1ms"\n')
+    stub(box.tmp / "bin", "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in *get-property*) exit 1;; esac\nexit 0\n')
+    box.run("sentinel-update-task-watch", "/x", timeout=30)
+    assert "Record" not in box.busctl()
+    stub(box.tmp / "bin", "journalctl", 'echo "Oct 22 00:12:30 evb pldmd[269]: Failed to verify component endpoint ID \'9\'"\n')
+    run = box.tmp / "run"; run.mkdir(exist_ok=True); (run / "failed.marker").write_text("")
+    (box.state / "busctl").unlink(missing_ok=True)
+    box.run("sentinel-update-task-watch", "/x", timeout=30)
+    assert "Record" not in box.busctl()

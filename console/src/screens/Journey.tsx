@@ -42,6 +42,60 @@ function BytesView({ hex, fields }: { hex: string; fields: NonNullable<TraceEven
 const GRADE_WORDS = ["0 · dry / normal", "1 · warning", "2 · critical"];
 const GRADE_COLOURS = ["var(--ok)", "var(--warn)", "var(--bad)"];
 
+
+/** P07: the firmware update as a row of milestones, the two banks before and after, and the out-of-service time; all read from the trace. */
+const LC_STEPS: { key: string; label: string; ok: RegExp; bad?: RegExp }[] = [
+  { key: "gate", label: "Gate asks the Coordinator", ok: /^Before the update starts, the gate asks the Coordinator/, bad: /^The update was stopped before it began/ },
+  { key: "sent", label: "Image sent", ok: /^The firmware image was sent/ },
+  { key: "checked", label: "Device checks it", ok: /^The device checked the image and it is good/, bad: /^The accelerator refuses an update/ },
+  { key: "stored", label: "Stored in spare bank", ok: /^New firmware is stored in the spare bank/ },
+  { key: "reset", label: "Device restarts", ok: /^The accelerator restarts/ },
+  { key: "proved", label: "Proves itself again", ok: /^The new firmware proved itself/, bad: /^The new firmware did not pass the check/ },
+  { key: "window", label: "Health window", ok: /^The update is confirmed/, bad: /^(Health check failed|The BMC puts the previous firmware back)/ },
+  { key: "back", label: "Rolled back", ok: /^The previous firmware is running again/ },
+];
+
+function LifecyclePanel({ events }: { events: TraceEvent[] }) {
+  const lc = events.filter((e) => e.plane === "lifecycle");
+  if (!lc.length) return null;
+  const state = (st: (typeof LC_STEPS)[number]) => {
+    const bad = st.bad ? lc.filter((e) => st.bad!.test(e.title_plain)).length : 0;
+    const ok = lc.filter((e) => st.ok.test(e.title_plain) && e.status !== "fail").length;
+    return bad && !ok ? "failed" : ok ? (bad ? "recovered" : "done") : bad ? "failed" : "none";
+  };
+  const banks = lc.filter((e) => /^Device runs /.test(e.title_plain)).map((e) => {
+    const m = /A=(\S+) B=(\S+)/.exec(e.result ?? ""); const a = /from bank ([AB])/.exec(e.title_plain);
+    return { a: m?.[1] ?? "?", b: m?.[2] ?? "?", active: a?.[1] ?? "?", title: e.title_plain, seq: e.seq };
+  });
+  const dark = lc.find((e) => /^Out-of-service time/.test(e.title_plain));
+  const COL: Record<string, string> = { done: "var(--ok)", recovered: "var(--warn)", failed: "var(--bad)", none: "var(--ink3)" };
+  return (
+    <div data-testid="lifecycle-panel" className="card" style={{ margin: "8px 0" }}>
+      <b>Firmware update</b> <span style={{ color: "var(--ink3)" }}>· emulated device, test packages</span>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "8px 0" }}>
+        {LC_STEPS.map((st) => { const s = state(st); return (
+          <span key={st.key} data-testid="lifecycle-chip" data-step={st.key} data-state={s}
+            style={{ border: `2px solid ${COL[s]}`, color: s === "none" ? "var(--ink3)" : "var(--ink)", borderRadius: 14, padding: "2px 10px", opacity: s === "none" ? 0.55 : 1 }}>{st.label}</span>); })}
+      </div>
+      {banks.length > 0 && (
+        <div data-testid="bank-states" style={{ display: "grid", gap: 6 }}>
+          {banks.map((b, i) => (
+            <div key={b.seq} data-testid="bank-state" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <span style={{ width: 80, color: "var(--ink3)" }}>{i === 0 ? "Before" : i === banks.length - 1 ? "After" : "Then"}</span>
+              {(["A", "B"] as const).map((n) => (
+                <span key={n} style={{ border: `2px solid ${b.active === n ? "var(--ok)" : "var(--ink3)"}`, borderRadius: 6, padding: "2px 10px", minWidth: 150 }}>
+                  Bank {n}: <b>{n === "A" ? b.a : b.b}</b>{b.active === n ? " · running" : ""}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+      {dark && <div data-testid="dark-time" style={{ marginTop: 6 }}>{dark.title_plain}: <b>{dark.result}</b> <span style={{ color: "var(--ink3)" }}>(emulated timing)</span></div>}
+    </div>
+  );
+}
+
 /** The Coordinator's graded responses, assembled from the trace: every grade in order, each with the steps that followed it. */
 function GradePanel({ events }: { events: TraceEvent[] }) {
   const idx = events.map((e, i) => (/^Coordinator graded it (\d)/.test(e.title_plain) ? i : -1)).filter((i) => i >= 0);
@@ -127,6 +181,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
         {waiting && <button className="primary" onClick={() => api.next(runId)} data-testid="next-step">Next step ({waiting.step}: {waiting.label})</button>}
       </div>
       <GradePanel events={events} />
+      <LifecyclePanel events={events} />
       <div className="journey">
         <div>
           <div className="flow" data-testid="flow"><ReactFlow key={rfNodes.length} nodes={rfNodes} edges={rfEdges} fitView nodesDraggable={false}><Background /><Controls showInteractive={false} /></ReactFlow></div>

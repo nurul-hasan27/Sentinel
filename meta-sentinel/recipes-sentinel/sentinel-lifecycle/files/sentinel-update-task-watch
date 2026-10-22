@@ -1,21 +1,29 @@
 #!/bin/sh
 # sentinel-update-task-watch <task-object> — follows one update task of the PLDM update agent until it ends.
-# Plain English: the update agent reports its own failures only on D-Bus (the device refused the image, failed its check, stopped answering).
-# This writes such a failure into the evidence ledger, unless one of our own units already did.
+# Plain English: the update agent reports its own failures only on D-Bus and in its log (the device refused the image, failed its check, stopped
+# answering). It also deletes its task object right after a failure, so we look at both. This writes such a failure into the evidence ledger,
+# unless one of our own units already did.
 LOG_TAG=sentinel-update-task-watch
 . /usr/lib/sentinel/lifecycle.sh
 obj="$1"; end=$(( $(now) + ${TASK_TIMEOUT_S:-300} ))
+t0=$(date '+%Y-%m-%d %H:%M:%S')
+failure_line() {   # first failure message of the update agent since this task started (never the follow-up noise)
+    journalctl -u pldmd.service --since "$t0" --no-pager 2>/dev/null | grep -E "Failed to (verify|apply|transfer|download)|Firmware update failed|update component failed|Pre-update condition failed|Post-update condition failed|No response received for (request update|pass component|update component|activate)" | head -n 1 | sed 's/^[A-Za-z]* [0-9]* [0-9:]* [^ ]* //; s/"/ /g'
+}
 while [ "$(now)" -lt "$end" ]; do
     v=$(busctl get-property "$PLDM_DEST" "$obj" xyz.openbmc_project.Software.Activation Activation 2>/dev/null | q1)
     case "$v" in
-        *Failed)
-            if [ -e "$RUN/failed.marker" ]; then exit 0; fi
-            log "the update agent reports the update failed"
-            record update_failed "$(printf '{"device":"%s","stage":"device","reason":"the update agent reports Failed: the device refused the image, failed its own check, or stopped answering"}' "$DEVICE")"
+        *Active|*Staged) exit 0;;
+        *Failed|"")
+            [ -e "$RUN/failed.marker" ] && exit 0
+            why=$(failure_line)
+            if [ -n "$why" ] || [ -n "$v" ]; then
+                log "the update agent reports the update failed: ${why:-no detail}"
+                record update_failed "$(printf '{"device":"%s","stage":"device","reason":"the update agent reports a failure: %s"}' "$DEVICE" "${why:-the task ended in Failed}")"
+            fi
             exit 0;;
-        *Active|*Staged|"") exit 0;;
     esac
-    sleep 3
+    sleep 1
 done
 log "the update did not finish within ${TASK_TIMEOUT_S:-300}s"
 record update_failed "$(printf '{"device":"%s","stage":"device","reason":"the update did not finish within %ss"}' "$DEVICE" "${TASK_TIMEOUT_S:-300}")"
