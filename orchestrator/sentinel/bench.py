@@ -53,6 +53,7 @@ class LocalBench:
         self.em, self.run_dir = em, run_dir
 
     async def detach(self):
+        self.stop_thermal()
         self.stop_witness()
         self.stop_cdu()
         await self.stop_accelerator()
@@ -459,6 +460,41 @@ class LocalBench:
         code, out = await self.ssh(f"printf 'witness=10.0.2.2:{port}\\ninterval_s={interval_s}\\n' > /etc/sentinel/witness.conf && cat /etc/sentinel/witness.conf")
         if code != 0: raise RuntimeError("could not write the witness address on the BMC: " + out.strip())
         return w
+
+    def start_thermal(self, on_bmc_loss: str = "stop", port: int = 8072, step_s: float = 0.5):
+        """P07a H1: start the thermal plant and pretend host (a MODEL of ours) on this machine. The host watches the BMC through its web interface (the way a host-side agent
+        could); the BMC reaches the service at 10.0.2.2:<port>. Returns the ThermalService."""
+        import sys, httpx
+        if str(ROOT / "emulators") not in sys.path: sys.path.insert(0, str(ROOT / "emulators"))
+        from thermal.server import ThermalService
+        self.stop_thermal()
+        probe_client = httpx.Client(verify=False, timeout=1.5)
+        base = f"https://127.0.0.1:{self.c['https_port']}/redfish/v1"
+        def bmc_probe():
+            try: return probe_client.get(base).status_code == 200
+            except Exception: return False
+        def listener(ev):
+            self._th_n = getattr(self, "_th_n", 0) + 1; ref = f"thermal:{self._th_n}"
+            bad = ev["kind"] in ("alarm", "limit", "thermal-trip", "bmc-lost")
+            self.sink({"probe": "emulator", "ref": ref, "text": f"thermal {ev['kind']}: {ev['text']}", "raw": {**ev, "emulated": True, "model": True},
+                       "event": {"plane": "facility", "block_id": "facility/thermal-plant", "from": "thermal-plant", "to": "host-emu", "kind": "process",
+                                 "title_plain": ev["text"][:90], "result": f"{ev.get('temp_c', '?')} C", "status": "fail" if bad else "ok",
+                                 "plain": "A model of the rack's temperature and the pretend host (not real hardware): " + ev["text"],
+                                 "detail_eng": "emulators/thermal (a model of ours): " + json.dumps(ev, default=str), "source": {"probe": "emulator", "ref": ref}, "sample": False}})
+        from thermal.plant import ThermalPlant
+        svc = ThermalService(plant=ThermalPlant(on_bmc_loss=on_bmc_loss, listener=listener), bmc_probe=bmc_probe, step_s=step_s, port=port, listener=listener).start()
+        self.thermal = svc; self._thermal_client = probe_client
+        return svc
+
+    def stop_thermal(self):
+        svc = self.__dict__.pop("thermal", None)
+        if svc:
+            try: svc.stop()
+            except Exception: pass
+        c = self.__dict__.pop("_thermal_client", None)
+        if c:
+            try: c.close()
+            except Exception: pass
 
     def stop_witness(self):
         srv = self.__dict__.pop("witness_server", None)

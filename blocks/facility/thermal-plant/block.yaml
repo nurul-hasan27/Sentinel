@@ -1,0 +1,23 @@
+id: facility/thermal-plant
+version: 1
+plane: facility
+kind: stimulus
+status: prototype
+features: [F2, A2]
+title_plain: "Start or read the pretend rack: how hot it is, whether the host's work is still running, and what the host's watchdog says"
+summary_plain: "A small model of a cooled rack and its host. It lets a test show what would happen to the machine while the BMC is restarting and nobody is watching the fans. It is a model we wrote, not a real machine; what real fans do while a real BMC resets is not known."
+analogy: "Like a flight simulator for the cooling: it cannot tell you what the real aircraft does, only whether the pilot's checklist works."
+summary_eng: "action start: starts emulators/thermal (ThermalPlant + HostEmu + HTTP service on 0.0.0.0:<port>, the BMC sees it as 10.0.2.2:<port>); the host probes the BMC's Redfish ServiceRoot every step to know whether the BMC answers. Model: start 40 C, +0.5 C/s with fans stopped, settles at 55 C with full fans, host trips at 70 C; board_on_bmc_loss (stop|hold|full) says what the fans do while the BMC is gone (UNKNOWN for the real board). action read: reports the state. action set-pumps: fraction of pumps running. Verifies optional bounds (max_temp_below, work_still_running)."
+params:
+  action: {type: string, enum: [start, read, set-pumps], default: start}
+  board_on_bmc_loss: {type: string, enum: [stop, hold, full], default: stop}
+  port: {type: integer, default: 8072}
+  pumps_ok: {type: number, minimum: 0, maximum: 1, default: 1.0}
+  max_temp_below: {type: number, default: 0}
+  work_still_running: {type: boolean, default: false}
+outputs: [temp_c, max_temp_c, fan_duty_effective, host_tripped, work_done_s, alarms, model]
+requires: []
+provides: [thermal.model]
+nodes: [operator, thermal-plant, host-emu]
+probes: [emulator]
+reuse: []

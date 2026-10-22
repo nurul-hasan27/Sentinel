@@ -50,6 +50,9 @@ bank-b:             {label: "Firmware bank B (emulated)", plane: lifecycle, wher
 pldm-fwupdate:      {label: "Update agent (pldmd fw-update)", plane: lifecycle, where: bmc, icon: download}
 update-gate:        {label: "Update gate (asks the Coordinator)", plane: lifecycle, where: bmc, icon: shield-check}
 release-signer:     {label: "Release signer (signs the list of installable packages)", plane: lifecycle, where: external, icon: key}
+thermal-plant:     {label: "Thermal model (rack temperature, a model of ours)", plane: facility, where: external, icon: thermometer}
+host-emu:          {label: "Pretend host (workload, thermal trip, watchdog)", plane: facility, where: external, icon: server}
+witness:           {label: "Off-box ledger witness", plane: core, where: external, icon: eye}
 update-attest:      {label: "Post-update check (fresh trust session)", plane: lifecycle, where: bmc, icon: badge-check}
 health-window:      {label: "Health window", plane: lifecycle, where: bmc, icon: heart-pulse}
 package-store:      {label: "Package store (BMC)", plane: lifecycle, where: bmc, icon: archive}
