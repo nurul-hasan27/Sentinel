@@ -11,6 +11,7 @@ summary_eng: "With a closed hold (the story opens leak-critical first), each pat
 params:
   path: {type: string, enum: [item-dbus, legacy-dbus, redfish-no-targets, redfish-targets, race-activation, no-targets-json, pldmtool-direct], default: item-dbus}
   version: {type: string, default: "1.1.0"}
+  release: {type: string, enum: [signed, none], default: signed}
   expect: {type: string, enum: ["", blocked, reached], default: ""}
   wait_s: {type: integer, minimum: 5, default: 40}
 outputs: [path, reached_device, device_events, ledger_types, command_output]

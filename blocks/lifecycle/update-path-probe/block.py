@@ -17,6 +17,8 @@ class Impl(Block):
         b = ctx.bench; acc = C.device_of(b)
         pkg = P.make(p["version"], "good", staged=False)
         await C.store_packages(b, {"incoming.pldm": pkg.data})
+        if p["release"] != "none":                      # a valid signed list, so the open hold is the only reason left to refuse
+            await C.publish_release(b, [{"version": p["version"], "sha256": pkg.sha256}], p["release"])
         start = await C.ledger_size(b); n_dev = len(acc.fw_events)
         path = p["path"]; out = ""
         ctx.emit(title_plain=f"The operator tries the route '{path}' while the Coordinator would refuse", result=f"sha256 {pkg.sha256[:12]}", frm="operator", to="pldm-fwupdate", kind="send",

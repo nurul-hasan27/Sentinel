@@ -1,0 +1,63 @@
+story: e30-release-refused
+title: "E30 · Wrong papers: eight ways to present a firmware package, all refused before a single byte moves"
+audience_note: "Before the BMC sends any firmware to the device it checks that this exact file is on a list signed by the release signer: not unsigned, not signed by someone else, not expired, not withdrawn, not a changed file, not too old, not a list altered after signing, and that a list exists at all. Each wrong form is refused, the device never receives a byte, and the signed ledger says why. Then the correct package goes through. Emulated device; test keys; real key custody needs hardware."
+vars:
+  image: default
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 64}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - pause: "Wrong paper: a list with no signature."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", release: unsigned, expect_outcome: refused_release}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none}
+  - pause: "Wrong paper: a list signed by someone else."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", release: wrong-key, expect_outcome: refused_release}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none}
+  - pause: "Wrong paper: a list that has run out."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", release: expired, expect_outcome: refused_release}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none}
+  - pause: "Wrong paper: a package the signer has withdrawn."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", release: revoked, expect_outcome: refused_release}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none}
+  - pause: "Wrong paper: a file that is not the one that was signed."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", release: modified-package, expect_outcome: refused_release}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none}
+  - pause: "Wrong paper: a version older than the signed minimum."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", release: below-minimum, expect_outcome: refused_release}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none}
+  - pause: "Wrong paper: a list changed after it was signed."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", release: changed-list, expect_outcome: refused_release}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none}
+  - pause: "Wrong paper: no list at all."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", release: none, expect_outcome: refused_release}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: none}
+  - pause: "Now the right paper: the exact file on a valid signed list."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", release: signed, expect_outcome: activated}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: core/ledger-verify
+    with: {expect: ok}

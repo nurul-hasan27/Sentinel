@@ -5,6 +5,7 @@ vars:
   image: default
   path: item-dbus
   expect: ""
+  release: signed
 steps:
   - use: system/bmc-boot
     with: {lanes: serial, image: "${image}"}
@@ -20,6 +21,6 @@ steps:
   - use: facility/leak-state
     with: {name: tray, state: asserted, expect_grade: 2, expect_valve: closed, expect_hold: leak-critical}
   - use: lifecycle/update-path-probe
-    with: {path: "${path}", expect: "${expect}"}
+    with: {path: "${path}", expect: "${expect}", release: "${release}"}
   - use: lifecycle/device-state
     with: {expect_version: "1.0.0", expect_pending: none}
