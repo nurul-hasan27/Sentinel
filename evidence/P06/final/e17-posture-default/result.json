@@ -1,0 +1,174 @@
+{
+  "run_id": "20261021T160552-e17-posture-default",
+  "story": "e17-posture-default",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 57.8,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "shield/exposure",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "undocumented open doors are exactly the expected ones",
+          "ok": true,
+          "detail": "found ['5353/udp'], expected ['5353/udp']"
+        }
+      ],
+      "outputs": {
+        "listening": [
+          "22/tcp",
+          "443/tcp",
+          "2200/tcp",
+          "623/udp",
+          "5353/udp"
+        ],
+        "undocumented": [
+          "5353/udp"
+        ],
+        "documented_closed": [
+          "427/tcp",
+          "427/udp",
+          "5355/tcp",
+          "5355/udp"
+        ]
+      }
+    },
+    {
+      "step": 4,
+      "block": "shield/posture",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "score within the expected range",
+          "ok": true,
+          "detail": "score 30, expected 0..60"
+        }
+      ],
+      "outputs": {
+        "score": 30,
+        "passed": [
+          "anonymous-closed",
+          "no-baked-host-keys",
+          "min-password-length",
+          "https-only"
+        ],
+        "failed": [
+          "ipmi-lan-off",
+          "default-password-forced",
+          "signature-check-on",
+          "signing-key-not-public",
+          "no-undocumented-ports",
+          "account-lockout"
+        ],
+        "items": [
+          {
+            "id": "ipmi-lan-off",
+            "weight": 15,
+            "kind": "public",
+            "source": "CISA/NSA 'Harden Baseboard Management Controllers' info sheet (2023-06-14): turn off unneeded services; OpenBMC docs security/network-security-considerations.md",
+            "question": "IPMI over the network is off (service not listening)",
+            "ok": false,
+            "evidence": "UDP 623 listening: True; Redfish IPMI.ProtocolEnabled: True"
+          },
+          {
+            "id": "default-password-forced",
+            "weight": 15,
+            "kind": "public",
+            "source": "CISA/NSA 'Harden BMCs' info sheet: change default credentials; OpenBMC docs designs/expired-password.md",
+            "question": "the factory password must be changed at first login",
+            "ok": false,
+            "evidence": "root PasswordChangeRequired: False"
+          },
+          {
+            "id": "signature-check-on",
+            "weight": 15,
+            "kind": "public",
+            "source": "NIST SP 800-193 (platform firmware resiliency): authenticate firmware before it is used; CISA/NSA 'Harden BMCs' info sheet",
+            "question": "firmware packages are signature-checked (a signing key is installed in the image)",
+            "ok": false,
+            "evidence": "image signing key installed: False"
+          },
+          {
+            "id": "signing-key-not-public",
+            "weight": 10,
+            "kind": "ours",
+            "source": "Sentinel rule; the upstream 'insecure' signing key warns in its own file that it must never be used in production",
+            "question": "the image does not trust the publicly known upstream signing key",
+            "ok": false,
+            "evidence": "signing key installed: False; it is the public upstream key: False"
+          },
+          {
+            "id": "no-undocumented-ports",
+            "weight": 10,
+            "kind": "public",
+            "source": "OpenBMC docs security/network-security-considerations.md (the documented port list)",
+            "question": "no open network door beyond the documented list",
+            "ok": false,
+            "evidence": "open but not documented: ['5353/udp']"
+          },
+          {
+            "id": "anonymous-closed",
+            "weight": 10,
+            "kind": "public",
+            "source": "DMTF Redfish security model / OpenBMC bmcweb allowlist (include/authentication.hpp): only the service root and login may answer a stranger",
+            "question": "five sample management pages refuse a stranger (HTTP 401)",
+            "ok": true,
+            "evidence": "stranger got: {'/redfish/v1/Systems': 401, '/redfish/v1/Managers': 401, '/redfish/v1/Chassis': 401, '/redfish/v1/AccountService': 401, '/redfish/v1/UpdateService': 401}"
+          },
+          {
+            "id": "no-baked-host-keys",
+            "weight": 10,
+            "kind": "ours",
+            "source": "Sentinel rule (secrets scan): an SSH host key inside the image is shared by every unit built from it",
+            "question": "no SSH host key or private key is stored in the image",
+            "ok": true,
+            "evidence": "keys stored in the image: False"
+          },
+          {
+            "id": "account-lockout",
+            "weight": 5,
+            "kind": "public",
+            "source": "CISA/NSA 'Harden BMCs' info sheet: limit failed logins; Redfish AccountService.AccountLockoutThreshold",
+            "question": "repeated wrong passwords lock an account (threshold above 0)",
+            "ok": false,
+            "evidence": "AccountLockoutThreshold: 0"
+          },
+          {
+            "id": "min-password-length",
+            "weight": 5,
+            "kind": "public",
+            "source": "CISA/NSA 'Harden BMCs' info sheet: strong credentials; Redfish AccountService.MinPasswordLength",
+            "question": "passwords must be at least 8 characters",
+            "ok": true,
+            "evidence": "MinPasswordLength: 8"
+          },
+          {
+            "id": "https-only",
+            "weight": 5,
+            "kind": "public",
+            "source": "CISA/NSA 'Harden BMCs' info sheet: protect management traffic; no plain-HTTP management port",
+            "question": "no plain-HTTP management port (80) is open",
+            "ok": true,
+            "evidence": "TCP 80 listening: False"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -76,3 +76,21 @@ async def test_single_lane_recovers_after_all_down():
     acc.lanes["serial-a"].cut = False
     r2 = await lm.send(cper.build_record("pcie_aer", seq=2)); assert r2.ok and store["serial-a"] == [2]
     acc.close(); [t.cancel() for t in tasks]
+
+
+def test_a_lane_rate_makes_the_bmc_bytes_arrive_slowly():
+    """P07a timing: 4 KB at 16 KB/s must take about a quarter of a second to read; without a rate it is instant."""
+    import asyncio, time
+    from accelerator import device, mctp
+    async def run(rate):
+        r = asyncio.StreamReader()
+        frame = mctp.encode_frame(mctp.Packet(8, 9, True, True, 0, True, 0, b"\x01" * 60).encode())
+        for _ in range(60): r.feed_data(frame)
+        r.feed_eof()
+        lane = device.Lane("t", r, type("W", (), {"write": lambda *a: None, "close": lambda *a: None})(), lambda ev: None)
+        lane.rate_bps = rate
+        t0 = time.monotonic(); n = 0
+        async for _ in lane.read_packets(): n += 1
+        return time.monotonic() - t0, n
+    fast, n1 = asyncio.run(run(0)); slow, n2 = asyncio.run(run(16000))
+    assert n1 == n2 == 60 and fast < 0.1 and slow >= 0.2

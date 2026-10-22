@@ -10,7 +10,7 @@ from pathlib import Path
 
 MAGIC = b"SENTFW1\0"
 HDR = 32
-MAX_IMAGE = 256 * 1024
+MAX_IMAGE = 1024 * 1024        # the pretend device accepts images up to 1 MiB (P07a timing runs use up to 256 KiB payloads)
 OK, VERIFY_FAIL, INCOMPLETE = 0x00, 0x01, 0x04          # PLDM VerifyComplete result values (DSP0267)
 
 

@@ -33,7 +33,7 @@ def run(bench, params):
     blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
 
 
-P = {"version": "1.1.0", "form": "good", "staged": False, "wait_s": 5, "expect_outcome": "", "release": "signed"}
+P = {"version": "1.1.0", "form": "good", "staged": False, "wait_s": 5, "expect_outcome": "", "release": "signed", "payload_kib": 16, "force": False}
 
 
 def test_uploads_new_and_rollback_packages_and_reports_activation():

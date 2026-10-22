@@ -19,6 +19,7 @@ class Lane:
         self.pldm_requests: list[tuple[int, int]] = []     # PLDM (type, command) the BMC asked on THIS lane: tells when it finished discovering the device here
         self.name, self.reader, self.writer, self.tap, self.kind = name, reader, writer, tap, kind
         self.dec = mctp.FrameDecoder(); self.cut = False
+        self.rate_bps = 0                                  # 0 = as fast as the socket goes; else the emulated link rate in bytes per second (P07a timing)
         self.tx_frames = 0; self.rx_frames = 0
         self._buf = bytearray()
 
@@ -49,6 +50,8 @@ class Lane:
             data = await self.reader.read(1024)
             if not data:
                 return
+            if self.rate_bps:                         # P07a: a slow link. The bytes the BMC sends take len/rate seconds to arrive (emulated link rate, not a real wire)
+                await asyncio.sleep(len(data) / self.rate_bps)
             if self.cut:
                 continue                              # cable cut: bytes are lost
             if self.kind == "serial":
@@ -104,7 +107,13 @@ class Accelerator:
         self.on_restart = None                 # async callable(info): lets the bench restart the SPDM side with the new firmware
         self.fw_listener = None                # optional callable(dict): told about each device-side firmware event as it happens
 
+    def set_rate(self, bps: int):
+        """Emulate a slow management link: every lane delivers the BMC's bytes at about this rate (bytes per second; 0 = unlimited). Existing and future lanes."""
+        self.rate_bps = int(bps)
+        for l in self.lanes.values(): l.rate_bps = self.rate_bps
+
     def add_lane(self, lane: Lane):
+        lane.rate_bps = getattr(self, 'rate_bps', 0)
         self.lanes[lane.name] = lane; self.reasm[lane.name] = mctp.Reassembler(); self.controls[lane.name] = mctp.ControlResponder(uuid_bytes=bytes.fromhex(hashlib.sha256(("sentinel-accelerator/" + lane.name).encode()).hexdigest()[:32]), msg_types=(mctp.MSG_CONTROL, mctp.MSG_PLDM) + ((mctp.MSG_SPDM,) if self.spdm else ()))
         self.tasks.append(asyncio.create_task(self._serve(lane)))
 

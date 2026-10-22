@@ -1,0 +1,44 @@
+# Run 20261022T174935-e35c-hardened-heal — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [126 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [127 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [51419 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [51421 ms] **Presenter pause** (orchestrator): The hardened BMC is up, but the factory password has expired: SSH stays closed until the administrator sets a new one.
+- [51422 ms] **Is the factory password forced to change at first login?** (orchestrator): step 3 started
+- [53085 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/AccountService/Accounts/root
+- [53321 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [53348 ms] **The BMC answered a Redfish request** (redfish): HTTP 403 for /redfish/v1/Systems
+- [53348 ms] **Factory password must be changed first** (orchestrator): PasswordChangeRequired=True; GET /redfish/v1/Systems -> HTTP 403 (Base.1.19.PasswordChangeRequired)
+- [54293 ms] **A new password was set for root** (redfish): HTTP 204
+- [54565 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Systems
+- [59519 ms] **Is the factory password forced to change at first login?** (orchestrator): passed
+- [59524 ms] **Break something on the BMC and watch it repair itself** (orchestrator): step 4 started
+- [60166 ms] **Fault on the BMC: coordinator killed** (orchestrator): coordinator-killed
+- [70077 ms] **The log entry now exists** (dbus): entry 2
+- [70124 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-22T17:50:40+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [70206 ms] **Break something on the BMC and watch it repair itself** (orchestrator): passed
+- [70208 ms] **Break something on the BMC and watch it repair itself** (orchestrator): step 5 started
+- [70348 ms] **Fault on the BMC: coordinator stopped** (orchestrator): coordinator-stopped
+- [71046 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [71046 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [71117 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [71142 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [71159 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [71182 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [128045 ms] **Break something on the BMC and watch it repair itself** (orchestrator): passed
+- [128059 ms] **Break something on the BMC and watch it repair itself** (orchestrator): step 6 started
+- [128159 ms] **Fault on the BMC: rules file** (orchestrator): rules-file
+- [139421 ms] **Break something on the BMC and watch it repair itself** (orchestrator): passed
+- [139423 ms] **Break something on the BMC and watch it repair itself** (orchestrator): step 7 started
+- [139500 ms] **Fault on the BMC: trust file** (orchestrator): trust-file
+- [147739 ms] **Break something on the BMC and watch it repair itself** (orchestrator): passed
+- [147739 ms] **Presenter pause** (orchestrator): Everything was broken and repaired. The Coordinator must still decide correctly, and the evidence must be intact.
+- [147742 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 9 started
+- [168195 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
+- [168203 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
+- [168301 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [168307 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 10 started
+- [168581 ms] **Ledger verified** (ssh): LEDGER OK: 23 entries, 1 signed checkpoint(s) verified, root c369335cd3b8340f…
+- [168582 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

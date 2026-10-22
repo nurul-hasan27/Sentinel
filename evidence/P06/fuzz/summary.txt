@@ -1,0 +1,2 @@
+fuzz-libpldm-package seconds=1800 exit=0 execs=163243287 cov: 1130 crashes=0 corpus=233
+fuzz-pldm-package-parser seconds=1800 exit=0 execs=118944572 cov: 705 crashes=0 corpus=117

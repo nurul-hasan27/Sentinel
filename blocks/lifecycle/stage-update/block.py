@@ -9,7 +9,7 @@ class Impl(Block):
     async def run(self, ctx, p):
         b = ctx.bench; acc = C.device_of(b)
         prev_version = acc.banks.version
-        new = P.make(p["version"], p["form"], staged=p["staged"])
+        new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"])
         old = P.make(prev_version, "good", force=True)          # the package that puts the running firmware back (forced: it is older)
         apply = "OnReset" if p["staged"] else "Immediate"
         ctx.emit(title_plain=f"The operator hands firmware {p['version']} to the BMC" + (" (staged: it will wait for a reset)" if p["staged"] else ""),

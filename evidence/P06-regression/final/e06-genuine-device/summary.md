@@ -1,0 +1,51 @@
+# Run 20261021T170007-e06-genuine-device — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [142 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [142 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [49092 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [64032 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [64034 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [64869 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [64870 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [64872 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 3 started
+- [66470 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [67126 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [67127 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [67296 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [67371 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [67375 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [67399 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [67401 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [67414 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [67463 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [67469 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [67471 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [67581 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [67582 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [67585 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [67635 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [67808 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [67808 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [67808 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [68069 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [68074 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [68136 ms] **Device(s) attached** (orchestrator): genuine on serial-a
+- [68136 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
+- [68138 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 4 started
+- [71690 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
+- [71694 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
+- [73548 ms] **BMC verdict on 1_9: TRUSTED** (ssh): 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
+- [73549 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
+- [73551 ms] **Look for the device in the BMC's standard ComponentIntegrity pages** (orchestrator): step 5 started
+- [74020 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/ComponentIntegrity
+- [74020 ms] **ComponentIntegrity page is empty (prototype)** (redfish): 0 entries; status n/a
+- [74020 ms] **Look for the device in the BMC's standard ComponentIntegrity pages** (orchestrator): passed
+- [74021 ms] **Ask whether a quarantined device may be used or updated** (orchestrator): step 6 started
+- [74161 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action device.use
+- [74280 ms] **device.use on 1_9 is ALLOW** (ssh): No rule objects to this action.
+- [74280 ms] **Ask whether a quarantined device may be used or updated** (orchestrator): passed
+- [74285 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 7 started
+- [74611 ms] **Ledger verified** (ssh): LEDGER OK: 7 entries, 1 signed checkpoint(s) verified, root abf23a48778e3036…
+- [74611 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

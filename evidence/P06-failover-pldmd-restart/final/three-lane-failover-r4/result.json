@@ -1,0 +1,36 @@
+{
+  "run_id": "20261021T201616-three-lane-failover",
+  "story": "three-lane-failover",
+  "ok": false,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 77.1,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": false,
+      "assertions": [
+        {
+          "name": "block ran",
+          "ok": false,
+          "detail": "RuntimeError: no discovery traffic seen on lane(s) ['serial-a']; mctpd could not set up the endpoint (see ssh.jsonl)"
+        }
+      ],
+      "outputs": {}
+    }
+  ]
+}

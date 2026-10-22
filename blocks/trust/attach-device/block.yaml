@@ -16,6 +16,7 @@ params:
   firmware: {type: string, default: ""}
   firmware_xfer: {type: integer, minimum: 0, default: 0}
   firmware_dark_s: {type: number, minimum: 0.5, default: 3.0}
+  lane_rate_bps: {type: integer, minimum: 0, default: 0}   # P07a: emulate a slow management link (bytes per second the BMC can send); 0 = unlimited
   wait_s: {type: integer, minimum: 1, default: 90}
   expect_asks: {type: string, enum: ["yes", "no", "first_only"], default: "yes"}
 outputs: [devices, spdm_requests, lane_map, firmware]

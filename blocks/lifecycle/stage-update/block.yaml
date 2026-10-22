@@ -13,6 +13,8 @@ params:
   form: {type: string, enum: [good, corrupt, bad-firmware, hangs], default: good}
   staged: {type: boolean, default: false}
   wait_s: {type: integer, minimum: 10, default: 180}
+  payload_kib: {type: integer, minimum: 1, maximum: 512, default: 16}   # P07a timing runs: size of the firmware image in KiB
+  force: {type: boolean, default: false}   # send the package with the force flag (a downgrade by hand)
   release: {type: string, enum: [signed, unsigned, wrong-key, expired, revoked, modified-package, below-minimum, changed-list, none], default: signed}
   expect_outcome: {type: string, enum: ["", activated, staged, refused_gate, refused_release, failed], default: ""}
 outputs: [outcome, package, rollback_package, previous_version, transfer_s, device_events, ledger_indexes, apply_time]

@@ -14,6 +14,7 @@ class Impl(Block):
         accs = {}
         for i, (ident, lane) in enumerate(devs):
             accs[lane] = await b.start_spdm_device(ident, lane, eid=9 + i)
+            if p.get("lane_rate_bps"): accs[lane].set_rate(p["lane_rate_bps"])
             if p.get("firmware") and i == 0:                 # P07: the first device also carries two firmware banks and answers PLDM firmware update (type 5)
                 b.enable_device_firmware(accs[lane], p["firmware"], dark_s=p["firmware_dark_s"], max_xfer=p["firmware_xfer"])
         mapping = await b.bring_up_lanes([l for _, l in devs])

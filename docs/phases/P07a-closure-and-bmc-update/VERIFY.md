@@ -79,5 +79,14 @@ Attempt 1 (tooling and design check, about 20 minutes, no cloud time): QEMU 11.1
 | E34c | untouched | answered by itself after 48.1 s (total 54.1 s with the SSH probes); **not abandoned**, no fallback |
 Evidence `evidence/P07a/final/e34*`. The numbers are emulated (TCG, idle Mac); real recovery time is part of the hardware test (criterion 6).
 
+## Task 9 · lifecycle stories on the hardened image (S6), image evb-ast2600-p07a-s5-hardened (sha 89b3416dad8e), clean tree
+The hardened variant (forced first password change, no IPMI over LAN, image-signature check on) with all P07a changes. Each story is the default-image story plus the first-login step (`system/bmc-boot` with `ssh: false`, then `shield/first-login`).
+| Story | Same as | Result |
+|---|---|---|
+| E35a one-step update | E20b | pass (update activated, trusted, confirmed) |
+| E35b bad new firmware | E22b | pass (caught, rolled back, hold released through signed approvals) |
+| E35c self-heal | E23b | pass |
+Evidence `evidence/P07a/final/e35*`. This closes the P07 deviation (f): the lifecycle stories now run on the hardened image, not only the five P06 hardened stories. Not repeated on the hardened image: the permit, witness and hold stories (they run on the same layer and daemons; not separately proven there).
+
 ## Still open in this file
-Tasks 9–14. Exit-criteria table update waits for the S review.
+Tasks 10–14. Exit-criteria table update waits for the S review.

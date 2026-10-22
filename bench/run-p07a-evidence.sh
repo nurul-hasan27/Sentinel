@@ -36,6 +36,10 @@ case "$GROUP" in
   witness)
     for st in e33-ledger-witness e27-ledger-tamper e27b-ledger-delete e27c-ledger-truncate e05d-hold-survives-restart e20b-update-one-pass; do one stories/$st.yaml ""; done
     ;;
+  timing)
+    one stories/e36a-timing-slow-link.yaml ""
+    one stories/e36b-timing-faster-link.yaml ""
+    ;;
   hardened)
     for st in e35a-hardened-update-one-pass e35b-hardened-bad-firmware e35c-hardened-heal; do one stories/$st.yaml ""; done
     ;;

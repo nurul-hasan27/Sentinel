@@ -1,0 +1,80 @@
+story: e36b-timing-faster-link
+title: "E36b · The same comparison on a link four times faster"
+audience_note: "Two image sizes (64 and 256 KiB) on a faster link, to see how the one-step time shrinks with the link while the staged window stays the same. Emulated device and an emulated slow management link (32000 bytes per second from the BMC to the device); the numbers are measured from the device's own events, not typed in, and are NOT real hardware timings. The table and the straight-line model are built from the run bundle by bench/timing-table.py."
+vars:
+  image: default
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 256, lane_rate_bps: 32000}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - pause: "Image size 64 KiB, link 32000 bytes per second: first the one-step update."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", payload_kib: 64, expect_outcome: activated, wait_s: 400}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: lifecycle/stage-update
+    with: {version: "1.0.0", force: true, payload_kib: 16, expect_outcome: activated, wait_s: 400}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.0.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.0.0"}
+  - pause: "Same image size, same link: now staged (copy first, switch later)."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: true, payload_kib: 64, expect_outcome: staged, wait_s: 400}
+  - use: lifecycle/activate
+    with: {expect: reset}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: lifecycle/stage-update
+    with: {version: "1.0.0", force: true, payload_kib: 16, expect_outcome: activated, wait_s: 400}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.0.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.0.0"}
+  - pause: "Image size 256 KiB, link 32000 bytes per second: first the one-step update."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", payload_kib: 256, expect_outcome: activated, wait_s: 400}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: lifecycle/stage-update
+    with: {version: "1.0.0", force: true, payload_kib: 16, expect_outcome: activated, wait_s: 400}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.0.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.0.0"}
+  - pause: "Same image size, same link: now staged (copy first, switch later)."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: true, payload_kib: 256, expect_outcome: staged, wait_s: 400}
+  - use: lifecycle/activate
+    with: {expect: reset}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: lifecycle/stage-update
+    with: {version: "1.0.0", force: true, payload_kib: 16, expect_outcome: activated, wait_s: 400}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.0.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.0.0"}
+  - use: core/ledger-verify
+    with: {expect: ok}

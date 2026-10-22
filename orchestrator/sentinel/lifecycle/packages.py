@@ -38,13 +38,13 @@ def _emulators_on_path():
     if p not in sys.path: sys.path.insert(0, p)
 
 
-def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None) -> Package:
+def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None, payload_kib: int = 16) -> Package:
     """form: good | corrupt (image fails its own integrity check) | bad-firmware (valid, but measures wrongly) | hangs (valid and attests, then stops responding 5 s after it starts) | bad-package-crc is not offered:
     the BMC's own parser already rejects those (P06 E18).  staged=True builds an image that needs a device reset and asks for that method."""
     _emulators_on_path()
     from accelerator import banks
     xor = BAD_XOR if form == "bad-firmware" else GOOD_XOR.get(version, 0x20)
-    img = banks.build_image(version, meas_xor=xor, needs_reset=staged, hangs=(form == "hangs"))
+    img = banks.build_image(version, meas_xor=xor, payload_size=payload_kib * 1024, needs_reset=staged, hangs=(form == "hangs"))
     if form == "corrupt":
         b = bytearray(img); b[120] ^= 0xFF; img = bytes(b)            # still the right size and header; the trailing digest no longer matches
     meta = {

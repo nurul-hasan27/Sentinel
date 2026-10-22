@@ -1,0 +1,104 @@
+{
+  "run_id": "20261021T201038-three-lane-failover",
+  "story": "three-lane-failover",
+  "ok": false,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 69.3,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "BMC discovered the accelerator",
+          "ok": true,
+          "detail": "the BMC never sent a PLDM request over the lane: check that the lane is up on the BMC (mctp link) and mctpd registered the endpoint"
+        }
+      ],
+      "outputs": {
+        "lanes": [
+          "serial-a",
+          "i2c",
+          "usb"
+        ],
+        "discovery_seen": true,
+        "requests_from_bmc": 43,
+        "lane_map": {
+          "i2c": {
+            "iface": "mctpi2c9",
+            "eid": 9
+          },
+          "usb": {
+            "iface": "mctpusb0",
+            "eid": 10
+          },
+          "serial-a": {
+            "iface": "mctpserial0",
+            "eid": 11
+          }
+        }
+      }
+    },
+    {
+      "step": "4.1",
+      "block": "signal/cper-replay",
+      "ok": false,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 30 of 30"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "name": "expect active_lane == 'i2c'",
+          "ok": false,
+          "detail": "got 'usb'"
+        }
+      ],
+      "outputs": {
+        "sent": 30,
+        "acked": 30,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "usb",
+        "attempts": 34,
+        "switch_ms": 16129
+      }
+    },
+    {
+      "step": "4.2",
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-a"
+      }
+    }
+  ]
+}

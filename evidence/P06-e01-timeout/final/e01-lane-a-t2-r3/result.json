@@ -1,0 +1,98 @@
+{
+  "run_id": "20261021T194214-e01-lane-a",
+  "story": "e01-lane-a",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "expect redfish_ready == True",
+          "ok": true,
+          "detail": "got True"
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 63.1,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "BMC discovered the accelerator",
+          "ok": true,
+          "detail": "the BMC never sent a PLDM request over the lane: check that the lane is up on the BMC (mctp link) and mctpd registered the endpoint"
+        }
+      ],
+      "outputs": {
+        "lanes": [
+          "serial-a"
+        ],
+        "discovery_seen": true,
+        "requests_from_bmc": 10,
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        }
+      }
+    },
+    {
+      "step": 4,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1000 of 1000"
+        }
+      ],
+      "outputs": {
+        "sent": 1000,
+        "acked": 999,
+        "unconfirmed": 1,
+        "switched": false,
+        "active_lane": "serial-a",
+        "attempts": 1002,
+        "switch_ms": null
+      }
+    },
+    {
+      "step": 5,
+      "block": "signal/cper-stored",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "no report missing on the BMC",
+          "ok": true,
+          "detail": "0 of 1000 reports not found in /var/cper"
+        },
+        {
+          "name": "expect missing == 0",
+          "ok": true,
+          "detail": "got 0"
+        }
+      ],
+      "outputs": {
+        "sent_unique": 1000,
+        "stored_files": 1002,
+        "stored_unique_matching": 1000,
+        "missing": 0,
+        "duplicates": 2
+      }
+    }
+  ]
+}
