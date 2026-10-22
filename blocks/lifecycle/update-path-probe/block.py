@@ -36,20 +36,24 @@ class Impl(Block):
             r = await b.redfish.client.post(url, files={"UpdateParameters": (None, json.dumps(params), "application/json"), "UpdateFile": ("firmware.pldm", pkg.data, "application/octet-stream")}, timeout=60)
             out = f"HTTP {r.status_code} {r.text[:300]}"
         elif path == "race-activation":
-            _, obj = await b.ssh(". /usr/lib/sentinel/lifecycle.sh; component_object")
-            obj = obj.strip()
-            script = (f". /usr/lib/sentinel/lifecycle.sh; start_update {C.STORE}/incoming.pldm Immediate & "
-                      f"for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do busctl set-property {PLDM_DEST} {obj} xyz.openbmc_project.Software.Activation "
-                      f"RequestedActivation s xyz.openbmc_project.Software.Activation.RequestedActivations.Active 2>&1 | head -n 1; sleep 0.1; done; wait")
+            # start the update through the normal door, then, while the pre-update unit is running, set the property on the NEW activation object
+            # (its path is returned by StartUpdate and changes with every update)
+            script = (f". /usr/lib/sentinel/lifecycle.sh; res=$(start_update {C.STORE}/incoming.pldm Immediate); echo \"$res\"; obj=$(printf '%s' \"$res\" | q1); "
+                      f"for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do "
+                      f"busctl set-property {PLDM_DEST} \"$obj\" xyz.openbmc_project.Software.Activation RequestedActivation s "
+                      f"xyz.openbmc_project.Software.Activation.RequestedActivations.Active 2>&1 | head -n 1; sleep 0.05; done")
             _, out = await b.ssh(script)
         elif path == "no-targets-json":
-            await b.ssh(f"mv {TARGETS} {TARGETS}.off && systemctl restart pldmd.service")
+            # the rootfs is read-only: cover the file with an empty list by a bind mount, restart pldmd, try, then undo it
+            _, m = await b.ssh(f"echo '{{\"Components\": []}}' > /tmp/empty-targets.json && mount --bind /tmp/empty-targets.json {TARGETS} && systemctl restart pldmd.service; echo MOUNT_RC=$?")
+            out = "setup: " + m.strip()[-80:] + " | "
             try:
-                await asyncio.sleep(25)
-                _, out = await self._item_path(b)
+                await asyncio.sleep(30)
+                _, o2 = await self._item_path(b)
+                out += o2
                 await asyncio.sleep(p["wait_s"] / 2)
             finally:
-                await b.ssh(f"mv {TARGETS}.off {TARGETS}; systemctl restart pldmd.service")
+                await b.ssh(f"umount {TARGETS}; systemctl restart pldmd.service")
         elif path == "pldmtool-direct":
             _, out = await b.ssh(f". /usr/lib/sentinel/lifecycle.sh; pldmtool fw_update RequestUpdate -m $EID --max_transfer_size 4096 --num_comps 1 --max_transfer_reqs 1 --package_data_length 0 --comp_img_ver_str_type 1 --comp_img_ver_str_len 5 --comp_img_set_ver_str probe 2>&1 | head -n 20; echo EXIT=$?")
         await asyncio.sleep(p["wait_s"] if path != "no-targets-json" else 5)

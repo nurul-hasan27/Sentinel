@@ -43,10 +43,21 @@ def roll_args(box, apply="Immediate"):
     return f"boardName=B,applyTime={apply},sha256=" + hashlib.sha256(b"the old package").hexdigest()
 
 
+def test_staging_question_only_for_a_package_that_cannot_switch_the_device_by_itself(box):
+    """Measured on the P07 image: an 'OnReset' label on a package that activates automatically switched the device while a leak hold was open."""
+    base = "boardName=B,applyTime=OnReset,sha256=" + "ab" * 32 + ",pkgversion=x,size=5,activation="
+    box.run("sentinel-update-gate", base + "4")                          # medium-specific reset only: really staged
+    assert "firmware.stage" in box.busctl() and "firmware.activate" not in box.busctl()
+    for bits in ("1", "2", "3", "5", ""):                                # automatic, self-contained, both, mixed, field missing
+        (box.state / "busctl").unlink()
+        box.run("sentinel-update-gate", base + bits)
+        assert "firmware.activate" in box.busctl() and "firmware.stage" not in box.busctl(), bits
+
+
 def test_gate_asks_the_right_question_for_each_apply_time(box):
     assert box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate").returncode == 0
     assert "firmware.activate" in box.busctl()
-    box.run("sentinel-update-gate", "boardName=B,applyTime=OnReset")
+    box.run("sentinel-update-gate", "boardName=B,applyTime=OnReset,activation=4")
     assert "firmware.stage" in box.busctl()
     run = box.tmp / "run"; run.mkdir(exist_ok=True); (run / "window.lock").mkdir(exist_ok=True); (run / "rollback").write_text(str(int(time.time())))
     (box.state / "busctl").unlink()

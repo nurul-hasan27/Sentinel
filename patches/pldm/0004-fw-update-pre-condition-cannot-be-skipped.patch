@@ -3,7 +3,7 @@ Subject: [PATCH] fw-update: every update passes the pre-update condition, which 
 
 Plain English: the safety check that runs before any firmware is sent must not be skippable and must know exactly which file it is judging.
 
-1. The item update manager hashes (SHA-256) a private copy of the package and passes sha256, pkgversion and size to the pre-update condition,
+1. The item update manager hashes (SHA-256) a private copy of the package and passes sha256, pkgversion, size and the requested activation methods to the pre-update condition,
    and sends the device the bytes of that same copy (the hash covers what is sent, even if the caller changes the file afterwards).
 2. The Activation object cannot be switched to Activating (Activation or RequestedActivation set from D-Bus) while the pre-update
    condition is still running.
@@ -49,7 +49,7 @@ index cb56d24..d673f64 100644
              (requestedActivation() != RequestedActivations::Active))
          {
 diff --git a/fw-update/item_update_manager.cpp b/fw-update/item_update_manager.cpp
-index b4a3e0c..e25016f 100644
+index b4a3e0c..d9e05ea 100644
 --- a/fw-update/item_update_manager.cpp
 +++ b/fw-update/item_update_manager.cpp
 @@ -10,8 +10,11 @@
@@ -119,7 +119,7 @@ index b4a3e0c..e25016f 100644
      parser = parsePkgHeader(buffer);
      if (parser == nullptr)
      {
-@@ -81,15 +121,40 @@ bool ItemUpdateManager::processPackage()
+@@ -81,15 +121,51 @@ bool ItemUpdateManager::processPackage()
      const auto& compImageInfos = parser->getComponentImageInfos();
      static constexpr uint32_t MAXIMUM_TRANSFER_SIZE = 4096;
  
@@ -150,9 +150,20 @@ index b4a3e0c..e25016f 100644
 +            error("Could not hash the package");
 +            return failInvalidPackage();
 +        }
-+        conditionArg += std::format(",sha256={},pkgversion={},size={}", hash,
-+                                    conditionSafe(parser->pkgVersion),
-+                                    packageCopy.size());
++        // The activation methods the package asks for (all components ORed):
++        // bit 0 automatic and bit 1 self-contained switch the device without a
++        // later reset, so an "OnReset" apply time does not make them staged.
++        unsigned long activation = 0;
++        for (const auto& info : compImageInfos)
++        {
++            activation |= std::get<static_cast<size_t>(
++                              ComponentImageInfoPos::ReqCompActivationMethodPos)>(
++                              info)
++                              .to_ulong();
++        }
++        conditionArg += std::format(",sha256={},pkgversion={},size={},activation={:x}",
++                                    hash, conditionSafe(parser->pkgVersion),
++                                    packageCopy.size(), activation);
 +    }
      inProgressActivation->activation(software::Activation::Activations::Ready);
      if (!preConditionPath.empty())
@@ -161,7 +172,7 @@ index b4a3e0c..e25016f 100644
          SystemdInterface::getInstance(pldm::utils::DBusHandler::getBus())
              .execute(preConditionPath, conditionArg,
                       [this, alive = std::weak_ptr(aliveToken)](bool success) {
-@@ -100,6 +165,7 @@ bool ItemUpdateManager::processPackage()
+@@ -100,6 +176,7 @@ bool ItemUpdateManager::processPackage()
                               return;
                           }
  
@@ -169,7 +180,7 @@ index b4a3e0c..e25016f 100644
                           if (!updateInProgress)
                           {
                               return;
-@@ -262,8 +328,11 @@ void ItemUpdateManager::teardownUpdate()
+@@ -262,8 +339,11 @@ void ItemUpdateManager::teardownUpdate()
      deviceUpdater.reset();
      packageDataStream.reset();
      packageMap.reset();
