@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# run-p07a-evidence.sh <image-name> <group> — run the P07a evidence stories one by one (clean tree required), each up to 3 times if the bench's start-up flake hits.
+# Plain English: runs the stories whose results go into evidence/P07a/final/, stopping the emulator between runs. A failed run is repeated only if it failed
+# during start-up (device attestation) and never because a check inside the story failed. Group "routes" = E30 + the seven update routes + a normal update.
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
+IMG="${1:?image name}"; GROUP="${2:-routes}"; export PHASE=P07a
+one() { # story suffix sets...
+  story="$1"; suffix="$2"; shift 2
+  for attempt in 1 2 3; do
+    pkill -f qemu-system-arm 2>/dev/null; sleep 3
+    SENTINEL_SETS="--set image=$IMG $*" EVID_SUFFIX="$suffix" bench/run-story-evidence.sh "$story" && { echo "PASS $story$suffix attempt $attempt" >> /tmp/p07a-evidence.log; return 0; }
+    run=$(ls -td runs/*-"$(basename "$story" .yaml)" | head -1)
+    if jq -e '[.steps[] | select(.ok==false)] | length > 0' "$run/result.json" >/dev/null 2>&1; then
+      first=$(jq -r '[.steps[] | select(.ok==false)][0].block' "$run/result.json")
+      case "$first" in trust/attestation-verdict|trust/attach-device|system/bmc-boot) echo "FLAKE $story$suffix at $first (attempt $attempt)" >> /tmp/p07a-evidence.log; continue;; esac
+    fi
+    echo "FAIL $story$suffix (a check inside the story failed)" >> /tmp/p07a-evidence.log; return 1
+  done
+  echo "FAIL $story$suffix (start-up flake three times)" >> /tmp/p07a-evidence.log; return 1
+}
+case "$GROUP" in
+  routes)
+    one stories/e30-release-refused.yaml "" 
+    for p in item-dbus legacy-dbus redfish-no-targets redfish-targets race-activation no-targets-json; do
+      one stories/e30a-update-path-probe.yaml "-$p" --set path=$p --set expect=blocked
+    done
+    one stories/e30a-update-path-probe.yaml "-pldmtool-direct" --set path=pldmtool-direct
+    one stories/e20b-update-one-pass.yaml ""
+    ;;
+esac
+echo "GROUP-DONE $GROUP" >> /tmp/p07a-evidence.log
