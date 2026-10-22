@@ -1,5 +1,5 @@
 {
-  "run_id": "20261021T233124-e20-update-staged",
+  "run_id": "20261022T011844-e20-update-staged",
   "story": "e20-update-staged",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 55.9,
+        "boot_seconds": 58.1,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 3
+          "serial-a": 2
         },
         "lane_map": {
           "serial-a": {
@@ -178,7 +178,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 34.26,
+        "transfer_s": 10.21,
         "device_events": [
           "update-start",
           "staged",
@@ -188,7 +188,7 @@
           6,
           7
         ],
-        "wall_s": 38.1
+        "wall_s": 18.6
       }
     },
     {
@@ -251,7 +251,7 @@
         "reset": true,
         "version_before": "1.0.0",
         "version_after": "1.1.0",
-        "dark_s": 3.002,
+        "dark_s": 3.0,
         "device_events": [
           "reboot",
           "ready"
@@ -307,7 +307,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 35.4,
+        "time_to_settle_s": 42.1,
         "holds": [],
         "ledger_indexes": [
           7,
@@ -324,15 +324,15 @@
         {
           "name": "a window and a silent time were measured",
           "ok": true,
-          "detail": "{'target': 'device', 'kind': 'staged', 'transfer_s': 34.26, 'window_s': 3.0, 'device_dark_s': 3.002, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
+          "detail": "{'target': 'device', 'kind': 'staged', 'transfer_s': 10.21, 'window_s': 3.0, 'device_dark_s': 3.0, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
         }
       ],
       "outputs": {
         "target": "device",
         "kind": "staged",
-        "transfer_s": 34.26,
+        "transfer_s": 10.21,
         "window_s": 3.0,
-        "device_dark_s": 3.002,
+        "device_dark_s": 3.0,
         "method": null,
         "runs": 1,
         "redfish_dark_s": null,
@@ -397,7 +397,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "94e4adc9ddd6fc959c6d3dd536593247d9451e73d9290efec14d621d594c3a5b"
+        "root": "2b4256ca84f1dc1e0b67a74b954adfacb7944b2f69d5b055708c8a766634bc54"
       }
     }
   ]

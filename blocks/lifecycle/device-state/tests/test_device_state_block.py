@@ -10,6 +10,7 @@ _spec = importlib.util.spec_from_file_location("lifecycle_device_state", _P); m 
 class Banks:
     active, pending = "A", "B"; version = "1.0.0"
     def info(self, n): return {"version": {"A": "1.0.0", "B": "1.1.0"}[n]}
+    def _get(self, n): return b"x"
     def pending_info(self): return {"version": "1.1.0"}
 
 

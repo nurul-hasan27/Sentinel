@@ -64,7 +64,7 @@ function LifecyclePanel({ events }: { events: TraceEvent[] }) {
     return bad && !ok ? "failed" : ok ? (bad ? "recovered" : "done") : bad ? "failed" : "none";
   };
   const banks = lc.filter((e) => /^Device runs /.test(e.title_plain)).map((e) => {
-    const m = /A=(\S+) B=(\S+)/.exec(e.result ?? ""); const a = /from bank ([AB])/.exec(e.title_plain);
+    const m = /A=([^\s;]+) B=([^\s;]+)/.exec(e.result ?? ""); const a = /from bank ([AB])/.exec(e.title_plain);
     return { a: m?.[1] ?? "?", b: m?.[2] ?? "?", active: a?.[1] ?? "?", title: e.title_plain, seq: e.seq };
   });
   const dark = lc.find((e) => /^Out-of-service time/.test(e.title_plain));

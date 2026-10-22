@@ -7,7 +7,7 @@ from sentinel.lifecycle import common as C
 class Impl(Block):
     async def run(self, ctx, p):
         b = ctx.bench; acc = C.device_of(b); bk = acc.banks
-        banks = {n: (bk.info(n) or {}).get("version", "damaged/empty") for n in ("A", "B")}
+        banks = {n: (bk.info(n) or {}).get("version") or ("empty" if not bk._get(n) else "damaged") for n in ("A", "B")}
         pend = (bk.pending_info() or {}).get("version") if bk.pending else None
         code, out = await b.ssh(". /usr/lib/sentinel/lifecycle.sh; if device_alive; then echo ALIVE; fi; echo VERSION=$(device_version)")
         alive = "ALIVE" in out; ver = out.split("VERSION=")[-1].strip() if "VERSION=" in out else ""
