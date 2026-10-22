@@ -37,3 +37,5 @@ No Dell internal code, documents, names, register maps or data.
 
 
 - P07a sources (all public, task 1): OpenBMC pldm (71b1b2b675) and our own emulator code (read); NIST SP 800-193; the P07 review (our own docs). Later tasks add: TUF specification, C2SP signed-note/tlog-checkpoint/witness specifications, IETF RFC 9019/9124 (SUIT), OCP GPU firmware update security version number text, QEMU tests for swtpm and tpm-tis-i2c. No vendor material.
+
+- P07h R1 sources, part 1a (BMC layer; all public, accessed 2026-10-22; full list in docs/research/hitless/01a-source-log-bmc.md): systemd man pages and file-descriptor-store docs, D-Bus specification, Linux kernel Kconfig/arch files, openbmc/linux and openbmc/openbmc recipes and defconfig, openbmc/docs designs, Gerrit docs 70233/71039, bmcweb 82790, phosphor-dbus-interfaces 93903, OpenBMC list threads (2021 kexec, 2023 redundancy), QEMU Aspeed docs and models, CRIU repository. No vendor material.

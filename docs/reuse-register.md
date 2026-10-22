@@ -75,3 +75,4 @@ Every component we depend on or chose not to use. Update before writing new code
 | 2026-10-22 | Hitless experiments | systemd soft-reboot (oe-core); kernel livepatch not available on arm32 | LGPL-2.1+ / – | new measurement (done, ADR 0032) | research only | bench | P07 |
 | 2026-10-22 | Release manifest, approvals, checkpoints | TUF threshold/revocation model, C2SP signed-note/checkpoint/witness, SUIT/OCP SVN (concepts) | various open specs | proposed: new small Ed25519 formats following them | no PLDM package signing standard | – | P07a |
 | 2026-10-22 | Hitless research sources | to be listed in R1 | – | proposed (reading) | – | – | P07h |
+| 2026-10-22 | Peer BMC (P07h A6 / P08 A2) | IBM redundant-BMC work: openbmc/docs 70233, 71039; bmcweb 82790; phosphor-dbus-interfaces 93903 and merged Redundancy/Failover interfaces | Apache-2.0 / CC-BY-4.0 | reuse, do not duplicate (proposed) | active upstream work; failover needs matching code versions | – | P07h, P08 |
