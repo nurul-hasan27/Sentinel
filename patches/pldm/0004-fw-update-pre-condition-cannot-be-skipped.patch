@@ -83,7 +83,7 @@ index cb56d24..56d1a5e 100644
    private:
      sdbusplus::bus_t& bus;
 diff --git a/fw-update/item_update_manager.cpp b/fw-update/item_update_manager.cpp
-index b4a3e0c..d9e05ea 100644
+index b4a3e0c..b84595b 100644
 --- a/fw-update/item_update_manager.cpp
 +++ b/fw-update/item_update_manager.cpp
 @@ -10,8 +10,11 @@
@@ -149,7 +149,7 @@ index b4a3e0c..d9e05ea 100644
 +    // Work on a private copy: what is hashed below is exactly what is sent.
 +    packageCopy.assign(packageMap->getBytes().begin(),
 +                       packageMap->getBytes().end());
-+    const auto& buffer = packageCopy;
++    auto& buffer = packageCopy;
      parser = parsePkgHeader(buffer);
      if (parser == nullptr)
      {
@@ -158,8 +158,8 @@ index b4a3e0c..d9e05ea 100644
      static constexpr uint32_t MAXIMUM_TRANSFER_SIZE = 4096;
  
 -    auto packageSpan = packageMap->getChars();
-+    std::span<const char> packageSpan{
-+        reinterpret_cast<const char*>(packageCopy.data()), packageCopy.size()};
++    std::span<char> packageSpan{reinterpret_cast<char*>(packageCopy.data()),
++                                packageCopy.size()};
      packageDataStream =
          std::make_unique<std::ispanstream>(packageSpan, std::ios::binary);
      deviceUpdater = std::make_unique<DeviceUpdater>(
