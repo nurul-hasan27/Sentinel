@@ -1,0 +1,262 @@
+{
+  "run_id": "20261022T034405-e13-pump-fail",
+  "story": "e13-pump-fail",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 58.5,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "facility/cdu",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "cooling unit answers and is healthy",
+          "ok": true,
+          "detail": "health OK"
+        },
+        {
+          "name": "valve starts open",
+          "ok": true,
+          "detail": "valve at 100 %"
+        }
+      ],
+      "outputs": {
+        "cdu_port": 8070,
+        "pumps": 2,
+        "valve_setpoint": 100,
+        "health": "OK"
+      }
+    },
+    {
+      "step": 4,
+      "block": "facility/pump-fail",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "pump is in the asked state",
+          "ok": true,
+          "detail": "pump 2 health Critical"
+        }
+      ],
+      "outputs": {
+        "pump": "2",
+        "pump_health": "Critical",
+        "flow_lpm": 21.0
+      }
+    },
+    {
+      "step": 5,
+      "block": "facility/leak-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the Coordinator received and judged the report",
+          "ok": true,
+          "detail": "found=True rule=pump-failed"
+        },
+        {
+          "name": "grade",
+          "ok": true,
+          "detail": "got 1, wanted 1"
+        },
+        {
+          "name": "rule",
+          "ok": true,
+          "detail": "got 'pump-failed', wanted 'pump-failed'"
+        },
+        {
+          "name": "valve is open (read back from the simulator)",
+          "ok": true,
+          "detail": "valve at 100 %"
+        },
+        {
+          "name": "hold set",
+          "ok": true,
+          "detail": "got 'cooling-degraded', wanted 'cooling-degraded'"
+        }
+      ],
+      "outputs": {
+        "redfish_detector_state": null,
+        "redfish_note": "not asked",
+        "grade": 1,
+        "rule": "pump-failed",
+        "recommendation": "reduce-load",
+        "steps": [],
+        "hold": "cooling-degraded",
+        "released": null,
+        "valve_setpoint": 100,
+        "escalated": false,
+        "ledger_indexes": [
+          5,
+          6,
+          7
+        ],
+        "found": true
+      }
+    },
+    {
+      "step": 6,
+      "block": "observe/redfish-events",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the stream carried PumpFailed",
+          "ok": true,
+          "detail": "saw 1, wanted 1"
+        }
+      ],
+      "outputs": {
+        "events_seen": 1,
+        "latency_s": null,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"3\", \"EventTimestamp\": \"2026-10-22T03:45:28+00:00\", \"Message\": \"Pump '2' has failed.\", \"MessageArgs\": [ \"2\" ], \"MessageI"
+      }
+    },
+    {
+      "step": 7,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'defer', wanted 'defer'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "defer",
+        "decision_rule": "cooling-blocks-firmware",
+        "ledger_index": 8,
+        "holds_now": [
+          "cooling-degraded"
+        ],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 9,
+      "block": "facility/pump-fail",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "pump is in the asked state",
+          "ok": true,
+          "detail": "pump 2 health OK"
+        }
+      ],
+      "outputs": {
+        "pump": "2",
+        "pump_health": "OK",
+        "flow_lpm": 42.0
+      }
+    },
+    {
+      "step": 10,
+      "block": "facility/leak-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the Coordinator received and judged the report",
+          "ok": true,
+          "detail": "found=True rule=pump-restored"
+        },
+        {
+          "name": "grade",
+          "ok": true,
+          "detail": "got 0, wanted 0"
+        },
+        {
+          "name": "rule",
+          "ok": true,
+          "detail": "got 'pump-restored', wanted 'pump-restored'"
+        },
+        {
+          "name": "hold released by the rule",
+          "ok": true,
+          "detail": "released 'cooling-degraded'"
+        }
+      ],
+      "outputs": {
+        "redfish_detector_state": null,
+        "redfish_note": "not asked",
+        "grade": 0,
+        "rule": "pump-restored",
+        "recommendation": "resume",
+        "steps": [],
+        "hold": null,
+        "released": "cooling-degraded",
+        "valve_setpoint": 100,
+        "escalated": false,
+        "ledger_indexes": [
+          9,
+          10,
+          11
+        ],
+        "found": true
+      }
+    },
+    {
+      "step": 11,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'allow', wanted 'allow'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "allow",
+        "decision_rule": "default-allow",
+        "ledger_index": 12,
+        "holds_now": [],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 12,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 14,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "b2933765e2c15ac61e643401fa2e32f31f6bd507a41f28da55c0f668fa8f54fe"
+      }
+    }
+  ]
+}

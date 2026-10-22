@@ -1,0 +1,268 @@
+{
+  "run_id": "20261022T030234-e05b-corrected-no-hold",
+  "story": "e05b-corrected-no-hold",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 75.0,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "BMC discovered the accelerator",
+          "ok": true,
+          "detail": "the BMC never sent a PLDM request over the lane: check that the lane is up on the BMC (mctp link) and mctpd registered the endpoint"
+        }
+      ],
+      "outputs": {
+        "lanes": [
+          "serial-a"
+        ],
+        "discovery_seen": true,
+        "requests_from_bmc": 10,
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        }
+      }
+    },
+    {
+      "step": 3,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": false,
+        "active_lane": "serial-a",
+        "attempts": 1,
+        "switch_ms": null
+      }
+    },
+    {
+      "step": 4,
+      "block": "signal/cper-in-redfish",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "a Redfish log entry exists for the record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every decoded field equals the source",
+          "ok": true,
+          "detail": "decoded fields differ from the sent record"
+        },
+        {
+          "name": "original bytes are identical",
+          "ok": true,
+          "detail": "raw attachment differs from the sent record"
+        }
+      ],
+      "outputs": {
+        "entry_found": true,
+        "severity_match": true,
+        "header_record_id_match": true,
+        "header_match": true,
+        "fields_compared": 12,
+        "fields_match": true,
+        "raw_identical": true,
+        "severity": "Warning",
+        "redfish_uri": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/3",
+        "raw_uri": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/3",
+        "entry_json": {
+          "@odata.id": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/3",
+          "@odata.type": "#LogEntry.v1_15_0.LogEntry",
+          "AdditionalDataURI": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/3/attachment",
+          "CPER": {
+            "NotificationType": "2dce8bb1-bdd7-450e-b9ad-9cf4ebd4f890",
+            "Oem": {
+              "OpenBMC": {
+                "@odata.type": "#OpenBMC.v0_0_0.CPER",
+                "header": {
+                  "creatorID": "746e6573-6e69-6c65-2d73-696d00000000",
+                  "flags": {
+                    "name": "Unknown",
+                    "value": 0
+                  },
+                  "notificationType": {
+                    "guid": "2dce8bb1-bdd7-450e-b9ad-9cf4ebd4f890",
+                    "type": "CMC"
+                  },
+                  "persistenceInfo": 0,
+                  "recordID": 1,
+                  "recordLength": 472,
+                  "revision": {
+                    "major": 1,
+                    "minor": 0
+                  },
+                  "sectionCount": 1,
+                  "severity": {
+                    "code": 2,
+                    "name": "Corrected"
+                  },
+                  "timestamp": "2026-10-20T12:00:00+00:00",
+                  "timestampIsPrecise": true
+                },
+                "sectionDescriptors": [
+                  {
+                    "flags": {
+                      "containmentWarning": false,
+                      "errorThresholdExceeded": false,
+                      "latentError": false,
+                      "overflow": false,
+                      "primary": true,
+                      "propagated": false,
+                      "reset": false,
+                      "resourceNotAccessible": false
+                    },
+                    "revision": {
+                      "major": 34,
+                      "minor": 1
+                    },
+                    "sectionLength": 272,
+                    "sectionOffset": 200,
+                    "sectionType": {
+                      "data": "32ac0c78-2623-48f6-81a2-ac691780551d",
+                      "type": "Unknown"
+                    },
+                    "severity": {
+                      "code": 2,
+                      "name": "Corrected"
+                    }
+                  }
+                ],
+                "sections": [
+                  {
+                    "Unknown": {
+                      "data": "BwEAAAAAAAAAAAAAAAAAAFNJTS1BQ0NFTC1GVy0xLjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD5UAQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+                    }
+                  }
+                ]
+              },
+              "SentinelAmd": {
+                "Sections": [
+                  {
+                    "AcaStatus": "0x9c00000000000000",
+                    "Address": "0x2000",
+                    "FirmwareId": "SIM-ACCEL-FW-1.0",
+                    "Ipid": "0x00950f0000000000",
+                    "SectionIndex": 0,
+                    "SectionType": "AMD GPU non-standard error",
+                    "StatusUncorrected": false,
+                    "StatusValid": true,
+                    "Syndrome": "0x42"
+                  }
+                ]
+              }
+            }
+          },
+          "Created": "2026-10-22T03:03:58.365+00:00",
+          "DiagnosticDataType": "CPER",
+          "EntryType": "Event",
+          "Id": "3",
+          "Links": {
+            "RelatedLogEntries": [
+              {
+                "@odata.id": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/3"
+              }
+            ],
+            "RelatedLogEntries@odata.count": 1
+          },
+          "Message": "xyz.openbmc_project.State.CPER.Corrected",
+          "Modified": "2026-10-22T03:03:58.365+00:00",
+          "Name": "System Event Log Entry",
+          "Resolved": false,
+          "Severity": "Warning"
+        },
+        "raw_sha256": "f93dd2a46b2805b119b5a84a82118ad9dc9f0a1d36cc048ffbdc1c1865eb7f43"
+      }
+    },
+    {
+      "step": 5,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "every received copy of the report got exactly one verdict",
+          "ok": true,
+          "detail": "received=1 verdicts=1"
+        },
+        {
+          "name": "recommendation",
+          "ok": true,
+          "detail": "got 'log-only', wanted 'log-only'"
+        },
+        {
+          "name": "no hold",
+          "ok": true,
+          "detail": "unexpected hold None"
+        },
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'allow', wanted 'allow'"
+        }
+      ],
+      "outputs": {
+        "recommendation": "log-only",
+        "rule": "corrected-once",
+        "hold": null,
+        "verdict": "allow",
+        "decision_rule": "default-allow",
+        "ledger_index": 6,
+        "holds_now": [],
+        "received_count": 1,
+        "verdict_count": 1,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 6,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 8,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "535b9c25b7526f45764e158556018257794bd0f3fa7b87b92bbca5d54f764b11"
+      }
+    }
+  ]
+}

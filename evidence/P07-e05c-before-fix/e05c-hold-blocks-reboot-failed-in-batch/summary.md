@@ -1,0 +1,44 @@
+# Run 20261022T030404-e05c-hold-blocks-reboot — FAILED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [131 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [131 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [52516 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [59911 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [59915 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [60511 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [60512 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [60559 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [60794 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [61050 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [61098 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [61104 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [61104 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [61296 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = set up by the BMC itself (sentinel-mctp-auto), EID 9)
+- [62808 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [62809 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [62810 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [64520 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [64814 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
+- [64815 ms] **Error report #2 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [65093 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
+- [65099 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [65196 ms] **The log entry now exists** (dbus): entry 2
+- [65662 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [65662 ms] **The original report bytes are fetched** (dbus): entry 2
+- [65752 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [66760 ms] **The log entry now exists** (dbus): entry 3
+- [66822 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
+- [66822 ms] **Every cable is down: report not delivered** (emulator): tried=['serial-a']
+- [66822 ms] **Make the accelerator report an error** (orchestrator): passed
+- [66825 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 4 started
+- [66894 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
+- [67095 ms] **The original report bytes are fetched** (dbus): entry 3
+- [67750 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-22T03:05:07+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" }, { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-22T03:05:07+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
+- [68895 ms] **Coordinator verdict: drain** (ssh): The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.
+- [68896 ms] **Hold set: drain-recommended** (ssh): Drain recommended after a fatal accelerator error; acknowledge to release.
+- [69756 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [69758 ms] **Try a risky action and see whether the BMC itself refuses it** (orchestrator): step 5 started
+- [71359 ms] **Host restart not vetoed by the Coordinator** (redfish): Redfish answered HTTP 404; Coordinator ledger says None
+- [71359 ms] **Try a risky action and see whether the BMC itself refuses it** (orchestrator): HTTP 404; ledger says None

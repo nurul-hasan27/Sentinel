@@ -1,0 +1,181 @@
+{
+  "run_id": "20261022T030518-e05d-hold-survives-restart",
+  "story": "e05d-hold-survives-restart",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 68.3,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "BMC discovered the accelerator",
+          "ok": true,
+          "detail": "the BMC never sent a PLDM request over the lane: check that the lane is up on the BMC (mctp link) and mctpd registered the endpoint"
+        }
+      ],
+      "outputs": {
+        "lanes": [
+          "serial-a"
+        ],
+        "discovery_seen": true,
+        "requests_from_bmc": 10,
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        }
+      }
+    },
+    {
+      "step": 3,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": false,
+        "active_lane": "serial-a",
+        "attempts": 1,
+        "switch_ms": null
+      }
+    },
+    {
+      "step": 4,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "every received copy of the report got exactly one verdict",
+          "ok": true,
+          "detail": "received=1 verdicts=1"
+        },
+        {
+          "name": "recommendation",
+          "ok": true,
+          "detail": "got 'drain', wanted 'drain'"
+        },
+        {
+          "name": "hold set",
+          "ok": true,
+          "detail": "got 'drain-recommended', wanted 'drain-recommended'"
+        }
+      ],
+      "outputs": {
+        "recommendation": "drain",
+        "rule": "fatal-gpu-memory",
+        "hold": "drain-recommended",
+        "verdict": null,
+        "decision_rule": null,
+        "ledger_index": 5,
+        "holds_now": [
+          "drain-recommended"
+        ],
+        "received_count": 1,
+        "verdict_count": 1,
+        "hold_count": 1
+      }
+    },
+    {
+      "step": 6,
+      "block": "fault/restart-coordinator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the Coordinator came back and wrote daemon_started",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the signing key file is private (mode 600)",
+          "ok": true,
+          "detail": "mode 600"
+        }
+      ],
+      "outputs": {
+        "holds_after": [
+          "drain-recommended"
+        ],
+        "key_mode": "600",
+        "restarted_entries": 7,
+        "ledger_ok_after": true
+      }
+    },
+    {
+      "step": 7,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "hold is still open",
+          "ok": true,
+          "detail": "open holds: ['drain-recommended']"
+        },
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'defer', wanted 'defer'"
+        }
+      ],
+      "outputs": {
+        "recommendation": "drain",
+        "rule": "fatal-gpu-memory",
+        "hold": "drain-recommended",
+        "verdict": "defer",
+        "decision_rule": "hold-blocks-firmware",
+        "ledger_index": 10,
+        "holds_now": [
+          "drain-recommended"
+        ],
+        "received_count": 1,
+        "verdict_count": 1,
+        "hold_count": 1
+      }
+    },
+    {
+      "step": 8,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 12,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "e67d372f1cf8d28839162adf477ebb8072f1d2535af033622395c9c9ae17ada5"
+      }
+    }
+  ]
+}

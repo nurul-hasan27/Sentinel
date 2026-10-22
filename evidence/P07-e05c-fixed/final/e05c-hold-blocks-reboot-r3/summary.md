@@ -1,0 +1,58 @@
+# Run 20261022T040713-e05c-hold-blocks-reboot — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [114 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [115 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [61176 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [68245 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [68247 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [68264 ms] **Warning: this computer is busy** (emulator): load 0.77 per core
+- [72482 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [79136 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [79137 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [79138 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [83573 ms] **The log entry now exists** (dbus): entry 2
+- [83609 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-22T04:08:36+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [84383 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [84418 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [84473 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [84499 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [84550 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [84575 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [87769 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [87927 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [88221 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [88221 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [88271 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = set up by the BMC itself (sentinel-mctp-auto), EID 9)
+- [88542 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [89783 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [89787 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [89789 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [90055 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
+- [90056 ms] **Make the accelerator report an error** (orchestrator): passed
+- [90062 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 4 started
+- [90112 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [90188 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [90290 ms] **The log entry now exists** (dbus): entry 3
+- [90368 ms] **The original report bytes are fetched** (dbus): entry 3
+- [90490 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-22T04:08:42+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
+- [91271 ms] **Coordinator verdict: drain** (ssh): The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.
+- [91271 ms] **Hold set: drain-recommended** (ssh): Drain recommended after a fatal accelerator error; acknowledge to release.
+- [91480 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [91482 ms] **Try a risky action and see whether the BMC itself refuses it** (orchestrator): step 5 started
+- [92180 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action host.power_cycle
+- [92368 ms] **Host restart REFUSED by the BMC** (redfish): Redfish answered HTTP 503; Coordinator ledger says defer
+- [92368 ms] **Try a risky action and see whether the BMC itself refuses it** (orchestrator): passed
+- [92368 ms] **Presenter pause** (orchestrator): The restart was refused. Now a person acknowledges the recommendation and releases the hold.
+- [92371 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 7 started
+- [98421 ms] **A hold was released by a person** (dbus): hold drain-recommended by operator
+- [98617 ms] **Hold released: drain-recommended** (ssh): by operator
+- [99138 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [99139 ms] **Try a risky action and see whether the BMC itself refuses it** (orchestrator): step 8 started
+- [99728 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action host.power_cycle
+- [99905 ms] **Host restart not vetoed by the Coordinator** (redfish): Redfish answered HTTP 503; Coordinator ledger says allow
+- [99905 ms] **Try a risky action and see whether the BMC itself refuses it** (orchestrator): passed
+- [99910 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 9 started
+- [100293 ms] **Ledger verified** (ssh): LEDGER OK: 11 entries, 1 signed checkpoint(s) verified, root 29bb8616b6e5b04b…
+- [100293 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
