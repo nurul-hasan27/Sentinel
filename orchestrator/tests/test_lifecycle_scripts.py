@@ -146,11 +146,13 @@ def test_attest_of_a_rollback_never_starts_a_new_window(box):
 
 
 def test_task_watch_records_a_failure_even_when_the_task_object_is_already_gone(box):
+    stub(box.tmp / "bin", "pldmtool", 'echo "$@" >> "$STATE/pldmtool"\nexit 0\n')
     stub(box.tmp / "bin", "journalctl", 'echo "Oct 22 00:12:30 evb pldmd[269]: Failed to verify component endpoint ID \'9\' and version \'1.1.0\' with transfer result - \'1\'"\n')
     stub(box.tmp / "bin", "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in *get-property*) exit 1;; *Record*) echo "t 1";; esac\nexit 0\n')
     box.run("sentinel-update-task-watch", "/xyz/openbmc_project/software/x", timeout=30)
     b = box.busctl()
     assert "Record ss update_failed" in b and "Failed to verify component" in b and '"stage":"device"' in b
+    assert "CancelUpdate" in (box.state / "pldmtool").read_text()          # the device is told to leave update mode
 
 
 def test_task_watch_stays_quiet_when_nothing_failed_and_when_a_unit_already_recorded_it(box):

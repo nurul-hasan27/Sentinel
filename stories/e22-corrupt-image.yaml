@@ -2,7 +2,7 @@ story: e22-corrupt-image
 title: "E22 · Damaged firmware: a flipped bit, a power cut, a damaged spare copy"
 audience_note: "Three things that go wrong with firmware, each injected into the emulated accelerator. (1) One bit of the image flips on its way: the device's own check refuses it and the running firmware is untouched. (2) The power fails half way through an update: the half-written copy is thrown away, the device restarts on the firmware it had, and the BMC's update agent gives up and the failure is written to the ledger. (3) A staged image is damaged in the spare bank: after the reset the device ignores it and keeps its old firmware, and the BMC notices that the awaited firmware never arrived. Emulated device, test keys; not real hardware."
 vars:
-  image: evb-ast2600-p07g
+  image: evb-ast2600-p07h
 steps:
   - use: system/bmc-boot
     with: {lanes: serial, image: "${image}"}

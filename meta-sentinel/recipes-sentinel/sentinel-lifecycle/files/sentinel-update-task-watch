@@ -8,7 +8,7 @@ LOG_TAG=sentinel-update-task-watch
 obj="$1"; end=$(( $(now) + ${TASK_TIMEOUT_S:-300} ))
 t0=$(date '+%Y-%m-%d %H:%M:%S')
 failure_line() {   # first failure message of the update agent since this task started (never the follow-up noise)
-    journalctl -u pldmd.service --since "$t0" --no-pager 2>/dev/null | grep -E "Failed to (verify|apply|transfer|download)|Firmware update failed|update component failed|Pre-update condition failed|Post-update condition failed|No response received for (request update|pass component|update component|activate)" | head -n 1 | sed 's/^[A-Za-z]* [0-9]* [0-9:]* [^ ]* //; s/"/ /g'
+    journalctl -u pldmd.service --since "$t0" --no-pager 2>/dev/null | grep -E "Failed to (verify|apply|transfer|download)|Firmware update failed|update component failed|Failure in (request update|pass component|update component|activate)|Pre-update condition failed|Post-update condition failed|No response received for (request update|pass component|update component|activate)" | head -n 1 | sed 's/^[A-Za-z]* [0-9]* [0-9:]* [^ ]* //; s/"/ /g'
 }
 while [ "$(now)" -lt "$end" ]; do
     v=$(busctl get-property "$PLDM_DEST" "$obj" xyz.openbmc_project.Software.Activation Activation 2>/dev/null | q1)
@@ -20,6 +20,9 @@ while [ "$(now)" -lt "$end" ]; do
             if [ -n "$why" ] || [ -n "$v" ]; then
                 log "the update agent reports the update failed: ${why:-no detail}"
                 record update_failed "$(printf '{"device":"%s","stage":"device","reason":"the update agent reports a failure: %s"}' "$DEVICE" "${why:-the task ended in Failed}")"
+                # leave the device clean: the update agent's own cancel request after a failure goes to a wrong endpoint at our pin (private note), and a
+                # device that never gets a CancelUpdate refuses the next update for up to two minutes ("already in update mode")
+                pldmtool fw_update CancelUpdate -m "$EID" >/dev/null 2>&1 && log "cancelled the update on the device so the next one can start"
             fi
             exit 0;;
     esac
