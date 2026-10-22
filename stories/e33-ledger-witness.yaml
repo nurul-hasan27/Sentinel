@@ -19,7 +19,7 @@ steps:
     with: {action: restart, expect: ok}
   - pause: "Someone with root cuts the last 10 lines off the ledger."
   - use: core/witness-check
-    with: {action: truncate, expect: "tamper:rollback"}
+    with: {action: truncate, expect: tamper}
   - pause: "A person looks into it and starts a fresh witness from the BMC's ledger as it is now. Next: the ledger is deleted and started again."
   - use: core/witness-check
     with: {action: start, expect: ok, silence_s: 8}

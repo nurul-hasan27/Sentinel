@@ -35,9 +35,11 @@ class Witness:
             except Exception: pass
 
     def _alarm(self, kind: str, detail: str) -> tuple[int, dict]:
-        a = {"kind": kind, "detail": detail, "at": self.clock(), "witness_size": len(self.entries)}
-        self.alarms.append(a)
-        self._emit("alarm", f"{kind}: {detail}", alarm=kind)
+        if self.alarms and self.alarms[-1]["kind"] == kind and self.alarms[-1]["detail"] == detail:
+            self.alarms[-1]["count"] += 1; self.alarms[-1]["last_at"] = self.clock()          # the same complaint again: count it, do not list it again
+        else:
+            self.alarms.append({"kind": kind, "detail": detail, "at": self.clock(), "last_at": self.clock(), "count": 1, "witness_size": len(self.entries)})
+            self._emit("alarm", f"{kind}: {detail}", alarm=kind)
         return 422, {"status": "tamper", "reason": f"{kind}: {detail}"}
 
     def head(self) -> str:

@@ -143,3 +143,12 @@ def test_garbage_never_crashes_the_witness(setup, junk):
     b, w, clk = setup
     code, r = w.submit(junk)
     assert code in (409, 422) and w.state()["size"] == 0
+
+
+def test_the_same_complaint_repeated_every_few_seconds_is_counted_not_listed_again(setup):
+    b, w, clk = setup
+    b.submit_to(w); cut = Bmc(b.key); cut.entries = b.entries[:2]
+    for _ in range(4):
+        cut.submit_to(w, from_size=5, n=2)
+    al = w.state()["alarms"]
+    assert len(al) == 1 and al[0]["count"] == 4 and al[0]["kind"] == "rollback"
