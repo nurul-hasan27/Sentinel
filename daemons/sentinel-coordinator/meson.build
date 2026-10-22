@@ -1,6 +1,6 @@
 ssl_dep = dependency('openssl')
 
-core_src = files('src/ledger.cpp', 'src/rules.cpp', 'src/coordinator.cpp', 'src/crypto.cpp', 'src/cper_summary.cpp', 'src/refvals.cpp', 'src/release.cpp', 'src/approvals.cpp', 'src/witness.cpp', 'src/http_client.cpp', 'src/actuators.cpp')
+core_src = files('src/ledger.cpp', 'src/rules.cpp', 'src/coordinator.cpp', 'src/crypto.cpp', 'src/cper_summary.cpp', 'src/refvals.cpp', 'src/release.cpp', 'src/approvals.cpp', 'src/witness.cpp', 'src/http_client.cpp', 'src/actuators.cpp', 'src/blindwindow.cpp')
 core = static_library(
     'sentinel-core',
     core_src,
@@ -55,6 +55,7 @@ if get_option('tests').allowed()
             'test/summary_test.cpp',
             'test/attestation_test.cpp',
             'test/facility_test.cpp',
+            'test/blindwindow_test.cpp',
             'test/update_test.cpp',
             'test/release_test.cpp',
             'test/permit_test.cpp',

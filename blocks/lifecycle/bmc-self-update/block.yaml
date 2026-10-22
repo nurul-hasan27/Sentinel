@@ -1,0 +1,22 @@
+id: lifecycle/bmc-self-update
+version: 1
+plane: lifecycle
+kind: system
+status: prototype
+features: [L6, F2]
+title_plain: "Restart the BMC the way a BMC self-update would, and measure what happens while nobody is watching the rack"
+summary_plain: "When the BMC updates itself it must restart, and for about two minutes nobody watches the fans, the pumps or the leak sensors. This block restarts the emulated BMC, with or without the Coordinator's preparation, and measures the blind window: how hot the pretend rack gets, whether the host's watchdog notices, and whether a leak that starts during the window is found and answered afterwards. The rack is a model and the restart is a reboot of the same image: this is NOT a test of the real update manager and NOT hardware."
+analogy: "Like a night watchman who must swap shifts: the prepared swap leaves the heating on a safe setting, writes down where the log was, and the new watchman reads everything that happened in between."
+summary_eng: "Optionally calls Coordinator PrepareBlindWindow(reason) (asks bmc.restart through the rules; on allow stores the cooling-unit event cursor and arms the thermal service: safe duty + host watchdog), then runs `systemctl reboot` over SSH (the same image restarts; no image is replaced - see DEVIATIONS), polls Redfish and SSH from the host every 0.5 s, optionally injects a critical leak into the cooling-unit simulator leak_at_s seconds after the restart command, and after the BMC is back waits for the Coordinator's blind_window_caught_up ledger entry. Reads the plant (max temperature, host trip, watchdog alarms) and the ledger (daemon_started, hold_set, blind_window_*). BENCH-EMULATED: model rack, guest reboot, TCG timing."
+params:
+  prepare: {type: boolean, default: true}
+  reason: {type: string, default: bmc-update}
+  leak_at_s: {type: integer, minimum: 0, default: 20}
+  timeout_s: {type: integer, minimum: 60, default: 400}
+  settle_s: {type: integer, minimum: 0, default: 60}
+outputs: [prepared, prepare_verdict, rack_armed, redfish_dark_s, ssh_dark_s, max_temp_c, host_tripped, limit_reached, work_done_s, alarms, alarm_after_s, leak_injected, leak_seq, caught_up, caught_up_events, leak_response_s, hold_set, events_lost, model]
+requires: [bmc.running, thermal.model]
+provides: [bmc.restarted, timing.measured]
+nodes: [operator, bmc, thermal-plant, host-emu, cdu-sim, coord]
+probes: [qmp, redfish, ssh, emulator]
+reuse: [systemctl reboot]

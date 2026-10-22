@@ -65,3 +65,17 @@ def test_all_pumps_failed_is_critical_and_callbacks_fire():
     seen = []; c = Cdu(on_change=seen.append)
     c.fail_pump("1"); c.fail_pump("2")
     assert c.health() == "Critical" and c.flow_lpm() == 0.0 and [e["state"] for e in seen] == ["failed", "failed"]
+
+
+def test_event_log_has_sequence_numbers_and_can_be_read_from_a_cursor(srv):
+    code, body = call(srv, "GET", "/sim/events?since=0")
+    assert code == 200 and body["events"] == [] and body["last_seq"] == 0
+    call(srv, "POST", "/sim/leak/Moisture/Critical"); call(srv, "POST", "/sim/pump/1/fail")
+    code, body = call(srv, "GET", "/sim/events?since=0")
+    assert [e["seq"] for e in body["events"]] == [1, 2] and body["last_seq"] == 2
+    assert body["events"][0]["kind"] == "leak" and body["events"][1]["kind"] == "pump"
+    code, body = call(srv, "GET", "/sim/events?since=1")
+    assert [e["seq"] for e in body["events"]] == [2]
+    code, body = call(srv, "GET", f"/sim/events?since={1 << 60}")
+    assert body["events"] == [] and body["last_seq"] == 2, "a huge cursor reads the end of the log without replaying it"
+    assert call(srv, "GET", "/sim/events?since=abc")[0] == 400

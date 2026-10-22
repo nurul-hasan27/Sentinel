@@ -5,6 +5,7 @@ Docs: docs/adr/0022-cdu-simulator-scope.md · block README blocks/facility/cdu/R
 from __future__ import annotations
 import json, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
 
 BASE = "/redfish/v1"
 CDU = f"{BASE}/ThermalEquipment/CDUs/1"
@@ -26,7 +27,7 @@ class Cdu:
 
     # --- behaviour -------------------------------------------------------
     def _note(self, kind: str, **kw):
-        ev = {"t": time.time(), "kind": kind, **kw}
+        ev = {"seq": len(self.log) + 1, "t": time.time(), "kind": kind, **kw}   # seq: 1, 2, 3 ... so a reader can say "everything after N"
         self.log.append(ev); self.on_change(ev)
 
     def fail_pump(self, n: str):
@@ -113,6 +114,11 @@ def make_handler(cdu: Cdu):
         def _path(self) -> str: return self.path.split("?")[0].rstrip("/") or "/"
         def do_GET(self):
             p = self._path(); t = cdu.tree()
+            if p == "/sim/events":                           # simulator control (NOT Redfish): the persistent event log, for catch-up after a BMC restart
+                try: since = int(parse_qs(urlparse(self.path).query).get("since", ["0"])[0])
+                except ValueError: return self._send(400, {"error": {"message": "since must be an integer"}})
+                with cdu.lock: evs = [e for e in cdu.log if e["seq"] > since]; last = len(cdu.log)
+                return self._send(200, {"events": evs, "last_seq": last, "label": SIM_LABEL})
             if p == "/redfish": return self._send(200, {"v1": BASE})
             if p in t: return self._send(200, t[p])
             self._send(404, {"error": {"code": "Base.1.0.ResourceNotFound", "message": f"{p} not found"}})
