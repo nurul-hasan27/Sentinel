@@ -16,7 +16,7 @@ Upstream-Status: Pending (local change for the Sentinel bench; not posted anywhe
 Signed-off-by: Sentinel project <noreply@example.invalid>
 ---
 diff --git a/fw-update/activation.cpp b/fw-update/activation.cpp
-index b5790c9..2f5ec85 100644
+index b5790c9..38f678c 100644
 --- a/fw-update/activation.cpp
 +++ b/fw-update/activation.cpp
 @@ -16,6 +16,11 @@ ActivationIntf::Activations Activation::activation(
@@ -31,23 +31,57 @@ index b5790c9..2f5ec85 100644
          deleteImpl.reset();
          updateManager->activatePackage();
      }
+@@ -31,6 +36,26 @@ ActivationIntf::Activations Activation::activation(
+     return ActivationIntf::activation(value);
+ }
+ 
++ActivationIntf::RequestedActivations Activation::requestedActivation(
++    ActivationIntf::RequestedActivations value)
++{
++    if ((value == RequestedActivations::Active) &&
++        !updateManager->activationAllowed())
++    {
++        // the pre-update condition has not finished: ignore the request
++        return ActivationIntf::requestedActivation();
++    }
++    if ((value == RequestedActivations::Active) &&
++        (ActivationIntf::requestedActivation() != RequestedActivations::Active))
++    {
++        if ((ActivationIntf::activation() == Activations::Ready))
++        {
++            activation(Activations::Activating);
++        }
++    }
++    return ActivationIntf::requestedActivation(value);
++}
++
+ void Delete::delete_()
+ {
+     updateManager->resetActivationState();
 diff --git a/fw-update/activation.hpp b/fw-update/activation.hpp
-index cb56d24..d673f64 100644
+index cb56d24..56d1a5e 100644
 --- a/fw-update/activation.hpp
 +++ b/fw-update/activation.hpp
-@@ -111,6 +111,12 @@ class Activation : public ActivationIntf
+@@ -109,18 +109,7 @@ class Activation : public ActivationIntf
+     /** @brief Overriding RequestedActivations property setter function
+      */
      RequestedActivations requestedActivation(
-         RequestedActivations value) override
-     {
-+        if ((value == RequestedActivations::Active) &&
-+            !updateManager->activationAllowed())
-+        {
-+            // the pre-update condition has not finished: ignore the request
-+            return requestedActivation();
-+        }
-         if ((value == RequestedActivations::Active) &&
-             (requestedActivation() != RequestedActivations::Active))
-         {
+-        RequestedActivations value) override
+-    {
+-        if ((value == RequestedActivations::Active) &&
+-            (requestedActivation() != RequestedActivations::Active))
+-        {
+-            if ((ActivationIntf::activation() == Activations::Ready))
+-            {
+-                activation(Activations::Activating);
+-            }
+-        }
+-        return ActivationIntf::requestedActivation(value);
+-    }
++        RequestedActivations value) override;
+ 
+   private:
+     sdbusplus::bus_t& bus;
 diff --git a/fw-update/item_update_manager.cpp b/fw-update/item_update_manager.cpp
 index b4a3e0c..d9e05ea 100644
 --- a/fw-update/item_update_manager.cpp
