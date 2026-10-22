@@ -1,6 +1,6 @@
 ssl_dep = dependency('openssl')
 
-core_src = files('src/ledger.cpp', 'src/rules.cpp', 'src/coordinator.cpp', 'src/crypto.cpp', 'src/cper_summary.cpp', 'src/refvals.cpp', 'src/release.cpp', 'src/approvals.cpp', 'src/http_client.cpp', 'src/actuators.cpp')
+core_src = files('src/ledger.cpp', 'src/rules.cpp', 'src/coordinator.cpp', 'src/crypto.cpp', 'src/cper_summary.cpp', 'src/refvals.cpp', 'src/release.cpp', 'src/approvals.cpp', 'src/witness.cpp', 'src/http_client.cpp', 'src/actuators.cpp')
 core = static_library(
     'sentinel-core',
     core_src,
@@ -40,6 +40,7 @@ executable('sentinel-refvals-tool', 'src/refvals_tool.cpp', dependencies: [core_
 executable('sentinel-release-tool', 'src/release_tool.cpp', dependencies: [core_dep], install: get_option('daemon').allowed())
 executable('sentinel-permit-tool', 'src/permit_tool.cpp', dependencies: [core_dep])
 executable('sentinel-approvals-tool', 'src/approvals_tool.cpp', dependencies: [core_dep])
+executable('sentinel-witness-send', 'src/witness_tool.cpp', dependencies: [core_dep])
 executable('sentinel-cper-summary', 'src/summary_tool.cpp', dependencies: [core_dep])
 
 if get_option('tests').allowed()
@@ -58,6 +59,7 @@ if get_option('tests').allowed()
             'test/release_test.cpp',
             'test/permit_test.cpp',
             'test/approvals_test.cpp',
+            'test/witness_test.cpp',
             dependencies: [core_dep, gtest_dep],
             cpp_args: [
                 '-DSENTINEL_RULES_JSON="' + meson.current_source_dir() / 'rules/rules.json' + '"',

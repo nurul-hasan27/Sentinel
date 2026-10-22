@@ -49,6 +49,8 @@ class Ledger
     const std::vector<LedgerEntry>& entries() const { return entries_; }
     Bytes root(size_t n) const;
     std::string noteText(size_t n) const; // "<origin>\n<size>\n<base64 root>\n"
+    /// A signed note for the first n entries (n <= size) WITHOUT appending anything: what the off-box witness is sent every few seconds. Throws if there is no key.
+    std::string signedNoteFor(size_t n) const;
 
   private:
     void write(const LedgerEntry& e);

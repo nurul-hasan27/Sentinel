@@ -30,6 +30,7 @@
 #include "coordinator.hpp"
 #include "cper_summary.hpp"
 #include "refvals.hpp"
+#include "witness.hpp"
 
 using namespace sentinel;
 using nlohmann::json;
@@ -517,6 +518,36 @@ int main(int argc, char** argv)
                     ledger.append("cper_rejected", {{"reason", e.what()}});
                 }
             });
+
+        // P07a: off-box witness. Every few seconds send the new ledger lines and a signed checkpoint to the witness named in /etc/sentinel/witness.conf (re-read
+        // every round, so a bench can switch it on at run time). Only changes of state are written to the ledger (it must not grow by itself every few seconds).
+        {
+            auto wTimer = std::make_shared<boost::asio::steady_timer>(io);
+            auto client = std::make_shared<std::unique_ptr<WitnessClient>>();
+            auto lastState = std::make_shared<std::string>("none");
+            auto wTick = std::make_shared<std::function<void()>>();
+            *wTick = [&, wTimer, client, lastState, wTick]() {
+                auto cfg = loadWitnessConfig("/etc/sentinel/witness.conf");
+                unsigned next = static_cast<unsigned>(cfg.intervalSeconds);
+                if (!cfg.hostPort.empty())
+                {
+                    if (!*client || (*client)->config().hostPort != cfg.hostPort) *client = std::make_unique<WitnessClient>(cfg);
+                    auto r = (*client)->tick(ledger);
+                    std::string state = r.status == WitnessStatus::Ok ? "ok" : r.status == WitnessStatus::Tamper ? "tamper:" + r.detail : r.status == WitnessStatus::Need ? "ok" : "unreachable";
+                    if (state != *lastState)
+                    {
+                        if (state == "ok") ledger.append("witness_reachable", {{"witness", cfg.hostPort}, {"witness_size", r.witnessSize}});
+                        else if (state == "unreachable") ledger.append("witness_unreachable", {{"witness", cfg.hostPort}, {"reason", r.detail}});
+                        else ledger.append("witness_alarm", {{"witness", cfg.hostPort}, {"detail", r.detail}});
+                        *lastState = state;
+                    }
+                }
+                wTimer->expires_after(std::chrono::seconds(next));
+                wTimer->async_wait([wTick](const boost::system::error_code& ec) { if (!ec) (*wTick)(); });
+            };
+            wTimer->expires_after(std::chrono::seconds(5));
+            wTimer->async_wait([wTick](const boost::system::error_code& ec) { if (!ec) (*wTick)(); });
+        }
 
         // Cooling-unit pump watch: poll the unit's pumps over Redfish; a change in a pump's health is a facility report.
         // First poll only sets the baseline (a pump that is already failed is reported). While the unit cannot be reached we

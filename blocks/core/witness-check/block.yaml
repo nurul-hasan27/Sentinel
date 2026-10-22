@@ -1,0 +1,21 @@
+id: core/witness-check
+version: 1
+plane: core
+kind: fault
+status: prototype
+features: [C3, L6]
+title_plain: "Attack the BMC's evidence ledger and see whether the independent witness notices"
+summary_plain: "Every few seconds the BMC sends its ledger and a signed checkpoint to a witness that is a separate machine. If someone with root on the BMC deletes the ledger, cuts off its end, swaps its signing key or switches the Coordinator off, the witness still holds the old copy and says so. A normal restart, where the same ledger continues, raises no alarm."
+analogy: "Like a bank that sends a copy of every page of the ledger to the head office: tearing out pages at the branch does not erase them, and head office notices the missing ones."
+summary_eng: "action start: starts the witness emulator on this machine (pinning the Coordinator's ledger public key), writes /etc/sentinel/witness.conf on the BMC and waits until the witness holds the whole ledger. delete-ledger: root stops sentinel-coordinator, removes ledger.jsonl and its checkpoint, starts it (same key, empty history). delete-ledger-and-key: also removes ledger.key (a new key). truncate: removes the last 10 lines. stop: stops the Coordinator and the healer restarts it (silence). restart: a plain restart (the same ledger continues). Then polls the witness for the expected outcome: ok (confirmed, no alarm), silent, or tamper:<kind> (rollback, history-rewritten, bad-signature, ...). The witness keeps its own copy of the ledger up to the last confirmed line. Emulated witness on the Mac; not real hardware; keys are test keys."
+params:
+  action: {type: string, enum: [start, restart, stop, delete-ledger, delete-ledger-and-key, truncate, acknowledge], default: start}
+  expect: {type: string, default: "ok"}
+  wait_s: {type: integer, minimum: 5, default: 90}
+  silence_s: {type: integer, minimum: 5, default: 25}   # with action start: how long without a message counts as 'silent'
+outputs: [action, witness_size, ledger_size, alarms, silent, tamper, matched]
+requires: []
+provides: [witness.checked]
+nodes: [operator, coord, ledger, witness]
+probes: [ssh, emulator]
+reuse: [C2SP signed notes (checkpoints), RFC 9162 Merkle tree]

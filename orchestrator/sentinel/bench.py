@@ -53,6 +53,7 @@ class LocalBench:
         self.em, self.run_dir = em, run_dir
 
     async def detach(self):
+        self.stop_witness()
         self.stop_cdu()
         await self.stop_accelerator()
         for p in self.probes:
@@ -433,6 +434,38 @@ class LocalBench:
         loop = asyncio.get_running_loop()
         self.cdu = CduServer(Cdu(pumps=pumps, on_change=lambda ev: loop.call_soon_threadsafe(self._cdu_event, ev)), host="0.0.0.0", port=port).start()
         return self.cdu
+
+    async def start_witness(self, port: int = 8071, interval_s: int = 5, silence_limit_s: float = 25.0):
+        """P07a: start the off-box ledger witness (a Python process on this machine) and tell the Coordinator on the BMC where it is (10.0.2.2 is this machine
+        as the emulated BMC sees it). The witness pins the Coordinator's ledger key as read from the BMC now. Returns the Witness object."""
+        import sys
+        if str(ROOT / "emulators") not in sys.path: sys.path.insert(0, str(ROOT / "emulators"))
+        from witness.witness import Witness, WitnessServer
+        self.stop_witness()
+        pub = (await self.coord_call("PublicKey"))[0]
+        def listener(ev):
+            self._wit_n = getattr(self, "_wit_n", 0) + 1; ref = f"witness:{self._wit_n}"
+            bad = ev["kind"] == "alarm"
+            self.sink({"probe": "emulator", "ref": ref, "text": f"witness {ev['kind']}: {ev['detail']}", "raw": {**ev, "emulated": True},
+                       "event": {"plane": "core", "block_id": "core/witness-check", "from": "witness", "to": "ledger", "kind": "process",
+                                 "title_plain": ("The off-box witness raises an alarm" if bad else "The off-box witness confirms the ledger") if ev["kind"] != "ack" else "A person acknowledges the witness alarms",
+                                 "result": ev["detail"][:200], "status": "fail" if bad else "ok",
+                                 "plain": ("The independent copy of the evidence ledger no longer agrees with the BMC's ledger." if bad else "The witness holds its own copy of the ledger and it matches the BMC's."),
+                                 "detail_eng": "emulators/witness (an emulator of an independent machine, not real hardware): " + json.dumps(ev, default=str),
+                                 "source": {"probe": "emulator", "ref": ref}, "sample": False}})
+        w = Witness(pub, silence_limit_s=silence_limit_s, listener=listener)
+        self.witness_server = WitnessServer(w, port=port).start()
+        self.witness = w
+        code, out = await self.ssh(f"printf 'witness=10.0.2.2:{port}\\ninterval_s={interval_s}\\n' > /etc/sentinel/witness.conf && cat /etc/sentinel/witness.conf")
+        if code != 0: raise RuntimeError("could not write the witness address on the BMC: " + out.strip())
+        return w
+
+    def stop_witness(self):
+        srv = self.__dict__.pop("witness_server", None)
+        self.__dict__.pop("witness", None)
+        if srv:
+            try: srv.stop()
+            except Exception: pass
 
     def stop_cdu(self):
         srv = self.__dict__.pop("cdu", None)

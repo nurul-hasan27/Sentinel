@@ -1,0 +1,32 @@
+story: e33-ledger-witness
+title: "E33 · Tearing pages out of the evidence ledger: the independent witness keeps its own copy and notices"
+audience_note: "The BMC's evidence ledger records every decision. A black box that only lives inside the BMC could be erased by someone who takes over the BMC, so every few seconds the Coordinator sends the new ledger lines and a signed checkpoint to a witness on a separate machine. The witness keeps its own copy and checks that each checkpoint continues the last. This story shows: a normal restart raises no alarm; a stopped Coordinator is only 'silent' and that clears when it returns; and a person with root who cuts off the end of the ledger, deletes it, or deletes it together with its signing key is caught, with the witness still holding the original. Emulated witness on the same Mac, test keys: a real witness is a separate trusted machine, and a determined root could still sign a consistent alternative future (it cannot rewrite what the witness already holds)."
+vars:
+  image: default
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: facility/cdu
+  - use: core/witness-check
+    with: {action: start, expect: ok, silence_s: 8}
+  - pause: "The witness holds a copy of the whole ledger. A normal restart of the Coordinator first."
+  - use: core/witness-check
+    with: {action: restart, expect: ok}
+  - pause: "Now the Coordinator is switched off: the witness hears nothing, which is 'silent', not tampering; it clears when the Coordinator is back."
+  - use: core/witness-check
+    with: {action: stop, expect: silent}
+  - use: core/witness-check
+    with: {action: restart, expect: ok}
+  - pause: "Someone with root cuts the last 10 lines off the ledger."
+  - use: core/witness-check
+    with: {action: truncate, expect: "tamper:rollback"}
+  - pause: "A person looks into it and starts a fresh witness from the BMC's ledger as it is now. Next: the ledger is deleted and started again."
+  - use: core/witness-check
+    with: {action: start, expect: ok, silence_s: 8}
+  - use: core/witness-check
+    with: {action: delete-ledger, expect: tamper}
+  - pause: "Last: the ledger AND its signing key are deleted, so the BMC starts a brand new ledger with a brand new key."
+  - use: core/witness-check
+    with: {action: start, expect: ok, silence_s: 8}
+  - use: core/witness-check
+    with: {action: delete-ledger-and-key, expect: "tamper:bad-signature"}

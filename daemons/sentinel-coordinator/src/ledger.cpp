@@ -152,6 +152,13 @@ std::string Ledger::noteText(size_t n) const
     return origin_ + "\n" + std::to_string(n) + "\n" + base64(root(n)) + "\n";
 }
 
+std::string Ledger::signedNoteFor(size_t n) const
+{
+    if (!key_) throw std::runtime_error("no signing key configured");
+    if (n > entries_.size()) throw std::out_of_range("the ledger has fewer entries than asked for");
+    return signNote(noteText(n), origin_, *key_);
+}
+
 std::string signNote(const std::string& text, const std::string& name, const Ed25519Key& key)
 {
     Bytes msg(text.begin(), text.end());
