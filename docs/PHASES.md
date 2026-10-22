@@ -98,12 +98,35 @@ Also: automated CVE scan of the P00 SBOM (moved from P00, ADR 0002).
 Verify: E15–E18; the CI gate fails on a deliberately broken route.
 
 ## P07 · Lifecycle (L1–L7)
-- Two-bank firmware device in the emulator; staged two-pass update (with the
-  proposal's authors); safety gate on Pre/PostUpdateTarget; health window and
-  rollback; post-update attestation; BMC self-healing; hitless experiments (research).
-- Blocks: `lifecycle/stage-update`, `lifecycle/activate`, `fault/corrupt-image`,
-  `lifecycle/rollback-check`, `lifecycle/heal-check`.
-Verify: E20–E23c (E19 is the P06 CVE watch); dark-time baseline vs staged recorded.
+- **P07 (done, prototype baseline for H2):** two-bank firmware device in the emulator;
+  staged two-pass update; safety gate on Pre/PostUpdateTarget; health window and
+  rollback; post-update attestation; BMC self-healing; dark-time baseline vs staged.
+  Stories E20–E23c (E19 is the P06 CVE watch). Classified PROTOTYPE; production exit
+  criteria in docs/phases/P07-lifecycle/EXIT-CRITERIA.md.
+
+## P07a · Lifecycle closure and BMC self-update (H1 + H2 hardened)
+- S: signed release list checked before the first byte (gate and update agent);
+  reset-path audit and prevention design; authenticated, independently approved hold
+  release; off-box ledger checkpoints and key stand-in; BMC firmware recovery
+  procedure (emulator part, hardware remainder listed); lifecycle stories on the
+  hardened image.
+- H1: BMC image update with the blind window handled (safe fixed fan/pump state,
+  host-side watchdog, resume and catch-up of missed events); peer-BMC cover (A2) as a
+  simulated option. BMC image-upload tests stay blocked until D-014 is resolved.
+- Blocks: `lifecycle/bmc-self-update`, plus changes to `lifecycle/stage-update`,
+  `lifecycle/activate`, `fault/corrupt-image` and the new `observe/dark-time`.
+Verify: stories numbered in the P07a plan (E24–E26 stay with P08).
+Order: S first, then H1. P08 waits for P07a acceptance.
+
+## P07h · Hitless research track (H3)
+- Stages R0 frame, R1 read, R2 choose, R3 experiment, R4 conclude; each ends with a
+  stop and a stage approval by Nurul (marker APPROVED-R1 and so on, see ADR 0033).
+  R0–R2 may overlap P07a; R3 waits for the P07a-S review. Output docs/research/hitless/
+  (00–09) and docs/devlog. Experiments are stories plus blocks (`lifecycle/handover`
+  candidate, `observe/dark-time`), measured the same way for classic, staged and each
+  candidate. Verdict scale: works in the emulator / works with conditions / partly /
+  not feasible (with evidence) / needs real hardware.
+Verify: the "dark time compare" story draws one timeline per approach from the real trace.
 
 ## P08 · Scale and power (A1, A2, F5–F7, S8)
 - Aggregation across satellite BMCs (start with 2; more if the host allows);

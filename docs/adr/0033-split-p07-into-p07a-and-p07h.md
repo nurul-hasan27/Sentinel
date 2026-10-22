@@ -1,5 +1,5 @@
 # ADR 0033 · P07 is split: P07a (build) and P07h (hitless research)
-Date: 2026-10-22 · Phase: P07 · Status: **PROPOSED, not applied** (docs/PHASES.md is unchanged until Nurul approves this ADR)
+Date: 2026-10-22 · Phase: P07 · Status: **accepted in principle by Nurul (2026-10-22); docs/PHASES.md updated**
 
 ## Context
 "Rebootless" means three things: H1 the BMC updates itself while the server keeps running; H2 a managed device takes new firmware without rebooting the host; H3 the component never goes dark, with instant undo. P07 as approved and built is a prototype of H2 in the emulator (stories E20-E23c, see EXIT-CRITERIA.md). The owner also asked to fix the five security/safety gaps found in review before the next phase, and to run an honest research track on H3.
@@ -12,7 +12,10 @@ Date: 2026-10-22 · Phase: P07 · Status: **PROPOSED, not applied** (docs/PHASES
 
 ## Tooling check (read, not run)
 The approval script finds `docs/phases/PNN-*/PLAN.md`. For P07, P07a and P07h the patterns `P07-*`, `P07a-*`, `P07h-*` each match only their own folder (checked with a scratch directory), so the new phase names work as they are. The guard hook blocks any file named exactly APPROVED and any shell command that mentions the approval script, so Claude cannot create approvals.
-Gap: P07h has stage gates after its plan is approved, and nothing records them. Smallest fix (proposed, not made): the guard also protects names starting with `APPROVED-`, and the approval script accepts an optional stage argument that writes `APPROVED-R1` and so on. Until then each stage approval is your chat message, copied with its time into 05-decision-log.md.
+Gap found: P07h has stage gates after its plan is approved, and nothing recorded them. **Done (2026-10-22)**, with tests in orchestrator/tests/test_gate_tools.py (they run in scratch repositories, never here): the guard also protects names starting with `APPROVED-`; the approval script accepts a stage (`P07h R1` writes `APPROVED-R1`; the plan must be approved first and each stage needs the one before). Until Nurul has used it once himself, each stage approval is also copied with its time into 05-decision-log.md.
+
+## Further instructions from the owner (2026-10-22)
+Execute P07a-S first, then P07a-H1; P07h R0-R2 may overlap; R3 waits for the P07a-S review; P08 waits for P07a acceptance. H1 BMC image-upload tests stay blocked until D-014 is resolved. Gerrit 95704 is investigated before anything is proposed and is not applied. The five-gap scope stays, hardware limits are documented, and no hitless claim is made without evidence.
 
 ## docs/PHASES.md diff (proposed)
 ```diff

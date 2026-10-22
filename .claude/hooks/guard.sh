@@ -9,8 +9,9 @@ TOOL=$(printf '%s' "$INPUT" | jq -r '.tool_name // empty')
 if [[ "$TOOL" == "Edit" || "$TOOL" == "Write" || "$TOOL" == "MultiEdit" || "$TOOL" == "NotebookEdit" ]]; then
   FILE=$(printf '%s' "$INPUT" | jq -r '.tool_input.file_path // .tool_input.notebook_path // empty')
   FILE="${FILE//\\//}"
-  if [[ "$(basename -- "$FILE")" == "APPROVED" ]]; then
-    echo "Blocked: only Nurul approves phases (scripts/approve.sh). Ask him to review PLAN.md." >&2
+  BASE="$(basename -- "$FILE")"
+  if [[ "$BASE" == "APPROVED" || "$BASE" == APPROVED-* ]]; then       # APPROVED-R1 etc. are research-stage approvals (P07h)
+    echo "Blocked: only Nurul approves phases and research stages (scripts/approve.sh). Ask him to review PLAN.md or the stage report." >&2
     exit 2
   fi
   if [[ "$FILE" == */upstream/* || "$FILE" == upstream/* ]]; then
