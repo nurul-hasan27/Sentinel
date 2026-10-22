@@ -288,10 +288,29 @@ class LocalBench:
             await self._restart_spdm_responder(acc, info["meas_xor"])
         acc.on_restart = restart
         acc.fw_listener = lambda ev: self._fw_event(acc, ev)
+        asyncio.get_running_loop().create_task(self.arm_permit_policy(acc))
         self.__dict__["_reset_watch"] = asyncio.get_running_loop().create_task(self._reset_line_watcher(acc))
         if meas_xor:
             asyncio.get_running_loop().create_task(self._restart_spdm_responder(acc, meas_xor))
         return acc
+
+    async def arm_permit_policy(self, acc, tries: int = 20):
+        """If the BMC's Coordinator can issue activation permits (images from P07a on), tell the pretend device its public key: from then on the device starts
+        a stored image only on a valid permit. An older image has no such method and the device keeps its P07 behaviour. The key is public data."""
+        for _ in range(tries):
+            try:
+                code, out = await self.ssh("o=$(busctl introspect xyz.openbmc_project.Sentinel.Coordinator /xyz/openbmc_project/sentinel/coordinator 2>&1); "
+                                           "if echo \"$o\" | grep -q CheckRelease; then if echo \"$o\" | grep -q IssuePermit; then echo yes; else echo no; fi; else echo down; fi")
+                if out.strip() == "no": return False                              # an older Coordinator without permits
+                if out.strip() == "yes":
+                    key = (await self.coord_call("PublicKey"))[0]
+                    acc.banks.permit_pub = bytes.fromhex(key)
+                    self.sink({"probe": "emulator", "ref": "fw:permit-policy", "text": f"activation permit policy on: the device trusts the Coordinator key {key[:16]}...", "raw": {"permit_key": key, "emulated": True}})
+                    return True
+            except Exception:
+                pass
+            await asyncio.sleep(3)
+        return False
 
     FW_TEXT = {   # device-side firmware event kind -> (title, plain words)
         "update-start": ("The accelerator starts receiving a firmware image", "The device accepted the update and is copying the new image into the bank that is not running."),
@@ -304,6 +323,11 @@ class LocalBench:
         "power-loss": ("Power fails during an update (device side)", "A transfer was cut off half way. The half-written data is thrown away; the running firmware was never touched."),
         "cancel": ("The update was cancelled", "The update agent cancelled; nothing changed on the running firmware."),
         "firmware-hang": ("The new firmware stops responding", "The firmware started, then hung. The device no longer answers."),
+        "permit-received": ("The accelerator accepts an activation permit", "The Safety Coordinator's signed, single-use permit arrived; the device will use it at its next start-up."),
+        "permit-used": ("The permit allowed the switch to the stored firmware", "The device started the stored image because a valid permit was waiting. The permit is now used up."),
+        "permit-missing": ("The device restarted without a permit: the stored firmware is NOT started", "Something restarted the device without the Coordinator's permit. It boots the old firmware and keeps the new image waiting, unchanged."),
+        "permit-refused": ("The accelerator refuses a permit", "The permit was forged, expired, used before or malformed. It is ignored."),
+        "heal-refused": ("The device will not start an image nobody allowed", "The running bank is damaged, but the other bank holds an image that was never started and has no permit. The device goes to recovery mode instead."),
     }
 
     def _fw_event(self, acc, ev: dict):
@@ -312,7 +336,7 @@ class LocalBench:
         title, plain = self.FW_TEXT.get(ev["kind"], (ev["kind"], ev.get("text", "")))
         bank = acc.banks.active if getattr(acc, "banks", None) else "?"
         ref = f"fw:{self._fw_n}"
-        bad = ev["kind"] in ("refused", "firmware-hang", "power-loss")
+        bad = ev["kind"] in ("refused", "firmware-hang", "power-loss", "permit-refused", "permit-missing", "heal-refused")
         self.sink({"probe": "emulator", "ref": ref, "text": f"fw {ev['kind']}: {ev.get('text', '')}", "raw": {**ev, "emulated": True},
                    "event": {"plane": "lifecycle", "block_id": "lifecycle/stage-update", "from": "fw-device", "to": "bank-a" if bank == "A" else "bank-b", "kind": "process",
                              "title_plain": title, "result": ev.get("text", ev["kind"])[:200], "status": "fail" if bad else "ok", "plain": plain,

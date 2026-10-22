@@ -130,6 +130,13 @@ class Accelerator:
                 continue
             body = msg[1:]
             h = pldm.Header.decode(body)
+            if h.pldm_type == pldm.TYPE_OEM and h.request:
+                # the BMC hands over an activation permit (OEM command 0x01): 0 = accepted, 0x81.. = refused (see PERMIT_CC); the answer tells the sender why
+                lane.pldm_requests.append((h.pldm_type, h.command))
+                ok, why = self.banks.receive_permit(body[3:]) if (self.banks is not None and h.command == pldm.CMD_OEM_PERMIT) else (False, "no-policy" if self.banks is None else "command")
+                resp = pldm.Header(False, h.instance, h.pldm_type, h.command).encode() + bytes([0 if ok else pldm.PERMIT_CC.get(why, 0x80)])
+                self._send(lane, src, False, tag, pldm.mctp_msg(resp))
+                continue
             if h.pldm_type == pldm.TYPE_FWUP and self.fw is not None:
                 self.fw_lane = lane
                 lane.pldm_requests.append((h.pldm_type, h.command)) if h.request else None
@@ -213,6 +220,11 @@ class Accelerator:
 
     def _fw_activate(self, info: dict):
         asyncio.get_running_loop().call_later(0.3, lambda: asyncio.create_task(self.reboot(activate_pending=True, reason="activation requested by the update agent")))
+
+    async def power_cycle(self, dark_s: float | None = None):
+        """A power cycle at the bench (front panel, host power event, the tray's AC power): the device restarts and would start a stored image if it may.
+        The emulator has no real board, so this is only the bench's way to model that a restart can come from outside the BMC (reset-paths.md P10)."""
+        await self.reboot(dark_s=dark_s, activate_pending=True, reason="power cycle at the bench (not from the BMC)")
 
     async def reboot(self, dark_s: float | None = None, activate_pending: bool = True, reason: str = "reset"):
         """The device restarts: silent for dark_s, then it boots the pending bank (if any) or heals from the other bank."""

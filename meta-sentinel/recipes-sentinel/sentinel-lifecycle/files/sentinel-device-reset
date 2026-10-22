@@ -1,12 +1,13 @@
 #!/bin/sh
 # sentinel-device-reset — the BMC resets the accelerator so a staged firmware takes effect (activation, pass 2).
 # Plain English: staged firmware waits in the inactive bank. Making it run needs a device reset, and only the BMC may do that, and only
-# when the Safety Coordinator allows (no leak, no hold, device not quarantined). Allowed: pulse the device's reset line. Otherwise: nothing happens.
+# when the Safety Coordinator allows (no leak, no hold, device not quarantined). Allowed: give the device its activation permit, then pulse its reset line.
+# Otherwise: nothing happens (and a reset without the permit would not start the stored firmware anyway).
 # Docs: docs/adr/0029-staged-flow-and-safety-gate.md. The line is a GPIO output; on the emulated bench the bench watches it and restarts the pretend device.
 LOG_TAG=sentinel-device-reset
 . /usr/lib/sentinel/lifecycle.sh
 ctx=$(printf '{"device":"%s","asked_by":"sentinel-device-reset"}' "$DEVICE")
-res=$(decide firmware.activate "$ctx"); verdict=${res%%|*}
+res=$(permit_for firmware.activate "$ctx"); verdict=${res%%|*}
 if [ "$verdict" != allow ]; then
     record_failed "$(printf '{"device":"%s","stage":"activate","verdict":"%s","rule":"%s"}' "$DEVICE" "$verdict" "${res#*|}")"
     log "device reset refused: $verdict"; exit 3

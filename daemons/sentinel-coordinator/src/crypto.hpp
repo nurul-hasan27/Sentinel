@@ -14,6 +14,8 @@ namespace sentinel
 using Bytes = std::vector<uint8_t>;
 
 Bytes sha256(const Bytes& data);
+/// n random bytes from OpenSSL's generator; throws std::runtime_error if it fails.
+Bytes randomBytes(size_t n);
 std::string toHex(const Bytes& b);
 Bytes fromHex(std::string_view hex); // throws std::invalid_argument
 std::string base64(const Bytes& b);

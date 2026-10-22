@@ -5,7 +5,7 @@ Image format "SENTFW1" (ours, test only): magic(8) | version(16, ascii, zero pad
 `meas_xor` is what this firmware makes the device's SPDM measurements look like (0 = the genuine sample values), so a changed
 firmware really changes what the trust plane sees. Emulated, not real hardware. Docs: docs/adr/0028-device-side-firmware-and-banks.md."""
 from __future__ import annotations
-import hashlib, json, os, tempfile
+import hashlib, time, json, os, tempfile
 from pathlib import Path
 
 MAGIC = b"SENTFW1\0"
@@ -37,6 +37,8 @@ def parse_image(img: bytes) -> dict | None:
 
 
 class Banks:
+    permit_pub: bytes | None = None   # the Coordinator's public key: with it set, the device switches to a stored image only on a valid permit (permit.py)
+
     def __init__(self, state_dir: str | os.PathLike | None = None, version: str = "1.0.0", meas_xor: int = 0):
         self.dir = Path(state_dir) if state_dir else Path(tempfile.mkdtemp(prefix="sentinel-banks-"))
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -105,18 +107,49 @@ class Banks:
         """Power fails mid-transfer: the half-written data is simply gone; the running bank was never touched."""
         self.xfer = None; self._note("power-loss", "power lost during a transfer; the transfer is discarded")
 
+    # ---- the activation permit (design demonstration, see permit.py) ----
+    def receive_permit(self, token: bytes, now: float | None = None) -> tuple[bool, str]:
+        """The BMC hands over a permit. It is kept until the device's next start-up (used or not) and can be used once."""
+        from . import permit
+        if self.permit_pub is None:
+            return False, "no-policy"
+        fields, why = permit.check(self.permit_pub, token, time.time() if now is None else now, self.state.get("used_nonces", []))
+        if fields is None:
+            self._note("permit-refused", f"a permit was refused ({why}); the device ignores it", why=why)
+            return False, why
+        self.state["permit"] = fields; self._save()
+        self._note("permit-received", f"a {fields['kind']} permit was accepted for the next start-up", permit_kind=fields["kind"])
+        return True, "ok"
+
+    def _take_permit(self) -> dict | None:
+        """At a start-up: a stored permit is used up now (valid or not for what happens next: it never carries over to a later start-up)."""
+        pm = self.state.pop("permit", None)
+        if pm:
+            used = self.state.setdefault("used_nonces", []); used.append(pm["nonce"]); del used[:-64]
+        return pm
+
     # ---- boot: choose the bank to run ----
     def boot(self, activate_pending: bool = True) -> dict:
-        """Start-up decision. Returns {active, version, healed(bool), switched(bool)}."""
+        """Start-up decision. Returns {active, version, healed(bool), switched(bool)}.
+        With a permit policy (permit_pub set) a stored image is only started on a valid permit; the damaged-running-bank self-repair never starts an
+        image that was stored but never started (it would be an update nobody allowed)."""
         st = self.state; switched = healed = False
+        permit = self._take_permit() if self.permit_pub is not None else None
         if activate_pending and st["pending"] and not self.info(st["pending"]):
             self._note("refused", f"the image waiting in bank {st['pending']} failed its check at boot; it is ignored and the running firmware stays", bank=st["pending"])
             st["pending"] = None
         if activate_pending and st["pending"] and self.info(st["pending"]):
-            st["active"], st["pending"] = st["pending"], None; switched = True
+            if self.permit_pub is not None and permit is None:
+                self._note("permit-missing", f"no valid permit: the image waiting in bank {st['pending']} is NOT started, the device keeps running {self.version}", bank=st["pending"])
+            else:
+                st["active"], st["pending"] = st["pending"], None; switched = True
+                if permit: self._note("permit-used", f"the {permit['kind']} permit allowed the switch", permit_kind=permit["kind"])
         if not self.info(st["active"]):                       # the running bank is damaged: use the other one if it is good
             alt = self.other(st["active"])
-            if self.info(alt):
+            if self.info(alt) and self.permit_pub is not None and st["pending"] == alt:
+                self._note("heal-refused", f"bank {st['active']} failed its check but bank {alt} holds an image that was never started and has no permit: starting recovery mode instead", bank=alt)
+                st["unclean"] = True                           # recovery mode: the boot ROM answers firmware updates only
+            elif self.info(alt):
                 self._note("healed", f"bank {st['active']} failed its check at boot; running from bank {alt} instead", bank=alt)
                 st["active"], st["pending"] = alt, None; healed = True
         # boot confirmation: the firmware must run healthily for a while (confirm_boot) or the next start finds the flag still set and

@@ -243,6 +243,40 @@ uint64_t Coordinator::onUpdateRecord(const std::string& type, const json& body)
     return idx;
 }
 
+PermitResult Coordinator::issuePermit(const std::string& action, const json& context, int ttlSeconds)
+{
+    if (action != "firmware.activate" && action != "firmware.rollback") throw std::invalid_argument("a permit exists only for firmware.activate and firmware.rollback");
+    if (ttlSeconds < 1 || ttlSeconds > 900) throw std::invalid_argument("permit lifetime must be 1..900 seconds");
+    auto d = decide(action, context);
+    PermitResult r{d.verdict, d.ruleId, d.text, "", d.ledgerIndex};
+    if (d.verdict != "allow") return r;
+    if (!permitSigner_)
+    {
+        r.verdict = "error";
+        r.text = "no signing key for permits is set up";
+        r.ledgerIndex = ledger_.append("permit_refused", {{"action", action}, {"reason", r.text}, {"decision_index", d.ledgerIndex}}).index;
+        return r;
+    }
+    const uint8_t kind = action == "firmware.rollback" ? 2 : 1;
+    Bytes nonce = randomBytes(8);
+    uint64_t issued = static_cast<uint64_t>(now_());
+    Bytes head = {kind};
+    head.insert(head.end(), nonce.begin(), nonce.end());
+    for (int i = 7; i >= 0; --i) head.push_back(static_cast<uint8_t>((issued >> (8 * i)) & 0xFF));
+    head.push_back(static_cast<uint8_t>((ttlSeconds >> 8) & 0xFF));
+    head.push_back(static_cast<uint8_t>(ttlSeconds & 0xFF));
+    static const std::string domain("sentinel-permit/v1\0", 19);
+    Bytes msg(domain.begin(), domain.end());
+    msg.insert(msg.end(), head.begin(), head.end());
+    Bytes sig = permitSigner_(msg);
+    Bytes token = head;
+    token.insert(token.end(), sig.begin(), sig.end());
+    r.tokenHex = toHex(token);
+    r.ledgerIndex = ledger_.append("permit_issued", {{"action", action}, {"kind", kind}, {"nonce", toHex(nonce)}, {"ttl_s", ttlSeconds}, {"decision_index", d.ledgerIndex},
+                                                     {"device", context.value("device", std::string())}, {"package_sha256", context.value("package_sha256", std::string())}}).index;
+    return r;
+}
+
 ReleaseResult Coordinator::checkRelease(const json& in)
 {
     ReleaseResult r;

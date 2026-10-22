@@ -183,6 +183,7 @@ int main(int argc, char** argv)
         conn->request_name(kService);
         auto server = sdbusplus::asio::object_server(conn);
         std::set<std::string> attested; // "<path>|<status>" already handled (ForgetAttestation clears a device's entries so it can be attested again)
+        coord.setPermitSigner([&key](const Bytes& m) { return key.sign(m); });
         auto iface = server.add_interface(kPath, kIface);
 
         iface->register_method("Decide", [&](const std::string& action, const std::string& context) {
@@ -261,6 +262,21 @@ int main(int argc, char** argv)
             catch (const std::exception& e)
             {
                 return std::make_tuple(false, std::string("bad-request"), std::string(e.what()), uint64_t(0));
+            }
+        });
+        // P07a: IssuePermit(action, json) -> (verdict, rule, token hex, ledger index). The decision comes first; only "allow" returns a signed single-use permit
+        // that the device needs before it will start a stored firmware image (emulated device, design demonstration).
+        iface->register_method("IssuePermit", [&](const std::string& action, const std::string& context) {
+            try
+            {
+                json ctx = json::object();
+                try { ctx = json::parse(context); } catch (...) { ctx = {{"raw", context}}; }
+                auto r = coord.issuePermit(action, ctx);
+                return std::make_tuple(r.verdict, r.ruleId, r.tokenHex, r.ledgerIndex);
+            }
+            catch (const std::exception& e)
+            {
+                return std::make_tuple(std::string("error"), std::string("none"), std::string(), uint64_t(0));
             }
         });
         iface->register_method("Checkpoint", [&] { return ledger.checkpoint(); });

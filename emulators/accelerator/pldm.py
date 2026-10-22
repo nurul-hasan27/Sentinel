@@ -8,6 +8,9 @@ import struct
 from dataclasses import dataclass
 
 TYPE_BASE, TYPE_PLATFORM, TYPE_FWUP = 0x00, 0x02, 0x05
+TYPE_OEM = 0x3F            # OEM type: carries the activation permit (command 0x01), see permit.py
+CMD_OEM_PERMIT = 0x01
+PERMIT_CC = {"no-policy": 0x84, "length": 0x81, "kind": 0x81, "ttl": 0x81, "signature": 0x82, "expired": 0x83, "future": 0x83, "replayed": 0x85, "command": 0x86}
 FWUP_COMMANDS = (0x01, 0x02, 0x10, 0x13, 0x14, 0x1A, 0x1B, 0x1C, 0x1D)    # what a firmware device answers (UA-initiated, DSP0267)
 CC_OK, CC_ERROR, CC_ERROR_INVALID_DATA, CC_UNSUPPORTED_CMD = 0x00, 0x01, 0x02, 0x05
 EVENT_CPER = 0x07

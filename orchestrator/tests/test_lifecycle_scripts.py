@@ -16,9 +16,18 @@ def box(tmp_path):
     state = tmp_path / "state"; state.mkdir()
     for c in ("logger",): stub(bindir, c, 'echo "$@" >> "$STATE/log"\n')
     stub(bindir, "sha256sum", 'for f in "$@"; do h=$(shasum -a 256 "$f" 2>/dev/null | cut -d" " -f1) || exit 1; [ -n "$h" ] && echo "$h  $f" || exit 1; done\n')
-    stub(bindir, "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in\n  *CheckRelease*) cat "$STATE/release" 2>/dev/null || echo \'bsst true "ok" "on the signed release list" 3\';;\n  *Decide*) cat "$STATE/decide" 2>/dev/null || echo \'(ssst) "allow" "default-allow" "ok" 1\';;\n  *Record*) cat "$STATE/record_rc" >/dev/null 2>&1 && exit 1; echo "t 1";;\n  *Holds*) echo "as 0";;\nesac\n')
+    BUSCTL = r"""echo "$@" >> "$STATE/busctl"
+case "$*" in
+  *IssuePermit*) if [ -f "$STATE/decide" ]; then sed 's/"[^"]*" [0-9]*$/"" 5/' "$STATE/decide"; else echo "(ssst) \"allow\" \"default-allow\" \"$(printf 'ab%.0s' $(seq 1 83))\" 1"; fi;;
+  *CheckRelease*) cat "$STATE/release" 2>/dev/null || echo 'bsst true "ok" "on the signed release list" 3';;
+  *Decide*) cat "$STATE/decide" 2>/dev/null || echo '(ssst) "allow" "default-allow" "ok" 1';;
+  *Record*) cat "$STATE/record_rc" >/dev/null 2>&1 && exit 1; echo "t 1";;
+  *Holds*) echo "as 0";;
+esac
+"""
+    stub(bindir, "busctl", BUSCTL)
     stub(bindir, "systemctl", 'echo "$@" >> "$STATE/systemctl"\ncase "$1" in is-active) u=$2; [ "$u" = --quiet ] && u=$3; st=$(cat "$STATE/state_$u" 2>/dev/null || echo active); [ "$2" = --quiet ] || echo $st; [ $st = active ] && exit 0 || exit 3;; esac\nexit 0\n')
-    stub(bindir, "pldmtool", 'exit 0\n')
+    stub(bindir, "pldmtool", 'echo "$@" >> "$STATE/pldmtool"\ncase "$*" in *raw*) cat "$STATE/permit_rx" 2>/dev/null || echo "pldmtool: Rx: 00 3f 01 00";; esac\nexit 0\n')
     env = {**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}", "STATE": str(state), "RUN": str(tmp_path / "run"), "STORE": str(tmp_path / "store"),
            "SENTINEL_LIFECYCLE_CONF": str(tmp_path / "none.conf")}
     # the scripts source /usr/lib/sentinel/lifecycle.sh: run copies with that path rewritten
@@ -73,6 +82,29 @@ def test_a_stale_rollback_marker_does_not_weaken_the_gate(box):
     (box.state / "busctl").unlink(); (run / "rollback").write_text(str(int(time.time()))); (run / "window.lock").rmdir()      # no window running
     box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate")
     assert "firmware.activate" in box.busctl() and "firmware.rollback" not in box.busctl()
+
+
+def test_activation_and_rollback_need_a_permit_that_the_device_accepts(box):
+    box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate,sha256=" + "ab" * 32 + ",activation=1")
+    log = box.busctl(); tool = (box.state / "pldmtool").read_text()
+    assert "IssuePermit" in log and "firmware.activate" in log and "raw -m 9 -d 0x80 0x3f 0x01 0xab" in tool           # sent to the device as the OEM command, 83 bytes
+    assert tool.count("0xab") == 83
+
+
+def test_staging_alone_asks_no_permit(box):
+    box.run("sentinel-update-gate", "boardName=B,applyTime=OnReset,sha256=" + "ab" * 32 + ",activation=4")
+    assert "firmware.stage" in box.busctl() and "IssuePermit" not in box.busctl() and " raw " not in (box.state / "pldmtool").read_text()
+
+
+def test_gate_stops_when_the_device_does_not_accept_the_permit(box):
+    (box.state / "permit_rx").write_text("pldmtool: Rx: 00 3f 01 82\n")                                           # completion code 0x82: bad signature
+    r = box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate,sha256=" + "ab" * 32 + ",activation=1")
+    assert r.returncode == 1 and "Record ss update_failed" in box.busctl() and "device-refused-permit" in box.busctl()
+
+
+def test_device_reset_gives_the_permit_before_it_pulses_the_line(box):
+    r = box.run("sentinel-device-reset")
+    assert r.returncode == 0 and "IssuePermit" in box.busctl() and "raw" in (box.state / "pldmtool").read_text()
 
 
 def test_gate_refuses_a_package_that_is_not_on_the_signed_release_list(box):

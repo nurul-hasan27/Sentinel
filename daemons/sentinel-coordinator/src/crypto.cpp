@@ -13,6 +13,13 @@
 namespace sentinel
 {
 
+Bytes randomBytes(size_t n)
+{
+    Bytes out(n);
+    if (n > 0 && RAND_bytes(out.data(), static_cast<int>(n)) != 1) throw std::runtime_error("random number generator failed");
+    return out;
+}
+
 Bytes sha256(const Bytes& data)
 {
     Bytes out(32);

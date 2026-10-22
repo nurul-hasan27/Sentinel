@@ -38,6 +38,7 @@ executable(
 
 executable('sentinel-refvals-tool', 'src/refvals_tool.cpp', dependencies: [core_dep], install: get_option('daemon').allowed())
 executable('sentinel-release-tool', 'src/release_tool.cpp', dependencies: [core_dep], install: get_option('daemon').allowed())
+executable('sentinel-permit-tool', 'src/permit_tool.cpp', dependencies: [core_dep])
 executable('sentinel-cper-summary', 'src/summary_tool.cpp', dependencies: [core_dep])
 
 if get_option('tests').allowed()
@@ -54,6 +55,7 @@ if get_option('tests').allowed()
             'test/facility_test.cpp',
             'test/update_test.cpp',
             'test/release_test.cpp',
+            'test/permit_test.cpp',
             dependencies: [core_dep, gtest_dep],
             cpp_args: [
                 '-DSENTINEL_RULES_JSON="' + meson.current_source_dir() / 'rules/rules.json' + '"',

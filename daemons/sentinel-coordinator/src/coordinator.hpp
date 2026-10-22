@@ -105,6 +105,15 @@ struct ReleaseResult
     uint64_t ledgerIndex = 0;
 };
 
+struct PermitResult
+{
+    std::string verdict; // allow | defer | deny | error
+    std::string ruleId;
+    std::string text;
+    std::string tokenHex; // the 83-byte activation permit as hex; empty unless verdict is allow
+    uint64_t ledgerIndex = 0;
+};
+
 struct HoldInfo
 {
     std::string name;
@@ -145,6 +154,11 @@ class Coordinator
     /// `in` keys: device_class, sha256, version (optional), running_version (optional), device (optional). Writes a ledger entry
     /// "release_checked" and, when refused, an "update_failed" record with stage "release". Never throws for a bad list: that is a refusal.
     ReleaseResult checkRelease(const nlohmann::json& in);
+    /// P07a: the function that signs activation permits with the Coordinator's key (the same Ed25519 key as the ledger). Without it no permit is issued.
+    void setPermitSigner(std::function<Bytes(const Bytes&)> signer) { permitSigner_ = std::move(signer); }
+    /// A permit is a decision first: `action` must be firmware.activate or firmware.rollback and is judged exactly like Decide (holds and rules apply).
+    /// Only on "allow" is a signed, single-use permit (good for ttl_s seconds, 600 by default) returned and a "permit_issued" ledger entry written.
+    PermitResult issuePermit(const std::string& action, const nlohmann::json& context = nlohmann::json::object(), int ttlSeconds = 600);
     const RefValues& refValues() const { return ref_; }
     /// Releases a hold; `who` must not be empty. Returns false if no such hold.
     bool release(const std::string& hold, const std::string& who);
@@ -158,6 +172,7 @@ class Coordinator
     Ledger& ledger_;
     EpochClock now_;
     std::map<std::string, HoldInfo> holds_;
+    std::function<Bytes(const Bytes&)> permitSigner_;
     std::string releaseList_;
     std::string releasePubHex_;
     RefValues ref_;

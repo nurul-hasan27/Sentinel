@@ -40,6 +40,21 @@ decide() {
     echo "$v|$r"
 }
 
+# permit_for <action> <context-json>: for firmware.activate and firmware.rollback. Asks the Coordinator (a decision first: holds and rules apply), and only on
+# "allow" gets a signed single-use permit and hands it to the device (PLDM OEM type 0x3f, command 1). Prints "allow|<rule>" or "<verdict>|<rule or reason>".
+# The device starts a stored firmware image at its next restart only if such a permit is waiting (emulated device policy, docs/adr/0035-activation-permit.md).
+permit_for() {
+    out=$(coord IssuePermit ss "$1" "$2" 2>&1) || { log "IssuePermit failed: $out"; echo "error|none"; return 1; }
+    v=$(printf '%s' "$out" | qn 1); r=$(printf '%s' "$out" | qn 2); tok=$(printf '%s' "$out" | qn 3)
+    log "Coordinator: $1 -> $v ($r) [permit]"
+    if [ "$v" != allow ] || [ -z "$tok" ]; then echo "${v:-error}|${r:-none}"; return 1; fi
+    bytes=$(printf '%s' "$tok" | sed 's/../0x& /g')
+    # shellcheck disable=SC2086
+    rc=$(pldmtool raw -m "$EID" -d 0x80 0x3f 0x01 $bytes 2>&1 | awk '/Rx:/ {print $6}')
+    if [ "$rc" != "00" ]; then log "the device did not accept the permit (completion code ${rc:-none})"; echo "error|device-refused-permit"; return 1; fi
+    echo "allow|$r"
+}
+
 # record <type> <json>  -> one ledger entry (the Coordinator only accepts its fixed list of update types)
 record() { coord Record ss "$1" "$2" >/dev/null 2>&1 || log "Record $1 failed"; }
 # record_failed <json>: an update_failed entry, and a marker so the task watcher does not write a second one for the same failure

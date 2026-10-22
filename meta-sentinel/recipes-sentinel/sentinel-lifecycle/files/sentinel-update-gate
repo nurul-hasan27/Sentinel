@@ -31,7 +31,15 @@ elif [ "$apply" = OnReset ] && [ -n "$act" ] && [ $(( 0x$act & 3 )) -eq 0 ]; the
 # An "OnReset" label alone is not enough (found in P07a, measured): a package that activates by itself switches the device at once, so it gets the stronger question.
 else action=firmware.activate; fi                              # the update will switch the device to the new firmware
 ctx=$(printf '{"device":"%s","board":"%s","apply_time":"%s","asked_by":"sentinel-update-gate"}' "$DEVICE" "$board" "$apply")
-res=$(decide "$action" "$ctx"); verdict=${res%%|*}; rule=${res#*|}
+# firmware.stage only copies into the spare bank (nothing starts), so a plain decision is enough. Activation and rollback also need the device to hold a
+# permit before it will start the image, so they ask for one (decision first, permit only on "allow").
+case "$action" in
+    firmware.activate|firmware.rollback)
+        ctx=$(printf '{"device":"%s","board":"%s","apply_time":"%s","package_sha256":"%s","asked_by":"sentinel-update-gate"}' "$DEVICE" "$board" "$apply" "$sha")
+        res=$(permit_for "$action" "$ctx");;
+    *) res=$(decide "$action" "$ctx");;
+esac
+verdict=${res%%|*}; rule=${res#*|}
 if [ "$verdict" = allow ]; then exit 0; fi
 record_failed "$(printf '{"device":"%s","stage":"gate","action":"%s","verdict":"%s","rule":"%s"}' "$DEVICE" "$action" "$verdict" "$rule")"
 log "update refused before it started: $action is $verdict ($rule)"
