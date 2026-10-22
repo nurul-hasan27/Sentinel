@@ -80,6 +80,7 @@ if [ "$mode" = waiting ]; then      # staged: no lock while we wait; the window 
     record update_activated "$(printf '{"device":"%s","version":"%s","how":"device reset"}' "$DEVICE" "$want")"
     if ! fresh_attestation; then rollback "no attestation result after the activation"; exit $?; fi
     { [ "$A_VERDICT" = trusted ] && [ "$A_VER" = "$want" ]; } || { rollback "the activated firmware failed attestation ($A_VERDICT, $A_MEAS, matched $A_VER)"; exit $?; }
+    log "attested: $DEVICE runs $A_VER and matches the signed known-good values"
 else
     take_lock
 fi

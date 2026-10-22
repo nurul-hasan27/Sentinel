@@ -21,7 +21,7 @@
   match: "sentinel-update-gate\\[\\d+\\]: update refused before it started: (.*)"
   event: {plane: lifecycle, block_id: lifecycle/stage-update, from_: update-gate, to: pldm-fwupdate, kind: result, status: fail, title_plain: "The update was stopped before it began", plain: "The gate said not now; not a single byte of firmware was sent.", detail_eng: "sentinel-update-gate: {g1}", result: "refused"}
 - probe: journal
-  match: "sentinel-update-attest\\[\\d+\\]: attested: (.*)"
+  match: "sentinel-update-(?:attest|window)\\[\\d+\\]: attested: (.*)"
   event: {plane: lifecycle, block_id: lifecycle/post-update-attest, from_: update-attest, to: coord, kind: result, title_plain: "The new firmware proved itself", plain: "After the restart the device was checked again from scratch, and its fingerprints match the signed known-good values for the version we installed.", detail_eng: "sentinel-update-attest: {g1}", result: "trusted"}
 - probe: journal
   match: "sentinel-update-attest\\[\\d+\\]: (attestation failed: .*|device reports .*|device does not answer.*|no attestation result.*)"
