@@ -145,26 +145,38 @@ def test_attest_of_a_rollback_never_starts_a_new_window(box):
     assert not (box.state / "systemd-run").exists(), r.stdout + r.stderr
 
 
-def test_task_watch_records_a_failure_even_when_the_task_object_is_already_gone(box):
+def _watch(box, journal_text, marker=False, busctl_body=None):
     stub(box.tmp / "bin", "pldmtool", 'echo "$@" >> "$STATE/pldmtool"\nexit 0\n')
-    stub(box.tmp / "bin", "journalctl", 'echo "Oct 22 00:12:30 evb pldmd[269]: Failed to verify component endpoint ID \'9\' and version \'1.1.0\' with transfer result - \'1\'"\n')
-    stub(box.tmp / "bin", "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in *get-property*) exit 1;; *Record*) echo "t 1";; esac\nexit 0\n')
-    box.run("sentinel-update-task-watch", "/xyz/openbmc_project/software/x", timeout=30)
-    b = box.busctl()
+    stub(box.tmp / "bin", "journalctl", f"cat <<'EOF2'\n{journal_text}\nEOF2\n")
+    stub(box.tmp / "bin", "busctl", busctl_body or 'echo "$@" >> "$STATE/busctl"\ncase "$*" in *get-property*) exit 1;; esac\nexit 0\n')
+    run = box.tmp / "run"; run.mkdir(exist_ok=True)
+    if marker: (run / "failed.marker").write_text("")
+    (box.state / "busctl").unlink(missing_ok=True)
+    box.run("sentinel-update-task-watch", "/x", timeout=30)
+    return box.busctl()
+
+
+END = "Oct 22 00:12:31 evb pldmd[269]: Firmware update time: 28749ms"
+
+
+def test_task_watch_records_a_failure_even_when_the_task_object_is_already_gone(box):
+    b = _watch(box, "Oct 22 00:12:30 evb pldmd[269]: Failed to verify component endpoint ID '9' and version '1.1.0' with transfer result - '1'\n" + END)
     assert "Record ss update_failed" in b and "Failed to verify component" in b and '"stage":"device"' in b
     assert "CancelUpdate" in (box.state / "pldmtool").read_text()          # the device is told to leave update mode
 
 
-def test_task_watch_stays_quiet_when_nothing_failed_and_when_a_unit_already_recorded_it(box):
-    stub(box.tmp / "bin", "journalctl", 'echo "Oct 22 00:12:30 evb pldmd[269]: Firmware update time: 1ms"\n')
-    stub(box.tmp / "bin", "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in *get-property*) exit 1;; esac\nexit 0\n')
-    box.run("sentinel-update-task-watch", "/x", timeout=30)
-    assert "Record" not in box.busctl()
-    stub(box.tmp / "bin", "journalctl", 'echo "Oct 22 00:12:30 evb pldmd[269]: Failed to verify component endpoint ID \'9\'"\n')
-    run = box.tmp / "run"; run.mkdir(exist_ok=True); (run / "failed.marker").write_text("")
-    (box.state / "busctl").unlink(missing_ok=True)
-    box.run("sentinel-update-task-watch", "/x", timeout=30)
-    assert "Record" not in box.busctl()
+def test_task_watch_catches_an_update_that_ended_without_applying_even_with_no_failure_line(box):
+    b = _watch(box, "Oct 22 00:12:30 evb pldmd[269]: Failed to decode cancel update component response for endpoint ID '9'\n" + END)
+    assert "Record ss update_failed" in b and "cancel update component" in b
+    b = _watch(box, END)
+    assert "ended before the device applied the image" in b
+
+
+def test_task_watch_stays_quiet_after_a_good_update_and_when_a_unit_already_recorded_the_failure(box):
+    b = _watch(box, "Oct 22 00:12:29 evb pldmd[269]: Component endpoint ID '9' with '1.1.0' apply complete.\n" + END)
+    assert "Record" not in b
+    b = _watch(box, "Oct 22 00:12:30 evb pldmd[269]: Failed to verify component\n" + END, marker=True)
+    assert "Record" not in b
 
 
 def test_wait_coordinator_waits_for_a_restarting_coordinator_and_gives_up_after_the_limit(box):
