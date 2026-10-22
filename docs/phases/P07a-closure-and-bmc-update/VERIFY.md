@@ -1,0 +1,30 @@
+# P07a VERIFY (running record; updated task by task; real commands and output only)
+Emulated device and bench, test keys, local QEMU on a MacBook; nothing here is real hardware. Wording rule: "demonstrated in the emulator", never "closed".
+
+## Task 2 · signed release list (S1, unit level)
+| Check | Command | Result |
+|---|---|---|
+| C++ unit tests (82 incl. 19 for the release list and the Coordinator's CheckRelease) | `make cpp-build && bench/.cache/daemons-build/sentinel-coordinator/coordinator-tests` | `[  PASSED  ] 82 tests.` |
+| Python signer vs C++ checker (seven refusal forms, rollback entry, wrong public key, garbage file) | `.venv/bin/pytest -q orchestrator/tests/test_release_list.py` | `6 passed` |
+| Release-list parser fuzz | `bench/fuzz/run-release-fuzz.sh 600` (libFuzzer, ASan+UBSan) | `fuzz-release-manifest seconds=600 exit=0 execs=3081145 cov: 3627 crashes=0` (evidence/P07a/fuzz). The first 20-second run found a real bug (a field of the wrong JSON type escaped as the wrong exception); fixed with regression tests; this run is after the fix. |
+
+## Task 3 · every update route (S1/S2 at the update agent), image evb-ast2600-p07a-s2 (sha 32a4194f45fa), commit 8a072ff, clean tree
+Method: critical leak hold open (so the Coordinator would refuse), one route per story, device events and ledger read from the run bundle. `bench/run-p07a-evidence.sh evb-ast2600-p07a-s2 routes` (each story retried only if the bench's start-up attestation flaked; two retries were needed: redfish-targets and race-activation each once; the missing-list case was redone once because the first run was recorded with a dirty tree and is not used).
+Before the fix, on the P07 image: five routes were NOT stopped by the hold and one was accepted by the device with no BMC-side check (LOG.md 2026-10-22; route detail private, D-014).
+| Route (general description) | Bytes reached the device | Ledger | Result |
+|---|---|---|---|
+| normal update path with a hold open (control) | no | release_checked, decision, update_failed | refused by the hold |
+| the older aggregate update object | no (object no longer exists) | – | closed |
+| web upload without a target | no (HTTP 500, no update object) | – | closed |
+| web upload with a target (default apply time) | no | release_checked, decision, update_failed | refused by the hold (the apply-time label no longer weakens the question) |
+| setting the activation while the gate runs (gate slowed 10 s by a test hook) | no; 9 attempts accepted by D-Bus but ignored; update agent still active | release_checked, decision, update_failed | closed |
+| empty condition list | no | none (the update agent refuses; the gate never runs, so no ledger line: a documented limit) | refused, fail closed |
+| direct PLDM `RequestUpdate` from a root shell | device answered CompletionCode SUCCESS; no firmware byte moved (pldmtool cannot serve image data) | none | **open at protocol level; for the device-side permit (task 4)** |
+| E30: eight wrong release lists (unsigned, wrong key, expired, revoked, modified package, below minimum, list changed after signing, no list), then the right one | no byte for any of the eight; right one: activated | `update_failed` stage `release` for each | 8 refused, 1 activated |
+| E20b normal update (regression) | yes (by design) | activated, confirmed | pass |
+Evidence: `evidence/P07a/final/<story>/` (trace, result, env, journal, ledger, pcap). Tests: `orchestrator/tests/test_lifecycle_scripts.py` (21 pass: gate asks release first, the stage question only for packages that need a reset, a rollback announcement counts only for the stored rollback package) and `blocks/lifecycle/stage-update/tests` (pass).
+Known failing test unrelated to P07a: `orchestrator/tests/test_shield_secrets.py::test_factory_password_is_found_and_the_forced_change_is_recognised` fails with and without the P07a changes (checked by stashing); looks like an OpenSSL `passwd -6` output difference on this Mac; not fixed.
+Bench flake: the start-up attestation of the emulated device failed at start-up 6 times in about 30 bench boots (device quarantined "did not report the firmware fingerprints", or no verdict in time) while the Mac was busy with browsers; every retry passed. It is not caused by the stories; it is the emulator's SPDM timing under load. Reported, not hidden.
+
+## Still open in this file
+Tasks 4–14. Exit-criteria table update waits for the S review.
