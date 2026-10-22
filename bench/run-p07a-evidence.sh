@@ -6,7 +6,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 IMG="${1:?image name}"; GROUP="${2:-routes}"; export PHASE=P07a
 mkdir -p evidence/P07a
-note() { note "$*"; echo "$(date -u +%FT%TZ) [$IMG] $*" >> evidence/P07a/run-log.txt; }   # the runner log is kept in the repository evidence (retries and flakes are part of the record)
+note() { echo "[run] $*"; echo "$(date -u +%FT%TZ) [$IMG] $*" >> evidence/P07a/run-log.txt; }   # the runner log is kept in the repository evidence (retries and flakes are part of the record)
 one() { # story suffix sets...
   story="$1"; suffix="$2"; shift 2
   for attempt in 1 2 3; do
