@@ -39,7 +39,7 @@ class Bench:
 
 
 def params(**k):
-    p = {"expect_recommendation": "", "expect_hold": "", "expect_no_hold": False, "expect_holds_now": "", "action": "", "expect_verdict": "",
+    p = {"expect_recommendation": "", "expect_hold": "", "expect_no_hold": False, "expect_holds_now": "", "expect_closed": "", "action": "", "expect_verdict": "",
          "release_hold": "", "released_by": "operator", "wait_s": 2}
     p.update(k); return p
 
@@ -72,3 +72,14 @@ def test_no_hold_expectation():
     corrected = [rec(0, "cper_received", {"record_id": 77}), rec(1, "verdict", {"about": 0, "recommendation": "log-only", "rule": "corrected-once", "text": "t"})]
     ctx, em, a = run(Bench(corrected), params(expect_recommendation="log-only", expect_no_hold=True))
     assert all(x.ok for x in a)
+
+
+def test_expect_closed_checks_the_hold_is_really_gone():
+    class Releasing(Bench):
+        async def coord_call(self, method, sig="", *args):
+            if method == "Release": self.holds = [h for h in self.holds if h != args[0]]
+            return await super().coord_call(method, sig, *args)
+    ctx, em, a = run(Releasing(FATAL, ["drain-recommended"]), params(release_hold="drain-recommended", expect_closed="drain-recommended"))
+    assert all(x.ok for x in a) and any("closed" in x.name for x in a)
+    ctx, em, a = run(Bench(FATAL, ["drain-recommended"]), params(release_hold="drain-recommended", expect_closed="drain-recommended"))      # the release had no effect
+    assert not all(x.ok for x in a)

@@ -25,9 +25,9 @@ steps:
   - use: lifecycle/stage-update
     with: {version: "1.1.0", staged: false, expect_outcome: refused_gate}
   - use: core/coordinator-decision
-    with: {release_hold: update-rolled-back, released_by: operator}
+    with: {release_hold: update-rolled-back, released_by: operator, expect_closed: "update-rolled-back"}
   - use: core/coordinator-decision
-    with: {release_hold: "device-untrusted:1_9", released_by: operator}
+    with: {release_hold: "device-untrusted:1_9", released_by: operator, expect_closed: "device-untrusted:1_9"}
   - use: lifecycle/stage-update
     with: {version: "1.1.0", form: good, wait_s: 240, expect_outcome: activated}
   - use: lifecycle/post-update-attest

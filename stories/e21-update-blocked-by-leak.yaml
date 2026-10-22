@@ -34,7 +34,7 @@ steps:
   - use: facility/leak-state
     with: {name: tray, state: deasserted, expect_grade: 0}
   - use: core/coordinator-decision
-    with: {release_hold: leak-critical, released_by: operator}
+    with: {release_hold: leak-critical, released_by: operator, expect_closed: "leak-critical"}
   - use: lifecycle/activate
     with: {expect: reset}
   - use: lifecycle/post-update-attest

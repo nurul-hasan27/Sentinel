@@ -102,10 +102,20 @@ pulse_reset() {
     now > "$RUN/reset-requested"
 }
 
-# rollback_active: a rollback is really in progress (marker, the window's lock, marker younger than 15 min). A stale marker must not weaken the gate.
-rollback_active() {
-    [ -e "$RUN/rollback" ] && [ -d "$RUN/window.lock" ] || return 1
+# rollback_pending: the window has announced a rollback and nothing has used the announcement yet (marker, the window's lock, marker younger than 15 min).
+# The gate consumes it for exactly one update (consume_rollback), so a rollback cannot be used as a pass for some other update, and a stale marker
+# cannot weaken the gate.
+rollback_pending() {
+    [ -d "$RUN/window.lock" ] && [ -e "$RUN/rollback" ] || return 1
     t=$(cat "$RUN/rollback" 2>/dev/null); [ -n "$t" ] || return 1
+    [ $(( $(now) - t )) -lt 900 ]
+}
+consume_rollback() { mv "$RUN/rollback" "$RUN/rollback.running" 2>/dev/null; }
+# rollback_active: a rollback is in progress (announced or already started); for the units that run after the gate
+rollback_active() {
+    [ -d "$RUN/window.lock" ] || return 1
+    f="$RUN/rollback"; [ -e "$f" ] || f="$RUN/rollback.running"; [ -e "$f" ] || return 1
+    t=$(cat "$f" 2>/dev/null); [ -n "$t" ] || return 1
     [ $(( $(now) - t )) -lt 900 ]
 }
 

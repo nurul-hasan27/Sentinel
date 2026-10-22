@@ -1,3 +1,4 @@
+"""test_lifecycle_packages.py — the update packages built for the emulated accelerator (header format, forms, rollback package). Docs: docs/adr/0028-device-side-firmware-and-banks.md."""
 import sys, pytest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]

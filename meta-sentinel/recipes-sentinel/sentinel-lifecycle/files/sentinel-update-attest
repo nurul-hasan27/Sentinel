@@ -19,7 +19,14 @@ start_window() {   # detached: the window outlives this unit. A rollback's own c
         /usr/bin/sentinel-update-window "$1" "$want" >/dev/null 2>&1 || log "could not start the health window"
 }
 
+staged_only=0
 if [ "$apply" = OnReset ] && [ "$is_rb" = 0 ]; then
+    # the gate only knows the requested apply time, not what the package does; if the device already runs the awaited firmware the image
+    # activated itself during the transfer (an "automatic" package under a staging request): treat it as an activation and check it like one
+    if [ -n "$want" ] && [ "$(device_version)" = "$want" ]; then log "the device already runs $want although the update was only to be staged: checking it as an activation"
+    else staged_only=1; fi
+fi
+if [ "$staged_only" = 1 ]; then
     record update_staged "$(printf '{"device":"%s","version":"%s","note":"image stored in the inactive bank; the device keeps running the old firmware until it is reset"}' "$DEVICE" "$want")"
     start_window waiting
     exit 0

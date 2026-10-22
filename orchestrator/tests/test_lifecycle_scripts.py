@@ -191,3 +191,33 @@ def test_wait_coordinator_waits_for_a_restarting_coordinator_and_gives_up_after_
     probe.write_text(f". {box.tmp / 'lifecycle.sh'}\nwait_coordinator 3 && echo up || echo gave-up\n")
     r = subprocess.run(["sh", str(probe)], env=box.env, capture_output=True, text=True, timeout=30)
     assert r.stdout.strip() == "gave-up"
+
+
+def test_the_rollback_announcement_is_good_for_one_update_only(box):
+    run = box.tmp / "run"; run.mkdir(exist_ok=True); (run / "window.lock").mkdir(exist_ok=True); (run / "rollback").write_text(str(int(time.time())))
+    box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate")
+    assert "firmware.rollback" in box.busctl() and (run / "rollback.running").exists() and not (run / "rollback").exists()
+    (box.state / "busctl").unlink()
+    box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate")           # a second update during the rollback gets no pass
+    assert "firmware.activate" in box.busctl() and "firmware.rollback" not in box.busctl()
+
+
+def test_a_stale_window_lock_does_not_switch_later_windows_off(box):
+    run = box.tmp / "run"; run.mkdir(exist_ok=True); lock = run / "window.lock"; lock.mkdir(exist_ok=True); (lock / "pid").write_text("999999")     # no such process
+    box.run("sentinel-update-window", "failed", "1.1.0", timeout=30)
+    assert "removing a stale window lock" in box.log()
+    lock2 = run / "window.lock"
+    lock2.mkdir(exist_ok=True); (lock2 / "pid").write_text(str(os.getpid()))       # a live owner: this test process
+    (box.state / "log").unlink(missing_ok=True)
+    box.run("sentinel-update-window", "failed", "1.1.0", timeout=30)
+    assert "another window is already running" in box.log()
+
+
+def test_a_staging_request_that_activated_itself_is_checked_as_an_activation(box):
+    st = box.tmp / "store"; st.mkdir(exist_ok=True); (st / "incoming.version").write_text("1.1.0")
+    stub(box.tmp / "bin", "systemd-run", 'echo "$@" >> "$STATE/systemd-run"\n')
+    stub(box.tmp / "bin", "pldmtool", 'case "$*" in *GetFirmwareParameters*) echo \'"ActiveComponentImageSetVersionString": "1.1.0",\';; esac\nexit 0\n')
+    stub(box.tmp / "bin", "busctl", 'echo "$@" >> "$STATE/busctl"\ncase "$*" in *LastAttestation*) echo \'(sssxt) "trusted" "match" "1.1.0" 7 \'$(date +%s);; *Record*) echo "t 1";; esac\nexit 0\n')
+    box.run("sentinel-update-attest", "boardName=B,applyTime=OnReset", timeout=60, extra={"ATTEST_WAIT_S": "6"})
+    assert "update_staged" not in box.busctl() and "update_activated" in box.busctl()
+    assert " active " in (box.state / "systemd-run").read_text()

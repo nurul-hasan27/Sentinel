@@ -70,5 +70,10 @@ All bundles: image d45efcc8226e (default) or 6dff35643c6d (hardened).
 8. **Patch 93800** needed three hunks moved by hand; compiled and exercised.
 9. **Cost** (0.8 h, about $0.16) far below the estimate because the sstate cache made incremental builds 2-3 minutes.
 
+10. **Design placement.** The plan (section 4, task 9) put the health window in the Coordinator and had it re-send a retained package; it is a shell program (ADR 0030), and the bench stores the new and the rollback package on the BMC (the "package store" a fleet manager would own).
+11. **Transfer size.** E20 and E20b set `firmware_xfer: 64` (64 bytes per data request, so the transfer takes many round trips). With the default (E21) the transfer takes 0.4 s. The "window" numbers are a definition of maintenance time (committed from the first byte vs only the reset); the device keeps answering during a transfer.
+12. **E05c evidence.** Besides the failed batch bundle: evidence/P07-e05c (3 reruns before the fix: 2 passed, 1 failed), evidence/P07-e05c-oldimage (previous image, 4 of 4 passed), evidence/P07-e05c-fixed (5 of 5 after the fix). Failures before the fix: 2 of 4 runs on the new image.
+13. **After the independent review** (verifier subagent, 2026-10-22) the gate and the healer were hardened (single-use rollback announcement, explicit rollback rule, stale window lock takeover, self-activating staging request detected, a heal check that counts only the damaged file's repair, hold-closed assertions) and the images rebuilt; see the section "Re-run after the review" below.
+
 ## What failed on the way (full detail in LOG.md)
 Wrong parser for busctl replies (gate refused everything); package header format 4 refused by the agent's legacy decoder; update sent to the device-level object; a healer that restarted `mctpd` during boot; a rollback window started by a rollback; a boot-confirmation timer that counted a hung device as healthy; the first reset pulse lost by the GPIO model; the agent's own cancel request after a failed verify going to a wrong endpoint (private note); the enforcement check starting before the host state manager.

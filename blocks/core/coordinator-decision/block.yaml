@@ -13,6 +13,7 @@ params:
   expect_hold: {type: string, default: ""}
   expect_no_hold: {type: boolean, default: false}
   expect_holds_now: {type: string, default: ""}
+  expect_closed: {type: string, default: ""}
   action: {type: string, default: ""}
   expect_verdict: {type: string, enum: ["", allow, defer, deny], default: ""}
   release_hold: {type: string, default: ""}

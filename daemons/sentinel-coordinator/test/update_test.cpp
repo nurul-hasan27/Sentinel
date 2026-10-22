@@ -127,7 +127,9 @@ TEST_F(UpdFixture, QuarantinedDeviceCannotBeStagedOrActivatedButCanBeRolledBack)
     c->onAttestation(device(hex64(5), hex64(6)));
     EXPECT_EQ(c->decide("firmware.stage", {{"device", "gpu0"}}).verdict, "deny");
     EXPECT_EQ(c->decide("firmware.activate", {{"device", "gpu0"}}).verdict, "deny");
-    EXPECT_EQ(c->decide("firmware.rollback", {{"device", "gpu0"}}).verdict, "allow");
+    auto rb = c->decide("firmware.rollback", {{"device", "gpu0"}});
+    EXPECT_EQ(rb.verdict, "allow");
+    EXPECT_EQ(rb.ruleId, "rollback-always-allowed") << "the policy is a visible rule, not the fall-through default";
 }
 
 TEST_F(UpdFixture, HoldFromARollbackSurvivesARestart)

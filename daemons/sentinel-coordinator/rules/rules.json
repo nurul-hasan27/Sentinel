@@ -373,6 +373,17 @@
       }
     },
     {
+      "id": "rollback-always-allowed",
+      "kind": "action",
+      "when": {
+        "action": "firmware.rollback"
+      },
+      "then": {
+        "verdict": "allow",
+        "text": "Putting the previous firmware back is a recovery action and is allowed even while a hold is open (a leak, a rolled-back update, a quarantined device): a bad update must always be undoable. The BMC asks this only from its own health window, once per rollback."
+      }
+    },
+    {
       "id": "default-allow",
       "kind": "action",
       "when": {

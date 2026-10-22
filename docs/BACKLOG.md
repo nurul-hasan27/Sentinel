@@ -100,4 +100,4 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 | Share test results of the carried staged-update patch with its author (Gerrit 93800) | after D-014 |
 | A Redfish `UpdateService` route that uses the same gate (stretch not done) | P09 |
 | The 24-72 h soak should include repeated update/rollback cycles | P09 |
-
+| Scrub raw pldmd lines about the failure-path oddity from tracked evidence before the repo is ever made public; decide whether the untracked P06 evidence folders (~360 MB) go into git | before any publication |

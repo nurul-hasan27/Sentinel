@@ -1,3 +1,4 @@
+"""test_fd.py — the accelerator as a PLDM firmware device: banks, update flow, faults, recovery mode (libpldm is the judge of every message). Docs: docs/adr/0028-device-side-firmware-and-banks.md."""
 import pytest
 from accelerator import banks, fd
 from ua_model import Ua

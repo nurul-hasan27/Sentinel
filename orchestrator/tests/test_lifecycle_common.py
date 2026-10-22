@@ -1,3 +1,4 @@
+"""test_lifecycle_common.py — helpers shared by the lifecycle blocks (outcome from the ledger, device lookup, binary upload). Docs: blocks/lifecycle/stage-update/README.md."""
 import asyncio, json
 from types import SimpleNamespace
 from sentinel.lifecycle import common as C

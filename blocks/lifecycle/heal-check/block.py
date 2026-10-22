@@ -37,13 +37,17 @@ class Impl(Block):
             if ok and t in ("coordinator-stopped",):
                 c3, o3 = await b.ssh("grep -c service_healed /var/lib/sentinel/ledger.jsonl"); ok = int(o3.strip() or 0) > 0
             if ok and t in FILE:
-                c3, o3 = await b.ssh("grep -c config_restored /var/lib/sentinel/ledger.jsonl"); ok = int(o3.strip() or 0) > 0
+                c3, o3 = await b.ssh(f"tail -n +{before + 1} /var/lib/sentinel/ledger.jsonl | grep config_restored | grep -c '{FILE[t]}'"); ok = int(o3.strip() or 0) > 0
             if ok:
                 recovered = True; break
         elapsed = round(time.monotonic() - t0, 1)
         await asyncio.sleep(1)
         lines = [json.loads(l) for l in await b.ledger_lines()]
         types = [e["type"] for e in lines if e["type"] in ("daemon_started", "service_healed", "config_restored", "refvals_rejected")]
+        # the repair must be about THIS file: an earlier repair of another file does not count
+        if t in FILE:
+            mine = [e for e in lines[before:] if e["type"] == "config_restored" and e["body"].get("file") == FILE[t]]
+            types = [x for x in types if x != "config_restored"] + (["config_restored"] if mine else [])
         return {"target": t, "recovered": recovered, "recovery_s": elapsed, "record_types": types[-6:], "ledger_before": before, "ledger_after": len(lines), "file": FILE.get(t)}
 
     async def verify(self, ctx, p):
