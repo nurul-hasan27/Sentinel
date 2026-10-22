@@ -9,7 +9,9 @@ one() { # story suffix sets...
   story="$1"; suffix="$2"; shift 2
   for attempt in 1 2 3; do
     pkill -f qemu-system-arm 2>/dev/null; sleep 3
-    SENTINEL_SETS="--set image=$IMG $*" EVID_SUFFIX="$suffix" bench/run-story-evidence.sh "$story" && { echo "PASS $story$suffix attempt $attempt" >> /tmp/p07a-evidence.log; return 0; }
+    # stories without an "image" variable boot the image that bench/.cache/current.mtd points to (older P05/P06 stories): point it at $IMG first
+    if grep -q '^  image:' "$story"; then sets="--set image=$IMG $*"; else ln -sf "$IMG.static.mtd" bench/.cache/current.mtd; sets="$*"; fi
+    SENTINEL_SETS="$sets" EVID_SUFFIX="$suffix" bench/run-story-evidence.sh "$story" && { echo "PASS $story$suffix attempt $attempt" >> /tmp/p07a-evidence.log; return 0; }
     run=$(ls -td runs/*-"$(basename "$story" .yaml)" | head -1)
     if jq -e '[.steps[] | select(.ok==false)] | length > 0' "$run/result.json" >/dev/null 2>&1; then
       first=$(jq -r '[.steps[] | select(.ok==false)][0].block' "$run/result.json")
@@ -30,6 +32,9 @@ case "$GROUP" in
     ;;
   holds)
     for st in e32-hold-release e12-leak-tray e14-leak-during-update e22b-update-bad-firmware bad-night-in-the-rack e20b-update-one-pass; do one stories/$st.yaml ""; done
+    ;;
+  holds-redo)
+    for st in e12-leak-tray e14-leak-during-update bad-night-in-the-rack; do one stories/$st.yaml ""; done
     ;;
   permit-redo)
     for st in e31c-reset-bmc-reboot; do one stories/$st.yaml ""; done
