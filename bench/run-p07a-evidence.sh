@@ -29,7 +29,7 @@ case "$GROUP" in
     one stories/e20b-update-one-pass.yaml ""
     ;;
   permit-redo)
-    for st in e31c-reset-bmc-reboot e31d-reset-damaged-bank; do one stories/$st.yaml ""; done
+    for st in e31c-reset-bmc-reboot; do one stories/$st.yaml ""; done
     ;;
   permit)
     for st in e31a-reset-forced-line e31b-reset-power-cycle e31c-reset-bmc-reboot e31d-reset-damaged-bank e20-update-staged e20b-update-one-pass e21-update-blocked-by-leak e22-corrupt-image e22c-running-bank-heal; do
