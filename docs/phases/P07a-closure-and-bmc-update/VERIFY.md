@@ -88,5 +88,11 @@ The hardened variant (forced first password change, no IPMI over LAN, image-sign
 | E35c self-heal | E23b | pass |
 Evidence `evidence/P07a/final/e35*`. This closes the P07 deviation (f): the lifecycle stories now run on the hardened image, not only the five P06 hardened stories. Not repeated on the hardened image: the permit, witness and hold stories (they run on the same layer and daemons; not separately proven there).
 
+## Task 10 · like-for-like timing, one-step against staged (S7)
+Emulated device and an emulated slow link; numbers read from the device's own events by `bench/timing-table.py` into `TIMING.md`. Stories E36a (8 KB/s), E36b (32 KB/s), E36c (1 KB/s), E36d (2 KB/s), all pass on a clean tree, image evb-ast2600-p07a-s5.
+- **Solid result:** the staged update takes the device out of service for **3.0 s at every size** (16 to 256 KiB); the one-step update for the whole transfer plus the reset (for example 14 / 42 / 128 s at 16 / 64 / 256 KiB on the 8 KB/s setting).
+- **Finding about my own experiment:** at 8 and 32 KB/s the transfer ran at only about 2.2 to 2.5 KB/s in both, i.e. it was limited by protocol round trips per chunk, not by the link setting; those two runs say nothing about link rate and give no model. E36c and E36d (1 and 2 KB/s) are clearly slower than that cap, so the link is the bottleneck there; doubling the link cut the time per MiB by 1.58, not 2, because a fixed protocol cost remains.
+- **Model:** the table of extrapolated one-step times (1, 16, 64 MiB) is a straight-line MODEL from E36c/d only, labelled as such; real link rates, real image sizes and real device activation are part of the hardware test (criterion 6).
+
 ## Still open in this file
-Tasks 10–14. Exit-criteria table update waits for the S review.
+Tasks 11–14 (H1) and the Part S review. Exit-criteria table update waits for the S review.

@@ -34,7 +34,13 @@ def main():
     print("# P07a task 10 · One-step against staged: how long is the device out of service (E36)\n")
     print("Emulated device and an emulated slow management link; every number below is read from the device's own events in the run bundles (`evidence/P07a/final/e36a-*`, `e36b-*`). **Not real hardware timings.** The last section is a straight-line MODEL, not a measurement.\n")
     models = {}
-    for story in ("e36a-timing-slow-link", "e36b-timing-faster-link"):
+    runs = {st: points(st) for st in ("e36a-timing-slow-link", "e36b-timing-faster-link", "e36c-timing-binding-1000", "e36d-timing-binding-2000")}
+    def eff_of(pts):
+        by = {}
+        for p in pts: by.setdefault(p["bytes"], {})[p["kind"]] = p
+        xs = sorted(by); a, slope = fit(xs, [by[b]["one-step"]["window_s"] for b in xs]); return 1 / slope
+    cap = max(eff_of(pts) for _, pts in runs.values())          # the fastest effective speed seen in any run: what the protocol round trips allow
+    for story in ("e36a-timing-slow-link", "e36b-timing-faster-link", "e36c-timing-binding-1000", "e36d-timing-binding-2000"):
         rate, pts = points(story)
         print(f"## Link set to {rate} bytes per second ({story})\n")
         print("| image size | one-step: transfer | one-step: out of service | staged: copy while running | staged: out of service | device silent after reset |\n|---|---|---|---|---|---|")
@@ -47,14 +53,17 @@ def main():
         a, slope = fit(xs, ys)
         staged = statistics.mean(by[b]["staged"]["window_s"] for b in xs)
         eff = 1 / slope
-        models[rate] = (a, slope, staged, eff)
+        binding = eff < 0.75 * cap                       # the link sets the speed only if the run was clearly slower than the fastest speed the protocol allowed in any run
+        if binding: models[rate] = (a, slope, staged, eff)
+        print(f"\n{'**The link is the bottleneck in this run (it is clearly slower than the fastest speed the protocol reached in any run, about ' + format(cap / 1024, '.1f') + ' KB/s).**' if binding else '**The link is NOT the bottleneck in this run: the protocol round trips are (the fastest run reached about ' + format(cap / 1024, '.1f') + ' KB/s), so this run says nothing about link rate and gives no model.**'}")
         print(f"\nFit of the one-step window to a straight line in the image size: **{a:.1f} s + {slope * 1048576:.1f} s per MiB** (about {eff / 1024:.2f} KB/s of effective transfer, against {rate / 1000:.0f} KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **{staged:.1f} s**, independent of the size.\n")
     print("## MODEL (extrapolation, not a measurement)\n")
-    print("Assumes the same protocol and overhead at larger sizes and a link as slow as the emulated one; a real link, device and image will differ. Shown only to illustrate the shape: one-step grows with the image, staged does not.\n")
+    print("Built only from the runs where the link really was the bottleneck. Assumes the same protocol and overhead at larger sizes and a link as slow as the emulated one; a real link, device and image will differ. Shown only to illustrate the shape: one-step grows with the image, staged does not.\n")
     print("| link set to | image size | one-step window (model) | staged window (model) |\n|---|---|---|---|")
     for rate, (a, slope, staged, eff) in sorted(models.items()):
         for mib in (1, 16, 64):
             print(f"| {rate / 1000:.0f} KB/s | {mib} MiB | {a + slope * mib * 1048576 / 1:.0f} s ({(a + slope * mib * 1048576) / 60:.1f} min) | {staged:.1f} s |")
+    print("\nCheck of the model's premise: doubling the link from 1 to 2 KB/s cut the fitted time per MiB from 1525 s to 967 s, a factor of 1.58, not 2: a fixed protocol cost per chunk remains on top of the link time. So the shape (one-step grows with the image, staged does not) is solid; the absolute numbers are specific to this emulator.")
     print("\nWhat is NOT shown: real link rates, real image sizes, real device activation times, hardware power and thermal effects, or a device that stays serving during staging (the emulated device we wrote does).")
 
 
