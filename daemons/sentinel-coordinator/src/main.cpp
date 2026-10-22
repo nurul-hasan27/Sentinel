@@ -221,7 +221,19 @@ int main(int argc, char** argv)
             for (auto& h : coord.holds()) names.push_back(h.name);
             return names;
         });
-        iface->register_method("Release", [&](const std::string& hold, const std::string& who) { return coord.release(hold, who); });
+        // P07a: ReleaseHold(hold, approvals-json) -> (released, reason, detail, ledger index). Needs signed approvals from different people in the roles the signed
+        // roster requires; a typed-in name releases nothing (the old Release(hold, who) method is gone).
+        iface->register_method("ReleaseHold", [&](const std::string& hold, const std::string& approvalsJson) {
+            try
+            {
+                auto r = coord.releaseHold(hold, json::parse(approvalsJson));
+                return std::make_tuple(r.released, r.reason, r.detail, r.ledgerIndex);
+            }
+            catch (const std::exception& e)
+            {
+                return std::make_tuple(false, std::string("bad-form"), std::string(e.what()), uint64_t(0));
+            }
+        });
         // P07: update lifecycle. Record(type, json): the update units and the health window report what happened (whitelisted types only).
         iface->register_method("Record", [&](const std::string& type, const std::string& bodyJson) {
             try
@@ -324,6 +336,9 @@ int main(int argc, char** argv)
                 if (rp >> releaseHex) coord.setReleasePolicy(trustDir + "/release.json", releaseHex);
                 else ledger.append("release_policy_missing", {{"reason", "no release key at " + trustDir + "/release.pub: every package will be refused"}});
             }
+            // P07a: who may release a hold: the roster is signed by the provisioning key and is read again at every ReleaseHold
+            if (!pubHex.empty()) coord.setApprovalPolicy(trustDir + "/approvers.json", pubHex);
+            else ledger.append("approval_policy_missing", {{"reason", "no provisioning key: no hold can be released by a person"}});
             // P07: known-good values for other firmware versions, each signed by the same provisioning key (refvals.d/<version>.json)
             if (!pubHex.empty())
             {

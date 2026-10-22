@@ -2,11 +2,15 @@
 
 #include <filesystem>
 
+#include "approver_helper.hpp"
 #include "coordinator.hpp"
 
 using namespace sentinel;
 using nlohmann::json;
 namespace fs = std::filesystem;
+
+static sentinel::testkit::TestApprovers& people() { static sentinel::testkit::TestApprovers p; return p; }
+static bool releaseAs(sentinel::Coordinator& c, const std::string& hold) { people().arm(c); return people().releaseAll(c, hold).released; }
 
 struct Fixture : ::testing::Test
 {
@@ -72,9 +76,10 @@ TEST_F(Fixture, HoldDefersFirmwareActivationAndPowerCycleUntilAcknowledged)
     EXPECT_EQ(d.ruleId, "hold-blocks-firmware");
     EXPECT_EQ(c->decide("host.power_cycle").verdict, "defer");
     EXPECT_EQ(c->decide("sensor.read").verdict, "allow");
-    EXPECT_THROW(c->release("drain-recommended", ""), std::invalid_argument);
-    EXPECT_FALSE(c->release("no-such-hold", "nurul"));
-    EXPECT_TRUE(c->release("drain-recommended", "nurul"));
+    people().arm(*c);
+    EXPECT_FALSE(c->releaseHold("drain-recommended", nlohmann::json::array()).released);
+    EXPECT_EQ(c->releaseHold("no-such-hold", nlohmann::json::array()).reason, "no-such-hold");
+    EXPECT_TRUE(releaseAs(*c, "drain-recommended"));
     EXPECT_EQ(c->decide("firmware.activate").verdict, "allow");
     EXPECT_EQ(ledger->entries().back().type, "decision");
 }
@@ -97,7 +102,7 @@ TEST_F(Fixture, EveryDecisionAndStepIsInTheLedgerChain)
 {
     c->onCperEvent(fatalGpu());
     c->decide("firmware.activate");
-    c->release("drain-recommended", "nurul");
+    releaseAs(*c, "drain-recommended");
     std::vector<std::string> types;
     for (auto& e : ledger->entries()) types.push_back(e.type);
     EXPECT_EQ(types, (std::vector<std::string>{"cper_received", "verdict", "hold_set", "decision", "hold_released"}));
@@ -114,7 +119,7 @@ TEST_F(Fixture, OpenHoldsAndRecentEventsSurviveARestart)
     c = std::make_unique<Coordinator>(RuleSet::load(SENTINEL_RULES_JSON), *ledger, [this] { return now; });
     EXPECT_EQ(c->holds().size(), 1u);
     EXPECT_EQ(c->decide("firmware.activate").verdict, "defer");
-    EXPECT_TRUE(c->release("drain-recommended", "nurul"));
+    EXPECT_TRUE(releaseAs(*c, "drain-recommended"));
     // after a release and another restart the hold stays gone
     c.reset();
     ledger = std::make_unique<Ledger>(file, &key, "sentinel-test", [] { return std::string("2026-10-20T10:00:00Z"); });

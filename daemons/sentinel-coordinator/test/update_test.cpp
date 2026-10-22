@@ -4,11 +4,15 @@
 #include <filesystem>
 #include <fstream>
 
+#include "approver_helper.hpp"
 #include "coordinator.hpp"
 
 using namespace sentinel;
 using nlohmann::json;
 namespace fs = std::filesystem;
+
+static sentinel::testkit::TestApprovers& people() { static sentinel::testkit::TestApprovers p; return p; }
+static bool releaseAs(sentinel::Coordinator& c, const std::string& hold) { people().arm(c); return people().releaseAll(c, hold).released; }
 
 namespace
 {
@@ -109,8 +113,9 @@ TEST_F(UpdFixture, RolledBackHoldBlocksStagingAndActivationUntilAPersonReleasesI
     EXPECT_EQ(c->decide("firmware.stage").verdict, "defer");
     EXPECT_EQ(c->decide("firmware.activate").verdict, "defer");
     EXPECT_EQ(c->decide("firmware.rollback").verdict, "allow") << "a rollback is never blocked by the hold it creates";
-    EXPECT_THROW(c->release("update-rolled-back", ""), std::invalid_argument);
-    EXPECT_TRUE(c->release("update-rolled-back", "operator"));
+    people().arm(*c);
+    EXPECT_FALSE(c->releaseHold("update-rolled-back", nlohmann::json::array()).released);           // a hold is not released by nobody
+    EXPECT_TRUE(releaseAs(*c, "update-rolled-back"));
     EXPECT_EQ(c->decide("firmware.stage").verdict, "allow");
 }
 

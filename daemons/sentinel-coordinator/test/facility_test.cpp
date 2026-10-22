@@ -12,11 +12,15 @@
 #include <thread>
 
 #include "actuators.hpp"
+#include "approver_helper.hpp"
 #include "coordinator.hpp"
 
 using namespace sentinel;
 using nlohmann::json;
 namespace fs = std::filesystem;
+
+static sentinel::testkit::TestApprovers& people() { static sentinel::testkit::TestApprovers p; return p; }
+static bool releaseAs(sentinel::Coordinator& c, const std::string& hold) { people().arm(c); return people().releaseAll(c, hold).released; }
 
 struct FacFixture : ::testing::Test
 {
@@ -71,8 +75,9 @@ TEST_F(FacFixture, HoldDefersFirmwareActivationAndPowerCycleUntilANamedPersonRel
     EXPECT_EQ(c->decide("sensor.read").verdict, "allow");
     c->onFacility(leak("tray", "critical", "deasserted"));              // dry again: still held
     EXPECT_EQ(c->decide("firmware.activate").verdict, "defer");
-    EXPECT_THROW(c->release("leak-critical", ""), std::invalid_argument);
-    EXPECT_TRUE(c->release("leak-critical", "nurul"));
+    people().arm(*c);
+    EXPECT_FALSE(c->releaseHold("leak-critical", nlohmann::json::array()).released);
+    EXPECT_TRUE(releaseAs(*c, "leak-critical"));
     EXPECT_EQ(c->decide("firmware.activate").verdict, "allow");
 }
 

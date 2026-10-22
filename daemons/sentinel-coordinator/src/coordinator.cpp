@@ -21,6 +21,9 @@ void Coordinator::restore()
         else if (e.type == "hold_released")
         {
             holds_.erase(e.body.value("hold", ""));
+            if (e.body.contains("approval_nonces") && e.body["approval_nonces"].is_array())
+                for (auto& n : e.body["approval_nonces"])
+                    if (n.is_string()) usedApprovalNonces_.insert(n.get<std::string>());
         }
         else if (e.type == "cper_received" && e.body.contains("severity") && e.body.contains("section_type"))
         {
@@ -379,20 +382,33 @@ FacilityResult Coordinator::onFacility(const json& in)
     return res;
 }
 
-bool Coordinator::release(const std::string& hold, const std::string& who)
+HoldReleaseResult Coordinator::releaseHold(const std::string& hold, const json& approvals)
 {
-    if (who.empty())
-    {
-        throw std::invalid_argument("a hold can only be released by a named person or component");
-    }
+    HoldReleaseResult r;
+    auto refuse = [&](const std::string& reason, const std::string& detail, uint64_t setAt) {
+        r.released = false; r.reason = reason; r.detail = detail;
+        r.ledgerIndex = ledger_.append("release_refused", {{"hold", hold}, {"reason", reason}, {"detail", detail}, {"set_at", setAt},
+                                                           {"approvals_given", approvals.is_array() ? approvals.size() : 0}}).index;
+        return r;
+    };
     auto it = holds_.find(hold);
     if (it == holds_.end())
     {
-        return false;
+        r.reason = "no-such-hold"; r.detail = "there is no open hold with this name";
+        return r;
     }
-    ledger_.append("hold_released", {{"hold", hold}, {"by", who}, {"set_at", it->second.setAt}});
+    uint64_t setAt = it->second.setAt;
+    if (provisioningPubHex_.empty()) return refuse("no-roster", "no approver roster key is configured, so no hold can be released", setAt);
+    Roster roster;
+    try { roster = loadRoster(rosterPath_, fromHex(provisioningPubHex_)); }
+    catch (const std::invalid_argument& e) { return refuse("bad-roster", e.what(), setAt); }
+    auto check = checkApprovals(roster, hold, setAt, approvals, now_(), usedApprovalNonces_);
+    if (!check.ok) return refuse(check.reason, check.detail, setAt);
+    for (auto& n : check.nonces) usedApprovalNonces_.insert(n);
+    r.ledgerIndex = ledger_.append("hold_released", {{"hold", hold}, {"approvers", check.approvers}, {"approval_nonces", check.nonces}, {"set_at", setAt}, {"roster_sha256", roster.fileSha256}}).index;
     holds_.erase(it);
-    return true;
+    r.released = true; r.reason = "ok"; r.detail = check.detail; r.approvers = check.approvers;
+    return r;
 }
 
 std::vector<HoldInfo> Coordinator::holds() const

@@ -3,11 +3,15 @@
 #include <filesystem>
 #include <fstream>
 
+#include "approver_helper.hpp"
 #include "coordinator.hpp"
 
 using namespace sentinel;
 using nlohmann::json;
 namespace fs = std::filesystem;
+
+static sentinel::testkit::TestApprovers& people() { static sentinel::testkit::TestApprovers p; return p; }
+static bool releaseAs(sentinel::Coordinator& c, const std::string& hold) { people().arm(c); return people().releaseAll(c, hold).released; }
 
 namespace
 {
@@ -123,7 +127,7 @@ TEST_F(AttFixture, QuarantineSurvivesARestartAndCanBeReleasedByAPerson)
     ledger = std::make_unique<Ledger>(file, &key, "sentinel-test", [] { return std::string("2026-10-21T10:00:00Z"); });
     c = std::make_unique<Coordinator>(RuleSet::load(SENTINEL_RULES_JSON), *ledger, [] { return int64_t(1000); });
     EXPECT_EQ(c->decide("firmware.activate", {{"device", "gpu0"}}).verdict, "deny");
-    EXPECT_TRUE(c->release("device-untrusted:gpu0", "nurul"));
+    EXPECT_TRUE(releaseAs(*c, "device-untrusted:gpu0"));
     EXPECT_EQ(c->decide("firmware.activate", {{"device", "gpu0"}}).verdict, "allow");
 }
 

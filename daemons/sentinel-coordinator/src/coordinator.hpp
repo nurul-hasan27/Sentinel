@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "ledger.hpp"
+#include "approvals.hpp"
 #include "refvals.hpp"
 #include "release.hpp"
 #include "rules.hpp"
@@ -114,6 +115,15 @@ struct PermitResult
     uint64_t ledgerIndex = 0;
 };
 
+struct HoldReleaseResult
+{
+    bool released = false;
+    std::string reason; // ok, no-such-hold, no-roster, bad-roster, or a reason from checkApprovals (too-few, same-person, bad-signature, expired, replayed, wrong-roles, ...)
+    std::string detail;
+    std::vector<std::string> approvers;
+    uint64_t ledgerIndex = 0;
+};
+
 struct HoldInfo
 {
     std::string name;
@@ -160,8 +170,13 @@ class Coordinator
     /// Only on "allow" is a signed, single-use permit (good for ttl_s seconds, 600 by default) returned and a "permit_issued" ledger entry written.
     PermitResult issuePermit(const std::string& action, const nlohmann::json& context = nlohmann::json::object(), int ttlSeconds = 600);
     const RefValues& refValues() const { return ref_; }
-    /// Releases a hold; `who` must not be empty. Returns false if no such hold.
-    bool release(const std::string& hold, const std::string& who);
+    /// P07a: where the signed approver roster lives and the key that signed it (the provisioning key). Read again at every release (a new roster needs no restart).
+    void setApprovalPolicy(std::string rosterPath, std::string provisioningPubHex) { rosterPath_ = std::move(rosterPath); provisioningPubHex_ = std::move(provisioningPubHex); }
+    /// Releases a hold only on enough valid, distinct, role-correct, unused signed approvals (see approvals.hpp). A typed-in name no longer releases anything.
+    /// Every outcome is a ledger entry: "hold_released" (with the approvers' key ids and the nonces) or "release_refused" (with the reason).
+    HoldReleaseResult releaseHold(const std::string& hold, const nlohmann::json& approvals);
+    /// Test helper: the ledger index at which the hold was set (0 if there is no such hold).
+    uint64_t holdSetAt(const std::string& hold) const { auto it = holds_.find(hold); return it == holds_.end() ? 0 : it->second.setAt; }
     std::vector<HoldInfo> holds() const;
     const RuleSet& rules() const { return rules_; }
 
@@ -173,6 +188,8 @@ class Coordinator
     EpochClock now_;
     std::map<std::string, HoldInfo> holds_;
     std::function<Bytes(const Bytes&)> permitSigner_;
+    std::string rosterPath_, provisioningPubHex_;
+    std::set<std::string> usedApprovalNonces_;
     std::string releaseList_;
     std::string releasePubHex_;
     RefValues ref_;
