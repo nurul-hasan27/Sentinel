@@ -17,7 +17,7 @@ Hard rules: labels **[fact]/[reading]/[assumption]/[unknown]** on every statemen
 | R0 | adopt the frame (question tree, criteria, approach list) | docs/research/hitless/00-frame.md | 1 day | none | this plan's approval |
 | R1 | source log, prior art, novelty; scout and web search | 01-source-log.md, 02-prior-art.md, 03-novelty.md | 3 days | none | APPROVED-R1 |
 | R2 | rank and choose hypotheses, ADR | 04-hypotheses.md, ADR | 1 day | none | APPROVED-R2 |
-| R3 | experiments, cheapest first (A1, A2, A3, A12; then A5–A9 as chosen); waits for the P07a-S review | 05-experiments.md, 06-results.md, run bundles | 6–9 days | 1–3 VM hours | APPROVED-R3 |
+| R3 | experiments, cheapest first (A1, A2, A3, A12; then A6–A11 as chosen; **A5 last, and only after P07a-H1 has built the thermal-plant emulator and `observe/dark-time` and you have accepted E37/E38**); R3 starts after the P07a-S review | 05-experiments.md, 06-results.md, run bundles | 6–9 days | 1–3 VM hours | APPROVED-R3 |
 | R4 | verdicts, recommended design, build best survivor as blocks, manager brief | 07-verdicts.md, 08-design.md, 09-brief.md, devlog | 3–4 days | 0.5–1 VM hour | APPROVED-R4, then phase close |
 Stage approvals are made by Nurul with the stage form of the approval script (needs plan approved and the previous stage approved). Until he has used it once himself, each is also noted with its time in the decision log. Work of a stage does not start before its marker exists (R0 work is the plan approval itself).
 
@@ -64,7 +64,7 @@ docs/research/hitless/00–09, docs/devlog entries per stage, ADR(s) from R2, bl
 |---|---|---|
 | Emulator hand-over proves only orchestration | certain | state this in every result; verdict "needs real hardware" where true |
 | Sources behind paywalls or unavailable | medium | mark [unknown]; do not guess |
-| Overlap with P07a for the thermal-plant emulator | medium | build once in P07a-H1; R3 waits for the P07a-S review and uses it |
+| A5 depends on P07a-H1 (thermal plant, dark-time block), not only on the S review | certain | A5 is scheduled last in R3 and starts only after H1 is accepted; if H1 is delayed, A5 is reported as "not tested" and R4 goes on without it; P07h never builds a second plant. A5 results inherit H1's limits: model plant, bench-emulated swap, real fan behaviour during reset unverified |
 | Scope creep into building | medium | R4 builds only the best survivor, as blocks |
 | Wishful claims | low with this plan | verifier subagent reviews each stage output for unsupported claims |
 
@@ -74,8 +74,8 @@ Effort 14–19 working days over four stops, R0–R2 mostly reading (can overlap
 ## 12. Questions for Nurul
 Proposed answers in bold.
 1. **Adopt the R0 draft as the frame (question tree, criteria, approach list).** Accept?
-2. **R0–R2 overlap with P07a; R3 waits for the P07a-S review.** Accept?
+2. **R0–R2 overlap with P07a; R3 starts after the P07a-S review; experiment A5 waits for P07a-H1 acceptance.** Accept?
 3. **Stage approvals with the stage form of the approval script; I also copy each into the decision log until you have used it once.** Accept?
-4. **A5 shares the thermal-plant emulator with P07a-H1.** Accept?
+4. **A5 reuses the thermal-plant emulator and fixed numbers from P07a-H1 and is run last.** Accept?
 5. **Verdict scale and the rule "negative but proven counts as success".** Accept?
 6. **Cost cap 6 h / $1.2.** Accept?
