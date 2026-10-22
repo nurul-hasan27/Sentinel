@@ -2,7 +2,7 @@ story: e23b-heal
 title: "E23b · The BMC repairs itself: a killed service, a stopped service, damaged rules, damaged known-good values"
 audience_note: "Four things are broken on the emulated BMC, one after another. The Safety Coordinator is killed (systemd restarts it) and stopped (the healing service restarts it and says so in the ledger). Its rule file and the signed known-good values are damaged: the healing service notices that the fingerprints differ from the read-only golden copies made when the image was built, puts the files back, restarts the Coordinator, and records only paths and fingerprints. The evidence ledger is never repaired: its chain must still verify at the end. Prototype scope: Sentinel's own services and files. Emulated; not real hardware."
 vars:
-  image: evb-ast2600-p07i
+  image: evb-ast2600-p07j
 steps:
   - use: system/bmc-boot
     with: {lanes: serial, image: "${image}"}
