@@ -32,3 +32,5 @@ The emulated BMC never reaches the Ready state, so after release the request is 
 
 ## History
 See docs/phases/P03-error-intelligence/LOG.md.
+
+- P07: the request is repeated while bmcweb answers 404 because the BMC's host state manager is not on the bus yet (up to 90 s); it failed 3 runs of 8 on the P07 image before, when the story's earlier steps were quick. Nothing is asked of the power manager before it exists, so repeating is safe. Any other answer is final.
