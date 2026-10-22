@@ -9,6 +9,9 @@
 LOG_TAG=sentinel-update-gate
 . /usr/lib/sentinel/lifecycle.sh
 args="$1"
+# Test hook (P07a, story E30a "race"): a number of seconds in $RUN/gate-delay-s makes the gate wait first, so a test can try to switch the activation
+# on while the gate is still running. It can only make the gate slower, never skip a check; $RUN is a root-only memory file system.
+[ -r "$RUN/gate-delay-s" ] && sleep "$(cat "$RUN/gate-delay-s" 2>/dev/null | tr -cd '0-9' | cut -c1-2)"
 apply=$(printf '%s' "$args" | sed -n 's/.*applyTime=\([A-Za-z]*\).*/\1/p')
 board=$(printf '%s' "$args" | sed -n 's/.*boardName=\([A-Za-z0-9_]*\).*/\1/p')
 sha=$(printf '%s' "$args" | sed -n 's/.*sha256=\([0-9a-f]*\).*/\1/p')

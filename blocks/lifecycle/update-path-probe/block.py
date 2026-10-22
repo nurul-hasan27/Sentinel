@@ -38,13 +38,18 @@ class Impl(Block):
             r = await b.redfish.client.post(url, files={"UpdateParameters": (None, json.dumps(params), "application/json"), "UpdateFile": ("firmware.pldm", pkg.data, "application/octet-stream")}, timeout=60)
             out = f"HTTP {r.status_code} {r.text[:300]}"
         elif path == "race-activation":
-            # start the update through the normal door, then, while the pre-update unit is running, set the property on the NEW activation object
-            # (its path is returned by StartUpdate and changes with every update)
-            script = (f". /usr/lib/sentinel/lifecycle.sh; res=$(start_update {C.STORE}/incoming.pldm Immediate); echo \"$res\"; obj=$(printf '%s' \"$res\" | q1); "
-                      f"for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do "
+            # slow the gate down (test hook, memory file), start the update through the normal door, and while the gate unit is still running set the
+            # property on the NEW activation object (its path is returned by StartUpdate and changes with every update); then see whether the update agent lives
+            script = (f"echo 10 > /run/sentinel/gate-delay-s; . /usr/lib/sentinel/lifecycle.sh; res=$(start_update {C.STORE}/incoming.pldm Immediate); echo \"$res\"; obj=$(printf '%s' \"$res\" | q1); "
+                      f"for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do "
                       f"busctl set-property {PLDM_DEST} \"$obj\" xyz.openbmc_project.Software.Activation RequestedActivation s "
-                      f"xyz.openbmc_project.Software.Activation.RequestedActivations.Active 2>&1 | head -n 1; sleep 0.05; done")
+                      f"xyz.openbmc_project.Software.Activation.RequestedActivations.Active 2>&1 | head -n 1; "
+                      f"busctl set-property {PLDM_DEST} \"$obj\" xyz.openbmc_project.Software.Activation Activation s "
+                      f"xyz.openbmc_project.Software.Activation.Activations.Activating 2>&1 | head -n 1; sleep 0.4; done; "
+                      f"echo ACTIVATION_NOW=$(busctl get-property {PLDM_DEST} \"$obj\" xyz.openbmc_project.Software.Activation Activation 2>&1); "
+                      f"echo PLDMD=$(systemctl is-active pldmd.service); rm -f /run/sentinel/gate-delay-s")
             _, out = await b.ssh(script)
+            out = out[:200] + " ... " + out[-260:]
         elif path == "no-targets-json":
             # the rootfs is read-only: cover the file with an empty list by a bind mount, restart pldmd, try, then undo it
             _, m = await b.ssh(f"echo '{{\"Components\": []}}' > /tmp/empty-targets.json && mount --bind /tmp/empty-targets.json {TARGETS} && systemctl restart pldmd.service; echo MOUNT_RC=$?")

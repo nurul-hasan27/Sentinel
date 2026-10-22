@@ -1,4 +1,5 @@
 [Unit]
+StartLimitIntervalSec=0
 Description=Sentinel update gate (asks the Safety Coordinator before a firmware update starts)
 Documentation=file:///usr/share/doc/sentinel/lifecycle.md
 
