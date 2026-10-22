@@ -14,7 +14,7 @@ params:
   expect: {type: string, enum: [released, refused], default: released}
   expect_reason: {type: string, default: ""}
 outputs: [hold, form, released, reason, detail, approvers, holds_after]
-requires: [coordinator.decided]
+requires: []
 provides: [hold.release.tried]
 nodes: [operator, coord, ledger]
 probes: [ssh, dbus]

@@ -13,7 +13,7 @@ A safety hold, for example after a leak, must only be lifted by accountable peop
 `hold`, `form` (valid, no-approvals, typed-name, one-approval, same-person, wrong-roles, wrong-hold, expired, reuse-last), `expect` (released or refused), `expect_reason`.
 
 ## Requires / provides
-Requires `coordinator.decided` (a hold exists); provides `hold.release.tried`.
+Requires nothing by itself (a hold must be open); provides `hold.release.tried`.
 
 ## Engineering detail
 `daemons/sentinel-coordinator/src/approvals.cpp` (roster and checks), `Coordinator::releaseHold`, `orchestrator/sentinel/lifecycle/approvals.py` (signing), roster `meta-sentinel/recipes-sentinel/sentinel-trust/files/approvers.json`. ADR 0036. **Limits:** there is no break-glass path, so a hold whose approvers are unreachable stays open (safe but stuck; story E32 shows it); root on the BMC can stop the Coordinator but cannot forge approvals without the people's keys; the people's keys, their custody and identity proofing are an operations matter, here test keys on the Mac.
