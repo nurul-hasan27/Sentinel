@@ -36,6 +36,11 @@ case "$GROUP" in
   witness)
     for st in e33-ledger-witness e27-ledger-tamper e27b-ledger-delete e27c-ledger-truncate e05d-hold-survives-restart e20b-update-one-pass; do one stories/$st.yaml ""; done
     ;;
+  recover)
+    one stories/e34c-bmc-good-image-kept.yaml ""
+    for n in 1 2 3; do one stories/e34-bmc-recover.yaml "-run$n"; done
+    one stories/e34b-bmc-recover-kernel.yaml ""
+    ;;
   e33-redo)
     one stories/e33-ledger-witness.yaml ""
     ;;

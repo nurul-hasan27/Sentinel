@@ -1,0 +1,10 @@
+story: e34-bmc-recover
+title: "E34 · A damaged BMC image: the bench's watchdog falls back to the good copy and the time is measured"
+audience_note: "The first copy of the BMC's firmware is damaged (its boot loader is zeroed). The BMC never answers on it; after five minutes the bench switches to the second, good copy and the management interface comes back. The recovery time is measured from power-on. BENCH-EMULATED: the bench plays the BMC's watchdog and second flash copy by relaunching the emulator with the other image; this is not a hardware watchdog, a boot-source switch, secure boot or a flash-programmer recovery (those need real hardware), and it does not exercise the OpenBMC update manager (blocked until the security list has been asked). Timings are emulated."
+vars:
+  image: default
+steps:
+  - use: lifecycle/bmc-recover
+    with: {corrupt: zero-boot, good_image: "${image}", timeout_s: 300, limit_s: 600}
+  - use: observe/redfish-get
+    with: {uri: /redfish/v1}

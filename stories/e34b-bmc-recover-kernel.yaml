@@ -1,0 +1,10 @@
+story: e34b-bmc-recover-kernel
+title: "E34b · The kernel part of the first BMC image is damaged: same recovery"
+audience_note: "This time the damage is in the kernel image of the first copy instead of the boot loader. The result must be the same: the bench falls back to the good copy. BENCH-EMULATED: the bench plays the BMC's watchdog and second flash copy by relaunching the emulator with the other image; this is not a hardware watchdog, a boot-source switch, secure boot or a flash-programmer recovery (those need real hardware), and it does not exercise the OpenBMC update manager (blocked until the security list has been asked). Timings are emulated."
+vars:
+  image: default
+steps:
+  - use: lifecycle/bmc-recover
+    with: {corrupt: zero-kernel, good_image: "${image}", timeout_s: 300, limit_s: 600}
+  - use: observe/redfish-get
+    with: {uri: /redfish/v1}

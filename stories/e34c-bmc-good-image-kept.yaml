@@ -1,0 +1,10 @@
+story: e34c-bmc-good-image-kept
+title: "E34c · A good first image is not abandoned"
+audience_note: "The first image is untouched. It must come up on its own, well inside the watchdog time, and the bench must not fall back. BENCH-EMULATED: the bench plays the BMC's watchdog and second flash copy by relaunching the emulator with the other image; this is not a hardware watchdog, a boot-source switch, secure boot or a flash-programmer recovery (those need real hardware), and it does not exercise the OpenBMC update manager (blocked until the security list has been asked). Timings are emulated."
+vars:
+  image: default
+steps:
+  - use: lifecycle/bmc-recover
+    with: {corrupt: none, good_image: "${image}", timeout_s: 300, limit_s: 600}
+  - use: observe/redfish-get
+    with: {uri: /redfish/v1}

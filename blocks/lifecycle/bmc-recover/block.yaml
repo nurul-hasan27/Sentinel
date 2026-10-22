@@ -1,0 +1,22 @@
+id: lifecycle/bmc-recover
+version: 1
+plane: lifecycle
+kind: system
+status: prototype
+features: [L6, A2]
+title_plain: "Start the BMC from a damaged image and let the bench's watchdog fall back to the good one"
+summary_plain: "If a BMC update leaves a damaged image, the BMC must come back from the other copy. Real hardware does this with a hardware watchdog and a second flash chip or partition; QEMU cannot, so here the bench plays the watchdog: it starts the BMC from image A, waits up to a fixed time for the web interface to answer, and if it never does, starts it from image B. The time to recover is measured."
+analogy: "Like a lighthouse with a spare lamp: if the main lamp does not light within five minutes, the keeper switches to the spare and notes how long the sea was dark."
+summary_eng: "Builds image A from the good image by damaging it (zero-boot: the first 2 MiB, U-Boot and its environment; zero-kernel: 2 MiB at 0x100000, the kernel FIT; none: untouched), starts QEMU -M ast2600-evb on A, waits timeout_s (default 300 s, about three normal boots) for Redfish ServiceRoot 200; on expiry stops QEMU, starts it on image B (the good image) and waits again. Reports used_fallback, primary_wait_s, total_s (from the first power-on to Redfish answering from B) and checks total_s <= limit_s (default 600). BENCH-EMULATED: a bench-side watchdog relaunches QEMU; it is NOT a real BMC watchdog, boot-source switch, secure boot or flash recovery, and it does not test the OpenBMC update manager (blocked by D-014)."
+params:
+  corrupt: {type: string, enum: [none, zero-boot, zero-kernel], default: zero-boot}
+  good_image: {type: string, default: current}
+  timeout_s: {type: integer, minimum: 60, default: 300}
+  limit_s: {type: integer, minimum: 120, default: 600}
+  lanes: {type: string, enum: ["off", serial, all], default: serial}
+outputs: [corrupt, used_fallback, primary_wait_s, total_s, redfish_ready]
+requires: []
+provides: [bmc.running, bmc.recovered]
+nodes: [operator, qemu-host, bmc, bank-a]
+probes: [qmp, serial, redfish]
+reuse: [QEMU ast2600-evb]
