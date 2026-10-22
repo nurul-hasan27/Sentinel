@@ -73,3 +73,5 @@ Every component we depend on or chose not to use. Update before writing new code
 | 2026-10-22 | Health window + rollback | – (nothing upstream) | – | new (done, ADR 0030; shell program + Coordinator records) | – | meta-sentinel sentinel-lifecycle, daemons/sentinel-coordinator | P07 |
 | 2026-10-22 | Self-healing | systemd Restart=, state-manager Quiesced, rwfs reset (merged) + golden copy of Sentinel config (new) | Apache-2.0 | reuse + new (done, ADR 0031) | no image-repair flow upstream | meta-sentinel | P07 |
 | 2026-10-22 | Hitless experiments | systemd soft-reboot (oe-core); kernel livepatch not available on arm32 | LGPL-2.1+ / – | new measurement (done, ADR 0032) | research only | bench | P07 |
+| 2026-10-22 | Release manifest, approvals, checkpoints | TUF threshold/revocation model, C2SP signed-note/checkpoint/witness, SUIT/OCP SVN (concepts) | various open specs | proposed: new small Ed25519 formats following them | no PLDM package signing standard | – | P07a |
+| 2026-10-22 | Hitless research sources | to be listed in R1 | – | proposed (reading) | – | – | P07h |

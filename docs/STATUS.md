@@ -6,5 +6,6 @@
 - Milestones: M1 (after P03) · M2 pitch cut (after P05) · M3 complete (after P09)
 - Open decisions: see the latest PLAN.md "Questions for Nurul"
 - Blockers: none
+- Proposed (awaiting Nurul): P07a plan and P07h plan drafted 2026-10-22 (docs/phases/P07a-closure-and-bmc-update/PLAN.md, docs/phases/P07h-hitless-research/PLAN.md); no approvals, no gated work started.
 - Next action: Nurul reads docs/phases/P07-lifecycle/REPORT.md and accepts P07. After the project is complete: show it to the manager, then (D-014) ask the OpenBMC security list; test results of the carried staged-update patch and the private pldm notes wait for that. GATE: repo stays private.
 - Cloud host: sentinel-vm DEALLOCATED. Spend ~$1.9 (P00) + ~$0.01 (P01) + ~$0.15 (P02) + ~$0.30 (P03) + ~$0.32 (P04) + ~$0.31 (P05) + ~$0.48 (P06) + ~$0.17 (P07).

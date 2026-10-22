@@ -37,4 +37,4 @@
 | pldm inventory: the device-level software object has an empty component table | openbmc/pldm | – | observation (inventory_manager.cpp creates it before parsing the table); updates must target the Component object | – | candidate question; nothing posted |
 | libpldm FD: activation-method modification in ApplyComplete not handled ("isn't currently handled") | openbmc/libpldm | – | observation | Code Construct | – |
 | QEMU Aspeed GPIO model ignores a data write while a pin is still an input | qemu | – | observation (bench works around it by making the line an output first) | – | candidate for the QEMU Aspeed maintainers |
-
+| phosphor-bmc-code-mgmt: image_verify returns false instead of assert | openbmc/phosphor-bmc-code-mgmt | 95704 (Mahalakshmi Kailasam, open), 95755 (Alex Chen, open, overlapping) | investigated 2026-10-22, **not applied, not carried, nothing posted** | - | relation to our private finding plausible, not shown; handling under D-014 |
