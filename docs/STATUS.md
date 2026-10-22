@@ -1,6 +1,6 @@
 # Status (keep under 40 lines — loaded every session)
 
-- Current phase: P07 · Lifecycle - BUILT and verified, waiting for Nurul to accept (open items: I²C failover flakiness -> P08; update-manager abort private)
+- Current phase: P07 · Lifecycle - PROTOTYPE, built and verified in the emulator; exit criteria for production in docs/phases/P07-lifecycle/EXIT-CRITERIA.md; deviations await Nurul's per-item sign-off (open items: I²C failover flakiness -> P08; update-manager abort private)
 - Approved phases: P00, P01, P02, P03, P04, P05, P06, P07
 - Last closed phase: P06 (2026-10-22)
 - Milestones: M1 (after P03) · M2 pitch cut (after P05) · M3 complete (after P09)

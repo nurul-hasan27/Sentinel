@@ -1,5 +1,7 @@
 # P07 · Lifecycle (L1–L7) — REPORT
 
+**Classification: PROTOTYPE (emulated, test keys).** Not production ready. Exit criteria for production: EXIT-CRITERIA.md. Written answers to the owner's review questions: REVIEW-ANSWERS.md.
+
 ## For a manager (plain words)
 Updating firmware is when things go wrong: a bad file, a bad moment (a leak), or a good-looking file that behaves badly. This phase makes the emulated rack update an accelerator's firmware safely, and shows every step.
 - **Two banks.** The accelerator keeps two copies of its firmware. A new one is written into the spare bank and checked there; the running one is never half-written. A power cut in the middle, a flipped bit or a damaged spare copy leave the running firmware alone (four faults tried, all handled).

@@ -101,3 +101,5 @@ Rule: when a phase plan is written, it must pick up every item whose "Owner phas
 | A Redfish `UpdateService` route that uses the same gate (stretch not done) | P09 |
 | The 24-72 h soak should include repeated update/rollback cycles | P09 |
 | Scrub raw pldmd lines about the failure-path oddity from tracked evidence before the repo is ever made public; decide whether the untracked P06 evidence folders (~360 MB) go into git | before any publication |
+| Production exit criteria 1-6 (signed release list; reset-path prevention; authenticated hold release; off-box ledger checkpoints + key protection; BMC firmware recovery; hardware validation): see docs/phases/P07-lifecycle/EXIT-CRITERIA.md. First emulator follow-up proposed: lifecycle stories on the hardened image (first-login step) | after Nurul's go on a follow-up plan |
+
