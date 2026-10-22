@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T144102-e20b-update-one-pass",
+  "run_id": "20261022T152354-e20b-update-one-pass",
   "story": "e20b-update-one-pass",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 75.9,
+        "boot_seconds": 90.6,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 3
+          "serial-a": 4
         },
         "lane_map": {
           "serial-a": {
@@ -116,12 +116,12 @@
         {
           "name": "update outcome is activated",
           "ok": true,
-          "detail": "got 'activated'; ledger entries [7, 8]; device events ['update-start', 'staged', 'reboot', 'ready']"
+          "detail": "got 'activated'; ledger entries [7, 9]; device events ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"
         },
         {
           "name": "the device received and verified the image",
           "ok": true,
-          "detail": "device events: ['update-start', 'staged', 'reboot', 'ready']"
+          "detail": "device events: ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"
         }
       ],
       "outputs": {
@@ -139,18 +139,20 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 31.07,
+        "transfer_s": 5.43,
         "device_events": [
+          "permit-received",
           "update-start",
           "staged",
+          "permit-used",
           "reboot",
           "ready"
         ],
         "ledger_indexes": [
           7,
-          8
+          9
         ],
-        "wall_s": 79.4
+        "wall_s": 43.3
       }
     },
     {
@@ -175,8 +177,8 @@
         "matched_version": "1.1.0",
         "mismatched_blocks": [],
         "ledger_indexes": [
-          9,
-          10
+          10,
+          11
         ]
       }
     },
@@ -188,7 +190,7 @@
         {
           "name": "the update was confirmed",
           "ok": true,
-          "detail": "outcome 'confirmed'; update records [8, 11]"
+          "detail": "outcome 'confirmed'; update records [9, 12]"
         },
         {
           "name": "the device runs 1.1.0",
@@ -201,11 +203,11 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 44.1,
+        "time_to_settle_s": 38.6,
         "holds": [],
         "ledger_indexes": [
-          8,
-          11
+          9,
+          12
         ]
       }
     },
@@ -217,14 +219,14 @@
         {
           "name": "a window and a silent time were measured",
           "ok": true,
-          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 31.07, 'window_s': 34.6, 'device_dark_s': 3.001, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
+          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 5.43, 'window_s': 8.74, 'device_dark_s': 3.001, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
         }
       ],
       "outputs": {
         "target": "device",
         "kind": "one-step",
-        "transfer_s": 31.07,
-        "window_s": 34.6,
+        "transfer_s": 5.43,
+        "window_s": 8.74,
         "device_dark_s": 3.001,
         "method": null,
         "runs": 1,
@@ -247,11 +249,11 @@
       ],
       "outputs": {
         "ok": true,
-        "entries": 13,
+        "entries": 14,
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "4c423e5bd195416e15943ec7fdb79fc734e1f78f7037b42f74332fc90fba6fed"
+        "root": "f45c2a76bc098162a277f496c1ac45a77119ff6c33d970b0a7356f83afe3b5e7"
       }
     }
   ]

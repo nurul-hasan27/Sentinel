@@ -21,6 +21,19 @@ Why it matters: in the emulator any start-up that is allowed to activate a pendi
 | P11 | **In-band update path** from the host or another MCTP endpoint (PCIe VDM, host driver, vendor tool) | host-side software | not modelled | no | on a real device, possibly | **[unknown, needs hardware]**; the host is also an actor in the threat model |
 | P12 | Out-of-band programmer, vendor tool, physical access | someone with physical access | not modelled | no | n/a | needs hardware; accepted-risk text required |
 
+## A2. Results in the emulator (P07a task 4; details in VERIFY.md; every claim is "demonstrated in the emulator")
+| Path | Result |
+|---|---|
+| P1 / P1b one-step update, apply-time label | the gate asks the right question (task 3) and the device also needs a permit; the label alone no longer decides |
+| P2 / P3 permitted activation and rollback | work: the gate and the reset script obtain and send the permit (E20, E20b, E22c regressions pass) |
+| P4 forced reset line | demonstrated: restart, no switch (E31a) |
+| P5 other BMC process running a session | device-level only (unit tests); not exercised end to end |
+| P6 damaged running bank next to an unstarted image | demonstrated: recovery mode, image untouched (E31d); self-repair to a confirmed older image still works (E22c) |
+| P8 power cut during a transfer | unchanged, unit-tested |
+| P9 BMC reboot | demonstrated: device and stored image untouched (E31c); separate finding F4 about the waiter that checks a later activation |
+| P10 power cycle from outside the BMC (bench control) | demonstrated (E31b) |
+| P11 host/in-band, P12 physical | not modelled: need hardware |
+
 ## B. Weaknesses that are not restarts but change what a restart does
 - **F1 (P1b)**: the caller chooses which question the gate asks (apply time). Fix proposal: the gate asks `firmware.activate` whenever the package could activate immediately (decided in task 3 from the package header or by a device property), and `firmware.stage` only for a package the device will hold until reset.
 - **F2 (P6)**: the self-heal can switch banks on its own. Fix proposal: when the active bank is damaged and the other bank holds an image that was never confirmed or never approved, the device starts in recovery mode instead of switching; only a token-authorised reset may switch.

@@ -26,5 +26,20 @@ Evidence: `evidence/P07a/final/<story>/` (trace, result, env, journal, ledger, p
 Known failing test unrelated to P07a: `orchestrator/tests/test_shield_secrets.py::test_factory_password_is_found_and_the_forced_change_is_recognised` fails with and without the P07a changes (checked by stashing); looks like an OpenSSL `passwd -6` output difference on this Mac; not fixed.
 Bench flake: the start-up attestation of the emulated device failed at start-up 6 times in about 30 bench boots (device quarantined "did not report the firmware fingerprints", or no verdict in time) while the Mac was busy with browsers; every retry passed. It is not caused by the stories; it is the emulator's SPDM timing under load. Reported, not hidden.
 
+## Task 4 · activation permit and reset paths (S2), image evb-ast2600-p07a-s3 (sha f4130e1aa8ba), clean tree for every bundle
+Design demonstration in a pretend device we wrote (ADR 0035). Wording: "demonstrated in the emulator".
+| Check | Command / story | Result |
+|---|---|---|
+| C++: Coordinator issues a permit only after an allow decision, signed, single-use fields, no permit during a critical leak, nothing without a key | `coordinator-tests` (88 tests total) | pass |
+| Python device: no permit => stored image not started; one valid permit => exactly one start-up; unused permit does not carry over; forged / expired / future / short / altered / replayed permits refused; replay protection survives an emulator restart; self-repair never starts an image nobody allowed; self-repair to a confirmed older image still works; a permit signed in C++ is accepted by the Python device | `.venv/bin/pytest -q emulators/accelerator/tests/test_permit.py` | 18 passed |
+| BMC scripts: activation/rollback ask for a permit and hand it to the device, staging asks none, a device that rejects the permit stops the update, the reset script gives the permit before pulsing the line | `orchestrator/tests/test_lifecycle_scripts.py` | 25 passed |
+| E31a root drives the reset line directly (path P4), no Coordinator | story + `evidence/P07a/final/e31a-reset-forced-line` | device events `permit-missing, reboot, ready`; version unchanged; stored image still waiting; then the normal permitted activation works (positive control) |
+| E31b power cycle from outside the BMC (P10) | `e31b-reset-power-cycle` | same events and result |
+| E31c BMC hard reboot (P9) | `e31c-reset-bmc-reboot` | device and stored image untouched (no device events). Passed on the 2nd attempt after the bench start-up flake. The positive control after a BMC reboot was removed from this story because of finding F4 (LOG.md) |
+| E31d damaged running bank next to an image nobody allowed (P6, F2) | `e31d-reset-damaged-bank` | `permit-missing, heal-refused, recovery, reboot, ready`; the stored image is untouched; device in recovery mode |
+| Regression with the permit policy on | `e20-update-staged`, `e20b-update-one-pass`, `e21-update-blocked-by-leak`, `e22-corrupt-image`, `e22c-running-bank-heal` | all pass (E22c: self-repair to a confirmed older image still heals) |
+Not covered by a story (honest list): P5 (another BMC process running a whole update session) is covered only at device level (a stored image never starts without a permit, unit tests above) because `pldmtool` cannot serve image data; P1b (the apply-time label) is closed at the gate (task 3, E30a) and again by the permit; P11 and P12 (host-side and physical routes) need hardware. Limits of the design: the Coordinator's signing key is a file root can read, so root can obtain permits (threat-model T10); the permit is not bound to an image hash.
+Bugs found by these runs and fixed: E31d crashed the device's restart when the running bank had no readable version; E31c needed a wait for the BMC to rediscover the device. Finding F4 (P07 baseline): a BMC reboot between pass 1 and pass 2 of a staged update loses the waiter that checks the activation; logged, not fixed in P07a.
+
 ## Still open in this file
-Tasks 4–14. Exit-criteria table update waits for the S review.
+Tasks 5–14. Exit-criteria table update waits for the S review.
