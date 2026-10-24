@@ -36,3 +36,4 @@ Budget lines: alert at 50/80/100% of a $60 budget; cut line — if >70% of the c
 | 2026-10-22 16:42Z → 16:52Z | P07a session 5: image with the ledger witness client (Coordinator timer); built first try; deallocated | D4s_v4 | ≈0.17 | ≈0.03 | – | P07a so far ≈ 0.8 h ≈ $0.15, cap 6 h / $1.2 |
 | 2026-10-22 17:34Z → 17:42Z | P07a session 6: hardened variant of the P07a image (first-login step stories); built first try; deallocated | D4s_v4 | ≈0.15 | ≈0.03 | – | P07a so far ≈ 0.95 h ≈ $0.18, cap 6 h / $1.2 |
 | 2026-10-23 ~19:50Z → 20:38Z | P07a session 7: final images s6 (default) and s6-hardened with the review fixes (permit v2, witness, release freshness); deallocated | D4s_v4 | ≈1.1 | ≈0.2 | – | P07a so far ≈ 2.05 h ≈ $0.38, cap 6 h / $1.2 |
+| 2026-10-23 20:44Z → 20:51Z | P07a session 8: image s7 (blind-window preparation and catch-up, CDU event log); built first try; deallocated | D4s_v4 | ≈0.12 | ≈0.02 | – | P07a so far ≈ 2.2 h ≈ $0.40, cap 6 h / $1.2 |

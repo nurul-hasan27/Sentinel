@@ -27,6 +27,7 @@
 #include <variant>
 
 #include "actuators.hpp"
+#include "blindwindow.hpp"
 #include "coordinator.hpp"
 #include "cper_summary.hpp"
 #include "refvals.hpp"
@@ -293,6 +294,13 @@ int main(int argc, char** argv)
             }
         });
         iface->register_method("Checkpoint", [&] { return ledger.checkpoint(); });
+        // P07a H1: PrepareBlindWindow(reason) -> (verdict, rule, text, cursor, rack armed, detail, ledger index). Asks bmc.restart first; only on "allow" does it arm the
+        // rack (safe fan duty + host watchdog) and store the cooling-unit event cursor. The update unit restarts the BMC only after an "allow" and a confirmed arming.
+        const BlindWindowConfig blindCfg = BlindWindowConfig::load("/etc/sentinel/blind-window.conf");
+        iface->register_method("PrepareBlindWindow", [&, blindCfg](const std::string& reason) {
+            auto r = prepareBlindWindow(coord, ledger, blindCfg, facility, reason);
+            return std::make_tuple(r.verdict, r.ruleId, r.text, r.cursor, r.thermalArmed && r.cursorSaved, r.detail, r.ledgerIndex);
+        });
         iface->register_method("PublicKey", [&] { return toHex(key.publicKey()); });
         iface->register_method("LedgerPath", [&] { return ledgerPath; });
         if (debugSubmit)
@@ -598,6 +606,26 @@ int main(int argc, char** argv)
             };
             pumpTimer->expires_after(std::chrono::seconds(5));
             pumpTimer->async_wait([tick](const boost::system::error_code& ec) { if (!ec) (*tick)(); });
+        }
+
+        // P07a H1: catch-up after a prepared BMC restart. If a cursor file exists, read what the cooling unit logged since, respond as if live, and disarm the host
+        // watchdog. If the unit cannot be read the cursor is kept and we try again every 10 s (at most 30 times); each attempt is in the ledger.
+        {
+            auto cuTimer = std::make_shared<boost::asio::steady_timer>(io);
+            auto tries = std::make_shared<int>(0);
+            auto cuTick = std::make_shared<std::function<void()>>();
+            *cuTick = [&, cuTimer, tries, cuTick, facility]() {
+                auto r = catchUpAfterRestart(coord, ledger, blindCfg, facility);
+                for (const auto& f : r.responses)
+                    emitRedfishEvent(eventSeverity(f.recommendation), "Sentinel facility response " + f.ruleId + " (caught up after BMC restart: " + f.name + ")", f.text);
+                if (r.attempted && !r.ok && ++*tries < 30)
+                {
+                    cuTimer->expires_after(std::chrono::seconds(10));
+                    cuTimer->async_wait([cuTick](const boost::system::error_code& ec) { if (!ec) (*cuTick)(); });
+                }
+            };
+            cuTimer->expires_after(std::chrono::seconds(2));
+            cuTimer->async_wait([cuTick](const boost::system::error_code& ec) { if (!ec) (*cuTick)(); });
         }
 
         io.run();

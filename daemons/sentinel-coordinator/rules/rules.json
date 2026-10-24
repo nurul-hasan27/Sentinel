@@ -326,6 +326,18 @@
       }
     },
     {
+      "id": "leak-blocks-bmc-restart",
+      "kind": "action",
+      "when": {
+        "action": "bmc.restart",
+        "hold_active": "leak-critical"
+      },
+      "then": {
+        "verdict": "defer",
+        "text": "A planned BMC restart is on hold: a critical leak is unresolved and the BMC must keep watching it. A named person must inspect and release the leak hold."
+      }
+    },
+    {
       "id": "leak-blocks-firmware",
       "kind": "action",
       "when": {
