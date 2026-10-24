@@ -53,7 +53,7 @@ def test_a_deferred_restart_does_not_reboot():
             @staticmethod
             async def run(*a, **k): Bench.rebooted = True
         probes = []
-        async def coord_call(self, m, sig="", *a): return ["defer", "leak-blocks-bmc-restart", "held", -1, False, "", 5]
+        async def coord_call(self, m, sig="", *a): return [["defer", "leak-blocks-bmc-restart", "held", -1, False, "", 5]]   # like busctl: one row
     b = Bench(); ctx = SimpleNamespace(bench=b, emit=Events(), outputs={})
     out = asyncio.run(blockmod.Impl().run(ctx, {"prepare": True, "reason": "x", "leak_at_s": 20, "timeout_s": 60, "settle_s": 0}))
     assert out["prepare_verdict"] == "defer" and not out["prepared"] and not Bench.rebooted

@@ -46,3 +46,7 @@
 2026-10-24T22:22:45Z [evb-ast2600-p07a-s7] GROUP-DONE h1-classic
 2026-10-24T22:27:49Z [evb-ast2600-p07a-s7] PASS stories/e37-bmc-restart-classic.yaml attempt 1
 2026-10-24T22:27:49Z [evb-ast2600-p07a-s7] GROUP-DONE h1-classic
+2026-10-24T22:29:32Z [evb-ast2600-p07a-s7] FAIL stories/e38-bmc-restart-prepared.yaml-run1 (a check inside the story failed)
+2026-10-24T22:30:58Z [evb-ast2600-p07a-s7] FAIL stories/e38-bmc-restart-prepared.yaml-run2 (a check inside the story failed)
+2026-10-24T22:32:17Z [evb-ast2600-p07a-s7] FAIL stories/e38-bmc-restart-prepared.yaml-run3 (a check inside the story failed)
+2026-10-24T22:32:17Z [evb-ast2600-p07a-s7] GROUP-DONE h1-prepared

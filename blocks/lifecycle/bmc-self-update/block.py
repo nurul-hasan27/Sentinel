@@ -20,7 +20,7 @@ class Impl(Block):
         out = {"prepared": False, "prepare_verdict": None, "rack_armed": False, "leak_injected": False, "leak_seq": None, "model": True}
         seq_before = len(cdu.cdu.log)
         if p["prepare"]:
-            r = await b.coord_call("PrepareBlindWindow", "s", p["reason"])
+            r = (await b.coord_call("PrepareBlindWindow", "s", p["reason"]))[0]   # busctl returns the reply as one row
             verdict, rule, text, cursor, armed, detail, idx = r[0], r[1], r[2], r[3], r[4], r[5], r[6]
             out.update(prepared=(verdict == "allow" and bool(armed)), prepare_verdict=verdict, rack_armed=bool(armed))
             ctx.emit(title_plain=f"The Coordinator prepares for the restart: {verdict}" + (", rack armed" if armed else ""), result=f"cursor {cursor}", frm="coord", to="thermal-plant", kind="decision",
