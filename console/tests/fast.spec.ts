@@ -159,3 +159,13 @@ test("lifecycle panel: a staged update shows the milestones, the two banks befor
   await expect(banks.last()).toContainText("Bank B: 1.1.0 · running");
   await expect(page.getByTestId("dark-time")).toContainText("emulated timing");
 });
+
+// --- P07a (H1): the blind window of a prepared BMC restart, recorded run E38 ---------------------------------
+test("blind-window panel: a prepared BMC restart shows the watchdog alarm and the rack staying safe, labelled as a model", async ({ page }) => {
+  await page.goto(B + "#/run/replay/20261024T223921-e38-bmc-restart-prepared");
+  const p = page.getByTestId("blind-window-panel");
+  await expect(p).toContainText("model rack, not real hardware");
+  await expect(p).toContainText("ALARM: the BMC has been silent for");
+  await expect(p).toContainText("host work kept");
+  await expect(p).toContainText("fan behaviour during a real BMC reset is unverified");
+});

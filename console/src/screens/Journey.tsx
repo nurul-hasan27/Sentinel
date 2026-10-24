@@ -96,6 +96,23 @@ function LifecyclePanel({ events }: { events: TraceEvent[] }) {
   );
 }
 
+
+/** P07a (H1): the blind window of a BMC restart, read from the trace: what the model rack and the host watchdog did while nobody watched. A MODEL, not hardware. */
+function BlindWindowPanel({ events }: { events: TraceEvent[] }) {
+  const rows = events.filter((e) => ["facility/thermal-plant", "lifecycle/bmc-self-update", "lifecycle/bmc-recover"].includes(e.block_id ?? "")
+    && !/^step \d+ started$|^passed$|^failed$/.test(e.result ?? "") && !/^(Start or read|Restart the BMC the way)/.test(e.title_plain));
+  if (!rows.some((e) => e.block_id === "lifecycle/bmc-self-update" || e.block_id === "lifecycle/bmc-recover")) return null;
+  return (
+    <div data-testid="blind-window-panel" className="card" style={{ margin: "8px 0" }}>
+      <b>BMC restart: the blind window</b> <span style={{ color: "var(--ink3)" }}>· model rack, not real hardware</span>
+      <ol style={{ margin: "6px 0 0 18px" }}>
+        {rows.map((e) => <li key={e.seq} data-testid="blind-step" className={e.status === "fail" ? "err" : ""}>{e.title_plain} <span style={{ color: "var(--ink3)" }}>· {e.result}</span></li>)}
+      </ol>
+      <div style={{ color: "var(--ink3)", fontSize: 12 }}>Bench-emulated restart of the same image and a model rack: not a real update-manager test; fan behaviour during a real BMC reset is unverified · emulated timings</div>
+    </div>
+  );
+}
+
 /** The Coordinator's graded responses, assembled from the trace: every grade in order, each with the steps that followed it. */
 function GradePanel({ events }: { events: TraceEvent[] }) {
   const idx = events.map((e, i) => (/^Coordinator graded it (\d)/.test(e.title_plain) ? i : -1)).filter((i) => i >= 0);
@@ -182,6 +199,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
       </div>
       <GradePanel events={events} />
       <LifecyclePanel events={events} />
+      <BlindWindowPanel events={events} />
       <div className="journey">
         <div>
           <div className="flow" data-testid="flow"><ReactFlow key={rfNodes.length} nodes={rfNodes} edges={rfEdges} fitView nodesDraggable={false}><Background /><Controls showInteractive={false} /></ReactFlow></div>
