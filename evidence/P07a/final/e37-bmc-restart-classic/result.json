@@ -1,7 +1,7 @@
 {
-  "run_id": "20261024T222123-e37-bmc-restart-classic",
+  "run_id": "20261024T222316-e37-bmc-restart-classic",
   "story": "e37-bmc-restart-classic",
-  "ok": false,
+  "ok": true,
   "steps": [
     {
       "step": 1,
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 59.2,
+        "boot_seconds": 78.1,
         "redfish_ready": true
       }
     },
@@ -66,15 +66,40 @@
     {
       "step": 5,
       "block": "lifecycle/bmc-self-update",
-      "ok": false,
+      "ok": true,
       "assertions": [
         {
-          "name": "block ran",
-          "ok": false,
-          "detail": "EmitError: refusing invalid trace event: status: 'warn' is not one of ['ok', 'fail', 'skipped']"
+          "name": "the result is labelled as a model and a bench-emulated restart",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the classic restart is measured (contrast run: a thermal trip is the expected harm)",
+          "ok": true,
+          "detail": "dark 110.0 s, peak 96.1 C, host tripped True"
         }
       ],
-      "outputs": {}
+      "outputs": {
+        "prepared": false,
+        "prepare_verdict": null,
+        "rack_armed": false,
+        "leak_injected": true,
+        "leak_seq": 1,
+        "model": true,
+        "redfish_dark_s": 110.0,
+        "ssh_dark_s": 126.1,
+        "max_temp_c": 96.1,
+        "host_tripped": true,
+        "limit_reached": true,
+        "work_done_s": 59.0,
+        "alarms": [],
+        "alarm_after_s": null,
+        "caught_up": false,
+        "caught_up_events": null,
+        "leak_response_s": null,
+        "hold_set": false,
+        "events_lost": null
+      }
     }
   ]
 }
