@@ -80,7 +80,7 @@ class Impl(Block):
         st = svc.state(); pl, ho = st["plant"], st["host"]
         started = [e for e in led if e["type"] == "daemon_started"]
         cu = [e for e in led if e["type"] == "blind_window_caught_up"]
-        holds = [e for e in led if e["type"] == "hold_set" and e["body"].get("name") == "leak-critical"]
+        holds = [e for e in led if e["type"] == "hold_set" and e["body"].get("hold") == "leak-critical"]
         leak_resp = None
         if started and holds: leak_resp = max(0, parse_ts(holds[-1]["ts"]) - parse_ts(started[-1]["ts"]))
         events_total = len(cdu.cdu.log) - seq_before
