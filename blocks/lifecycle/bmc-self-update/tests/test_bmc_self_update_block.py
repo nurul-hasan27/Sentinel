@@ -57,3 +57,4 @@ def test_a_deferred_restart_does_not_reboot():
     b = Bench(); ctx = SimpleNamespace(bench=b, emit=Events(), outputs={})
     out = asyncio.run(blockmod.Impl().run(ctx, {"prepare": True, "reason": "x", "leak_at_s": 20, "timeout_s": 60, "settle_s": 0}))
     assert out["prepare_verdict"] == "defer" and not out["prepared"] and not Bench.rebooted
+    assert all(e.get("status", "ok") in ("ok", "fail", "skipped") for e in ctx.emit), "the trace accepts only ok, fail or skipped"

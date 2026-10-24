@@ -25,7 +25,7 @@ class Impl(Block):
             out.update(prepared=(verdict == "allow" and bool(armed)), prepare_verdict=verdict, rack_armed=bool(armed))
             ctx.emit(title_plain=f"The Coordinator prepares for the restart: {verdict}" + (", rack armed" if armed else ""), result=f"cursor {cursor}", frm="coord", to="thermal-plant", kind="decision",
                      ref="bmc-self-update:prepare", plain="Before the restart the Coordinator asks its rules whether it may, notes where the cooling unit's log has got, and tells the rack to hold a safe fan setting and watch for silence. " + LABEL,
-                     detail_eng=f"rule {rule}: {text}; {detail}".strip(), status="ok" if verdict == "allow" and armed else "warn")
+                     detail_eng=f"rule {rule}: {text}; {detail}".strip(), status="ok" if verdict == "allow" and armed else "fail")
             if verdict != "allow":
                 out.update(self._empty(svc)); return out
         else:
@@ -53,7 +53,7 @@ class Impl(Block):
             if p["leak_at_s"] and not out["leak_injected"] and now - t_cmd >= p["leak_at_s"]:
                 cdu.cdu.set_leak("Moisture", "Critical"); out["leak_injected"] = True; out["leak_seq"] = len(cdu.cdu.log)
                 ctx.emit(title_plain="A leak starts in the cooling unit while the BMC is away (simulator)", result="Moisture: Critical", frm="cdu-sim", to="operator", kind="process", ref="bmc-self-update:leak",
-                         plain="The leak is recorded in the cooling unit's own event log, which is what the Coordinator reads afterwards. " + LABEL, status="warn")
+                         plain="The leak is recorded in the cooling unit's own event log, which is what the Coordinator reads afterwards. " + LABEL, status="fail")
             for name, fn in (("redfish", probe_redfish), ("ssh", probe_ssh)):
                 if up[name]: continue
                 ok = await fn()

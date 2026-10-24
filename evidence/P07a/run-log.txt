@@ -42,3 +42,5 @@
 2026-10-22T22:42:36Z [evb-ast2600-p07a-s6-hardened] PASS stories/e35b-hardened-bad-firmware.yaml attempt 1
 2026-10-22T22:45:51Z [evb-ast2600-p07a-s6-hardened] PASS stories/e35c-hardened-heal.yaml attempt 1
 2026-10-22T22:45:51Z [evb-ast2600-p07a-s6-hardened] GROUP-DONE hardened
+2026-10-24T22:22:45Z [evb-ast2600-p07a-s7] FAIL stories/e37-bmc-restart-classic.yaml (a check inside the story failed)
+2026-10-24T22:22:45Z [evb-ast2600-p07a-s7] GROUP-DONE h1-classic
