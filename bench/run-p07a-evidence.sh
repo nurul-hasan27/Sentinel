@@ -4,7 +4,7 @@
 # during start-up (device attestation) and never because a check inside the story failed. Group "routes" = E30 + the seven update routes + a normal update.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
-IMG="${1:?image name}"; GROUP="${2:-routes}"; export PHASE=P07a
+IMG="${1:?image name}"; GROUP="${2:-routes}"; export PHASE="${PHASE:-P07a}"
 mkdir -p evidence/P07a
 note() { echo "[run] $*"; echo "$(date -u +%FT%TZ) [$IMG] $*" >> evidence/P07a/run-log.txt; }   # the runner log is kept in the repository evidence (retries and flakes are part of the record)
 one() { # story suffix sets...
@@ -40,6 +40,21 @@ case "$GROUP" in
     ;;
   h1-classic)
     one stories/e37-bmc-restart-classic.yaml ""
+    ;;
+  regression)
+    export PHASE=P07a-regression
+    for st in e20b-update-one-pass e20-update-staged e21-update-blocked-by-leak e21b-update-blocked-quarantined e22-corrupt-image e22b-update-bad-firmware e22c-running-bank-heal e23-health-window e23b-heal e23c-dark-time \
+              e15-route-sweep e16-ipmi-default-key e17-posture-default e17a-first-login-default e18-bad-image-default e18b-default-unsigned e18c-default-wrongkey e19-cve-watch hello-bmc reboot-check \
+              e01-lane-a e04-amd-cper-redfish e05-fatal-drain e05b-corrected-no-hold e05c-hold-blocks-reboot e05d-hold-survives-restart e27-ledger-tamper e27b-ledger-delete e27c-ledger-truncate \
+              hbm-error-to-verdict e02-lane-cut hbm-error-cable-cut e03-switch-time three-lane-failover path-switch lane-i2c lane-usb e06-genuine-device e07-stolen-cert e08-tampered-fw e09-unknown-cert \
+              e10-two-endpoints e10b-silent-device e11-pqc-device forged-part-refused e12-leak-tray e12b-leak-drip-pan e13-pump-fail e14-leak-during-update bad-night-in-the-rack \
+              e30-release-refused e31a-reset-forced-line e31b-reset-power-cycle e31c-reset-bmc-reboot e31d-reset-damaged-bank e32-hold-release e33-ledger-witness e34c-bmc-good-image-kept; do
+      one stories/$st.yaml "" || true
+    done
+    ;;
+  regression-hardened)
+    export PHASE=P07a-regression
+    for st in e17a-first-login-hardened e17-posture-hardened e18-bad-image-hardened e16b-ipmi-hardened e15b-route-sweep-hardened e35a-hardened-update-one-pass e35b-hardened-bad-firmware e35c-hardened-heal; do one stories/$st.yaml "" || true; done
     ;;
   h1-recover)
     for n in 1 2 3; do one stories/e39-bmc-bad-image-prepared.yaml "-run$n"; done
