@@ -38,6 +38,12 @@ case "$GROUP" in
   witness)
     for st in e33-ledger-witness e27-ledger-tamper e27b-ledger-delete e27c-ledger-truncate e05d-hold-survives-restart e20b-update-one-pass; do one stories/$st.yaml ""; done
     ;;
+  h1-classic)
+    one stories/e37-bmc-restart-classic.yaml ""
+    ;;
+  h1-prepared)
+    for n in 1 2 3; do one stories/e38-bmc-restart-prepared.yaml "-run$n"; done
+    ;;
   timing)
     one stories/e36a-timing-slow-link.yaml ""
     one stories/e36b-timing-faster-link.yaml ""
