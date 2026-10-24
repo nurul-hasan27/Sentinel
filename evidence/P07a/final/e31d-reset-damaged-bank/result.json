@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T154609-e31d-reset-damaged-bank",
+  "run_id": "20261022T211257-e31d-reset-damaged-bank",
   "story": "e31d-reset-damaged-bank",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 85.0,
+        "boot_seconds": 69.8,
         "redfish_ready": true
       }
     },
@@ -139,7 +139,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 15.96,
+        "transfer_s": 12.53,
         "device_events": [
           "update-start",
           "staged",
@@ -149,7 +149,7 @@
           7,
           8
         ],
-        "wall_s": 29.0
+        "wall_s": 22.2
       }
     },
     {
@@ -264,7 +264,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "f96dd295032d22c6f741860c78f44a260ed03a553a16072061e4d226ae8492bf"
+        "root": "dbe3e913917964ae8c3fc49967e68c59bf23c0a658773a76c4a12c9b01e3ab5f"
       }
     }
   ]

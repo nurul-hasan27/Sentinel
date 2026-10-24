@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T153154-e22-corrupt-image",
+  "run_id": "20261022T212510-e22-corrupt-image",
   "story": "e22-corrupt-image",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 99.1,
+        "boot_seconds": 59.9,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 9
+          "serial-a": 5
         },
         "lane_map": {
           "serial-a": {
@@ -135,7 +135,7 @@
         {
           "name": "update outcome is failed",
           "ok": true,
-          "detail": "got 'failed'; ledger entries [7, 9]; device events ['permit-received', 'update-start', 'fault', 'refused', 'cancel']"
+          "detail": "got 'failed'; ledger entries [7, 9]; device events ['permit-received', 'update-start', 'fault', 'refused', 'permit-dropped', 'cancel']"
         }
       ],
       "outputs": {
@@ -159,13 +159,14 @@
           "update-start",
           "fault",
           "refused",
+          "permit-dropped",
           "cancel"
         ],
         "ledger_indexes": [
           7,
           9
         ],
-        "wall_s": 46.3
+        "wall_s": 32.2
       }
     },
     {
@@ -234,7 +235,7 @@
         {
           "name": "update outcome is failed",
           "ok": true,
-          "detail": "got 'failed'; ledger entries [11, 13]; device events ['permit-received', 'update-start', 'power-loss', 'reboot', 'ready']"
+          "detail": "got 'failed'; ledger entries [11, 13]; device events ['permit-received', 'update-start', 'power-loss', 'permit-dropped', 'reboot', 'ready']"
         }
       ],
       "outputs": {
@@ -257,6 +258,7 @@
           "permit-received",
           "update-start",
           "power-loss",
+          "permit-dropped",
           "reboot",
           "ready"
         ],
@@ -264,7 +266,7 @@
           11,
           13
         ],
-        "wall_s": 86.9
+        "wall_s": 77.6
       }
     },
     {
@@ -337,7 +339,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 0.47,
+        "transfer_s": 0.78,
         "device_events": [
           "update-start",
           "staged",
@@ -347,7 +349,7 @@
           15,
           16
         ],
-        "wall_s": 6.5
+        "wall_s": 8.4
       }
     },
     {
@@ -390,7 +392,7 @@
         "reset": true,
         "version_before": "1.0.0",
         "version_after": "1.0.0",
-        "dark_s": 3.218,
+        "dark_s": 3.001,
         "device_events": [
           "permit-received",
           "refused",
@@ -456,7 +458,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "75467f069171da2a1c71cb0cfa59b604046c3abc8487be5a9ec9a93697601e78"
+        "root": "84e408f55e3c4151c8395a90c1419ded91e0e81f5709b3451cb8b359d984530f"
       }
     }
   ]

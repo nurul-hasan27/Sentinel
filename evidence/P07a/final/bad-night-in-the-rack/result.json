@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T163040-bad-night-in-the-rack",
+  "run_id": "20261022T214631-bad-night-in-the-rack",
   "story": "bad-night-in-the-rack",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 71.7,
+        "boot_seconds": 109.2,
         "redfish_ready": true
       }
     },
@@ -61,13 +61,13 @@
           "serial-b"
         ],
         "discovery_seen": true,
-        "requests_from_bmc": 22,
+        "requests_from_bmc": 21,
         "lane_map": {
-          "serial-b": {
+          "serial-a": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 9
           },
-          "serial-a": {
+          "serial-b": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 10
           }
@@ -91,7 +91,7 @@
         "unconfirmed": 0,
         "switched": false,
         "active_lane": "serial-a",
-        "attempts": 1,
+        "attempts": 2,
         "switch_ms": null
       }
     },
@@ -113,10 +113,10 @@
       ],
       "outputs": {
         "sent_unique": 1,
-        "stored_files": 1,
+        "stored_files": 2,
         "stored_unique_matching": 1,
         "missing": 0,
-        "duplicates": 0
+        "duplicates": 1
       }
     },
     {
@@ -127,7 +127,7 @@
         {
           "name": "every received copy of the report got exactly one verdict",
           "ok": true,
-          "detail": "received=1 verdicts=1"
+          "detail": "received=2 verdicts=2"
         },
         {
           "name": "recommendation",
@@ -150,8 +150,8 @@
         "holds_now": [
           "drain-recommended"
         ],
-        "received_count": 1,
-        "verdict_count": 1,
+        "received_count": 2,
+        "verdict_count": 2,
         "hold_count": 1
       }
     },
@@ -192,8 +192,8 @@
         "unconfirmed": 0,
         "switched": true,
         "active_lane": "serial-b",
-        "attempts": 4,
-        "switch_ms": 13373
+        "attempts": 3,
+        "switch_ms": 8113
       }
     },
     {
@@ -348,13 +348,13 @@
         {
           "name": "within 5 s of 'Sensor line'",
           "ok": true,
-          "detail": "latency 1.12 s"
+          "detail": "latency 0.7 s"
         }
       ],
       "outputs": {
         "events_seen": 1,
-        "latency_s": 1.12,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"6\", \"EventTimestamp\": \"2026-10-22T16:32:24+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
+        "latency_s": 0.7,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"6\", \"EventTimestamp\": \"2026-10-22T21:48:41+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
       }
     },
     {
@@ -384,7 +384,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 104.1
+        "reboot_seconds": 116.9
       }
     },
     {
@@ -406,7 +406,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-b": 4
+          "serial-b": 6
         },
         "lane_map": {
           "serial-b": {
@@ -500,8 +500,8 @@
           "device-untrusted:1_9",
           "leak-critical"
         ],
-        "received_count": 2,
-        "verdict_count": 2,
+        "received_count": 1,
+        "verdict_count": 1,
         "hold_count": 0
       }
     },
@@ -522,7 +522,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "6e282320e7cfd7f7e6720643790f07347913f0651f5b8a789b3cd6d4d671413e"
+        "root": "99c88163c588bb74ee2f3d29a30d18be515dd98c56db3c4fb4d113ef3f8048d3"
       }
     },
     {

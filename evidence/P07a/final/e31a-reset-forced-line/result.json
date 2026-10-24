@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T150740-e31a-reset-forced-line",
+  "run_id": "20261022T210330-e31a-reset-forced-line",
   "story": "e31a-reset-forced-line",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 64.3,
+        "boot_seconds": 74.8,
         "redfish_ready": true
       }
     },
@@ -139,7 +139,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 20.18,
+        "transfer_s": 7.21,
         "device_events": [
           "update-start",
           "staged",
@@ -149,7 +149,7 @@
           7,
           8
         ],
-        "wall_s": 32.8
+        "wall_s": 17.9
       }
     },
     {
@@ -344,7 +344,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 37.1,
+        "time_to_settle_s": 36.2,
         "holds": [],
         "ledger_indexes": [
           8,
@@ -370,7 +370,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "f8ce8ebbf94b023029cfb996654d63c193c9bfbe63cd109e0d8b32b25e7dc502"
+        "root": "5011d9c520b33a0207e0abfe693af8b7ad08e449621aa9ce7ef0297e4924bad4"
       }
     }
   ]

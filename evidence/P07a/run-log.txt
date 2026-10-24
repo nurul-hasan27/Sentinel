@@ -1,0 +1,44 @@
+2026-10-22T20:42:55Z [evb-ast2600-p07a-s6] PASS stories/e30-release-refused.yaml attempt 1
+2026-10-22T20:45:13Z [evb-ast2600-p07a-s6] PASS stories/e30a-update-path-probe.yaml-item-dbus attempt 1
+2026-10-22T20:47:29Z [evb-ast2600-p07a-s6] PASS stories/e30a-update-path-probe.yaml-legacy-dbus attempt 1
+2026-10-22T20:49:52Z [evb-ast2600-p07a-s6] PASS stories/e30a-update-path-probe.yaml-redfish-no-targets attempt 1
+2026-10-22T20:52:10Z [evb-ast2600-p07a-s6] PASS stories/e30a-update-path-probe.yaml-redfish-targets attempt 1
+2026-10-22T20:55:27Z [evb-ast2600-p07a-s6] PASS stories/e30a-update-path-probe.yaml-race-activation attempt 1
+2026-10-22T20:58:12Z [evb-ast2600-p07a-s6] PASS stories/e30a-update-path-probe.yaml-no-targets-json attempt 1
+2026-10-22T21:00:25Z [evb-ast2600-p07a-s6] PASS stories/e30a-update-path-probe.yaml-pldmtool-direct attempt 1
+2026-10-22T21:03:26Z [evb-ast2600-p07a-s6] PASS stories/e20b-update-one-pass.yaml attempt 1
+2026-10-22T21:03:26Z [evb-ast2600-p07a-s6] GROUP-DONE routes
+2026-10-22T21:06:49Z [evb-ast2600-p07a-s6] PASS stories/e31a-reset-forced-line.yaml attempt 1
+2026-10-22T21:09:41Z [evb-ast2600-p07a-s6] PASS stories/e31b-reset-power-cycle.yaml attempt 1
+2026-10-22T21:12:53Z [evb-ast2600-p07a-s6] PASS stories/e31c-reset-bmc-reboot.yaml attempt 1
+2026-10-22T21:15:06Z [evb-ast2600-p07a-s6] PASS stories/e31d-reset-damaged-bank.yaml attempt 1
+2026-10-22T21:18:34Z [evb-ast2600-p07a-s6] PASS stories/e20-update-staged.yaml attempt 1
+2026-10-22T21:21:24Z [evb-ast2600-p07a-s6] PASS stories/e20b-update-one-pass.yaml attempt 1
+2026-10-22T21:25:06Z [evb-ast2600-p07a-s6] PASS stories/e21-update-blocked-by-leak.yaml attempt 1
+2026-10-22T21:29:48Z [evb-ast2600-p07a-s6] PASS stories/e22-corrupt-image.yaml attempt 1
+2026-10-22T21:32:52Z [evb-ast2600-p07a-s6] PASS stories/e22c-running-bank-heal.yaml attempt 1
+2026-10-22T21:32:52Z [evb-ast2600-p07a-s6] GROUP-DONE permit
+2026-10-22T21:35:34Z [evb-ast2600-p07a-s6] PASS stories/e32-hold-release.yaml attempt 1
+2026-10-22T21:39:00Z [evb-ast2600-p07a-s6] PASS stories/e12-leak-tray.yaml attempt 1
+2026-10-22T21:41:47Z [evb-ast2600-p07a-s6] PASS stories/e14-leak-during-update.yaml attempt 1
+2026-10-22T21:46:26Z [evb-ast2600-p07a-s6] PASS stories/e22b-update-bad-firmware.yaml attempt 1
+2026-10-22T21:50:54Z [evb-ast2600-p07a-s6] PASS stories/bad-night-in-the-rack.yaml attempt 1
+2026-10-22T21:53:42Z [evb-ast2600-p07a-s6] PASS stories/e20b-update-one-pass.yaml attempt 1
+2026-10-22T21:53:42Z [evb-ast2600-p07a-s6] GROUP-DONE holds
+2026-10-22T21:57:00Z [evb-ast2600-p07a-s6] PASS stories/e33-ledger-witness.yaml attempt 1
+2026-10-22T21:58:48Z [evb-ast2600-p07a-s6] PASS stories/e27-ledger-tamper.yaml attempt 1
+2026-10-22T22:00:27Z [evb-ast2600-p07a-s6] PASS stories/e27b-ledger-delete.yaml attempt 1
+2026-10-22T22:02:48Z [evb-ast2600-p07a-s6] PASS stories/e27c-ledger-truncate.yaml attempt 1
+2026-10-22T22:04:17Z [evb-ast2600-p07a-s6] PASS stories/e05d-hold-survives-restart.yaml attempt 1
+2026-10-22T22:07:04Z [evb-ast2600-p07a-s6] PASS stories/e20b-update-one-pass.yaml attempt 1
+2026-10-22T22:07:04Z [evb-ast2600-p07a-s6] GROUP-DONE witness
+2026-10-22T22:08:36Z [evb-ast2600-p07a-s6] PASS stories/e34c-bmc-good-image-kept.yaml attempt 1
+2026-10-22T22:15:22Z [evb-ast2600-p07a-s6] PASS stories/e34-bmc-recover.yaml-run1 attempt 1
+2026-10-22T22:22:06Z [evb-ast2600-p07a-s6] PASS stories/e34-bmc-recover.yaml-run2 attempt 1
+2026-10-22T22:28:36Z [evb-ast2600-p07a-s6] PASS stories/e34-bmc-recover.yaml-run3 attempt 1
+2026-10-22T22:35:01Z [evb-ast2600-p07a-s6] PASS stories/e34b-bmc-recover-kernel.yaml attempt 1
+2026-10-22T22:35:01Z [evb-ast2600-p07a-s6] GROUP-DONE recover
+2026-10-22T22:37:46Z [evb-ast2600-p07a-s6-hardened] PASS stories/e35a-hardened-update-one-pass.yaml attempt 1
+2026-10-22T22:42:36Z [evb-ast2600-p07a-s6-hardened] PASS stories/e35b-hardened-bad-firmware.yaml attempt 1
+2026-10-22T22:45:51Z [evb-ast2600-p07a-s6-hardened] PASS stories/e35c-hardened-heal.yaml attempt 1
+2026-10-22T22:45:51Z [evb-ast2600-p07a-s6-hardened] GROUP-DONE hardened
