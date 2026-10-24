@@ -1,0 +1,140 @@
+{
+  "run_id": "20261024T232225-e39-bmc-bad-image-prepared",
+  "story": "e39-bmc-bad-image-prepared",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 70.6,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "facility/cdu",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "cooling unit answers and is healthy",
+          "ok": true,
+          "detail": "health OK"
+        },
+        {
+          "name": "valve starts open",
+          "ok": true,
+          "detail": "valve at 100 %"
+        }
+      ],
+      "outputs": {
+        "cdu_port": 8070,
+        "pumps": 2,
+        "valve_setpoint": 100,
+        "health": "OK"
+      }
+    },
+    {
+      "step": 3,
+      "block": "facility/thermal-plant",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "it is a model, and says so",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "temp_c": 40.0,
+        "max_temp_c": 40.0,
+        "fan_duty_effective": 60.0,
+        "host_tripped": false,
+        "work_done_s": 0.0,
+        "alarms": [],
+        "model": true
+      }
+    },
+    {
+      "step": 4,
+      "block": "lifecycle/bmc-recover",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC answers in the end",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the fallback was used exactly when image A was damaged",
+          "ok": true,
+          "detail": "used_fallback=True, image A zero-boot"
+        },
+        {
+          "name": "recovered within 600 s of power-on",
+          "ok": true,
+          "detail": "402.6 s"
+        },
+        {
+          "name": "the Coordinator allowed the restart and the rack was armed",
+          "ok": true,
+          "detail": "allow, armed True"
+        },
+        {
+          "name": "the rack stayed below 70 C for the whole blind window",
+          "ok": true,
+          "detail": "peak 56.13 C over 402.6 s"
+        },
+        {
+          "name": "the host's work was not lost",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the watchdog waited the full 300 s before it gave up on A",
+          "ok": true,
+          "detail": "waited 306.5 s"
+        }
+      ],
+      "outputs": {
+        "corrupt": "zero-boot",
+        "used_fallback": true,
+        "primary_wait_s": 306.5,
+        "total_s": 402.6,
+        "redfish_ready": true,
+        "prepare_verdict": "allow",
+        "rack_armed": true,
+        "max_temp_c": 56.13,
+        "host_tripped": false,
+        "work_done_s": 409.8,
+        "alarm_after_s": 30.8,
+        "model": true
+      }
+    },
+    {
+      "step": 5,
+      "block": "observe/redfish-get",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "http 2xx",
+          "ok": true,
+          "detail": "got 200"
+        }
+      ],
+      "outputs": {
+        "http_status": 200,
+        "latency_ms": 449,
+        "name": "Root Service"
+      }
+    }
+  ]
+}

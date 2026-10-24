@@ -58,3 +58,7 @@
 2026-10-24T22:50:29Z [evb-ast2600-p07a-s7] PASS stories/e38-bmc-restart-prepared.yaml-run2 attempt 1
 2026-10-24T22:55:32Z [evb-ast2600-p07a-s7] PASS stories/e38-bmc-restart-prepared.yaml-run3 attempt 1
 2026-10-24T22:55:32Z [evb-ast2600-p07a-s7] GROUP-DONE h1-prepared
+2026-10-24T23:22:20Z [evb-ast2600-p07a-s7] PASS stories/e39-bmc-bad-image-prepared.yaml-run1 attempt 1
+2026-10-24T23:30:28Z [evb-ast2600-p07a-s7] PASS stories/e39-bmc-bad-image-prepared.yaml-run2 attempt 1
+2026-10-24T23:38:42Z [evb-ast2600-p07a-s7] PASS stories/e39-bmc-bad-image-prepared.yaml-run3 attempt 1
+2026-10-24T23:38:42Z [evb-ast2600-p07a-s7] GROUP-DONE h1-recover
