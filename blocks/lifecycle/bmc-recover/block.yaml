@@ -13,6 +13,7 @@ params:
   good_image: {type: string, default: current}
   timeout_s: {type: integer, minimum: 60, default: 300}
   limit_s: {type: integer, minimum: 120, default: 600}
+  prepare: {type: boolean, default: false}
   lanes: {type: string, enum: ["off", serial, all], default: serial}
 outputs: [corrupt, used_fallback, primary_wait_s, total_s, redfish_ready]
 requires: []

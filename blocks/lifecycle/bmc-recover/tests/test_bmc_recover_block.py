@@ -27,7 +27,7 @@ class FakeBench:
 
 
 def run(bench, **params):
-    p = {"corrupt": "zero-boot", "good_image": "current", "timeout_s": 60, "limit_s": 9999, "lanes": "off", **params}
+    p = {"corrupt": "zero-boot", "good_image": "current", "timeout_s": 60, "limit_s": 9999, "lanes": "off", "prepare": False, **params}
     ctx = SimpleNamespace(bench=bench, emit=Events(), run_dir=Path("/tmp/20261022T000000-x-123456"), outputs={})
     blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, p)); return ctx, asyncio.run(blk.verify(ctx, p))
 
@@ -42,3 +42,15 @@ def test_a_damaged_image_a_leads_to_the_fallback_and_the_temporary_image_is_remo
 def test_a_good_image_answers_and_is_not_abandoned():
     b = FakeBench(fail_first=False); ctx, a = run(b, corrupt="none")
     assert not ctx.outputs["used_fallback"] and b.stops == 0 and all(x.ok for x in a if "abandoned" in x.name or "exactly" in x.name)
+
+
+def test_prepare_asks_the_coordinator_arms_the_rack_and_stops_the_old_bmc_before_the_damaged_image_starts():
+    class Thermal:
+        def state(self): return {"plant": {"max_temp_c": 55.5}, "host": {"tripped": False, "work_done_s": 400.0, "alarms": [{"after_s": 30.6}]}}
+    b = FakeBench(); b.thermal = Thermal(); b.conn = object()
+    calls = []
+    async def coord_call(m, sig="", *a): calls.append((m, a)); return [["allow", "default-allow", "ok", 3, True, "", 9]]
+    b.coord_call = coord_call
+    ctx, a = run(b, prepare=True)
+    assert calls == [("PrepareBlindWindow", ("bmc-update",))] and b.stops == 2, "old BMC stopped, then the fallback stop"
+    assert ctx.outputs["rack_armed"] and ctx.outputs["max_temp_c"] == 55.5 and all(x.ok for x in a if "rack" in x.name or "Coordinator" in x.name or "work" in x.name)

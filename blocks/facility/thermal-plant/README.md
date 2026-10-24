@@ -1,5 +1,5 @@
 # Block · facility/thermal-plant
-Status: prototype · Features: F2, A2 · Since: P07a (H1) · **A MODEL of ours, not real hardware**
+Status: prototype · Features: F2, A2 · Since: P07a (H1) · **A MODEL of ours, not real hardware**. Emulated, not real hardware.
 
 ## In plain words
 A small model of a cooled rack and its host, so a test can show what would happen while the BMC is restarting and nobody is watching the fans. With the fans stopped the rack warms 0.5 degrees every second and reaches the 70-degree limit after a minute; with the fans at full duty it settles at 55 degrees. What real fans do while a real BMC resets is **not known** for the real board; the model has a setting for it. Like a flight simulator: it cannot tell you what the real aircraft does, only whether the checklist works.

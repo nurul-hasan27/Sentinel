@@ -41,6 +41,9 @@ case "$GROUP" in
   h1-classic)
     one stories/e37-bmc-restart-classic.yaml ""
     ;;
+  h1-recover)
+    for n in 1 2 3; do one stories/e39-bmc-bad-image-prepared.yaml "-run$n"; done
+    ;;
   h1-prepared)
     for n in 1 2 3; do one stories/e38-bmc-restart-prepared.yaml "-run$n"; done
     ;;
