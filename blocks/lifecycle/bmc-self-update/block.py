@@ -77,16 +77,24 @@ class Impl(Block):
             done = (not p["prepare"]) or any(e["type"] == "blind_window_caught_up" and e["body"].get("ok") for e in led)
             if done and (not out["leak_injected"] or any(e["type"] == "hold_set" for e in led)): break
             await asyncio.sleep(1)
+        try:   # keep the BMC's ledger and its public key with the run so the numbers can be checked from the bundle
+            (ctx.run_dir / "ledger.jsonl").write_text("\n".join(await b.ledger_lines()) + "\n")
+            (ctx.run_dir / "ledger.pub").write_text((await b.coord_call("PublicKey"))[0][0] + "\n")
+        except Exception: pass
         st = svc.state(); pl, ho = st["plant"], st["host"]
         started = [e for e in led if e["type"] == "daemon_started"]
         cu = [e for e in led if e["type"] == "blind_window_caught_up"]
         holds = [e for e in led if e["type"] == "hold_set" and e["body"].get("hold") == "leak-critical"]
         leak_resp = None
         if started and holds: leak_resp = max(0, parse_ts(holds[-1]["ts"]) - parse_ts(started[-1]["ts"]))
-        events_total = len(cdu.cdu.log) - seq_before
+        # events from a persistent source (the cooling unit's log: leak and pump changes) that happened after the restart began, against the ones the Coordinator
+        # answered after it came back (facility reports in the ledger after its last start): the difference is what was lost
+        persistent = [e for e in cdu.cdu.log[seq_before:] if e.get("kind") in ("leak", "pump")]
+        last_start = max([e["index"] for e in started] or [0])
+        answered = [e for e in led if e["type"] == "facility_received" and e["index"] > last_start]
         out.update(max_temp_c=pl["max_temp_c"], host_tripped=ho["tripped"], limit_reached=pl["limit_reached_at"] is not None, work_done_s=ho["work_done_s"], alarms=ho["alarms"],
                    alarm_after_s=(ho["alarms"][0]["after_s"] if ho["alarms"] else None), caught_up=bool(cu and cu[-1]["body"].get("ok")), caught_up_events=(cu[-1]["body"].get("events") if cu else None),
-                   leak_response_s=leak_resp, hold_set=bool(holds), events_lost=(0 if (not out["leak_injected"] or holds) else 1) if p["prepare"] else (0 if holds else None))
+                   leak_response_s=leak_resp, hold_set=bool(holds), events_lost=max(0, len(persistent) - len(answered)), persistent_events=len(persistent), answered_events=len(answered))
         ctx.emit(title_plain=f"The BMC is back after {out['redfish_dark_s']} s; the rack peaked at {out['max_temp_c']} C", result=f"host work {'LOST (thermal trip)' if out['host_tripped'] else 'kept'}",
                  frm="bmc", to="operator", kind="result", ref="bmc-self-update:result", status="fail" if out["host_tripped"] else "ok",
                  plain="The numbers come from the model rack and from the BMC's own ledger. " + LABEL, detail_eng=json.dumps({k: out[k] for k in out if k != "alarms"}, default=str))

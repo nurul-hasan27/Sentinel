@@ -14,7 +14,7 @@ When the BMC updates itself it has to restart, and for about two minutes nobody 
 `prepare` (true), `reason` (bmc-update), `leak_at_s` (20; 0 = no leak), `timeout_s` (400), `settle_s` (60).
 
 ## Outputs
-`redfish_dark_s`, `ssh_dark_s`, `max_temp_c`, `host_tripped`, `alarms`, `alarm_after_s`, `caught_up`, `leak_response_s` (ledger timestamps, whole seconds, from `daemon_started` to the leak hold), `events_lost`.
+`redfish_dark_s`, `ssh_dark_s`, `max_temp_c`, `host_tripped`, `alarms`, `alarm_after_s`, `caught_up`, `leak_response_s` (ledger timestamps, whole seconds, from `daemon_started` to the leak hold), `persistent_events` (leak and pump changes the cooling unit logged after the restart began), `answered_events` (facility reports the Coordinator handled after it came back), `events_lost` (the difference). The BMC ledger and its public key are saved in the run bundle.
 
 ## Requires / provides
 Requires `bmc.running`, `thermal.model` (and the cooling-unit simulator); provides `bmc.restarted`, `timing.measured`.

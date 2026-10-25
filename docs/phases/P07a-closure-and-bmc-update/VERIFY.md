@@ -70,13 +70,13 @@ Not covered (stated in every report): an attacker with root can still sign a *co
 ## Task 7 · TPM-held signing key (stretch): **not achieved**
 Attempt 1 (tooling and design check, about 20 minutes, no cloud time): QEMU 11.1.2 on the Mac offers `tpm-tis-i2c`, but (a) `swtpm` is not installed on this Mac and installing it is a download I did not make without asking; (b) the BMC would need a kernel driver and device-tree node for the TPM on an i2c bus (a kernel/device-tree change and a VM kernel build, about 30-40 minutes of VM time); (c) the image would need TPM userspace (tpm2-tss and tools); (d) **the ledger and checkpoints use Ed25519 (C2SP signed notes); a TPM 2.0 normally signs with ECDSA or RSA, so a TPM backend would also need a different signature format for the ledger, which changes the witness and the verifier**. Stopped under the plan's time-box rule rather than continued. What remains true: the signing key is a file on the BMC (mode 0600) that root can read (threat-model T10); the signing calls are behind a function interface that a hardware signer could implement; real key custody needs hardware (EXIT-CRITERIA 4 stays "not met" for the key part).
 
-## Task 8 · BMC firmware recovery, bench-emulated (S5), image evb-ast2600-p07a-s5 (sha 8c250fd73709), clean tree
+## Task 8 · BMC firmware recovery, bench-emulated (S5), final bundles on image evb-ast2600-p07a-s6 (sha 98af9fe25485), clean tree (first run on s5 on 2026-10-22: 359.5 / 362.7 / 388.0 s; replaced by the re-run after the review)
 **BENCH-EMULATED**: the bench plays the BMC's watchdog and second flash copy by relaunching QEMU with the other image (ADR 0038 to be written with the report). Not a hardware watchdog, boot-source switch, secure boot or flash-programmer recovery; it does not exercise the OpenBMC update manager (D-014). Exit criterion 5 stays open for hardware.
 | Story | Image A | Result |
 |---|---|---|
-| E34 run 1 / 2 / 3 | first 2 MiB zeroed (U-Boot gone) | fallback used in 3 of 3; the bench waited 306.5 s on A (limit T = 300 s) and the BMC answered again 359.5 s / 362.7 s / 388.0 s after first power-on (limit 600 s) |
-| E34b | kernel image region (2 MiB at 0x100000) zeroed | fallback used; answered 370.3 s after power-on |
-| E34c | untouched | answered by itself after 48.1 s (total 54.1 s with the SSH probes); **not abandoned**, no fallback |
+| E34 run 1 / 2 / 3 | first 2 MiB zeroed (U-Boot gone) | fallback used in 3 of 3; the bench waited 306.7 / 307.2 / 306.7 s on A (limit T = 300 s) and the BMC answered again 395.7 s / 395.2 s / 378.9 s after first power-on (limit 600 s) |
+| E34b | kernel image region (2 MiB at 0x100000) zeroed | fallback used; answered 379.3 s after power-on |
+| E34c | untouched | answered by itself after 62.6 s (total 85.6 s with the SSH probes); **not abandoned**, no fallback |
 Evidence `evidence/P07a/final/e34*`. The numbers are emulated (TCG, idle Mac); real recovery time is part of the hardware test (criterion 6).
 
 ## Task 9 · lifecycle stories on the hardened image (S6), image evb-ast2600-p07a-s5-hardened (sha 89b3416dad8e), clean tree
