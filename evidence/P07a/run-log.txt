@@ -313,3 +313,4 @@
 2026-10-25T15:00:15Z [evb-ast2600-p07a-s8-hardened] PASS stories/e35b-hardened-bad-firmware.yaml attempt 1
 2026-10-25T15:03:10Z [evb-ast2600-p07a-s8-hardened] PASS stories/e35c-hardened-heal.yaml attempt 1
 2026-10-25T15:03:11Z [evb-ast2600-p07a-s8-hardened] GROUP-DONE regression-hardened
+2026-10-25T15:07:11Z [evb-ast2600-p07a-s8] (by hand) runs/20261025T150341-three-lane-failover
