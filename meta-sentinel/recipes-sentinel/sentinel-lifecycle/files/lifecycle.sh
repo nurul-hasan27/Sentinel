@@ -90,9 +90,23 @@ component_object() {
 
 # start_update <package-file> <Immediate|OnReset>: hand a package to the update agent
 start_update() {
-    obj=$(component_object); [ -n "$obj" ] || { log "no update object for the device"; return 1; }
     rm -f "$RUN/failed.marker"
-    out=$(sh -c "busctl call $PLDM_DEST $obj xyz.openbmc_project.Software.Update StartUpdate hs 3 xyz.openbmc_project.Software.ApplyTime.RequestedApplyTimes.$2 3<'$1'" 2>&1); rc=$?
+    # Right after a device reset the update agent needs a little while to publish the update interface again ("Unknown method StartUpdate" / "Unknown object", seen
+    # in P07a regression on the rollback re-update): look the object up again and retry for up to about 40 s. Any other answer is final.
+    tries=0
+    while :; do
+        obj=$(component_object)
+        if [ -n "$obj" ]; then
+            out=$(sh -c "busctl call $PLDM_DEST $obj xyz.openbmc_project.Software.Update StartUpdate hs 3 xyz.openbmc_project.Software.ApplyTime.RequestedApplyTimes.$2 3<'$1'" 2>&1); rc=$?
+            [ $rc -eq 0 ] && break
+            case "$out" in *"Unknown method"*|*"Unknown object"*|*"does not exist"*|*"not found"*) ;; *) break;; esac
+        else
+            out="no update object for the device"; rc=1
+        fi
+        tries=$((tries + 1)); [ $tries -ge 8 ] && break
+        log "update interface not ready yet (try $tries of 8)"; sleep 5
+    done
+    [ -n "$obj" ] || { log "no update object for the device"; return 1; }
     echo "$out"
     task=$(printf '%s' "$out" | q1)
     # a watcher follows the update agent's task object to its end and writes the ledger entry if the agent itself reports a failure

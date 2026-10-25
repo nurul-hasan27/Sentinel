@@ -299,3 +299,36 @@ def test_a_staging_request_that_activated_itself_is_checked_as_an_activation(box
     box.run("sentinel-update-attest", "boardName=B,applyTime=OnReset", timeout=60, extra={"ATTEST_WAIT_S": "6"})
     assert "update_staged" not in box.busctl() and "update_activated" in box.busctl()
     assert " active " in (box.state / "systemd-run").read_text()
+
+
+def test_start_update_waits_for_the_update_interface_after_a_device_reset(box):
+    """Found in the P07a regression (E23): right after a device reset the update agent had not published its interface again."""
+    bindir = box.tmp / "bin"
+    stub(bindir, "sleep", "exit 0\n")                                # do not really wait
+    stub(bindir, "busctl", r"""echo "$@" >> "$STATE/busctl"
+case "$*" in
+  *tree*) echo /xyz/openbmc_project/software/PLDM_Device_1_Component_0;;
+  *get-property*) echo 's "1.0.0"';;
+  *StartUpdate*) n=$(cat "$STATE/n" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "$STATE/n"
+      if [ $n -le 2 ]; then echo "Call failed: Unknown method StartUpdate or interface xyz.openbmc_project.Software.Update." >&2; exit 1; fi
+      echo 'o "/xyz/openbmc_project/software/task"';;
+esac
+""")
+    (box.tmp / "pkg.pldm").write_bytes(b"x")
+    r = subprocess.run(["sh", "-c", f". {box.tmp}/lifecycle.sh; start_update {box.tmp}/pkg.pldm Immediate; echo RC=$?"], env=box.env, capture_output=True, text=True, timeout=20)
+    assert "RC=0" in r.stdout and (box.state / "n").read_text().strip() == "3", r.stdout + r.stderr
+
+
+def test_start_update_gives_up_on_an_answer_that_is_not_a_missing_interface(box):
+    bindir = box.tmp / "bin"
+    stub(bindir, "sleep", "exit 0\n")
+    stub(bindir, "busctl", r"""echo "$@" >> "$STATE/busctl"
+case "$*" in
+  *tree*) echo /xyz/openbmc_project/software/PLDM_Device_1_Component_0;;
+  *get-property*) echo 's "1.0.0"';;
+  *StartUpdate*) n=$(cat "$STATE/n" 2>/dev/null || echo 0); echo $((n+1)) > "$STATE/n"; echo "Call failed: Access denied" >&2; exit 1;;
+esac
+""")
+    (box.tmp / "pkg.pldm").write_bytes(b"x")
+    r = subprocess.run(["sh", "-c", f". {box.tmp}/lifecycle.sh; start_update {box.tmp}/pkg.pldm Immediate; echo RC=$?"], env=box.env, capture_output=True, text=True, timeout=20)
+    assert "RC=1" in r.stdout and (box.state / "n").read_text().strip() == "1", r.stdout + r.stderr
