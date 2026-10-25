@@ -28,7 +28,7 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 | Task 11 thermal plant and host model | built, unit-tested, block `facility/thermal-plant` |
 | Task 12 preparation and catch-up | built: `blindwindow.cpp` (11 unit tests), cooling-unit `/sim/events`, rule `leak-blocks-bmc-restart`; ADR 0039 |
 | Task 13 `lifecycle/bmc-self-update`, E37–E39 | built; E37 (1 run), E38 (3/3), E39 (3/3) pass on s8; E39b peer BMC (stretch) **not built** |
-| Task 14 regression | **99 stories passed on s8 / s8-hardened, `three-lane-failover` FAILED** (3 of 3 on s8; it also failed 2 of 4 on the old P07 image: an unreliable story, I²C lane, P08; I cannot show my changes did not make it worse) |
+| Task 14 regression | **99 stories passed on s8 / s8-hardened, `three-lane-failover` FAILED** (0 of 3 through the evidence runner on s8; direct runs on s8 pass about half the time with or without my clock fix, and the old P07 image passed 2 of 4: an unreliable story, I²C lane, P08) |
 | Task 14 hardened smoke | on **s8-hardened**, pass |
 | Task 14 tests | **not all pass**: `make test` has one old failing test (`test_shield_secrets`, OpenSSL on this Mac); C++ under ASan/UBSan 130 pass; `make shield` 7 pass; console 17 pass |
 | Task 14 wire cross-check | tshark and our decoder agree on all 115,243 packets of the final and regression evidence (82,637 + 32,606), no empty capture |
@@ -43,7 +43,7 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 - Review: some numbers and wording in my write-up were wrong (E34 numbers, a fit-error percentage, "closed", "lasting alarm"); corrected.
 
 ## Open items and what I need from Nurul
-1. **`three-lane-failover` fails on the final image** (also unreliable on the old image). It belongs to the I²C lane work (P08); tell me if you want it looked at before accepting P07a.
+1. **`three-lane-failover` is unreliable** (about half of runs pass on every image I tried, including the old P07 image; my clock fix is not the cause). It belongs to the I²C lane work (P08); tell me if you want it looked at before accepting P07a.
 2. Accept (or not) the evidence per item: Part S criteria 1–5, P07 deviation (f) (hardened lifecycle stories E35a–c), H1.
 3. Finding F4 (a staged-update waiter is lost on a BMC reboot) is still open. `test_shield_secrets` is older than this phase.
 4. Gates: the plan asks for Nurul's acceptance of Part S before H1, and E37's numbers to be reported before E38 starts. Both were handled in chat as "go ahead", without waiting (LOG.md); say if you want either re-opened.
