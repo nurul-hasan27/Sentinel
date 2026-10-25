@@ -1,154 +1,154 @@
-# Run 20261025T133611-e30-release-refused — PASSED
+# Run 20261025T195749-e30-release-refused — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [133 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [133 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [49556 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [54631 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [54633 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
-- [55264 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
-- [55264 ms] **Show what the BMC has been told to trust** (orchestrator): passed
-- [55266 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 3 started
-- [56904 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
-- [56905 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [57221 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
-- [57788 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
-- [57791 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
-- [57805 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
-- [57807 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
-- [57889 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
-- [57902 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
-- [57974 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
-- [57976 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
-- [58764 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
-- [58768 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
-- [59418 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
-- [59484 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [59919 ms] **Device(s) attached** (orchestrator): genuine on serial-a
-- [59919 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
-- [59922 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 4 started
-- [62112 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
-- [62116 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
-- [62283 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
-- [62385 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [62386 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [62419 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [62732 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
-- [62735 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
-- [68083 ms] **BMC verdict on 1_9: TRUSTED** (ssh): 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
-- [68083 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
-- [68084 ms] **Presenter pause** (orchestrator): Wrong paper: a list with no signature.
-- [68090 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 6 started
-- [68255 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
-- [70131 ms] **The release signer publishes the list of installable packages (unsigned)** (orchestrator): 2 entries, signed=False
-- [74788 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_332"
-- [77173 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
-- [77181 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 7 started
-- [77836 ms] **The update was stopped before it began** (journal): refused
-- [78308 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
-- [78309 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
-- [78310 ms] **Presenter pause** (orchestrator): Wrong paper: a list signed by someone else.
-- [78313 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 9 started
-- [78619 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
-- [79043 ms] **The release signer publishes the list of installable packages (wrong-key)** (orchestrator): 2 entries, signed=True
-- [80235 ms] **The log entry now exists** (dbus): entry 2
-- [80344 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T13:37:26+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
-- [81720 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
-- [81763 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
-- [81819 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [81840 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [81903 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [81964 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [83200 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_7035"
-- [84973 ms] **The update was stopped before it began** (journal): refused
-- [85613 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
-- [85626 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 10 started
-- [86592 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
-- [86593 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
-- [86593 ms] **Presenter pause** (orchestrator): Wrong paper: a list that has run out.
-- [86596 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 12 started
-- [86810 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
-- [91082 ms] **The release signer publishes the list of installable packages (expired)** (orchestrator): 2 entries, signed=True
-- [94344 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_6823"
-- [96188 ms] **The update was stopped before it began** (journal): refused
-- [96630 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
-- [96633 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 13 started
-- [97172 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
-- [97173 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
-- [97173 ms] **Presenter pause** (orchestrator): Wrong paper: a package the signer has withdrawn.
-- [97174 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 15 started
-- [97316 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
-- [97622 ms] **The release signer publishes the list of installable packages (revoked)** (orchestrator): 2 entries, signed=True
-- [107132 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_5543"
-- [108766 ms] **The update was stopped before it began** (journal): refused
-- [109521 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
-- [109523 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 16 started
-- [110226 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
-- [110226 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
-- [110226 ms] **Presenter pause** (orchestrator): Wrong paper: a file that is not the one that was signed.
-- [110229 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 18 started
-- [110383 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
-- [110615 ms] **The release signer publishes the list of installable packages (modified-package)** (orchestrator): 2 entries, signed=True
-- [113970 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_2978"
-- [115798 ms] **The update was stopped before it began** (journal): refused
-- [116215 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
-- [116216 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 19 started
-- [117186 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
-- [117187 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
-- [117187 ms] **Presenter pause** (orchestrator): Wrong paper: a version older than the signed minimum.
-- [117188 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 21 started
-- [117334 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
-- [117683 ms] **The release signer publishes the list of installable packages (below-minimum)** (orchestrator): 2 entries, signed=True
-- [121416 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_2330"
-- [123814 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
-- [123815 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 22 started
-- [124212 ms] **The update was stopped before it began** (journal): refused
-- [125231 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
-- [125232 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
-- [125232 ms] **Presenter pause** (orchestrator): Wrong paper: a list changed after it was signed.
-- [125234 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 24 started
-- [125410 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
-- [125655 ms] **The release signer publishes the list of installable packages (changed-list)** (orchestrator): 2 entries, signed=True
-- [129275 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_815"
-- [131667 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
-- [131668 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 25 started
-- [132216 ms] **The update was stopped before it began** (journal): refused
-- [133249 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
-- [133250 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
-- [133250 ms] **Presenter pause** (orchestrator): Wrong paper: no list at all.
-- [133251 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 27 started
-- [133411 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
-- [133690 ms] **The release signer publishes the list of installable packages (none)** (orchestrator): 2 entries, signed=None
-- [137729 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_5577"
-- [140345 ms] **The update was stopped before it began** (journal): refused
-- [140624 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
-- [140626 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 28 started
-- [142479 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
-- [142480 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
-- [142480 ms] **Presenter pause** (orchestrator): Now the right paper: the exact file on a valid signed list.
-- [142481 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 30 started
-- [142621 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
-- [143001 ms] **The release signer publishes the list of installable packages (signed)** (orchestrator): 2 entries, signed=True
-- [147635 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_6340"
-- [152582 ms] **The accelerator accepts an activation permit** (emulator): a activate permit was accepted for the next start-up
-- [152901 ms] **The accelerator starts receiving a firmware image** (emulator): receiving 1.1.0 (16448 bytes) into bank B
-- [153304 ms] **The accelerator accepts the update** (journal): 1.1.0 accepted
-- [163702 ms] **New firmware is stored in the spare bank** (emulator): image 1.1.0 stored in bank B
-- [164028 ms] **The permit allowed the switch to the stored firmware** (emulator): the activate permit allowed the switch
-- [164029 ms] **The accelerator restarts** (emulator): device restarted (activation requested by the update agent); running 1.1.0 from bank B
-- [164096 ms] **The firmware image was sent** (journal): sent
-- [164096 ms] **The device checked the image and it is good** (journal): verified
-- [164096 ms] **The device stored the new firmware** (journal): stored
-- [167029 ms] **The accelerator answers again** (emulator): device answering again on 1.1.0
-- [183570 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
-- [183572 ms] **Check that the new firmware proved itself after the update** (orchestrator): step 31 started
-- [183770 ms] **Check that the new firmware proved itself after the update** (orchestrator): passed
-- [183772 ms] **Watch the health window: confirm the update, or see it rolled back** (orchestrator): step 32 started
-- [187689 ms] **The new firmware proved itself** (journal): trusted
-- [188078 ms] **The update agent finished its transfer** (journal): 29233.626803ms
-- [218665 ms] **The update is confirmed** (journal): confirmed 1.1.0
-- [220223 ms] **Watch the health window: confirm the update, or see it rolled back** (orchestrator): passed
-- [220228 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 33 started
-- [220587 ms] **Ledger verified** (ssh): LEDGER OK: 30 entries, 1 signed checkpoint(s) verified, root 109f0e0eaa70d81f…
-- [220588 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [128 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [128 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [63030 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [66011 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [66014 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [69781 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [69781 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [69783 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 3 started
+- [74110 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [78062 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [78063 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [78357 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [78761 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [79262 ms] **Device(s) attached** (orchestrator): genuine on serial-a
+- [79372 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [79377 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [79449 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [79451 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [79542 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [79562 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [79644 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [79646 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [79763 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
+- [79767 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 4 started
+- [81031 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [81035 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [81912 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [81919 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [82104 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
+- [82108 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
+- [83309 ms] **The log entry now exists** (dbus): entry 2
+- [83330 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T19:59:09+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [83705 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [84187 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [84209 ms] **BMC verdict on 1_9: TRUSTED** (ssh): 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
+- [84209 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
+- [84209 ms] **Presenter pause** (orchestrator): Wrong paper: a list with no signature.
+- [84216 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 6 started
+- [84477 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
+- [84483 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [84484 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [84484 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [84484 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [84485 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [84549 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [84549 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [84695 ms] **The release signer publishes the list of installable packages (unsigned)** (orchestrator): 2 entries, signed=False
+- [84903 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [86582 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_6518"
+- [88443 ms] **The update was stopped before it began** (journal): refused
+- [88800 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [88802 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 7 started
+- [89290 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
+- [89290 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [89291 ms] **Presenter pause** (orchestrator): Wrong paper: a list signed by someone else.
+- [89292 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 9 started
+- [89457 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
+- [89652 ms] **The release signer publishes the list of installable packages (wrong-key)** (orchestrator): 2 entries, signed=True
+- [91440 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_1172"
+- [92845 ms] **The update was stopped before it began** (journal): refused
+- [93705 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [93706 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 10 started
+- [94254 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
+- [94255 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [94255 ms] **Presenter pause** (orchestrator): Wrong paper: a list that has run out.
+- [94256 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 12 started
+- [94402 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
+- [94590 ms] **The release signer publishes the list of installable packages (expired)** (orchestrator): 2 entries, signed=True
+- [101781 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_4312"
+- [103402 ms] **The update was stopped before it began** (journal): refused
+- [104107 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [104108 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 13 started
+- [104718 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
+- [104719 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [104719 ms] **Presenter pause** (orchestrator): Wrong paper: a package the signer has withdrawn.
+- [104720 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 15 started
+- [104855 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
+- [105062 ms] **The release signer publishes the list of installable packages (revoked)** (orchestrator): 2 entries, signed=True
+- [107578 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_1442"
+- [109125 ms] **The update was stopped before it began** (journal): refused
+- [109885 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [109886 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 16 started
+- [115511 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
+- [115512 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [115512 ms] **Presenter pause** (orchestrator): Wrong paper: a file that is not the one that was signed.
+- [115513 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 18 started
+- [115650 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
+- [115834 ms] **The release signer publishes the list of installable packages (modified-package)** (orchestrator): 2 entries, signed=True
+- [118644 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_7249"
+- [120875 ms] **The update was stopped before it began** (journal): refused
+- [120900 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [120901 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 19 started
+- [122028 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
+- [122029 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [122029 ms] **Presenter pause** (orchestrator): Wrong paper: a version older than the signed minimum.
+- [122030 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 21 started
+- [122161 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
+- [122310 ms] **The release signer publishes the list of installable packages (below-minimum)** (orchestrator): 2 entries, signed=True
+- [124872 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_899"
+- [126962 ms] **The update was stopped before it began** (journal): refused
+- [127276 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [127277 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 22 started
+- [128986 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
+- [128986 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [128987 ms] **Presenter pause** (orchestrator): Wrong paper: a list changed after it was signed.
+- [128988 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 24 started
+- [129133 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
+- [129350 ms] **The release signer publishes the list of installable packages (changed-list)** (orchestrator): 2 entries, signed=True
+- [132730 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_4651"
+- [134728 ms] **The update was stopped before it began** (journal): refused
+- [135395 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [135397 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 25 started
+- [136030 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
+- [136030 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [136030 ms] **Presenter pause** (orchestrator): Wrong paper: no list at all.
+- [136032 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 27 started
+- [136163 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
+- [136271 ms] **The release signer publishes the list of installable packages (none)** (orchestrator): 2 entries, signed=None
+- [139932 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_9422"
+- [141936 ms] **The update was stopped before it began** (journal): refused
+- [142573 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [142574 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 28 started
+- [143438 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
+- [143439 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [143439 ms] **Presenter pause** (orchestrator): Now the right paper: the exact file on a valid signed list.
+- [143440 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 30 started
+- [143564 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
+- [143719 ms] **The release signer publishes the list of installable packages (signed)** (orchestrator): 2 entries, signed=True
+- [148445 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_6818"
+- [151368 ms] **The accelerator accepts an activation permit** (emulator): a activate permit was accepted for the next start-up
+- [151851 ms] **The accelerator starts receiving a firmware image** (emulator): receiving 1.1.0 (16448 bytes) into bank B
+- [152189 ms] **The accelerator accepts the update** (journal): 1.1.0 accepted
+- [166593 ms] **New firmware is stored in the spare bank** (emulator): image 1.1.0 stored in bank B
+- [166930 ms] **The permit allowed the switch to the stored firmware** (emulator): the activate permit allowed the switch
+- [166930 ms] **The accelerator restarts** (emulator): device restarted (activation requested by the update agent); running 1.1.0 from bank B
+- [167103 ms] **The firmware image was sent** (journal): sent
+- [167105 ms] **The device checked the image and it is good** (journal): verified
+- [167105 ms] **The device stored the new firmware** (journal): stored
+- [169930 ms] **The accelerator answers again** (emulator): device answering again on 1.1.0
+- [184488 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [184490 ms] **Check that the new firmware proved itself after the update** (orchestrator): step 31 started
+- [184844 ms] **Check that the new firmware proved itself after the update** (orchestrator): passed
+- [184846 ms] **Watch the health window: confirm the update, or see it rolled back** (orchestrator): step 32 started
+- [189860 ms] **The new firmware proved itself** (journal): trusted
+- [191144 ms] **The update agent finished its transfer** (journal): 32365.256729ms
+- [224032 ms] **The update is confirmed** (journal): confirmed 1.1.0
+- [225466 ms] **Watch the health window: confirm the update, or see it rolled back** (orchestrator): passed
+- [225471 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 33 started
+- [225767 ms] **Ledger verified** (ssh): LEDGER OK: 30 entries, 1 signed checkpoint(s) verified, root 1158de76f46d840b…
+- [225767 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

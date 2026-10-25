@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T103852-e12-leak-tray",
+  "run_id": "20261025T170344-e12-leak-tray",
   "story": "e12-leak-tray",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 55.9,
+        "boot_seconds": 60.1,
         "redfish_ready": true
       }
     },
@@ -125,11 +125,11 @@
         "valve_setpoint": 0,
         "escalated": false,
         "ledger_indexes": [
-          4,
           5,
           6,
           7,
-          8
+          8,
+          9
         ],
         "found": true
       }
@@ -147,13 +147,13 @@
         {
           "name": "within 5 s of 'Sensor line'",
           "ok": true,
-          "detail": "latency 0.59 s"
+          "detail": "latency 0.65 s"
         }
       ],
       "outputs": {
         "events_seen": 1,
-        "latency_s": 0.59,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"3\", \"EventTimestamp\": \"2026-10-25T10:40:08+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
+        "latency_s": 0.65,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"3\", \"EventTimestamp\": \"2026-10-25T17:05:03+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
       }
     },
     {
@@ -170,7 +170,7 @@
       "outputs": {
         "events_seen": 1,
         "latency_s": null,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"4\", \"EventTimestamp\": \"2026-10-25T10:40:08+00:00\", \"Message\": \"The health of resource `Sentinel facility response leak-"
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"4\", \"EventTimestamp\": \"2026-10-25T17:05:03+00:00\", \"Message\": \"The health of resource `Sentinel facility response leak-"
       }
     },
     {
@@ -353,7 +353,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "b0fb3441da71841236a992903ffa52a08b59f318dba4a0c936726af87ef1fba3"
+        "root": "8ed322a0e42e5ef275fd0a79fd7500397f0e9f44588469026bb42901a542f1b5"
       }
     }
   ]

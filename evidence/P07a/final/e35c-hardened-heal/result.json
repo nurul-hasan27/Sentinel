@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T224241-e35c-hardened-heal",
+  "run_id": "20261025T213038-e35c-hardened-heal",
   "story": "e35c-hardened-heal",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 71.7,
+        "boot_seconds": 50.5,
         "redfish_ready": true
       }
     },
@@ -72,7 +72,7 @@
       "outputs": {
         "target": "coordinator-killed",
         "recovered": true,
-        "recovery_s": 9.5,
+        "recovery_s": 6.8,
         "record_types": [
           "daemon_started",
           "daemon_started"
@@ -106,7 +106,7 @@
       "outputs": {
         "target": "coordinator-stopped",
         "recovered": true,
-        "recovery_s": 48.0,
+        "recovery_s": 60.3,
         "record_types": [
           "daemon_started",
           "daemon_started",
@@ -142,7 +142,7 @@
       "outputs": {
         "target": "rules-file",
         "recovered": true,
-        "recovery_s": 11.2,
+        "recovery_s": 10.3,
         "record_types": [
           "daemon_started",
           "daemon_started",
@@ -180,7 +180,7 @@
       "outputs": {
         "target": "trust-file",
         "recovered": true,
-        "recovery_s": 5.1,
+        "recovery_s": 7.0,
         "record_types": [
           "daemon_started",
           "daemon_started",
@@ -235,7 +235,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "85e00e1f1c4e7eabb82c2d69cae241531366dbe426ae1ee1483332034a1b2924"
+        "root": "e433affbe434094170389d32558fbed484f8d450fd141e2430cbb55a393fbd5e"
       }
     }
   ]

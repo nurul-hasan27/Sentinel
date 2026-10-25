@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T112003-e34-bmc-recover",
+  "run_id": "20261025T174350-e34-bmc-recover",
   "story": "e34-bmc-recover",
   "ok": true,
   "steps": [
@@ -21,19 +21,19 @@
         {
           "name": "recovered within 600 s of power-on",
           "ok": true,
-          "detail": "373.5 s"
+          "detail": "383.5 s"
         },
         {
           "name": "the watchdog waited the full 300 s before it gave up on A",
           "ok": true,
-          "detail": "waited 306.5 s"
+          "detail": "waited 306.4 s"
         }
       ],
       "outputs": {
         "corrupt": "zero-boot",
         "used_fallback": true,
-        "primary_wait_s": 306.5,
-        "total_s": 373.5,
+        "primary_wait_s": 306.4,
+        "total_s": 383.5,
         "redfish_ready": true
       }
     },
@@ -50,7 +50,7 @@
       ],
       "outputs": {
         "http_status": 200,
-        "latency_ms": 558,
+        "latency_ms": 366,
         "name": "Root Service"
       }
     }

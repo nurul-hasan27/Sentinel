@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T223750-e35b-hardened-bad-firmware",
+  "run_id": "20261025T212609-e35b-hardened-bad-firmware",
   "story": "e35b-hardened-bad-firmware",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 59.2,
+        "boot_seconds": 49.3,
         "redfish_ready": true
       }
     },
@@ -92,7 +92,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 6
+          "serial-a": 10
         },
         "lane_map": {
           "serial-a": {
@@ -145,7 +145,7 @@
         {
           "name": "update outcome is failed",
           "ok": true,
-          "detail": "got 'failed'; ledger entries [7, 9, 13]; device events ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"
+          "detail": "got 'failed'; ledger entries [7, 9, 13, 14]; device events ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"
         }
       ],
       "outputs": {
@@ -163,7 +163,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 12.26,
+        "transfer_s": 19.61,
         "device_events": [
           "permit-received",
           "update-start",
@@ -175,9 +175,10 @@
         "ledger_indexes": [
           7,
           9,
-          13
+          13,
+          14
         ],
-        "wall_s": 37.6
+        "wall_s": 42.3
       }
     },
     {
@@ -233,7 +234,7 @@
         "version": "1.0.0",
         "active_bank": "A",
         "window_s": null,
-        "time_to_settle_s": 42.0,
+        "time_to_settle_s": 35.4,
         "holds": [
           "device-untrusted:1_9",
           "update-rolled-back"
@@ -317,7 +318,7 @@
           24,
           25
         ],
-        "wall_s": 6.3
+        "wall_s": 3.4
       }
     },
     {
@@ -401,7 +402,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 3.59,
+        "transfer_s": 15.84,
         "device_events": [
           "permit-received",
           "update-start",
@@ -414,7 +415,7 @@
           29,
           31
         ],
-        "wall_s": 29.0
+        "wall_s": 34.7
       }
     },
     {
@@ -465,7 +466,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 36.5,
+        "time_to_settle_s": 35.5,
         "holds": [],
         "ledger_indexes": [
           31,
@@ -490,7 +491,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "f79cce3e23ed0557175934f859acfcc6e3d27e190d0046218d30096bef8f8537"
+        "root": "f450f743564a33b8c4688d22f51464a4a2ca848e79c07a3ac0838a495a29e582"
       }
     }
   ]

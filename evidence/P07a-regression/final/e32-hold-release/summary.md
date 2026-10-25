@@ -1,116 +1,118 @@
-# Run 20261025T135023-e32-hold-release — PASSED
+# Run 20261025T201219-e32-hold-release — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [123 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [123 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [54108 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [60273 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [60278 ms] **Attach the pretend cooling unit** (orchestrator): step 2 started
-- [60314 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
-- [60314 ms] **Attach the pretend cooling unit** (orchestrator): passed
-- [60315 ms] **Make a leak sensor trip** (orchestrator): step 3 started
-- [70644 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T13:51:32+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
-- [70647 ms] **The log entry now exists** (dbus): entry 2
-- [71371 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
-- [71400 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
-- [71460 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [71488 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [71534 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [71544 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [83275 ms] **Sensor line gpioV4 driven active** (qmp): gpioV4 = 1
-- [83275 ms] **Make a leak sensor trip** (orchestrator): passed
-- [83278 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 4 started
-- [83324 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.DetectorStat
-- [83371 ms] **The log entry now exists** (dbus): entry 3
-- [83730 ms] **The BMC's leak detector noticed a leak** (journal): Critical leak: /xyz/openbmc_project/state/leak/detector/tray
-- [83834 ms] **Cooling valve set to 0 % open (simulator)** (emulator): closed
-- [83902 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-25T13:51:43+00:00", "Message": "Leak detector 'tray' reports a critical level leak.", "MessageArgs": [ "tray" ], "MessageId": "Environmental.1.1.LeakDetectedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
-- [84252 ms] **A chassis power state change was requested** (journal): xyz.openbmc_project.State.Chassis.Transition.Off
-- [84328 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-10-25T13:51:43+00:00", "Message": "The health of resource `Sentinel facility response leak-critical (tray)` has changed to Critical.", "MessageArgs": [ "Sentinel facility response leak-critical (tray)", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "5", "Name": "Event Log" }
-- [85364 ms] **The Coordinator received a facility report** (ssh): leak tray critical asserted
-- [85365 ms] **Coordinator graded it 2: isolate-and-power-off** (ssh): Leak detector 'tray' reports water in a critical place. Response: close the cooling valve, block risky actions, and request a chassis power-off. A person must inspect and release the hold.
-- [85365 ms] **Step close_valve: done** (ssh): valve confirmed closed by read-back (SetPoint 0)
-- [85365 ms] **Hold set: leak-critical** (ssh): A critical leak ('tray') was reported; inspect the hardware, then a named person releases this hold.
-- [85365 ms] **Step request_power_off: request delivered** (ssh): power-off REQUEST delivered to the state manager; this emulated board has no power-off unit, so nothing was switched (raw: sd_bus_call: org.freedesktop.systemd1.NoSuchUnit: Unit phosphor-wait-power-off@0.service not found.)
-- [85365 ms] **Cooling unit says its valve is closed (simulator)** (emulator): valve 0 % open
-- [85365 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
-- [85365 ms] **Presenter pause** (orchestrator): The hold is open. First the wrong ways.
-- [85370 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 6 started
-- [85370 ms] **Someone tries to release the hold 'leak-critical' (no-approvals)** (orchestrator): no-approvals
-- [86852 ms] **Hold release REFUSED: leak-critical** (ssh): too-few: this hold needs 2 approvals from different people, got 0
-- [86852 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
-- [86856 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 7 started
-- [86857 ms] **Someone tries to release the hold 'leak-critical' (typed-name)** (orchestrator): typed-name
-- [88944 ms] **A hold was released by a person** (dbus): hold leak-critical by operator
-- [90045 ms] **Hold release REFUSED: leak-critical** (ssh): no-such-method: Call failed: Unknown method Release or interface xyz.openbmc_project.Sentinel.Coordinator1.
-- [90045 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
-- [90046 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 8 started
-- [90046 ms] **Someone tries to release the hold 'leak-critical' (one-approval)** (orchestrator): one-approval
-- [90988 ms] **Hold release REFUSED: leak-critical** (ssh): too-few: this hold needs 2 approvals from different people, got 1
-- [90989 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
-- [90990 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 9 started
-- [90990 ms] **Someone tries to release the hold 'leak-critical' (same-person)** (orchestrator): same-person
-- [91616 ms] **Hold release REFUSED: leak-critical** (ssh): same-person: the same person signed twice (alice)
-- [91617 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
-- [91618 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 10 started
-- [91618 ms] **Someone tries to release the hold 'leak-critical' (wrong-roles)** (orchestrator): wrong-roles
-- [92213 ms] **Hold release REFUSED: leak-critical** (ssh): wrong-roles: no distinct approver in the required role 'safety-officer'
-- [92213 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
-- [92214 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 11 started
-- [92214 ms] **Someone tries to release the hold 'leak-critical' (wrong-hold)** (orchestrator): wrong-hold
-- [92809 ms] **Hold release REFUSED: leak-critical** (ssh): bad-signature: the signature of alice does not verify for this hold
-- [92809 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
-- [92810 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 12 started
-- [92810 ms] **Someone tries to release the hold 'leak-critical' (expired)** (orchestrator): expired
-- [93401 ms] **Hold release REFUSED: leak-critical** (ssh): expired: the approval of alice has expired
-- [93402 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
-- [93405 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 13 started
-- [114306 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
-- [114307 ms] **Coordinator: firmware.activate is DEFER** (ssh): Firmware activation is on hold: a critical leak is unresolved. A named person must inspect and release the leak hold.
-- [114431 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
-- [114431 ms] **Presenter pause** (orchestrator): Seven refusals, the hold is still open and the dangerous action is still deferred. Now the leak is dealt with and two keyholders sign.
-- [114432 ms] **Make a leak sensor trip** (orchestrator): step 15 started
-- [114434 ms] **Sensor line gpioV4 driven inactive** (qmp): gpioV4 = 0
-- [114434 ms] **Make a leak sensor trip** (orchestrator): passed
-- [114437 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 16 started
-- [114457 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.DetectorStat
-- [114542 ms] **The log entry now exists** (dbus): entry 4
-- [115089 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "5", "EventTimestamp": "2026-10-25T13:52:15+00:00", "Message": "Leak detector 'tray' has returned to normal.", "MessageArgs": [ "tray" ], "MessageId": "Environmental.1.1.LeakDetectedNormal", "Severity": "OK" }, { "Context": "", "EventId": "6", "EventTimestamp": "2026-10-25T13:52:15+00:00", "Message": "The health of resource 'Sentinel facility response leak-dry (tray)' has changed to OK.", "MessageArgs": [ "Sentinel facility response leak-dry (tray)", "OK" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedOK", "Severity": "OK" } ], "Id": "7", "Name": "Event Log" }
-- [116551 ms] **The Coordinator received a facility report** (ssh): leak tray normal deasserted
-- [116552 ms] **Coordinator graded it 0: inspect-then-release** (ssh): Leak detector 'tray' reads dry again. Any hold stays until a named person has inspected and releases it.
-- [116552 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
-- [116553 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 17 started
-- [116554 ms] **Someone tries to release the hold 'leak-critical' (valid)** (orchestrator): valid
-- [117092 ms] **Hold release ACCEPTED: leak-critical** (ssh): by alice and carol
-- [117092 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
-- [117094 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 18 started
-- [137403 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
-- [137418 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
-- [137508 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
-- [137509 ms] **Presenter pause** (orchestrator): Another leak opens a new hold. The old signatures are sent again.
-- [137510 ms] **Make a leak sensor trip** (orchestrator): step 20 started
-- [137631 ms] **Sensor line gpioV4 driven active** (qmp): gpioV4 = 1
-- [137631 ms] **Make a leak sensor trip** (orchestrator): passed
-- [137634 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 21 started
-- [137655 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.DetectorStat
-- [137678 ms] **The log entry now exists** (dbus): entry 5
-- [138126 ms] **Cooling valve set to 0 % open (simulator)** (emulator): closed
-- [138135 ms] **The BMC's leak detector noticed a leak** (journal): Critical leak: /xyz/openbmc_project/state/leak/detector/tray
-- [138172 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "6", "EventTimestamp": "2026-10-25T13:52:41+00:00", "Message": "Leak detector 'tray' reports a critical level leak.", "MessageArgs": [ "tray" ], "MessageId": "Environmental.1.1.LeakDetectedCritical", "Severity": "Critical" } ], "Id": "7", "Name": "Event Log" }
-- [138446 ms] **A chassis power state change was requested** (journal): xyz.openbmc_project.State.Chassis.Transition.Off
-- [138504 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "7", "EventTimestamp": "2026-10-25T13:52:41+00:00", "Message": "The health of resource `Sentinel facility response leak-critical (tray)` has changed to Critical.", "MessageArgs": [ "Sentinel facility response leak-critical (tray)", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "8", "Name": "Event Log" }
-- [139643 ms] **The Coordinator received a facility report** (ssh): leak tray critical asserted
-- [139643 ms] **Coordinator graded it 2: isolate-and-power-off** (ssh): Leak detector 'tray' reports water in a critical place. Response: close the cooling valve, block risky actions, and request a chassis power-off. A person must inspect and release the hold.
-- [139644 ms] **Step close_valve: done** (ssh): valve confirmed closed by read-back (SetPoint 0)
-- [139644 ms] **Hold set: leak-critical** (ssh): A critical leak ('tray') was reported; inspect the hardware, then a named person releases this hold.
-- [139644 ms] **Step request_power_off: request delivered** (ssh): power-off REQUEST delivered to the state manager; this emulated board has no power-off unit, so nothing was switched (raw: sd_bus_call: org.freedesktop.systemd1.NoSuchUnit: Unit phosphor-wait-power-off@0.service not found.)
-- [139644 ms] **Cooling unit says its valve is closed (simulator)** (emulator): valve 0 % open
-- [139644 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
-- [139646 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 22 started
-- [139646 ms] **Someone tries to release the hold 'leak-critical' (reuse-last)** (orchestrator): reuse-last
-- [140080 ms] **Hold release REFUSED: leak-critical** (ssh): bad-signature: the signature of alice does not verify for this hold
-- [140081 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
-- [140084 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 23 started
-- [140438 ms] **Ledger verified** (ssh): LEDGER OK: 28 entries, 1 signed checkpoint(s) verified, root 31f35dd36df1ce63…
-- [140438 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [118 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [119 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [51068 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [56687 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [56690 ms] **Attach the pretend cooling unit** (orchestrator): step 2 started
+- [56728 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
+- [56729 ms] **Attach the pretend cooling unit** (orchestrator): passed
+- [56730 ms] **Make a leak sensor trip** (orchestrator): step 3 started
+- [63047 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [74168 ms] **The log entry now exists** (dbus): entry 2
+- [74184 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T20:13:30+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [74898 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [74899 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [74934 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [74937 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [74987 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [74997 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [80142 ms] **Sensor line gpioV4 driven active** (qmp): gpioV4 = 1
+- [80143 ms] **Make a leak sensor trip** (orchestrator): passed
+- [80146 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 4 started
+- [80178 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.DetectorStat
+- [80217 ms] **The log entry now exists** (dbus): entry 3
+- [80476 ms] **The BMC's leak detector noticed a leak** (journal): Critical leak: /xyz/openbmc_project/state/leak/detector/tray
+- [80821 ms] **Cooling valve set to 0 % open (simulator)** (emulator): closed
+- [80887 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-25T20:13:35+00:00", "Message": "Leak detector 'tray' reports a critical level leak.", "MessageArgs": [ "tray" ], "MessageId": "Environmental.1.1.LeakDetectedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
+- [81230 ms] **A chassis power state change was requested** (journal): xyz.openbmc_project.State.Chassis.Transition.Off
+- [81246 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-10-25T20:13:36+00:00", "Message": "The health of resource `Sentinel facility response leak-critical (tray)` has changed to Critical.", "MessageArgs": [ "Sentinel facility response leak-critical (tray)", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "5", "Name": "Event Log" }
+- [82257 ms] **The Coordinator received a facility report** (ssh): leak tray critical asserted
+- [82257 ms] **Coordinator graded it 2: isolate-and-power-off** (ssh): Leak detector 'tray' reports water in a critical place. Response: close the cooling valve, block risky actions, and request a chassis power-off. A person must inspect and release the hold.
+- [82257 ms] **Step close_valve: done** (ssh): valve confirmed closed by read-back (SetPoint 0)
+- [82257 ms] **Hold set: leak-critical** (ssh): A critical leak ('tray') was reported; inspect the hardware, then two named people (different roles, signed approvals) release this hold.
+- [82258 ms] **Step request_power_off: request delivered** (ssh): power-off REQUEST delivered to the state manager; this emulated board has no power-off unit, so nothing was switched (raw: sd_bus_call: org.freedesktop.systemd1.NoSuchUnit: Unit phosphor-wait-power-off@0.service not found.)
+- [82258 ms] **Cooling unit says its valve is closed (simulator)** (emulator): valve 0 % open
+- [82258 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [82258 ms] **Presenter pause** (orchestrator): The hold is open. First the wrong ways.
+- [82263 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 6 started
+- [82263 ms] **Someone tries to release the hold 'leak-critical' (no-approvals)** (orchestrator): no-approvals
+- [82828 ms] **Hold release REFUSED: leak-critical** (ssh): too-few: this hold needs 2 approvals from different people, got 0
+- [82828 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
+- [82829 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 7 started
+- [82829 ms] **Someone tries to release the hold 'leak-critical' (typed-name)** (orchestrator): typed-name
+- [82977 ms] **A hold was released by a person** (dbus): hold leak-critical by operator
+- [83117 ms] **Hold release REFUSED: leak-critical** (ssh): no-such-method: Call failed: Unknown method Release or interface xyz.openbmc_project.Sentinel.Coordinator1.
+- [83117 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
+- [83118 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 8 started
+- [83118 ms] **Someone tries to release the hold 'leak-critical' (one-approval)** (orchestrator): one-approval
+- [83615 ms] **Hold release REFUSED: leak-critical** (ssh): too-few: this hold needs 2 approvals from different people, got 1
+- [83615 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
+- [83616 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 9 started
+- [83616 ms] **Someone tries to release the hold 'leak-critical' (same-person)** (orchestrator): same-person
+- [84218 ms] **Hold release REFUSED: leak-critical** (ssh): same-person: the same person signed twice (alice)
+- [84218 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
+- [84219 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 10 started
+- [84219 ms] **Someone tries to release the hold 'leak-critical' (wrong-roles)** (orchestrator): wrong-roles
+- [84693 ms] **Hold release REFUSED: leak-critical** (ssh): wrong-roles: no distinct approver in the required role 'safety-officer'
+- [84693 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
+- [84694 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 11 started
+- [84694 ms] **Someone tries to release the hold 'leak-critical' (wrong-hold)** (orchestrator): wrong-hold
+- [85177 ms] **Hold release REFUSED: leak-critical** (ssh): bad-signature: the signature of alice does not verify for this hold
+- [85177 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
+- [85178 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 12 started
+- [85178 ms] **Someone tries to release the hold 'leak-critical' (expired)** (orchestrator): expired
+- [85655 ms] **Hold release REFUSED: leak-critical** (ssh): expired: the approval of alice has expired
+- [85655 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
+- [85658 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 13 started
+- [106267 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
+- [106311 ms] **Coordinator: firmware.activate is DEFER** (ssh): Firmware activation is on hold: a critical leak is unresolved. Two named people with signed approvals must inspect and release the leak hold.
+- [106448 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [106448 ms] **Presenter pause** (orchestrator): Seven refusals, the hold is still open and the dangerous action is still deferred. Now the leak is dealt with and two keyholders sign.
+- [106450 ms] **Make a leak sensor trip** (orchestrator): step 15 started
+- [106451 ms] **Sensor line gpioV4 driven inactive** (qmp): gpioV4 = 0
+- [106451 ms] **Make a leak sensor trip** (orchestrator): passed
+- [106454 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 16 started
+- [106508 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.DetectorStat
+- [106588 ms] **The log entry now exists** (dbus): entry 4
+- [107220 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "5", "EventTimestamp": "2026-10-25T20:14:04+00:00", "Message": "Leak detector 'tray' has returned to normal.", "MessageArgs": [ "tray" ], "MessageId": "Environmental.1.1.LeakDetectedNormal", "Severity": "OK" } ], "Id": "6", "Name": "Event Log" }
+- [107223 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "6", "EventTimestamp": "2026-10-25T20:14:04+00:00", "Message": "The health of resource 'Sentinel facility response leak-dry (tray)' has changed to OK.", "MessageArgs": [ "Sentinel facility response leak-dry (tray)", "OK" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedOK", "Severity": "OK" } ], "Id": "7", "Name": "Event Log" }
+- [108669 ms] **The Coordinator received a facility report** (ssh): leak tray normal deasserted
+- [108669 ms] **Coordinator graded it 0: inspect-then-release** (ssh): Leak detector 'tray' reads dry again. Any hold stays until two named people have inspected it and released it with signed approvals.
+- [108670 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [108672 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 17 started
+- [108672 ms] **Someone tries to release the hold 'leak-critical' (valid)** (orchestrator): valid
+- [109249 ms] **Hold release ACCEPTED: leak-critical** (ssh): by alice and carol
+- [109249 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
+- [109252 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 18 started
+- [129662 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
+- [129674 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
+- [129785 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [129785 ms] **Presenter pause** (orchestrator): Another leak opens a new hold. The old signatures are sent again.
+- [129786 ms] **Make a leak sensor trip** (orchestrator): step 20 started
+- [129931 ms] **Sensor line gpioV4 driven active** (qmp): gpioV4 = 1
+- [129931 ms] **Make a leak sensor trip** (orchestrator): passed
+- [129934 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 21 started
+- [129941 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.DetectorStat
+- [129997 ms] **The log entry now exists** (dbus): entry 5
+- [130333 ms] **The BMC's leak detector noticed a leak** (journal): Critical leak: /xyz/openbmc_project/state/leak/detector/tray
+- [130468 ms] **Cooling valve set to 0 % open (simulator)** (emulator): closed
+- [130498 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "7", "EventTimestamp": "2026-10-25T20:14:23+00:00", "Message": "Leak detector 'tray' reports a critical level leak.", "MessageArgs": [ "tray" ], "MessageId": "Environmental.1.1.LeakDetectedCritical", "Severity": "Critical" } ], "Id": "8", "Name": "Event Log" }
+- [130784 ms] **A chassis power state change was requested** (journal): xyz.openbmc_project.State.Chassis.Transition.Off
+- [130848 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "8", "EventTimestamp": "2026-10-25T20:14:23+00:00", "Message": "The health of resource `Sentinel facility response leak-critical (tray)` has changed to Critical.", "MessageArgs": [ "Sentinel facility response leak-critical (tray)", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "9", "Name": "Event Log" }
+- [132025 ms] **The Coordinator received a facility report** (ssh): leak tray critical asserted
+- [132026 ms] **Coordinator graded it 2: isolate-and-power-off** (ssh): Leak detector 'tray' reports water in a critical place. Response: close the cooling valve, block risky actions, and request a chassis power-off. A person must inspect and release the hold.
+- [132026 ms] **Step close_valve: done** (ssh): valve confirmed closed by read-back (SetPoint 0)
+- [132026 ms] **Hold set: leak-critical** (ssh): A critical leak ('tray') was reported; inspect the hardware, then two named people (different roles, signed approvals) release this hold.
+- [132026 ms] **Step request_power_off: request delivered** (ssh): power-off REQUEST delivered to the state manager; this emulated board has no power-off unit, so nothing was switched (raw: sd_bus_call: org.freedesktop.systemd1.NoSuchUnit: Unit phosphor-wait-power-off@0.service not found.)
+- [132026 ms] **Cooling unit says its valve is closed (simulator)** (emulator): valve 0 % open
+- [132026 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [132028 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): step 22 started
+- [132028 ms] **Someone tries to release the hold 'leak-critical' (reuse-last)** (orchestrator): reuse-last
+- [132556 ms] **Hold release REFUSED: leak-critical** (ssh): bad-signature: the signature of alice does not verify for this hold
+- [132556 ms] **Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures** (orchestrator): passed
+- [132563 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 23 started
+- [132895 ms] **Ledger verified** (ssh): LEDGER OK: 28 entries, 1 signed checkpoint(s) verified, root 4036bc5727c35877…
+- [132896 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

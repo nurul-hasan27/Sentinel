@@ -1,59 +1,58 @@
-# Run 20261025T135249-e33-ledger-witness — PASSED
+# Run 20261025T201437-e33-ledger-witness — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [148 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [149 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [64247 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [74940 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [74944 ms] **Attach the pretend cooling unit** (orchestrator): step 2 started
-- [74982 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
-- [74982 ms] **Attach the pretend cooling unit** (orchestrator): passed
-- [74984 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 3 started
-- [74984 ms] **Action on the BMC's ledger: start** (orchestrator): start
-- [75589 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
-- [78480 ms] **The off-box witness confirms the ledger** (emulator): ledger of 4 entries confirmed (+4)
-- [83171 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
-- [83171 ms] **Presenter pause** (orchestrator): The witness holds a copy of the whole ledger. A normal restart of the Coordinator first.
-- [83173 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 5 started
-- [83173 ms] **Action on the BMC's ledger: restart** (orchestrator): restart
-- [84907 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
-- [84907 ms] **Presenter pause** (orchestrator): Now the Coordinator is switched off: the witness hears nothing, which is 'silent', not tampering; it clears when the Coordinator is back.
-- [84909 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 7 started
-- [84909 ms] **Action on the BMC's ledger: stop** (orchestrator): stop
-- [86573 ms] **The log entry now exists** (dbus): entry 2
-- [86632 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T13:54:14+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
-- [87448 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
-- [87450 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 8 started
-- [87450 ms] **Action on the BMC's ledger: restart** (orchestrator): restart
-- [89300 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
-- [89317 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
-- [89400 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [89434 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [89482 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [89492 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [94227 ms] **The off-box witness confirms the ledger** (emulator): ledger of 11 entries confirmed (+7)
-- [95287 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
-- [95288 ms] **Presenter pause** (orchestrator): Someone with root cuts the last 10 lines off the ledger.
-- [95289 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 10 started
-- [95290 ms] **Action on the BMC's ledger: truncate** (orchestrator): truncate
-- [142663 ms] **The off-box witness raises an alarm** (emulator): history-rewritten: the ledger now claims 6 entries but the witness holds 11 and the shorter history differs
-- [143588 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
-- [143589 ms] **Presenter pause** (orchestrator): A person looks into it and starts a fresh witness from the BMC's ledger as it is now. Next: the ledger is deleted and started again.
-- [143592 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 12 started
-- [143592 ms] **Action on the BMC's ledger: start** (orchestrator): start
-- [154697 ms] **The off-box witness confirms the ledger** (emulator): ledger of 8 entries confirmed (+8)
-- [155161 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
-- [155163 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 13 started
-- [155164 ms] **Action on the BMC's ledger: delete-ledger** (orchestrator): delete-ledger
-- [162128 ms] **The off-box witness raises an alarm** (emulator): history-rewritten: the ledger now claims 3 entries but the witness holds 8 and the shorter history differs
-- [163162 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
-- [163163 ms] **Presenter pause** (orchestrator): Last: the ledger AND its signing key are deleted, so the BMC starts a brand new ledger with a brand new key.
-- [163164 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 15 started
-- [163165 ms] **Action on the BMC's ledger: start** (orchestrator): start
-- [174175 ms] **The off-box witness confirms the ledger** (emulator): ledger of 5 entries confirmed (+5)
-- [174988 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
-- [174990 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 16 started
-- [174990 ms] **Action on the BMC's ledger: delete-ledger-and-key** (orchestrator): delete-ledger-and-key
-- [182050 ms] **The off-box witness raises an alarm** (emulator): bad-signature: the checkpoint is not signed by the pinned ledger key (no signature by the pinned key)
-- [183048 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
+- [129 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [129 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [47401 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [61239 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [61241 ms] **Attach the pretend cooling unit** (orchestrator): step 2 started
+- [61276 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
+- [61277 ms] **Attach the pretend cooling unit** (orchestrator): passed
+- [61278 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 3 started
+- [61279 ms] **Action on the BMC's ledger: start** (orchestrator): start
+- [66662 ms] **The log entry now exists** (dbus): entry 2
+- [66707 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T20:15:43+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [67259 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [67288 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [67328 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [67347 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [67405 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [67424 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [69114 ms] **The off-box witness confirms the ledger** (emulator): ledger of 4 entries confirmed (+4)
+- [69767 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
+- [69767 ms] **Presenter pause** (orchestrator): The witness holds a copy of the whole ledger. A normal restart of the Coordinator first.
+- [69768 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 5 started
+- [69768 ms] **Action on the BMC's ledger: restart** (orchestrator): restart
+- [70506 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
+- [70506 ms] **Presenter pause** (orchestrator): Now the Coordinator is switched off: the witness hears nothing, which is 'silent', not tampering; it clears when the Coordinator is back.
+- [70507 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 7 started
+- [70507 ms] **Action on the BMC's ledger: stop** (orchestrator): stop
+- [77929 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
+- [77930 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 8 started
+- [77931 ms] **Action on the BMC's ledger: restart** (orchestrator): restart
+- [84487 ms] **The off-box witness confirms the ledger** (emulator): ledger of 11 entries confirmed (+7)
+- [86481 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
+- [86481 ms] **Presenter pause** (orchestrator): Someone with root cuts the last 10 lines off the ledger.
+- [86482 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 10 started
+- [86482 ms] **Action on the BMC's ledger: truncate** (orchestrator): truncate
+- [132011 ms] **The off-box witness raises an alarm** (emulator): history-rewritten: the ledger now claims 6 entries but the witness holds 11 and the shorter history differs
+- [132624 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
+- [132624 ms] **Presenter pause** (orchestrator): A person looks into it and starts a fresh witness from the BMC's ledger as it is now. Next: the ledger is deleted and started again.
+- [132627 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 12 started
+- [132627 ms] **Action on the BMC's ledger: start** (orchestrator): start
+- [144047 ms] **The off-box witness confirms the ledger** (emulator): ledger of 8 entries confirmed (+8)
+- [144444 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
+- [144446 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 13 started
+- [144447 ms] **Action on the BMC's ledger: delete-ledger** (orchestrator): delete-ledger
+- [151330 ms] **The off-box witness raises an alarm** (emulator): history-rewritten: the ledger now claims 3 entries but the witness holds 8 and the shorter history differs
+- [152354 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
+- [152355 ms] **Presenter pause** (orchestrator): Last: the ledger AND its signing key are deleted, so the BMC starts a brand new ledger with a brand new key.
+- [152356 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 15 started
+- [152356 ms] **Action on the BMC's ledger: start** (orchestrator): start
+- [163367 ms] **The off-box witness confirms the ledger** (emulator): ledger of 5 entries confirmed (+5)
+- [164200 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
+- [164201 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 16 started
+- [164201 ms] **Action on the BMC's ledger: delete-ledger-and-key** (orchestrator): delete-ledger-and-key
+- [171132 ms] **The off-box witness raises an alarm** (emulator): bad-signature: the checkpoint is not signed by the pinned ledger key (no signature by the pinned key)
+- [172137 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed

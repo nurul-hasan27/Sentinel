@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T095937-e30a-update-path-probe",
+  "run_id": "20261025T162409-e30a-update-path-probe",
   "story": "e30a-update-path-probe",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 50.5,
+        "boot_seconds": 68.6,
         "redfish_ready": true
       }
     },
@@ -86,7 +86,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 6
+          "serial-a": 7
         },
         "lane_map": {
           "serial-a": {
@@ -229,7 +229,7 @@
           "decision",
           "update_failed"
         ],
-        "command_output": "11x state=[Ready] requested=[ok] activating=[ok]; 1x state=[Failed] requested=[Failed to set property Request] activating=[Failed to set property Activat]; 18x state=[Failed to get property Activation on int] requested=[Failed to set property Request] activating=[Failed to set property Activat] | PLDMD=active"
+        "command_output": "11x state=[Ready] requested=[ok] activating=[ok]; 19x state=[Failed to get property Activation on int] requested=[Failed to set property Request] activating=[Failed to set property Activat] | PLDMD=active"
       }
     },
     {

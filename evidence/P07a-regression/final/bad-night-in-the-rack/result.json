@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T133240-bad-night-in-the-rack",
+  "run_id": "20261025T195419-bad-night-in-the-rack",
   "story": "bad-night-in-the-rack",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 68.0,
+        "boot_seconds": 64.0,
         "redfish_ready": true
       }
     },
@@ -193,7 +193,7 @@
         "switched": true,
         "active_lane": "serial-b",
         "attempts": 3,
-        "switch_ms": 9034
+        "switch_ms": 8119
       }
     },
     {
@@ -348,13 +348,13 @@
         {
           "name": "within 5 s of 'Sensor line'",
           "ok": true,
-          "detail": "latency 0.96 s"
+          "detail": "latency 0.64 s"
         }
       ],
       "outputs": {
         "events_seen": 1,
-        "latency_s": 0.96,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"5\", \"EventTimestamp\": \"2026-10-25T13:34:12+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
+        "latency_s": 0.64,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"5\", \"EventTimestamp\": \"2026-10-25T19:55:50+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
       }
     },
     {
@@ -384,7 +384,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 96.2
+        "reboot_seconds": 98.5
       }
     },
     {
@@ -406,7 +406,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-b": 2
+          "serial-b": 6
         },
         "lane_map": {
           "serial-b": {
@@ -452,7 +452,7 @@
         "mismatched_blocks": [],
         "hold": "device-untrusted:1_9",
         "rule": "attest-identity-failed",
-        "ledger_index": 19,
+        "ledger_index": 18,
         "journal_hit": null
       }
     },
@@ -495,7 +495,7 @@
         "hold": null,
         "verdict": "defer",
         "decision_rule": "leak-blocks-firmware",
-        "ledger_index": 23,
+        "ledger_index": 22,
         "holds_now": [
           "device-untrusted:1_9",
           "leak-critical"
@@ -518,11 +518,11 @@
       ],
       "outputs": {
         "ok": true,
-        "entries": 25,
+        "entries": 24,
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "f60df706952dc29229004d0bd1f520833c4787461fb92c06383f9ed68d1af177"
+        "root": "552898e437daf5cfb32a1aca740fd4ae2b083ff69fe9809ecdc5f599d479e4b8"
       }
     },
     {
@@ -539,8 +539,8 @@
       "outputs": {
         "mode": "edit_entry",
         "index": 1,
-        "entries_before": 25,
-        "entries_after": 25,
+        "entries_before": 24,
+        "entries_after": 24,
         "changed": true
       }
     },
@@ -562,7 +562,7 @@
       ],
       "outputs": {
         "ok": false,
-        "entries": 25,
+        "entries": 24,
         "first_bad_index": 1,
         "reason": "the entry's content does not match its hash (this entry was edited)",
         "checkpoints_ok": 0,

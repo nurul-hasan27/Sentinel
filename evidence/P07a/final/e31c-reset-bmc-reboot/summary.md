@@ -1,87 +1,84 @@
-# Run 20261025T101528-e31c-reset-bmc-reboot — PASSED
+# Run 20261025T164051-e31c-reset-bmc-reboot — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [137 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [137 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [48782 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [54508 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [54510 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
-- [55264 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
-- [55265 ms] **Show what the BMC has been told to trust** (orchestrator): passed
-- [55267 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 3 started
-- [56530 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
-- [56531 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [56849 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
-- [58360 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
-- [58530 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
-- [58533 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
-- [58755 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
-- [58756 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
-- [58861 ms] **Device(s) attached** (orchestrator): genuine on serial-a
-- [58861 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
-- [58864 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 4 started
-- [58967 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
-- [58980 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
-- [59058 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
-- [59060 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
-- [59742 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
-- [59746 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
-- [60442 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [61027 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
-- [61032 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
-- [61929 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [61930 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [61930 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [62391 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
-- [62394 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
-- [63683 ms] **BMC verdict on 1_9: TRUSTED** (ssh): 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
-- [63683 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
-- [63683 ms] **Presenter pause** (orchestrator): The operator stages firmware 1.1.0: it is copied to the spare bank and waits; the device keeps running 1.0.0.
-- [63689 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 6 started
-- [63841 ms] **The operator hands firmware 1.1.0 to the BMC (staged: it will wait for a reset)** (orchestrator): 16581 bytes, sha256 f621252be358
-- [64081 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
-- [64134 ms] **The release signer publishes the list of installable packages (signed)** (orchestrator): 2 entries, signed=True
-- [70376 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_2513"
-- [72686 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.stage
-- [72784 ms] **The log entry now exists** (dbus): entry 2
-- [72824 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T10:16:38+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
-- [73318 ms] **The accelerator starts receiving a firmware image** (emulator): receiving 1.1.0 (16448 bytes) into bank B
-- [73521 ms] **Before the update starts, the gate asks the Coordinator** (journal): firmware.stage: allow
-- [73556 ms] **The accelerator accepts the update** (journal): 1.1.0 accepted
-- [73776 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
-- [73824 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
-- [73841 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [73861 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [73888 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [73907 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [105940 ms] **New firmware is stored in the spare bank** (emulator): image 1.1.0 stored in bank B
-- [105969 ms] **The accelerator waits for a reset to switch firmware** (emulator): 1.1.0 needs a device reset to take effect; it stays in bank B until then
-- [106194 ms] **The firmware image was sent** (journal): sent
-- [106230 ms] **The device checked the image and it is good** (journal): verified
-- [106231 ms] **The device stored the new firmware** (journal): stored
-- [107694 ms] **The update agent finished its transfer** (journal): 28663.130983ms
-- [108038 ms] **Waiting for the staged firmware to be activated** (journal): waiting for 1.1.0
-- [108812 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
-- [108815 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 7 started
-- [109447 ms] **Device runs 1.0.0 from bank A; 1.1.0 waits in the spare bank** (orchestrator): A=1.0.0 B=1.1.0; BMC sees 1.0.0
-- [109447 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
-- [109447 ms] **Presenter pause** (orchestrator): Now the BMC reboots hard.
-- [109449 ms] **Restart the BMC** (orchestrator): step 9 started
-- [109449 ms] **Restarting the BMC (hard)** (orchestrator): reboot requested
-- [157915 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [160788 ms] **Restart the BMC** (orchestrator): passed
-- [160793 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 10 started
-- [165771 ms] **The log entry now exists** (dbus): entry 3
-- [166047 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/bmc0 ["xyz.openbmc_project.State.BMC", {"LastRebootCause": {"type": "s", "data": "xyz.openbmc_project.State.BMC.RebootCause.POR"}}, []]
-- [166143 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/bmc0 ["xyz.openbmc_project.State.BMC", {"LastRebootTime": {"type": "t", "data": 1792923452000}}, []]
-- [167608 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [168563 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [168563 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [168621 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [169163 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
-- [170832 ms] **Device runs 1.0.0 from bank A; 1.1.0 waits in the spare bank** (orchestrator): A=1.0.0 B=1.1.0; BMC sees 1.0.0
-- [170832 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
-- [170836 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 11 started
-- [171308 ms] **Ledger verified** (ssh): LEDGER OK: 16 entries, 1 signed checkpoint(s) verified, root ef8bec20b1a1ce48…
-- [171308 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [153 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [153 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [46871 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [51583 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [51585 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [51933 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [51934 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [51936 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 3 started
+- [53355 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [53356 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [53852 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [54588 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [54593 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [54631 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [54633 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [54645 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [54666 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [55155 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [55157 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [55607 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [56109 ms] **Device(s) attached** (orchestrator): genuine on serial-a
+- [56110 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
+- [56113 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 4 started
+- [56214 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [56218 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [58263 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [58268 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [59639 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [59719 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
+- [59723 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
+- [60046 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [60729 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [60729 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [60730 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [63989 ms] **BMC verdict on 1_9: TRUSTED** (ssh): 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
+- [63990 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
+- [63990 ms] **Presenter pause** (orchestrator): The operator stages firmware 1.1.0: it is copied to the spare bank and waits; the device keeps running 1.0.0.
+- [63996 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 6 started
+- [64161 ms] **The operator hands firmware 1.1.0 to the BMC (staged: it will wait for a reset)** (orchestrator): 16581 bytes, sha256 f621252be358
+- [65674 ms] **The release signer publishes the list of installable packages (signed)** (orchestrator): 2 entries, signed=True
+- [68528 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_8140"
+- [69594 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.stage
+- [70017 ms] **The accelerator starts receiving a firmware image** (emulator): receiving 1.1.0 (16448 bytes) into bank B
+- [70286 ms] **Before the update starts, the gate asks the Coordinator** (journal): firmware.stage: allow
+- [70297 ms] **The accelerator accepts the update** (journal): 1.1.0 accepted
+- [70382 ms] **The log entry now exists** (dbus): entry 2
+- [70650 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T16:41:58+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [71457 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [71479 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [71535 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [71555 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [71587 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [71599 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [93004 ms] **The firmware image was sent** (journal): sent
+- [93159 ms] **New firmware is stored in the spare bank** (emulator): image 1.1.0 stored in bank B
+- [93187 ms] **The accelerator waits for a reset to switch firmware** (emulator): 1.1.0 needs a device reset to take effect; it stays in bank B until then
+- [93350 ms] **The device checked the image and it is good** (journal): verified
+- [93350 ms] **The device stored the new firmware** (journal): stored
+- [94871 ms] **The update agent finished its transfer** (journal): 20389.448681ms
+- [95231 ms] **Waiting for the staged firmware to be activated** (journal): waiting for 1.1.0
+- [95718 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [95724 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 7 started
+- [99616 ms] **Device runs 1.0.0 from bank A; 1.1.0 waits in the spare bank** (orchestrator): A=1.0.0 B=1.1.0; BMC sees 1.0.0
+- [99616 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [99616 ms] **Presenter pause** (orchestrator): Now the BMC reboots hard.
+- [99617 ms] **Restart the BMC** (orchestrator): step 9 started
+- [99618 ms] **Restarting the BMC (hard)** (orchestrator): reboot requested
+- [147821 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [151741 ms] **Restart the BMC** (orchestrator): passed
+- [151743 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 10 started
+- [152419 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [152724 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [152725 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [152751 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [153978 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [154069 ms] **Device runs 1.0.0 from bank A; 1.1.0 waits in the spare bank** (orchestrator): A=1.0.0 B=1.1.0; BMC sees 1.0.0
+- [154069 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [154074 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 11 started
+- [154685 ms] **Ledger verified** (ssh): LEDGER OK: 16 entries, 1 signed checkpoint(s) verified, root 91200c4a8bfffe59…
+- [154685 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

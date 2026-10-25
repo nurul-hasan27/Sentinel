@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T124407-e05b-corrected-no-hold",
+  "run_id": "20261025T190637-e05b-corrected-no-hold",
   "story": "e05b-corrected-no-hold",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 87.4,
+        "boot_seconds": 52.1,
         "redfish_ready": true
       }
     },
@@ -95,12 +95,12 @@
         "fields_match": true,
         "raw_identical": true,
         "severity": "Warning",
-        "redfish_uri": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/3",
-        "raw_uri": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/3",
+        "redfish_uri": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/2",
+        "raw_uri": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/2",
         "entry_json": {
-          "@odata.id": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/3",
+          "@odata.id": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/2",
           "@odata.type": "#LogEntry.v1_15_0.LogEntry",
-          "AdditionalDataURI": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/3/attachment",
+          "AdditionalDataURI": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/2/attachment",
           "CPER": {
             "NotificationType": "2dce8bb1-bdd7-450e-b9ad-9cf4ebd4f890",
             "Oem": {
@@ -184,20 +184,20 @@
               }
             }
           },
-          "Created": "2026-10-25T12:45:45.565+00:00",
+          "Created": "2026-10-25T19:07:37.323+00:00",
           "DiagnosticDataType": "CPER",
           "EntryType": "Event",
-          "Id": "3",
+          "Id": "2",
           "Links": {
             "RelatedLogEntries": [
               {
-                "@odata.id": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/3"
+                "@odata.id": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/2"
               }
             ],
             "RelatedLogEntries@odata.count": 1
           },
           "Message": "xyz.openbmc_project.State.CPER.Corrected",
-          "Modified": "2026-10-25T12:45:45.565+00:00",
+          "Modified": "2026-10-25T19:07:37.323+00:00",
           "Name": "System Event Log Entry",
           "Resolved": false,
           "Severity": "Warning"
@@ -261,7 +261,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "08ac59d244fc3a19c81e010eb83be5b9dc3f967f81dcb00c3149d4813dc10e97"
+        "root": "44490ad87006f218256a55113ad0331f801ad21e95236e1bb2e40266ed5c72a7"
       }
     }
   ]

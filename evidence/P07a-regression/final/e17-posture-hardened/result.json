@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T143309-e17-posture-hardened",
+  "run_id": "20261025T205443-e17-posture-hardened",
   "story": "e17-posture-hardened",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 57.7,
+        "boot_seconds": 54.1,
         "redfish_ready": true
       }
     },

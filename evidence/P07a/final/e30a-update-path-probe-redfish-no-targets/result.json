@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T095509-e30a-update-path-probe",
+  "run_id": "20261025T161950-e30a-update-path-probe",
   "story": "e30a-update-path-probe",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 50.6,
+        "boot_seconds": 56.9,
         "redfish_ready": true
       }
     },
@@ -211,7 +211,7 @@
         {
           "name": "the probe ran and was observed",
           "ok": true,
-          "detail": "path redfish-no-targets: bytes reached the device = False; device events []; ledger ['cdu_reachable']"
+          "detail": "path redfish-no-targets: bytes reached the device = False; device events []; ledger []"
         },
         {
           "name": "not a single firmware byte reached the device",
@@ -223,9 +223,7 @@
         "path": "redfish-no-targets",
         "reached_device": false,
         "device_events": [],
-        "ledger_types": [
-          "cdu_reachable"
-        ],
+        "ledger_types": [],
         "command_output": "HTTP 500 {\n  \"error\": {\n    \"@Message.ExtendedInfo\": [\n      {\n        \"@odata.type\": \"#Message.v1_1_1.Message\",\n        \"Message\": \"The request failed due to an internal service error.  The service is still operational.\",\n        \"MessageArgs\": [],\n        \"MessageId\": \"Base.1.19.InternalError\",\n        \"Me"
       }
     },

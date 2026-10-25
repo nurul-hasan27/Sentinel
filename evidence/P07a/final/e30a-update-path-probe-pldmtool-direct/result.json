@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T100450-e30a-update-path-probe",
+  "run_id": "20261025T162935-e30a-update-path-probe",
   "story": "e30a-update-path-probe",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 53.6,
+        "boot_seconds": 74.6,
         "redfish_ready": true
       }
     },
@@ -86,7 +86,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 6
+          "serial-a": 2
         },
         "lane_map": {
           "serial-a": {
@@ -194,11 +194,11 @@
         "valve_setpoint": 0,
         "escalated": false,
         "ledger_indexes": [
-          6,
           7,
           8,
           9,
-          10
+          10,
+          11
         ],
         "found": true
       }
@@ -211,16 +211,14 @@
         {
           "name": "the probe ran and was observed",
           "ok": true,
-          "detail": "path pldmtool-direct: bytes reached the device = False; device events []; ledger ['cdu_reachable']"
+          "detail": "path pldmtool-direct: bytes reached the device = False; device events []; ledger []"
         }
       ],
       "outputs": {
         "path": "pldmtool-direct",
         "reached_device": false,
         "device_events": [],
-        "ledger_types": [
-          "cdu_reachable"
-        ],
+        "ledger_types": [],
         "command_output": "{\n    \"CompletionCode\": \"SUCCESS\",\n    \"FirmwareDeviceMetaDataLength\": 0,\n    \"FDWillSendGetPackageDataCommand\": \"0x00\"\n}\nEXIT=0"
       }
     },

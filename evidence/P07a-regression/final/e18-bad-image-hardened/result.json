@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T143556-e18-bad-image-hardened",
+  "run_id": "20261025T205725-e18-bad-image-hardened",
   "story": "e18-bad-image-hardened",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 51.4,
+        "boot_seconds": 52.8,
         "redfish_ready": true
       }
     },
@@ -56,7 +56,7 @@
         {
           "name": "the package was accepted",
           "ok": true,
-          "detail": "the image was staged ('BMC image ready; need reboot to get activated'); firmware entry e43a578d appeared"
+          "detail": "the image was staged ('BMC image ready; need reboot to get activated'); firmware entry 34b532ed appeared"
         },
         {
           "name": "the BMC stayed healthy",
@@ -72,12 +72,12 @@
       "outputs": {
         "http_status": 202,
         "outcome": "accepted",
-        "reason": "the image was staged ('BMC image ready; need reboot to get activated'); firmware entry e43a578d appeared",
+        "reason": "the image was staged ('BMC image ready; need reboot to get activated'); firmware entry 34b532ed appeared",
         "healthy": true,
         "inventory_added": [
-          "e43a578d"
+          "34b532ed"
         ],
-        "manager_aborted": true
+        "manager_aborted": false
       }
     },
     {
@@ -92,7 +92,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 91.0
+        "reboot_seconds": 83.9
       }
     },
     {
@@ -103,7 +103,7 @@
         {
           "name": "the package was refused",
           "ok": true,
-          "detail": "the signature check failed and the image was not activated; firmware entry 06d10237 appeared"
+          "detail": "the signature check failed and the image was not activated; firmware entry cfdfc3d8 appeared"
         },
         {
           "name": "the BMC stayed healthy",
@@ -119,10 +119,10 @@
       "outputs": {
         "http_status": 202,
         "outcome": "refused",
-        "reason": "the signature check failed and the image was not activated; firmware entry 06d10237 appeared",
+        "reason": "the signature check failed and the image was not activated; firmware entry cfdfc3d8 appeared",
         "healthy": true,
         "inventory_added": [
-          "06d10237"
+          "cfdfc3d8"
         ],
         "manager_aborted": false
       }
@@ -139,7 +139,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 87.1
+        "reboot_seconds": 79.0
       }
     },
     {
@@ -150,7 +150,7 @@
         {
           "name": "the package was refused",
           "ok": true,
-          "detail": "the signature check failed and the image was not activated; firmware entry 98b58e99 appeared"
+          "detail": "the signature check failed and the image was not activated; firmware entry 7bc13601 appeared"
         },
         {
           "name": "the BMC stayed healthy",
@@ -166,10 +166,10 @@
       "outputs": {
         "http_status": 202,
         "outcome": "refused",
-        "reason": "the signature check failed and the image was not activated; firmware entry 98b58e99 appeared",
+        "reason": "the signature check failed and the image was not activated; firmware entry 7bc13601 appeared",
         "healthy": true,
         "inventory_added": [
-          "98b58e99"
+          "7bc13601"
         ],
         "manager_aborted": false
       }
@@ -186,7 +186,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 92.8
+        "reboot_seconds": 83.2
       }
     },
     {
@@ -197,7 +197,7 @@
         {
           "name": "the package was refused",
           "ok": true,
-          "detail": "the signature check failed and the image was not activated; firmware entry 9251cd1d appeared"
+          "detail": "the signature check failed and the image was not activated; firmware entry 8e5763ae appeared"
         },
         {
           "name": "the BMC stayed healthy",
@@ -213,10 +213,10 @@
       "outputs": {
         "http_status": 202,
         "outcome": "refused",
-        "reason": "the signature check failed and the image was not activated; firmware entry 9251cd1d appeared",
+        "reason": "the signature check failed and the image was not activated; firmware entry 8e5763ae appeared",
         "healthy": true,
         "inventory_added": [
-          "9251cd1d"
+          "8e5763ae"
         ],
         "manager_aborted": false
       }
@@ -233,7 +233,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 91.1
+        "reboot_seconds": 81.4
       }
     },
     {
@@ -278,7 +278,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 78.3
+        "reboot_seconds": 82.8
       }
     },
     {

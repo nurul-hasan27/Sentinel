@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T132256-e12-leak-tray",
+  "run_id": "20261025T194447-e12-leak-tray",
   "story": "e12-leak-tray",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 82.2,
+        "boot_seconds": 75.6,
         "redfish_ready": true
       }
     },
@@ -147,13 +147,13 @@
         {
           "name": "within 5 s of 'Sensor line'",
           "ok": true,
-          "detail": "latency 0.76 s"
+          "detail": "latency 0.6 s"
         }
       ],
       "outputs": {
         "events_seen": 1,
-        "latency_s": 0.76,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"3\", \"EventTimestamp\": \"2026-10-25T13:24:25+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
+        "latency_s": 0.6,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"3\", \"EventTimestamp\": \"2026-10-25T19:46:13+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
       }
     },
     {
@@ -170,7 +170,7 @@
       "outputs": {
         "events_seen": 1,
         "latency_s": null,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"4\", \"EventTimestamp\": \"2026-10-25T13:24:26+00:00\", \"Message\": \"The health of resource `Sentinel facility response leak-"
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"4\", \"EventTimestamp\": \"2026-10-25T19:46:13+00:00\", \"Message\": \"The health of resource `Sentinel facility response leak-"
       }
     },
     {
@@ -353,7 +353,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "6e4ee1985d8690e831d503d353179ea3a7e5ecb341d4603d2cb2543a79a2dd0c"
+        "root": "89804404028d898c0bd98cca32437d2a723ce69060ff743f7fb60215acaa7688"
       }
     }
   ]

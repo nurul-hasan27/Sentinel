@@ -1,42 +1,41 @@
-# Run 20261025T132606-e12b-leak-drip-pan — PASSED
+# Run 20261025T194753-e12b-leak-drip-pan — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [144 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [145 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [57073 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [63587 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [63592 ms] **Attach the pretend cooling unit** (orchestrator): step 2 started
-- [63640 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
-- [63641 ms] **Attach the pretend cooling unit** (orchestrator): passed
-- [63642 ms] **Make a leak sensor trip** (orchestrator): step 3 started
-- [66793 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
-- [84205 ms] **The log entry now exists** (dbus): entry 2
-- [84231 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T13:27:27+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
-- [84930 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
-- [84949 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
-- [85027 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [85051 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [85072 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [85080 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [86288 ms] **Sensor line gpioV6 driven active** (qmp): gpioV6 = 1
-- [86288 ms] **Make a leak sensor trip** (orchestrator): passed
-- [86291 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 4 started
-- [86335 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.Detector
-- [86397 ms] **The log entry now exists** (dbus): entry 3
-- [86648 ms] **The BMC's leak detector noticed a leak** (journal): Warning leak: /xyz/openbmc_project/state/leak/detector/drip_pan
-- [87067 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-25T13:27:29+00:00", "Message": "Leak detector 'drip_pan' reports a warning level leak.", "MessageArgs": [ "drip_pan" ], "MessageId": "Environmental.1.1.LeakDetectedWarning", "Severity": "Warning" } ], "Id": "4", "Name": "Event Log" }
-- [87096 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-10-25T13:27:29+00:00", "Message": "The health of resource `Sentinel facility response leak-warning (drip_pan)` has changed to Warning.", "MessageArgs": [ "Sentinel facility response leak-warning (drip_pan)", "Warning" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedWarning", "Severity": "Warning" } ], "Id": "5", "Name": "Event Log" }
-- [88618 ms] **The Coordinator received a facility report** (ssh): leak drip_pan warning asserted
-- [88619 ms] **Coordinator graded it 1: inspect** (ssh): Leak detector 'drip_pan' reports moisture in a low-risk place (warning). Recorded; have someone inspect. No valve or power action is taken.
-- [88620 ms] **Cooling unit says its valve is open (simulator)** (emulator): valve 100 % open
-- [88973 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Chassis
-- [89245 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Chassis/Sentinel_Rack_Leak_Detectors/ThermalSubsystem/LeakDetection/LeakDetectors/drip_pan
-- [89245 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
-- [89248 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 5 started
-- [109468 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
-- [109508 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
-- [109643 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
-- [109649 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 6 started
-- [112759 ms] **Ledger verified** (ssh): LEDGER OK: 9 entries, 1 signed checkpoint(s) verified, root 333e7159be955e84…
-- [112759 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [121 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [121 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [46262 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [53318 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [53319 ms] **Attach the pretend cooling unit** (orchestrator): step 2 started
+- [53348 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
+- [53348 ms] **Attach the pretend cooling unit** (orchestrator): passed
+- [53349 ms] **Make a leak sensor trip** (orchestrator): step 3 started
+- [59046 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [69120 ms] **The log entry now exists** (dbus): entry 2
+- [69163 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T19:48:59+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [69958 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [69968 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [69997 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [70043 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [70050 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [70070 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [75011 ms] **Sensor line gpioV6 driven active** (qmp): gpioV6 = 1
+- [75012 ms] **Make a leak sensor trip** (orchestrator): passed
+- [75014 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 4 started
+- [75026 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.Detector
+- [75082 ms] **The log entry now exists** (dbus): entry 3
+- [75381 ms] **The BMC's leak detector noticed a leak** (journal): Warning leak: /xyz/openbmc_project/state/leak/detector/drip_pan
+- [75604 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-25T19:49:05+00:00", "Message": "Leak detector 'drip_pan' reports a warning level leak.", "MessageArgs": [ "drip_pan" ], "MessageId": "Environmental.1.1.LeakDetectedWarning", "Severity": "Warning" }, { "Context": "", "EventId": "4", "EventTimestamp": "2026-10-25T19:49:05+00:00", "Message": "The health of resource `Sentinel facility response leak-warning (drip_pan)` has changed to Warning.", "MessageArgs": [ "Sentinel facility response leak-warning (drip_pan)", "Warning" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedWarning", "Severity": "Warning" } ], "Id": "5", "Name": "Event Log" }
+- [77162 ms] **The Coordinator received a facility report** (ssh): leak drip_pan warning asserted
+- [77162 ms] **Coordinator graded it 1: inspect** (ssh): Leak detector 'drip_pan' reports moisture in a low-risk place (warning). Recorded; have someone inspect. No valve or power action is taken.
+- [77163 ms] **Cooling unit says its valve is open (simulator)** (emulator): valve 100 % open
+- [77511 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Chassis
+- [77850 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Chassis/Sentinel_Rack_Leak_Detectors/ThermalSubsystem/LeakDetection/LeakDetectors/drip_pan
+- [77851 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [77853 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 5 started
+- [101745 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
+- [101855 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
+- [101963 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [101970 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 6 started
+- [102301 ms] **Ledger verified** (ssh): LEDGER OK: 9 entries, 1 signed checkpoint(s) verified, root da2e9d100238678c…
+- [102301 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T131427-e07-stolen-cert",
+  "run_id": "20261025T193532-e07-stolen-cert",
   "story": "e07-stolen-cert",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 58.7,
+        "boot_seconds": 60.2,
         "redfish_ready": true
       }
     },
@@ -150,7 +150,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "05927540b165e2389e4a47ee0d7466f76b965b73a7353c42872cc171a84bb669"
+        "root": "0ec98f51e0e7d52283e778a2cf979d2331a886ee5d6366ab484ebcb343ebfdf5"
       }
     }
   ]

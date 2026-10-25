@@ -1,207 +1,200 @@
-# Run 20261025T130451-path-switch — PASSED
+# Run 20261025T192647-path-switch — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [171 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [172 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [63698 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [67720 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [67726 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
-- [88490 ms] **The log entry now exists** (dbus): entry 2
-- [88537 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T13:06:16+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
-- [89302 ms] **BMC asks the accelerator on i2c** (wire): 4-byte MCTP control message
-- [89303 ms] **Accelerator answers the BMC on i2c** (wire): 7-byte MCTP control message
-- [89316 ms] **BMC asks the accelerator on i2c** (wire): 6-byte MCTP control message
-- [89388 ms] **The BMC set up the accelerator's endpoint on mctpi2c9** (ssh): EID 9
-- [89917 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [89954 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [89954 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [89978 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [90866 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
-- [90875 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
-- [90934 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [90938 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [91009 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [91023 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [91769 ms] **The BMC set up the accelerator's endpoint on mctpi2c9** (ssh): EID 10
-- [91770 ms] **Accelerator attached** (orchestrator): lanes: i2c, i2c-b (i2c = mctpi2c9, EID 9) (i2c-b = mctpi2c9, EID 10)
-- [92306 ms] **The BMC found the accelerator** (journal): EID 10 discovered
-- [92321 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [92321 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [92336 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [95033 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
-- [95033 ms] **Presenter pause** (orchestrator): One I²C bus, two endpoints on it. Reports use the first endpoint; mid-stream it goes silent.
-- [95035 ms] **Make the accelerator report an error** (orchestrator): step 4 started
-- [95035 ms] **Error report #1 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [95138 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
-- [95190 ms] **Error report #2 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [95249 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [95295 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [95327 ms] **The log entry now exists** (dbus): entry 3
-- [95344 ms] **The original report bytes are fetched** (dbus): entry 3
-- [95348 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
-- [95400 ms] **Error report #3 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
-- [95401 ms] **The log entry now exists** (dbus): entry 4
-- [95439 ms] **The original report bytes are fetched** (dbus): entry 4
-- [95482 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [95505 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [95560 ms] **The log entry now exists** (dbus): entry 5
-- [95583 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
-- [95609 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [95629 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-25T13:06:21+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
-- [95633 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-10-25T13:06:22+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "5", "Name": "Event Log" }
-- [95670 ms] **The original report bytes are fetched** (dbus): entry 5
-- [95723 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [96036 ms] **Cut a cable** (orchestrator): step 4 started
-- [96036 ms] **Cable cut: i2c** (orchestrator): frames on this lane are now lost
-- [96036 ms] **Cut a cable** (orchestrator): passed
-- [96173 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "5", "EventTimestamp": "2026-10-25T13:06:22+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "6", "Name": "Event Log" }
-- [97758 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [97758 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [97759 ms] **The log entry now exists** (dbus): entry 6
-- [99636 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
-- [99636 ms] **Error report #5 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
-- [100330 ms] **The original report bytes are fetched** (dbus): entry 6
-- [100876 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "6", "EventTimestamp": "2026-10-25T13:06:26+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "7", "Name": "Event Log" }
-- [103638 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
-- [103639 ms] **Switching to the other cable** (emulator): from=i2c, to=i2c-b
-- [104082 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [104120 ms] **The log entry now exists** (dbus): entry 7
-- [104543 ms] **Traffic resumed on the new cable** (emulator): lane=i2c-b, switch_ms=8909
-- [104758 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [104759 ms] **The original report bytes are fetched** (dbus): entry 7
-- [105131 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "7", "EventTimestamp": "2026-10-25T13:06:29+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "8", "Name": "Event Log" }
-- [105220 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [105269 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [105286 ms] **The log entry now exists** (dbus): entry 8
-- [105413 ms] **The original report bytes are fetched** (dbus): entry 8
-- [105539 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "8", "EventTimestamp": "2026-10-25T13:06:30+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "9", "Name": "Event Log" }
-- [105629 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [105781 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [105812 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [105850 ms] **The log entry now exists** (dbus): entry 9
-- [105893 ms] **The original report bytes are fetched** (dbus): entry 9
-- [105981 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [105981 ms] **The log entry now exists** (dbus): entry 10
-- [105983 ms] **The original report bytes are fetched** (dbus): entry 10
-- [106026 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "9", "EventTimestamp": "2026-10-25T13:06:30+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "10", "Name": "Event Log" }
-- [106113 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [106114 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [106167 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "10", "EventTimestamp": "2026-10-25T13:06:30+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "11", "Name": "Event Log" }
-- [106173 ms] **The log entry now exists** (dbus): entry 11
-- [106201 ms] **The original report bytes are fetched** (dbus): entry 11
-- [106276 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "11", "EventTimestamp": "2026-10-25T13:06:30+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "12", "Name": "Event Log" }
-- [106312 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [106369 ms] **The log entry now exists** (dbus): entry 12
-- [106380 ms] **The original report bytes are fetched** (dbus): entry 12
-- [106405 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [106667 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [106690 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [106714 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "12", "EventTimestamp": "2026-10-25T13:06:31+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "13", "Name": "Event Log" }
-- [106752 ms] **The log entry now exists** (dbus): entry 13
-- [106817 ms] **The original report bytes are fetched** (dbus): entry 13
-- [106910 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [106952 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "13", "EventTimestamp": "2026-10-25T13:06:37+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "14", "Name": "Event Log" }
-- [107027 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [107066 ms] **The log entry now exists** (dbus): entry 14
-- [107080 ms] **The original report bytes are fetched** (dbus): entry 14
-- [107160 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "14", "EventTimestamp": "2026-10-25T13:06:38+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "15", "Name": "Event Log" }
-- [107174 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [107201 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [107202 ms] **The log entry now exists** (dbus): entry 15
-- [107202 ms] **The original report bytes are fetched** (dbus): entry 15
-- [107281 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "15", "EventTimestamp": "2026-10-25T13:06:38+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "16", "Name": "Event Log" }
-- [107359 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [107410 ms] **The log entry now exists** (dbus): entry 16
-- [107410 ms] **The original report bytes are fetched** (dbus): entry 16
-- [107429 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [107535 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [107582 ms] **The log entry now exists** (dbus): entry 17
-- [107583 ms] **The original report bytes are fetched** (dbus): entry 17
-- [107612 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "16", "EventTimestamp": "2026-10-25T13:06:38+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "17", "Name": "Event Log" }
-- [107671 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [107741 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "17", "EventTimestamp": "2026-10-25T13:06:38+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "18", "Name": "Event Log" }
-- [107928 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [107973 ms] **The log entry now exists** (dbus): entry 18
-- [107983 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [108013 ms] **The original report bytes are fetched** (dbus): entry 18
-- [108167 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "18", "EventTimestamp": "2026-10-25T13:06:38+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "19", "Name": "Event Log" }
-- [108185 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [108235 ms] **The log entry now exists** (dbus): entry 19
-- [108236 ms] **The original report bytes are fetched** (dbus): entry 19
-- [108339 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [108388 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [108420 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "19", "EventTimestamp": "2026-10-25T13:06:39+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "20", "Name": "Event Log" }
-- [108463 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [108473 ms] **The log entry now exists** (dbus): entry 20
-- [108534 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [108563 ms] **The original report bytes are fetched** (dbus): entry 20
-- [108638 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [108669 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "20", "EventTimestamp": "2026-10-25T13:06:39+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "21", "Name": "Event Log" }
-- [108700 ms] **The log entry now exists** (dbus): entry 21
-- [108700 ms] **The original report bytes are fetched** (dbus): entry 21
-- [108767 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [108846 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "21", "EventTimestamp": "2026-10-25T13:06:39+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "22", "Name": "Event Log" }
-- [108858 ms] **The log entry now exists** (dbus): entry 22
-- [108884 ms] **The original report bytes are fetched** (dbus): entry 22
-- [108930 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [108945 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "22", "EventTimestamp": "2026-10-25T13:06:39+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "23", "Name": "Event Log" }
-- [109008 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [109045 ms] **The log entry now exists** (dbus): entry 23
-- [109082 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [109112 ms] **The original report bytes are fetched** (dbus): entry 23
-- [109150 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "23", "EventTimestamp": "2026-10-25T13:06:39+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "24", "Name": "Event Log" }
-- [109185 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [109199 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [109235 ms] **The log entry now exists** (dbus): entry 24
-- [109312 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "24", "EventTimestamp": "2026-10-25T13:06:39+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "25", "Name": "Event Log" }
-- [109318 ms] **The original report bytes are fetched** (dbus): entry 24
-- [109365 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [109406 ms] **The log entry now exists** (dbus): entry 25
-- [109419 ms] **The original report bytes are fetched** (dbus): entry 25
-- [109535 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "25", "EventTimestamp": "2026-10-25T13:06:40+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "26", "Name": "Event Log" }
-- [109585 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [109594 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [109652 ms] **The log entry now exists** (dbus): entry 26
-- [109663 ms] **The original report bytes are fetched** (dbus): entry 26
-- [109666 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [109713 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "26", "EventTimestamp": "2026-10-25T13:06:40+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "27", "Name": "Event Log" }
-- [109755 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [109768 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [109831 ms] **The log entry now exists** (dbus): entry 27
-- [109847 ms] **The original report bytes are fetched** (dbus): entry 27
-- [109962 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "27", "EventTimestamp": "2026-10-25T13:06:40+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "28", "Name": "Event Log" }
-- [110020 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [110090 ms] **The log entry now exists** (dbus): entry 28
-- [110113 ms] **The original report bytes are fetched** (dbus): entry 28
-- [110189 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [110214 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [110222 ms] **The log entry now exists** (dbus): entry 29
-- [110306 ms] **The original report bytes are fetched** (dbus): entry 29
-- [110325 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "28", "EventTimestamp": "2026-10-25T13:06:40+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "29", "Name": "Event Log" }
-- [110341 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "29", "EventTimestamp": "2026-10-25T13:06:40+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "30", "Name": "Event Log" }
-- [110350 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [110396 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [110408 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [110440 ms] **The log entry now exists** (dbus): entry 30
-- [110513 ms] **The original report bytes are fetched** (dbus): entry 30
-- [110548 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "30", "EventTimestamp": "2026-10-25T13:06:40+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "31", "Name": "Event Log" }
-- [110575 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [110611 ms] **The log entry now exists** (dbus): entry 31
-- [110622 ms] **The original report bytes are fetched** (dbus): entry 31
-- [110719 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "31", "EventTimestamp": "2026-10-25T13:06:41+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "32", "Name": "Event Log" }
-- [110743 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [110777 ms] **The log entry now exists** (dbus): entry 32
-- [110777 ms] **The original report bytes are fetched** (dbus): entry 32
-- [110818 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [110878 ms] **A log entry is created for the report** (dbus): severity class Fatal
-- [110934 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [110951 ms] **The log entry now exists** (dbus): entry 33
-- [110956 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "32", "EventTimestamp": "2026-10-25T13:06:41+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "33", "Name": "Event Log" }
-- [110968 ms] **Make the accelerator report an error** (orchestrator): passed
-- [110972 ms] **Check the BMC stored every report** (orchestrator): step 5 started
-- [110972 ms] **The original report bytes are fetched** (dbus): entry 33
-- [111043 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
-- [111078 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "33", "EventTimestamp": "2026-10-25T13:06:41+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "34", "Name": "Event Log" }
-- [112260 ms] **Check the BMC stored every report** (orchestrator): passed
-- [112261 ms] **Presenter pause** (orchestrator): The first endpoint went silent, yet the wires were fine: the accelerator used the second path on the same bus.
+- [153 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [153 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [57114 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [83392 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T19:28:10+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [100575 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [100583 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [106288 ms] **BMC asks the accelerator on i2c** (wire): 4-byte MCTP control message
+- [106289 ms] **Accelerator answers the BMC on i2c** (wire): 7-byte MCTP control message
+- [106315 ms] **BMC asks the accelerator on i2c** (wire): 6-byte MCTP control message
+- [106395 ms] **The BMC set up the accelerator's endpoint on mctpi2c9** (ssh): EID 9
+- [106661 ms] **The BMC set up the accelerator's endpoint on mctpi2c9** (ssh): EID 10
+- [106661 ms] **Accelerator attached** (orchestrator): lanes: i2c, i2c-b (i2c = mctpi2c9, EID 9) (i2c-b = mctpi2c9, EID 10)
+- [106707 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [106708 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [106708 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [106708 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [106934 ms] **The BMC found the accelerator** (journal): EID 10 discovered
+- [106945 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [106953 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [106971 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [109924 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [109925 ms] **Presenter pause** (orchestrator): One I²C bus, two endpoints on it. Reports use the first endpoint; mid-stream it goes silent.
+- [109926 ms] **Make the accelerator report an error** (orchestrator): step 4 started
+- [109926 ms] **Error report #1 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [110052 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [110085 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [110104 ms] **Error report #2 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [110190 ms] **The log entry now exists** (dbus): entry 3
+- [110212 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [110212 ms] **The original report bytes are fetched** (dbus): entry 3
+- [110273 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [110336 ms] **The log entry now exists** (dbus): entry 4
+- [110345 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [110355 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [110380 ms] **The original report bytes are fetched** (dbus): entry 4
+- [110397 ms] **Error report #3 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [110473 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-25T19:28:36+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
+- [110554 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [110594 ms] **The log entry now exists** (dbus): entry 5
+- [110601 ms] **The BMC confirmed the error report on i2c** (wire): PLDM completion code 0x00
+- [110615 ms] **The original report bytes are fetched** (dbus): entry 5
+- [110629 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [110636 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-10-25T19:28:36+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "5", "Name": "Event Log" }
+- [110720 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "5", "EventTimestamp": "2026-10-25T19:28:36+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "6", "Name": "Event Log" }
+- [110753 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [110807 ms] **The log entry now exists** (dbus): entry 6
+- [110872 ms] **The original report bytes are fetched** (dbus): entry 6
+- [110884 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [110884 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "6", "EventTimestamp": "2026-10-25T19:28:36+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "7", "Name": "Event Log" }
+- [110926 ms] **Cut a cable** (orchestrator): step 4 started
+- [110926 ms] **Cable cut: i2c** (orchestrator): frames on this lane are now lost
+- [110926 ms] **Cut a cable** (orchestrator): passed
+- [110967 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [110968 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [111055 ms] **The log entry now exists** (dbus): entry 7
+- [111066 ms] **The original report bytes are fetched** (dbus): entry 7
+- [111099 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "7", "EventTimestamp": "2026-10-25T19:28:36+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "8", "Name": "Event Log" }
+- [114838 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=1, reason=timeout
+- [114838 ms] **Error report #6 sent on i2c** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [118841 ms] **No answer from the BMC** (emulator): lane=i2c, attempt=2, reason=timeout
+- [118841 ms] **Switching to the other cable** (emulator): from=i2c, to=i2c-b
+- [119753 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [120202 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [120762 ms] **The log entry now exists** (dbus): entry 8
+- [120762 ms] **The original report bytes are fetched** (dbus): entry 8
+- [120880 ms] **Traffic resumed on the new cable** (emulator): lane=i2c-b, switch_ms=10044
+- [121740 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "8", "EventTimestamp": "2026-10-25T19:28:45+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "9", "Name": "Event Log" }
+- [121792 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [121806 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [121891 ms] **The log entry now exists** (dbus): entry 9
+- [121927 ms] **The original report bytes are fetched** (dbus): entry 9
+- [121987 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [122018 ms] **The log entry now exists** (dbus): entry 10
+- [122035 ms] **The original report bytes are fetched** (dbus): entry 10
+- [122064 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "9", "EventTimestamp": "2026-10-25T19:28:46+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "10", "Name": "Event Log" }
+- [122070 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "10", "EventTimestamp": "2026-10-25T19:28:46+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "11", "Name": "Event Log" }
+- [122233 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [122279 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [122296 ms] **The log entry now exists** (dbus): entry 11
+- [122350 ms] **The original report bytes are fetched** (dbus): entry 11
+- [122367 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [122489 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [122538 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "11", "EventTimestamp": "2026-10-25T19:28:46+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "12", "Name": "Event Log" }
+- [122550 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [122652 ms] **The log entry now exists** (dbus): entry 12
+- [122677 ms] **The original report bytes are fetched** (dbus): entry 12
+- [122740 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [122802 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [122802 ms] **The log entry now exists** (dbus): entry 13
+- [122840 ms] **The original report bytes are fetched** (dbus): entry 13
+- [122875 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "12", "EventTimestamp": "2026-10-25T19:28:46+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "13", "Name": "Event Log" }
+- [122910 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "13", "EventTimestamp": "2026-10-25T19:28:46+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "14", "Name": "Event Log" }
+- [122994 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [123029 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [123077 ms] **The log entry now exists** (dbus): entry 14
+- [123078 ms] **The original report bytes are fetched** (dbus): entry 14
+- [123240 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "14", "EventTimestamp": "2026-10-25T19:28:47+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "15", "Name": "Event Log" }
+- [123243 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [123253 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [123322 ms] **The log entry now exists** (dbus): entry 15
+- [123333 ms] **The original report bytes are fetched** (dbus): entry 15
+- [123413 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [123460 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "15", "EventTimestamp": "2026-10-25T19:28:47+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "16", "Name": "Event Log" }
+- [123543 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [123618 ms] **The log entry now exists** (dbus): entry 16
+- [123653 ms] **The original report bytes are fetched** (dbus): entry 16
+- [123726 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "16", "EventTimestamp": "2026-10-25T19:28:47+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "17", "Name": "Event Log" }
+- [123760 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [123852 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [123892 ms] **The log entry now exists** (dbus): entry 17
+- [123893 ms] **The original report bytes are fetched** (dbus): entry 17
+- [123916 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "17", "EventTimestamp": "2026-10-25T19:28:47+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "18", "Name": "Event Log" }
+- [123976 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [123977 ms] **The log entry now exists** (dbus): entry 18
+- [123977 ms] **The original report bytes are fetched** (dbus): entry 18
+- [124044 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "18", "EventTimestamp": "2026-10-25T19:28:47+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "19", "Name": "Event Log" }
+- [124150 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [124237 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [124325 ms] **The log entry now exists** (dbus): entry 19
+- [124354 ms] **The original report bytes are fetched** (dbus): entry 19
+- [124384 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [124438 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [124442 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "19", "EventTimestamp": "2026-10-25T19:28:48+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "20", "Name": "Event Log" }
+- [124446 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [124496 ms] **The log entry now exists** (dbus): entry 20
+- [124516 ms] **The original report bytes are fetched** (dbus): entry 20
+- [124651 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [124664 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "20", "EventTimestamp": "2026-10-25T19:28:48+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "21", "Name": "Event Log" }
+- [124677 ms] **The log entry now exists** (dbus): entry 21
+- [124682 ms] **The original report bytes are fetched** (dbus): entry 21
+- [124830 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [124830 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [124877 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "21", "EventTimestamp": "2026-10-25T19:28:48+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "22", "Name": "Event Log" }
+- [124911 ms] **The log entry now exists** (dbus): entry 22
+- [124950 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [124951 ms] **The original report bytes are fetched** (dbus): entry 22
+- [125081 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125105 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "22", "EventTimestamp": "2026-10-25T19:28:48+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "23", "Name": "Event Log" }
+- [125125 ms] **The log entry now exists** (dbus): entry 23
+- [125132 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [125149 ms] **The original report bytes are fetched** (dbus): entry 23
+- [125214 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "23", "EventTimestamp": "2026-10-25T19:28:48+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "24", "Name": "Event Log" }
+- [125275 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125316 ms] **The log entry now exists** (dbus): entry 24
+- [125333 ms] **The original report bytes are fetched** (dbus): entry 24
+- [125411 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "24", "EventTimestamp": "2026-10-25T19:28:48+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "25", "Name": "Event Log" }
+- [125461 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125475 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [125487 ms] **The log entry now exists** (dbus): entry 25
+- [125509 ms] **The original report bytes are fetched** (dbus): entry 25
+- [125609 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "25", "EventTimestamp": "2026-10-25T19:28:49+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "26", "Name": "Event Log" }
+- [125614 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [125695 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125755 ms] **The log entry now exists** (dbus): entry 26
+- [125755 ms] **The original report bytes are fetched** (dbus): entry 26
+- [125784 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "26", "EventTimestamp": "2026-10-25T19:28:49+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "27", "Name": "Event Log" }
+- [125799 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [125835 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [125847 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [125890 ms] **The log entry now exists** (dbus): entry 27
+- [125949 ms] **The original report bytes are fetched** (dbus): entry 27
+- [126064 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "27", "EventTimestamp": "2026-10-25T19:28:49+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "28", "Name": "Event Log" }
+- [126103 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126141 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [126149 ms] **The log entry now exists** (dbus): entry 28
+- [126173 ms] **The original report bytes are fetched** (dbus): entry 28
+- [126178 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "28", "EventTimestamp": "2026-10-25T19:28:49+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "29", "Name": "Event Log" }
+- [126229 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [126261 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126298 ms] **The log entry now exists** (dbus): entry 29
+- [126318 ms] **The original report bytes are fetched** (dbus): entry 29
+- [126323 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "29", "EventTimestamp": "2026-10-25T19:28:49+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "30", "Name": "Event Log" }
+- [126428 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126505 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [126536 ms] **The log entry now exists** (dbus): entry 30
+- [126536 ms] **The original report bytes are fetched** (dbus): entry 30
+- [126603 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "30", "EventTimestamp": "2026-10-25T19:28:49+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "31", "Name": "Event Log" }
+- [126639 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126667 ms] **The log entry now exists** (dbus): entry 31
+- [126690 ms] **The original report bytes are fetched** (dbus): entry 31
+- [126713 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "31", "EventTimestamp": "2026-10-25T19:28:49+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "32", "Name": "Event Log" }
+- [126845 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [126914 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [126935 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [126980 ms] **The log entry now exists** (dbus): entry 32
+- [127031 ms] **The original report bytes are fetched** (dbus): entry 32
+- [127118 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [127213 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "32", "EventTimestamp": "2026-10-25T19:28:50+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "33", "Name": "Event Log" }
+- [127226 ms] **Make the accelerator report an error** (orchestrator): passed
+- [127228 ms] **Check the BMC stored every report** (orchestrator): step 5 started
+- [127241 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [127241 ms] **The log entry now exists** (dbus): entry 33
+- [127293 ms] **The original report bytes are fetched** (dbus): entry 33
+- [127374 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "33", "EventTimestamp": "2026-10-25T19:28:50+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "34", "Name": "Event Log" }
+- [128570 ms] **Check the BMC stored every report** (orchestrator): passed
+- [128571 ms] **Presenter pause** (orchestrator): The first endpoint went silent, yet the wires were fine: the accelerator used the second path on the same bus.

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T133024-e14-leak-during-update",
+  "run_id": "20261025T195158-e14-leak-during-update",
   "story": "e14-leak-during-update",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 57.9,
+        "boot_seconds": 66.1,
         "redfish_ready": true
       }
     },
@@ -59,7 +59,7 @@
         "hold": null,
         "verdict": "allow",
         "decision_rule": "default-allow",
-        "ledger_index": 4,
+        "ledger_index": 5,
         "holds_now": [],
         "received_count": 0,
         "verdict_count": 0,
@@ -129,11 +129,11 @@
         "valve_setpoint": 0,
         "escalated": false,
         "ledger_indexes": [
-          5,
           6,
           7,
           8,
-          9
+          9,
+          10
         ],
         "found": true
       }
@@ -256,7 +256,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "ebc7adc99e109bf1d64d6c1d0e58ba3ca4f0e5cee04acd9d1b2840fd902371c4"
+        "root": "6ac4367d1b79bb88d604737ba1486e811cb38b6355f327766756291b00535b74"
       }
     }
   ]

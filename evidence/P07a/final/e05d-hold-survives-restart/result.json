@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T110134-e05d-hold-survives-restart",
+  "run_id": "20261025T172559-e05d-hold-survives-restart",
   "story": "e05d-hold-survives-restart",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 59.4,
+        "boot_seconds": 61.2,
         "redfish_ready": true
       }
     },
@@ -170,11 +170,11 @@
       ],
       "outputs": {
         "ok": true,
-        "entries": 13,
+        "entries": 12,
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "8986d17d52abc9a7e35058441b62a25b93c0b0582ccceebd0543cbe6fb394027"
+        "root": "7abf06ac08d075dcee941fe0c58363c703ea34c4833dfedf8f11f7db6cd76505"
       }
     }
   ]

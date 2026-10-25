@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T121003-e15-route-sweep",
+  "run_id": "20261025T183304-e15-route-sweep",
   "story": "e15-route-sweep",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 60.1,
+        "boot_seconds": 60.2,
         "redfish_ready": true
       }
     },

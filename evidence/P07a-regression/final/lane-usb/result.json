@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T130931-lane-usb",
+  "run_id": "20261025T193142-lane-usb",
   "story": "lane-usb",
   "ok": true,
   "steps": [
@@ -20,7 +20,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 152.1,
+        "boot_seconds": 64.2,
         "redfish_ready": true
       }
     },
@@ -62,11 +62,11 @@
       ],
       "outputs": {
         "sent": 200,
-        "acked": 200,
-        "unconfirmed": 0,
+        "acked": 199,
+        "unconfirmed": 1,
         "switched": false,
         "active_lane": "usb",
-        "attempts": 200,
+        "attempts": 202,
         "switch_ms": null
       }
     },
@@ -88,10 +88,10 @@
       ],
       "outputs": {
         "sent_unique": 200,
-        "stored_files": 200,
+        "stored_files": 202,
         "stored_unique_matching": 200,
         "missing": 0,
-        "duplicates": 0
+        "duplicates": 2
       }
     }
   ]

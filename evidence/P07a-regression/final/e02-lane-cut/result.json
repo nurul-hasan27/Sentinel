@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T125419-e02-lane-cut",
+  "run_id": "20261025T191608-e02-lane-cut",
   "story": "e02-lane-cut",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 57.9,
+        "boot_seconds": 60.3,
         "redfish_ready": true
       }
     },
@@ -71,8 +71,8 @@
         "unconfirmed": 0,
         "switched": true,
         "active_lane": "serial-b",
-        "attempts": 303,
-        "switch_ms": 8136
+        "attempts": 302,
+        "switch_ms": 8152
       }
     },
     {
@@ -108,10 +108,10 @@
       ],
       "outputs": {
         "sent_unique": 300,
-        "stored_files": 302,
+        "stored_files": 301,
         "stored_unique_matching": 300,
         "missing": 0,
-        "duplicates": 2
+        "duplicates": 1
       }
     }
   ]

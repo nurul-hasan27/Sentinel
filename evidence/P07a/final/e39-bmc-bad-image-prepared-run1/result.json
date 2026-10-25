@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T140924-e39-bmc-bad-image-prepared",
+  "run_id": "20261025T203110-e39-bmc-bad-image-prepared",
   "story": "e39-bmc-bad-image-prepared",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 52.2,
+        "boot_seconds": 60.8,
         "redfish_ready": true
       }
     },
@@ -81,7 +81,7 @@
         {
           "name": "recovered within 600 s of power-on",
           "ok": true,
-          "detail": "370.3 s"
+          "detail": "371.0 s"
         },
         {
           "name": "the Coordinator allowed the restart and the rack was armed",
@@ -91,7 +91,7 @@
         {
           "name": "the rack stayed below 70 C for the whole blind window",
           "ok": true,
-          "detail": "peak 55.47 C over 370.3 s"
+          "detail": "peak 55.44 C over 371.0 s"
         },
         {
           "name": "the host's work was not lost",
@@ -108,14 +108,14 @@
         "corrupt": "zero-boot",
         "used_fallback": true,
         "primary_wait_s": 306.3,
-        "total_s": 370.3,
+        "total_s": 371.0,
         "redfish_ready": true,
         "prepare_verdict": "allow",
         "rack_armed": true,
-        "max_temp_c": 55.47,
+        "max_temp_c": 55.44,
         "host_tripped": false,
-        "work_done_s": 373.6,
-        "alarm_after_s": 31.2,
+        "work_done_s": 374.7,
+        "alarm_after_s": 30.9,
         "model": true
       }
     },
@@ -132,7 +132,7 @@
       ],
       "outputs": {
         "http_status": 200,
-        "latency_ms": 1889,
+        "latency_ms": 3327,
         "name": "Root Service"
       }
     }

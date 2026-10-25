@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T135249-e33-ledger-witness",
+  "run_id": "20261025T201437-e33-ledger-witness",
   "story": "e33-ledger-witness",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 74.8,
+        "boot_seconds": 61.1,
         "redfish_ready": true
       }
     },
@@ -55,7 +55,7 @@
       ],
       "outputs": {
         "action": "start",
-        "seconds_to_match": 5.9,
+        "seconds_to_match": 8.1,
         "copy_verifies": true,
         "copy_entries": 4,
         "witness_size": 4,
@@ -103,7 +103,7 @@
       ],
       "outputs": {
         "action": "stop",
-        "seconds_to_match": 2.0,
+        "seconds_to_match": 7.0,
         "copy_verifies": true,
         "copy_entries": 4,
         "witness_size": 4,
@@ -161,7 +161,7 @@
       ],
       "outputs": {
         "action": "truncate",
-        "seconds_to_match": 47.1,
+        "seconds_to_match": 43.1,
         "copy_verifies": true,
         "copy_entries": 11,
         "witness_size": 11,

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T140400-e38-bmc-restart-prepared",
+  "run_id": "20261025T202503-e38-bmc-restart-prepared",
   "story": "e38-bmc-restart-prepared",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 61.6,
+        "boot_seconds": 66.7,
         "redfish_ready": true
       }
     },
@@ -81,17 +81,17 @@
         {
           "name": "the rack stayed below 70 C for the whole window",
           "ok": true,
-          "detail": "peak 57.72 C"
+          "detail": "peak 55.53 C"
         },
         {
           "name": "the host's work was not lost",
           "ok": true,
-          "detail": "work done 95.7 s"
+          "detail": "work done 118.2 s"
         },
         {
           "name": "the host watchdog raised its alarm within 35 s of BMC silence",
           "ok": true,
-          "detail": "alarm after 31.9 s"
+          "detail": "alarm after 30.2 s"
         },
         {
           "name": "the Coordinator caught up after the restart",
@@ -106,7 +106,7 @@
         {
           "name": "the response came within 10 s of the Coordinator being ready",
           "ok": true,
-          "detail": "3 s"
+          "detail": "8 s"
         },
         {
           "name": "no event from a persistent source was lost",
@@ -121,24 +121,24 @@
         "leak_injected": true,
         "leak_seq": 1,
         "model": true,
-        "redfish_dark_s": 84.4,
-        "ssh_dark_s": 86.2,
-        "max_temp_c": 57.72,
+        "redfish_dark_s": 104.4,
+        "ssh_dark_s": 110.7,
+        "max_temp_c": 55.53,
         "host_tripped": false,
         "limit_reached": false,
-        "work_done_s": 95.7,
+        "work_done_s": 118.2,
         "alarms": [
           {
             "alarm": "bmc-silent",
-            "after_s": 31.9,
-            "t": 37.9,
-            "temp_c": 57.7
+            "after_s": 30.2,
+            "t": 32.4,
+            "temp_c": 55.5
           }
         ],
-        "alarm_after_s": 31.9,
+        "alarm_after_s": 30.2,
         "caught_up": true,
         "caught_up_events": 1,
-        "leak_response_s": 3,
+        "leak_response_s": 8,
         "hold_set": true,
         "events_lost": 0,
         "persistent_events": 1,

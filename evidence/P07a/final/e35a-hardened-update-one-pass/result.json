@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T223506-e35a-hardened-update-one-pass",
+  "run_id": "20261025T212327-e35a-hardened-update-one-pass",
   "story": "e35a-hardened-update-one-pass",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 56.1,
+        "boot_seconds": 47.8,
         "redfish_ready": true
       }
     },
@@ -92,7 +92,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 7
+          "serial-a": 6
         },
         "lane_map": {
           "serial-a": {
@@ -168,7 +168,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 6.25,
+        "transfer_s": 32.93,
         "device_events": [
           "permit-received",
           "update-start",
@@ -181,7 +181,7 @@
           7,
           9
         ],
-        "wall_s": 31.0
+        "wall_s": 51.6
       }
     },
     {
@@ -232,7 +232,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 40.1,
+        "time_to_settle_s": 35.4,
         "holds": [],
         "ledger_indexes": [
           9,
@@ -248,14 +248,14 @@
         {
           "name": "a window and a silent time were measured",
           "ok": true,
-          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 6.25, 'window_s': 9.57, 'device_dark_s': 3.001, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
+          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 32.93, 'window_s': 36.26, 'device_dark_s': 3.001, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
         }
       ],
       "outputs": {
         "target": "device",
         "kind": "one-step",
-        "transfer_s": 6.25,
-        "window_s": 9.57,
+        "transfer_s": 32.93,
+        "window_s": 36.26,
         "device_dark_s": 3.001,
         "method": null,
         "runs": 1,
@@ -282,7 +282,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "d42390a4c5a1ba0ace3c14478af748c5c60bd196bd985918e9d69882c78e3207"
+        "root": "71753e5fe9ee3ba1b59fef43bf65147ed7fbe74df5c3837b26768db24228112d"
       }
     }
   ]
