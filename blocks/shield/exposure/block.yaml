@@ -11,8 +11,10 @@ summary_eng: "Reads /proc/net/{tcp,tcp6,udp,udp6} over SSH (dev only), drops loo
 params:
   documented: {type: string, default: "22/tcp,443/tcp,2200/tcp,623/udp,5355/udp,5355/tcp,427/udp,427/tcp"}
   expect_undocumented: {type: string, default: ""}
+  samples: {type: integer, minimum: 1, default: 3}
+  gap_s: {type: number, minimum: 0, default: 4}
   settle_s: {type: integer, minimum: 0, default: 90}
-outputs: [listening, undocumented, documented_closed]
+outputs: [listening, undocumented, documented_closed, transient]
 requires: [bmc.running]
 provides: [exposure.checked]
 nodes: [operator, bmcweb]

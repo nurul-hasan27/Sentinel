@@ -156,3 +156,8 @@
 2026-10-25T03:57:35Z [evb-ast2600-p07a-s7] PASS stories/e33-ledger-witness.yaml attempt 1
 2026-10-25T03:58:42Z [evb-ast2600-p07a-s7] PASS stories/e34c-bmc-good-image-kept.yaml attempt 1
 2026-10-25T03:58:42Z [evb-ast2600-p07a-s7] GROUP-DONE regression
+2026-10-25T04:02:35Z [evb-ast2600-p07a-s7] PASS stories/e20-update-staged.yaml attempt 1
+2026-10-25T04:05:56Z [evb-ast2600-p07a-s7] PASS stories/e23-health-window.yaml attempt 1
+2026-10-25T04:08:17Z [evb-ast2600-p07a-s7] FAIL stories/e17-posture-default.yaml (a check inside the story failed)
+2026-10-25T04:09:32Z [evb-ast2600-p07a-s7] PASS stories/e18c-default-wrongkey.yaml attempt 1
+2026-10-25T04:09:32Z [evb-ast2600-p07a-s7] GROUP-DONE regression-rerun

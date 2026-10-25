@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T021844-e17-posture-default",
+  "run_id": "20261025T040600-e17-posture-default",
   "story": "e17-posture-default",
   "ok": false,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 76.4,
+        "boot_seconds": 61.6,
         "redfish_ready": true
       }
     },
@@ -27,7 +27,7 @@
         {
           "name": "undocumented open doors are exactly the expected ones",
           "ok": false,
-          "detail": "found ['38512/udp', '5353/udp'], expected ['5353/udp']"
+          "detail": "found ['51835/udp', '5353/udp'], expected ['5353/udp']"
         }
       ],
       "outputs": {
@@ -37,11 +37,11 @@
           "2200/tcp",
           "623/udp",
           "5353/udp",
-          "38512/udp"
+          "51835/udp"
         ],
         "undocumented": [
           "5353/udp",
-          "38512/udp"
+          "51835/udp"
         ],
         "documented_closed": [
           "427/tcp",

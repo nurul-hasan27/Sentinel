@@ -1,7 +1,7 @@
 {
-  "run_id": "20261025T011702-e20-update-staged",
+  "run_id": "20261025T035943-e20-update-staged",
   "story": "e20-update-staged",
-  "ok": false,
+  "ok": true,
   "steps": [
     {
       "step": 1,
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 64.1,
+        "boot_seconds": 61.0,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 2
+          "serial-a": 1
         },
         "lane_map": {
           "serial-a": {
@@ -178,7 +178,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 11.58,
+        "transfer_s": 36.34,
         "device_events": [
           "update-start",
           "staged",
@@ -188,7 +188,7 @@
           7,
           8
         ],
-        "wall_s": 24.4
+        "wall_s": 42.5
       }
     },
     {
@@ -251,7 +251,7 @@
         "reset": true,
         "version_before": "1.0.0",
         "version_after": "1.1.0",
-        "dark_s": 3.001,
+        "dark_s": 3.002,
         "device_events": [
           "permit-received",
           "permit-used",
@@ -291,15 +291,116 @@
     {
       "step": 12,
       "block": "lifecycle/rollback-check",
-      "ok": false,
+      "ok": true,
       "assertions": [
         {
-          "name": "block ran",
-          "ok": false,
-          "detail": "ChannelOpenError: SSH connection closed"
+          "name": "the update was confirmed",
+          "ok": true,
+          "detail": "outcome 'confirmed'; update records [8, 11, 14]"
+        },
+        {
+          "name": "the device runs 1.1.0",
+          "ok": true,
+          "detail": "device runs 1.1.0 from bank B"
         }
       ],
-      "outputs": {}
+      "outputs": {
+        "outcome": "confirmed",
+        "version": "1.1.0",
+        "active_bank": "B",
+        "window_s": 30,
+        "time_to_settle_s": 39.6,
+        "holds": [],
+        "ledger_indexes": [
+          8,
+          11,
+          14
+        ]
+      }
+    },
+    {
+      "step": 13,
+      "block": "lifecycle/dark-time",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "a window and a silent time were measured",
+          "ok": true,
+          "detail": "{'target': 'device', 'kind': 'staged', 'transfer_s': 36.34, 'window_s': 3.0, 'device_dark_s': 3.002, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
+        }
+      ],
+      "outputs": {
+        "target": "device",
+        "kind": "staged",
+        "transfer_s": 36.34,
+        "window_s": 3.0,
+        "device_dark_s": 3.002,
+        "method": null,
+        "runs": 1,
+        "redfish_dark_s": null,
+        "ssh_dark_s": null,
+        "median_redfish_dark_s": null,
+        "note": "emulated timings"
+      }
+    },
+    {
+      "step": 14,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.1.0",
+          "ok": true,
+          "detail": "runs 1.1.0 from bank B {'A': '1.0.0', 'B': '1.1.0'}"
+        },
+        {
+          "name": "nothing waits in the spare bank",
+          "ok": true,
+          "detail": "pending None"
+        },
+        {
+          "name": "the BMC reads 1.1.0 from the device",
+          "ok": true,
+          "detail": "BMC reads '1.1.0'"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.1.0",
+        "active_bank": "B",
+        "banks": {
+          "A": "1.0.0",
+          "B": "1.1.0"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.1.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 15,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 16,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "bd68e179e53c80a711785769528a9f457b1c4ae4e145a30fcfbf9cd9710cf6ec"
+      }
     }
   ]
 }
