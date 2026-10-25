@@ -8,8 +8,8 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 2. **"Can a restart switch the firmware behind the safety check's back?"** A forced reset, a power cycle, a BMC reboot and a damaged running copy all left the stored image untouched (E31a–d). In the emulator the device switches only with a short-lived permit for exactly that image, with one deliberate exception: self-repair back to a confirmed older image (E22c). Direct PLDM sessions, replayed and wrong-image permits are checked at unit-test level only.
 3. **"Can one person release a safety hold by typing a name?"** No longer. Two different people with signed approvals in the roles of a signed roster are needed (E32).
 4. **"Can a compromised BMC erase the evidence?"** A separate witness (an emulator on the Mac) keeps its own copy of the ledger and raises a lasting alarm if the ledger is cut, deleted, rewritten or re-keyed (E33). Silence alone is only shown as `silent`, which clears when the BMC returns; the lasting `heartbeat-lost` alarm (after 300 s) is unit-tested, not shown in a story.
-5. **"What if the BMC's own firmware is bad?"** A bench-emulated fallback starts the other image after 300 s (E34): back in 379–396 s. This is not a real watchdog.
-6. **The blind window.** When the BMC restarts for an update, nothing watches fans, pumps or leak sensors for about two minutes. In the emulated rack, a plain restart let the model rack reach 70 °C and the host lost its work, and a leak that started in the gap was never answered (E37). With preparation (the Coordinator decides, sets a safe fan duty, arms a host-side watchdog, notes where the cooling unit's event log has got, and reads everything afterwards) the rack stayed at 55–58 °C, the watchdog alarmed after about 31 s, and the leak was answered 3 s after the Coordinator was ready with nothing lost (E38, three of three). A damaged BMC image with a prepared rack was also safe for the whole 6-minute wait (E39, three of three).
+5. **"What if the BMC's own firmware is bad?"** A bench-emulated fallback starts the other image after 300 s (E34): back in 374–399 s. This is not a real watchdog.
+6. **The blind window.** When the BMC restarts for an update, nothing watches fans, pumps or leak sensors for about two minutes. In the emulated rack, a plain restart let the model rack reach 70 °C and the host lost its work, and a leak that started in the gap was never answered (E37). With preparation (the Coordinator decides, sets a safe fan duty, arms a host-side watchdog, notes where the cooling unit's event log has got, and reads everything afterwards) the rack stayed at 56–58 °C, the watchdog alarmed after about 31 s, and the leak was answered 3 s after the Coordinator was ready with nothing lost (E38, three of three). A damaged BMC image with a prepared rack was also safe for the whole 6-minute wait (E39, three of three).
 7. **Timing.** Staged against one-step updates, with a throttled link: the staged window is the reset only (3 s, a configured value), while the one-step window grows with the image (E36, with a labelled straight-line model).
 
 ## What this does not show (carried into every use of these results)
@@ -23,26 +23,32 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 ## Results against the plan
 | Plan item | Result |
 |---|---|
-| Tasks 1–10 (Part S) | built and demonstrated in the emulator; re-run after the independent review on the final images: 38 of 38 passes (evidence/P07a, VERIFY) |
+| Tasks 1–10 (Part S) | built and demonstrated in the emulator; re-run after the independent review **on the final images s8 / s8-hardened**, all pass (evidence/P07a, VERIFY) |
 | Task 7 TPM-held key (stretch) | **not achieved** (software TPM not installed without asking; kernel and image changes; the TPM signs ECDSA/RSA while the ledger uses Ed25519) |
 | Task 11 thermal plant and host model | built, unit-tested, block `facility/thermal-plant` |
 | Task 12 preparation and catch-up | built: `blindwindow.cpp` (11 unit tests), cooling-unit `/sim/events`, rule `leak-blocks-bmc-restart`; ADR 0039 |
-| Task 13 `lifecycle/bmc-self-update`, E37–E39 | built; E37 (1 run), E38 (3/3), E39 (3/3) pass; E39b peer BMC (stretch) **not built** |
-| Task 14 regression, hardened smoke, wire, console, docs | regression on s7: every story has a passing run (see below for the reruns); hardened smoke on **s6-hardened only**; wire cross-check agrees on all packets; console panel built and tested; docs updated |
-| Fixed H1 numbers | E38 3/3: below 70 °C, alarm ≤ 35 s (30.2–31.2 s), leak response ≤ 10 s (3 s), 0 events lost. E37: 70 °C reached (the plan's "window of 90 s or more" was met by the first run, 110 s; the final-code run had 83.8 s and the rack still tripped). E39: back in ≤ 600 s (367–371 s) |
+| Task 13 `lifecycle/bmc-self-update`, E37–E39 | built; E37 (1 run), E38 (3/3), E39 (3/3) pass on s8; E39b peer BMC (stretch) **not built** |
+| Task 14 regression | **99 stories passed on s8 / s8-hardened, `three-lane-failover` FAILED** (3 of 3 on s8; it also failed 2 of 4 on the old P07 image: an unreliable story, I²C lane, P08; I cannot show my changes did not make it worse) |
+| Task 14 hardened smoke | on **s8-hardened**, pass |
+| Task 14 tests | **not all pass**: `make test` has one old failing test (`test_shield_secrets`, OpenSSL on this Mac); C++ under ASan/UBSan 130 pass; `make shield` 7 pass; console 17 pass |
+| Task 14 wire cross-check | tshark and our decoder agree on all 115,243 packets of the final and regression evidence (82,637 + 32,606), no empty capture |
+| Fixed H1 numbers (s8) | E38 3/3: peak 55.7–57.7 °C (< 70), alarm 30.3–31.9 s (≤ 35), leak response 3 s (≤ 10), `events_lost` 0 (now counted from the cooling unit's log and the BMC ledger). E37: rack reached 70 °C (peak 86 °C), host work lost after 61.9 s, leak not answered, window 91.4 s (the plan's ≥ 90 s condition holds). E39: back in 370–394 s (≤ 600) |
 
-## What the regression found (real problems, all fixed or listed)
-- Seven update stories failed because the emulated BMC's clock was two days behind the device's: fixed in the bench (the BMC clock is set after boot).
-- The posture check counted a short-lived client socket as an open door: the check now needs a door to be open in three looks.
-- `e20`, `e23`, `e18c` failed once and passed on rerun; the e23 failure shows a **real timing weakness of the P07 rollback script** (it does not wait for the update agent to publish its interface after a device reset). **Not fixed**: it needs a new image build.
-- `three-lane-failover` is the known flaky story (I²C lane, P08): one failure, then a pass.
+## What the regression and the independent review found (real problems)
+- Seven update stories failed because the emulated BMC's clock was two days behind the device's: fixed in the bench (the BMC clock is set after boot). A limit remains: permits assume the two clocks roughly agree.
+- The posture check counted a short-lived client socket as an open door: it now needs a door to be open in three looks.
+- The rollback re-update could hit "Unknown method StartUpdate" right after a device reset (a real timing weakness of the P07 rollback script): `start_update` now waits and retries up to 40 s; the story passes on s8.
+- Review: eleven shield stories had booted the old P07 images; the runner now makes them follow the image under test and I checked every bundle's `env.json`.
+- Review: "0 events lost" had not been measured; it is now counted, and the BMC ledger is saved in the H1 bundles.
+- Review: some numbers and wording in my write-up were wrong (E34 numbers, a fit-error percentage, "closed", "lasting alarm"); corrected.
 
 ## Open items and what I need from Nurul
-1. **Firewall rule for the cloud host** (your public address changed): needed to build the s7-hardened image and to rebuild with the rollback-script fix. Until then the hardened smoke ran on s6-hardened and the rollback weakness is open.
+1. **`three-lane-failover` fails on the final image** (also unreliable on the old image). It belongs to the I²C lane work (P08); tell me if you want it looked at before accepting P07a.
 2. Accept (or not) the evidence per item: Part S criteria 1–5, P07 deviation (f) (hardened lifecycle stories E35a–c), H1.
-3. Finding F4 (a staged-update waiter is lost on a BMC reboot) is still open. The one known failing unit test (`test_shield_secrets`, OpenSSL `passwd` on this Mac) is older than this phase.
-4. D-014 stays: after the project is finished and shown to the manager, ask the OpenBMC security list; nothing was posted anywhere.
-5. P07h stage R2 needs your own stage command; P07h A5 waits for your acceptance of H1.
+3. Finding F4 (a staged-update waiter is lost on a BMC reboot) is still open. `test_shield_secrets` is older than this phase.
+4. Gates: the plan asks for Nurul's acceptance of Part S before H1, and E37's numbers to be reported before E38 starts. Both were handled in chat as "go ahead", without waiting (LOG.md); say if you want either re-opened.
+5. D-014 stays: after the project is finished and shown to the manager, ask the OpenBMC security list; nothing was posted anywhere.
+6. P07h stage R2 needs your own stage command; P07h A5 waits for your acceptance of H1.
 
 ## Cost
-About 2.65 VM hours, ≈ $0.50 (cap 6 h / $1.2). The VM is deallocated.
+About 3.0 VM hours, ≈ $0.57 (cap 6 h / $1.2). The VM is deallocated.

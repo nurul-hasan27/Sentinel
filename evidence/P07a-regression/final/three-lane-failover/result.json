@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T150341-three-lane-failover",
+  "run_id": "20261025T150721-three-lane-failover",
   "story": "three-lane-failover",
   "ok": false,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 79.9,
+        "boot_seconds": 68.7,
         "redfish_ready": true
       }
     },
@@ -82,7 +82,7 @@
         "switched": true,
         "active_lane": "usb",
         "attempts": 34,
-        "switch_ms": 16114
+        "switch_ms": 16102
       }
     },
     {
