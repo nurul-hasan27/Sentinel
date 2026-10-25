@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T012321-e21b-update-blocked-quarantined",
+  "run_id": "20261025T114055-e21b-update-blocked-quarantined",
   "story": "e21b-update-blocked-quarantined",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 73.6,
+        "boot_seconds": 68.5,
         "redfish_ready": true
       }
     },
@@ -150,7 +150,7 @@
           8,
           9
         ],
-        "wall_s": 12.1
+        "wall_s": 4.4
       }
     },
     {
@@ -190,7 +190,7 @@
           11,
           12
         ],
-        "wall_s": 14.5
+        "wall_s": 6.0
       }
     },
     {
@@ -244,7 +244,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "8a522d1d9d4774314839c819b490ab4cc62c8267c75670514ec8a7efcda135c3"
+        "root": "41ad5af5bc2a746ca662bf0dc916daec3f21ceb984e21a7a1acb549b87ed9cb1"
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T034720-e31c-reset-bmc-reboot",
+  "run_id": "20261025T134539-e31c-reset-bmc-reboot",
   "story": "e31c-reset-bmc-reboot",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 65.3,
+        "boot_seconds": 67.2,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 10
+          "serial-a": 11
         },
         "lane_map": {
           "serial-a": {
@@ -139,7 +139,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 29.72,
+        "transfer_s": 22.36,
         "device_events": [
           "update-start",
           "staged",
@@ -149,7 +149,7 @@
           7,
           8
         ],
-        "wall_s": 35.6
+        "wall_s": 32.3
       }
     },
     {
@@ -203,7 +203,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 51.1
+        "reboot_seconds": 50.2
       }
     },
     {
@@ -257,7 +257,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "15cc3456a86bd4319f8aee362bf6a76eafdea880d757415769ac34ab16337023"
+        "root": "5dcd66952f4ca27483fb3897cfe7863245276b9266d122124bef5a16a0601265"
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T045813-e38-bmc-restart-prepared",
+  "run_id": "20261025T140058-e38-bmc-restart-prepared",
   "story": "e38-bmc-restart-prepared",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 65.6,
+        "boot_seconds": 64.3,
         "redfish_ready": true
       }
     },
@@ -81,17 +81,17 @@
         {
           "name": "the rack stayed below 70 C for the whole window",
           "ok": true,
-          "detail": "peak 55.8 C"
+          "detail": "peak 56.55 C"
         },
         {
           "name": "the host's work was not lost",
           "ok": true,
-          "detail": "work done 121.8 s"
+          "detail": "work done 110.9 s"
         },
         {
           "name": "the host watchdog raised its alarm within 35 s of BMC silence",
           "ok": true,
-          "detail": "alarm after 30.5 s"
+          "detail": "alarm after 31.1 s"
         },
         {
           "name": "the Coordinator caught up after the restart",
@@ -121,26 +121,28 @@
         "leak_injected": true,
         "leak_seq": 1,
         "model": true,
-        "redfish_dark_s": 109.4,
-        "ssh_dark_s": 115.7,
-        "max_temp_c": 55.8,
+        "redfish_dark_s": 95.5,
+        "ssh_dark_s": 100.8,
+        "max_temp_c": 56.55,
         "host_tripped": false,
         "limit_reached": false,
-        "work_done_s": 121.8,
+        "work_done_s": 110.9,
         "alarms": [
           {
             "alarm": "bmc-silent",
-            "after_s": 30.5,
-            "t": 33.3,
-            "temp_c": 55.8
+            "after_s": 31.1,
+            "t": 35.2,
+            "temp_c": 56.6
           }
         ],
-        "alarm_after_s": 30.5,
+        "alarm_after_s": 31.1,
         "caught_up": true,
         "caught_up_events": 1,
         "leak_response_s": 3,
         "hold_set": true,
-        "events_lost": 0
+        "events_lost": 0,
+        "persistent_events": 1,
+        "answered_events": 1
       }
     }
   ]

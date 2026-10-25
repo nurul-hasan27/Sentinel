@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T212129-e21-update-blocked-by-leak",
+  "run_id": "20261025T102621-e21-update-blocked-by-leak",
   "story": "e21-update-blocked-by-leak",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 77.9,
+        "boot_seconds": 74.6,
         "redfish_ready": true
       }
     },
@@ -86,7 +86,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 7
+          "serial-a": 5
         },
         "lane_map": {
           "serial-a": {
@@ -127,7 +127,7 @@
         "mismatched_blocks": [],
         "hold": null,
         "rule": "attest-trusted",
-        "ledger_index": 6,
+        "ledger_index": 5,
         "journal_hit": null
       }
     },
@@ -240,7 +240,7 @@
           13,
           14
         ],
-        "wall_s": 6.2
+        "wall_s": 8.1
       }
     },
     {
@@ -308,7 +308,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 0.45,
+        "transfer_s": 0.29,
         "device_events": [
           "update-start",
           "staged",
@@ -318,7 +318,7 @@
           16,
           17
         ],
-        "wall_s": 7.8
+        "wall_s": 10.8
       }
     },
     {
@@ -535,7 +535,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 37.2,
+        "time_to_settle_s": 35.5,
         "holds": [],
         "ledger_indexes": [
           17,
@@ -562,7 +562,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "d06f829cd0689a10dfd368e7c3921fa092d9502ff89415ed3b2c208bd0634d55"
+        "root": "85c338ad2de9b1bf705fa0f80950787cb91ee7154838f1c8da2614f74a00e536"
       }
     }
   ]

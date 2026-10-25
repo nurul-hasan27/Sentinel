@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T031620-e06-genuine-device",
+  "run_id": "20261025T131302-e06-genuine-device",
   "story": "e06-genuine-device",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 57.5,
+        "boot_seconds": 66.5,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 6
+          "serial-a": 9
         },
         "lane_map": {
           "serial-a": {
@@ -154,7 +154,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "62a5f09fd0e5e1baa47ba75d696e66174e676832491124582f121b498710a92c"
+        "root": "67766e3d410038ddfcc0f0c4fa44acff385a2ba0bd1ec15fdfdf14fe9da73e05"
       }
     }
   ]

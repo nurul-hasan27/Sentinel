@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T061229-e17a-first-login-hardened",
+  "run_id": "20261025T143146-e17a-first-login-hardened",
   "story": "e17a-first-login-hardened",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 53.5,
+        "boot_seconds": 54.1,
         "redfish_ready": true
       }
     },

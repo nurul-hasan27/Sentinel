@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T012529-e22-corrupt-image",
+  "run_id": "20261025T114238-e22-corrupt-image",
   "story": "e22-corrupt-image",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 64.5,
+        "boot_seconds": 58.7,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 6
+          "serial-a": 2
         },
         "lane_map": {
           "serial-a": {
@@ -166,7 +166,7 @@
           7,
           9
         ],
-        "wall_s": 27.6
+        "wall_s": 20.1
       }
     },
     {
@@ -266,7 +266,7 @@
           11,
           13
         ],
-        "wall_s": 85.0
+        "wall_s": 76.7
       }
     },
     {
@@ -339,7 +339,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 0.56,
+        "transfer_s": 0.58,
         "device_events": [
           "update-start",
           "staged",
@@ -349,7 +349,7 @@
           15,
           16
         ],
-        "wall_s": 7.0
+        "wall_s": 5.7
       }
     },
     {
@@ -458,7 +458,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "a3295aab9776b60836ea779298dbb7a43d1dea563f4d7bba9a65aeea76a8fced"
+        "root": "f9a92e5f3609601dddf70a0750c216c7ae87f764f7811e3e83509b25b4046976"
       }
     }
   ]

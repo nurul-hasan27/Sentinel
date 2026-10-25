@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T033432-bad-night-in-the-rack",
+  "run_id": "20261025T133240-bad-night-in-the-rack",
   "story": "bad-night-in-the-rack",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 60.7,
+        "boot_seconds": 68.0,
         "redfish_ready": true
       }
     },
@@ -61,13 +61,13 @@
           "serial-b"
         ],
         "discovery_seen": true,
-        "requests_from_bmc": 22,
+        "requests_from_bmc": 21,
         "lane_map": {
-          "serial-a": {
+          "serial-b": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 9
           },
-          "serial-b": {
+          "serial-a": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 10
           }
@@ -193,7 +193,7 @@
         "switched": true,
         "active_lane": "serial-b",
         "attempts": 3,
-        "switch_ms": 8148
+        "switch_ms": 9034
       }
     },
     {
@@ -348,13 +348,13 @@
         {
           "name": "within 5 s of 'Sensor line'",
           "ok": true,
-          "detail": "latency 0.67 s"
+          "detail": "latency 0.96 s"
         }
       ],
       "outputs": {
         "events_seen": 1,
-        "latency_s": 0.67,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"5\", \"EventTimestamp\": \"2026-10-25T03:35:58+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
+        "latency_s": 0.96,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"5\", \"EventTimestamp\": \"2026-10-25T13:34:12+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
       }
     },
     {
@@ -384,7 +384,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 92.0
+        "reboot_seconds": 96.2
       }
     },
     {
@@ -406,7 +406,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-b": 6
+          "serial-b": 2
         },
         "lane_map": {
           "serial-b": {
@@ -452,7 +452,7 @@
         "mismatched_blocks": [],
         "hold": "device-untrusted:1_9",
         "rule": "attest-identity-failed",
-        "ledger_index": 18,
+        "ledger_index": 19,
         "journal_hit": null
       }
     },
@@ -495,7 +495,7 @@
         "hold": null,
         "verdict": "defer",
         "decision_rule": "leak-blocks-firmware",
-        "ledger_index": 22,
+        "ledger_index": 23,
         "holds_now": [
           "device-untrusted:1_9",
           "leak-critical"
@@ -518,11 +518,11 @@
       ],
       "outputs": {
         "ok": true,
-        "entries": 24,
+        "entries": 25,
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "229ced3c35e17978d819fb12d6c2078da02f753d02a770fe64372b7fe26a2dda"
+        "root": "f60df706952dc29229004d0bd1f520833c4787461fb92c06383f9ed68d1af177"
       }
     },
     {
@@ -539,8 +539,8 @@
       "outputs": {
         "mode": "edit_entry",
         "index": 1,
-        "entries_before": 24,
-        "entries_after": 24,
+        "entries_before": 25,
+        "entries_after": 25,
         "changed": true
       }
     },
@@ -562,7 +562,7 @@
       ],
       "outputs": {
         "ok": false,
-        "entries": 24,
+        "entries": 25,
         "first_bad_index": 1,
         "reason": "the entry's content does not match its hash (this entry was edited)",
         "checkpoints_ok": 0,

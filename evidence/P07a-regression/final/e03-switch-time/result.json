@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T030356-e03-switch-time",
+  "run_id": "20261025T125828-e03-switch-time",
   "story": "e03-switch-time",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 52.2,
+        "boot_seconds": 59.6,
         "redfish_ready": true
       }
     },
@@ -103,7 +103,7 @@
         {
           "name": "expect switch_ms >= 1",
           "ok": true,
-          "detail": "got 8194"
+          "detail": "got 8144"
         }
       ],
       "outputs": {
@@ -113,7 +113,7 @@
         "switched": true,
         "active_lane": "serial-b",
         "attempts": 3,
-        "switch_ms": 8194
+        "switch_ms": 8144
       }
     },
     {
@@ -164,7 +164,7 @@
         {
           "name": "expect switch_ms >= 1",
           "ok": true,
-          "detail": "got 8153"
+          "detail": "got 8106"
         }
       ],
       "outputs": {
@@ -174,7 +174,7 @@
         "switched": true,
         "active_lane": "serial-a",
         "attempts": 3,
-        "switch_ms": 8153
+        "switch_ms": 8106
       }
     },
     {
@@ -225,7 +225,7 @@
         {
           "name": "expect switch_ms >= 1",
           "ok": true,
-          "detail": "got 10224"
+          "detail": "got 8140"
         }
       ],
       "outputs": {
@@ -235,7 +235,7 @@
         "switched": true,
         "active_lane": "serial-b",
         "attempts": 3,
-        "switch_ms": 10224
+        "switch_ms": 8140
       }
     },
     {
@@ -286,7 +286,7 @@
         {
           "name": "expect switch_ms >= 1",
           "ok": true,
-          "detail": "got 8154"
+          "detail": "got 8151"
         }
       ],
       "outputs": {
@@ -296,7 +296,7 @@
         "switched": true,
         "active_lane": "serial-a",
         "attempts": 3,
-        "switch_ms": 8154
+        "switch_ms": 8151
       }
     },
     {
@@ -347,7 +347,7 @@
         {
           "name": "expect switch_ms >= 1",
           "ok": true,
-          "detail": "got 8134"
+          "detail": "got 8160"
         }
       ],
       "outputs": {
@@ -357,7 +357,7 @@
         "switched": true,
         "active_lane": "serial-b",
         "attempts": 3,
-        "switch_ms": 8134
+        "switch_ms": 8160
       }
     },
     {
@@ -408,7 +408,7 @@
         {
           "name": "expect switch_ms >= 1",
           "ok": true,
-          "detail": "got 8145"
+          "detail": "got 8114"
         }
       ],
       "outputs": {
@@ -418,7 +418,7 @@
         "switched": true,
         "active_lane": "serial-a",
         "attempts": 3,
-        "switch_ms": 8145
+        "switch_ms": 8114
       }
     },
     {
@@ -469,7 +469,7 @@
         {
           "name": "expect switch_ms >= 1",
           "ok": true,
-          "detail": "got 8091"
+          "detail": "got 8351"
         }
       ],
       "outputs": {
@@ -479,7 +479,7 @@
         "switched": true,
         "active_lane": "serial-b",
         "attempts": 3,
-        "switch_ms": 8091
+        "switch_ms": 8351
       }
     },
     {
@@ -530,7 +530,7 @@
         {
           "name": "expect switch_ms >= 1",
           "ok": true,
-          "detail": "got 8285"
+          "detail": "got 8175"
         }
       ],
       "outputs": {
@@ -540,7 +540,7 @@
         "switched": true,
         "active_lane": "serial-a",
         "attempts": 3,
-        "switch_ms": 8285
+        "switch_ms": 8175
       }
     },
     {
@@ -591,7 +591,7 @@
         {
           "name": "expect switch_ms >= 1",
           "ok": true,
-          "detail": "got 8119"
+          "detail": "got 8169"
         }
       ],
       "outputs": {
@@ -601,7 +601,7 @@
         "switched": true,
         "active_lane": "serial-b",
         "attempts": 3,
-        "switch_ms": 8119
+        "switch_ms": 8169
       }
     },
     {
@@ -652,7 +652,7 @@
         {
           "name": "expect switch_ms >= 1",
           "ok": true,
-          "detail": "got 8099"
+          "detail": "got 8117"
         }
       ],
       "outputs": {
@@ -662,7 +662,7 @@
         "switched": true,
         "active_lane": "serial-a",
         "attempts": 3,
-        "switch_ms": 8099
+        "switch_ms": 8117
       }
     },
     {

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T023906-e01-lane-a",
+  "run_id": "20261025T123557-e01-lane-a",
   "story": "e01-lane-a",
   "ok": true,
   "steps": [
@@ -20,7 +20,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 85.9,
+        "boot_seconds": 74.1,
         "redfish_ready": true
       }
     },
@@ -62,11 +62,11 @@
       ],
       "outputs": {
         "sent": 1000,
-        "acked": 995,
-        "unconfirmed": 5,
+        "acked": 998,
+        "unconfirmed": 2,
         "switched": false,
         "active_lane": "serial-a",
-        "attempts": 1013,
+        "attempts": 1003,
         "switch_ms": null
       }
     },
@@ -88,10 +88,10 @@
       ],
       "outputs": {
         "sent_unique": 1000,
-        "stored_files": 1013,
+        "stored_files": 1003,
         "stored_unique_matching": 1000,
         "missing": 0,
-        "duplicates": 13
+        "duplicates": 3
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T210653-e31b-reset-power-cycle",
+  "run_id": "20261025T101236-e31b-reset-power-cycle",
   "story": "e31b-reset-power-cycle",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 78.6,
+        "boot_seconds": 59.2,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 6
+          "serial-a": 10
         },
         "lane_map": {
           "serial-a": {
@@ -139,7 +139,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 6.25,
+        "transfer_s": 34.37,
         "device_events": [
           "update-start",
           "staged",
@@ -149,7 +149,7 @@
           7,
           8
         ],
-        "wall_s": 18.6
+        "wall_s": 39.5
       }
     },
     {
@@ -344,7 +344,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 34.5,
+        "time_to_settle_s": 35.5,
         "holds": [],
         "ledger_indexes": [
           8,
@@ -370,7 +370,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "ce316e5929b10bfbcd509bbb177051773399fdb0be0171cdb7c791398187522e"
+        "root": "6d70a91d9da39f66e19d6baca8b6c723492d0b28ddefd9f022187f916f49ce7c"
       }
     }
   ]

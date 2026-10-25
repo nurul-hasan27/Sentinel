@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T060144-e18c-default-wrongkey",
+  "run_id": "20261025T122908-e18c-default-wrongkey",
   "story": "e18c-default-wrongkey",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 64.0,
+        "boot_seconds": 56.0,
         "redfish_ready": true
       }
     },
@@ -27,7 +27,7 @@
         {
           "name": "the package was accepted",
           "ok": true,
-          "detail": "the image was staged ('BMC image ready; need reboot to get activated')"
+          "detail": "the image was staged ('BMC image ready; need reboot to get activated'); firmware entry 56cdc542 appeared"
         },
         {
           "name": "the BMC stayed healthy",
@@ -43,9 +43,11 @@
       "outputs": {
         "http_status": 202,
         "outcome": "accepted",
-        "reason": "the image was staged ('BMC image ready; need reboot to get activated')",
+        "reason": "the image was staged ('BMC image ready; need reboot to get activated'); firmware entry 56cdc542 appeared",
         "healthy": true,
-        "inventory_added": [],
+        "inventory_added": [
+          "56cdc542"
+        ],
         "manager_aborted": true
       }
     }

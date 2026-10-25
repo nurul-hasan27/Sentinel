@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T011420-e20b-update-one-pass",
+  "run_id": "20261025T113247-e20b-update-one-pass",
   "story": "e20b-update-one-pass",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 70.7,
+        "boot_seconds": 54.8,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 6
+          "serial-a": 1
         },
         "lane_map": {
           "serial-a": {
@@ -139,7 +139,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 15.25,
+        "transfer_s": 31.59,
         "device_events": [
           "permit-received",
           "update-start",
@@ -152,7 +152,7 @@
           7,
           9
         ],
-        "wall_s": 36.3
+        "wall_s": 55.6
       }
     },
     {
@@ -203,7 +203,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 42.0,
+        "time_to_settle_s": 31.6,
         "holds": [],
         "ledger_indexes": [
           9,
@@ -219,14 +219,14 @@
         {
           "name": "a window and a silent time were measured",
           "ok": true,
-          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 15.25, 'window_s': 18.58, 'device_dark_s': 3.001, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
+          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 31.59, 'window_s': 34.9, 'device_dark_s': 3.001, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
         }
       ],
       "outputs": {
         "target": "device",
         "kind": "one-step",
-        "transfer_s": 15.25,
-        "window_s": 18.58,
+        "transfer_s": 31.59,
+        "window_s": 34.9,
         "device_dark_s": 3.001,
         "method": null,
         "runs": 1,
@@ -253,7 +253,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "86b8510a25cee63c400fa784e530de3f64741832368b274c3925bbd95146231c"
+        "root": "ee0a775861765ec07befc6a8e58c300ba7f1f28f99d5d655f91917522a17f60d"
       }
     }
   ]

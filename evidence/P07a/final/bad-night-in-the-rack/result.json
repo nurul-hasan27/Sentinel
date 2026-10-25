@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T214631-bad-night-in-the-rack",
+  "run_id": "20261025T104827-bad-night-in-the-rack",
   "story": "bad-night-in-the-rack",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 109.2,
+        "boot_seconds": 61.6,
         "redfish_ready": true
       }
     },
@@ -91,7 +91,7 @@
         "unconfirmed": 0,
         "switched": false,
         "active_lane": "serial-a",
-        "attempts": 2,
+        "attempts": 1,
         "switch_ms": null
       }
     },
@@ -113,10 +113,10 @@
       ],
       "outputs": {
         "sent_unique": 1,
-        "stored_files": 2,
+        "stored_files": 1,
         "stored_unique_matching": 1,
         "missing": 0,
-        "duplicates": 1
+        "duplicates": 0
       }
     },
     {
@@ -127,7 +127,7 @@
         {
           "name": "every received copy of the report got exactly one verdict",
           "ok": true,
-          "detail": "received=2 verdicts=2"
+          "detail": "received=1 verdicts=1"
         },
         {
           "name": "recommendation",
@@ -150,8 +150,8 @@
         "holds_now": [
           "drain-recommended"
         ],
-        "received_count": 2,
-        "verdict_count": 2,
+        "received_count": 1,
+        "verdict_count": 1,
         "hold_count": 1
       }
     },
@@ -193,7 +193,7 @@
         "switched": true,
         "active_lane": "serial-b",
         "attempts": 3,
-        "switch_ms": 8113
+        "switch_ms": 8112
       }
     },
     {
@@ -214,10 +214,10 @@
       ],
       "outputs": {
         "sent_unique": 2,
-        "stored_files": 3,
+        "stored_files": 2,
         "stored_unique_matching": 2,
         "missing": 0,
-        "duplicates": 1
+        "duplicates": 0
       }
     },
     {
@@ -326,11 +326,11 @@
         "valve_setpoint": 0,
         "escalated": false,
         "ledger_indexes": [
+          9,
+          10,
           11,
           12,
-          13,
-          14,
-          15
+          13
         ],
         "found": true
       }
@@ -348,13 +348,13 @@
         {
           "name": "within 5 s of 'Sensor line'",
           "ok": true,
-          "detail": "latency 0.7 s"
+          "detail": "latency 0.79 s"
         }
       ],
       "outputs": {
         "events_seen": 1,
-        "latency_s": 0.7,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"6\", \"EventTimestamp\": \"2026-10-22T21:48:41+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
+        "latency_s": 0.79,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"5\", \"EventTimestamp\": \"2026-10-25T10:49:46+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
       }
     },
     {
@@ -384,7 +384,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 116.9
+        "reboot_seconds": 93.5
       }
     },
     {
@@ -452,7 +452,7 @@
         "mismatched_blocks": [],
         "hold": "device-untrusted:1_9",
         "rule": "attest-identity-failed",
-        "ledger_index": 20,
+        "ledger_index": 18,
         "journal_hit": null
       }
     },
@@ -495,7 +495,7 @@
         "hold": null,
         "verdict": "defer",
         "decision_rule": "leak-blocks-firmware",
-        "ledger_index": 24,
+        "ledger_index": 22,
         "holds_now": [
           "device-untrusted:1_9",
           "leak-critical"
@@ -518,11 +518,11 @@
       ],
       "outputs": {
         "ok": true,
-        "entries": 26,
+        "entries": 24,
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "99c88163c588bb74ee2f3d29a30d18be515dd98c56db3c4fb4d113ef3f8048d3"
+        "root": "a2ce06121f3cb164cbafbbfb936b74fb42cae0103f5d419ce9beffd844d56c14"
       }
     },
     {
@@ -539,8 +539,8 @@
       "outputs": {
         "mode": "edit_entry",
         "index": 1,
-        "entries_before": 26,
-        "entries_after": 26,
+        "entries_before": 24,
+        "entries_after": 24,
         "changed": true
       }
     },
@@ -562,7 +562,7 @@
       ],
       "outputs": {
         "ok": false,
-        "entries": 26,
+        "entries": 24,
         "first_bad_index": 1,
         "reason": "the entry's content does not match its hash (this entry was edited)",
         "checkpoints_ok": 0,

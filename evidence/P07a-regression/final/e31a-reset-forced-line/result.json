@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T034132-e31a-reset-forced-line",
+  "run_id": "20261025T133956-e31a-reset-forced-line",
   "story": "e31a-reset-forced-line",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 63.4,
+        "boot_seconds": 73.9,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 2
+          "serial-a": 6
         },
         "lane_map": {
           "serial-a": {
@@ -139,7 +139,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 19.71,
+        "transfer_s": 19.54,
         "device_events": [
           "update-start",
           "staged",
@@ -149,7 +149,7 @@
           7,
           8
         ],
-        "wall_s": 31.1
+        "wall_s": 29.6
       }
     },
     {
@@ -344,7 +344,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 41.8,
+        "time_to_settle_s": 31.6,
         "holds": [],
         "ledger_indexes": [
           8,
@@ -370,7 +370,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "263d791d356106b2eaeff16649529500c990350aa0d91e59334f8af64bd70dbf"
+        "root": "797da21bce92776cfc9e215e133753538bae40d223be99220a37a13c82ceb809"
       }
     }
   ]

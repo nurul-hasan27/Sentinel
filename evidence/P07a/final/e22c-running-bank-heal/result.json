@@ -1,5 +1,5 @@
 {
-  "run_id": "20261022T212953-e22c-running-bank-heal",
+  "run_id": "20261025T103355-e22c-running-bank-heal",
   "story": "e22c-running-bank-heal",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 74.9,
+        "boot_seconds": 56.3,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 7
+          "serial-a": 3
         },
         "lane_map": {
           "serial-a": {
@@ -139,7 +139,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 0.38,
+        "transfer_s": 0.77,
         "device_events": [
           "permit-received",
           "update-start",
@@ -152,7 +152,7 @@
           7,
           9
         ],
-        "wall_s": 22.3
+        "wall_s": 23.3
       }
     },
     {
@@ -176,7 +176,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 42.7,
+        "time_to_settle_s": 41.4,
         "holds": [],
         "ledger_indexes": [
           9,
@@ -258,7 +258,7 @@
         "reset": true,
         "version_before": "",
         "version_after": "1.0.0",
-        "dark_s": 3.001,
+        "dark_s": 3.002,
         "device_events": [
           "permit-received",
           "healed",
@@ -319,7 +319,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "cb0c23542049fe304a8f26aa821bbb1f1ceb7d37cfc4ca6515c66cacc0a9f5b2"
+        "root": "5357042918ff95c062934282c55b7626554fd1386a0dde5b6aed23ce5330307f"
       }
     }
   ]

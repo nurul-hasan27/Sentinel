@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T032243-e10b-silent-device",
+  "run_id": "20261025T131949-e10b-silent-device",
   "story": "e10b-silent-device",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 62.3,
+        "boot_seconds": 60.4,
         "redfish_ready": true
       }
     },
@@ -67,15 +67,15 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 7,
+          "serial-a": 11,
           "serial-b": 0
         },
         "lane_map": {
-          "serial-a": {
+          "serial-b": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 9
           },
-          "serial-b": {
+          "serial-a": {
             "iface": "set up by the BMC itself (sentinel-mctp-auto)",
             "eid": 10
           }
@@ -97,14 +97,14 @@
       "outputs": {
         "verdicts": [
           {
-            "device": "1_10",
+            "device": "1_9",
             "verdict": "rejected",
             "rule": "attest-identity-failed",
             "identity": "failed",
             "measurements": "missing"
           },
           {
-            "device": "1_9",
+            "device": "1_10",
             "verdict": "trusted",
             "rule": "attest-trusted",
             "identity": "success",
@@ -113,7 +113,7 @@
         ],
         "failed_step": "",
         "mismatched_blocks": [],
-        "hold": "device-untrusted:1_10",
+        "hold": "device-untrusted:1_9",
         "rule": "attest-trusted",
         "ledger_index": 8,
         "journal_hit": null
@@ -136,7 +136,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "5197ab41668ecf84f16a591ee0de44802c8f24ad2a9bff119478b943ffeb76c9"
+        "root": "3ab408ef0140c99fa5d0488ce35715a9271f4763c1eaf58e92acbf64a977f436"
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T035423-e33-ledger-witness",
+  "run_id": "20261025T135249-e33-ledger-witness",
   "story": "e33-ledger-witness",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 52.3,
+        "boot_seconds": 74.8,
         "redfish_ready": true
       }
     },
@@ -55,7 +55,7 @@
       ],
       "outputs": {
         "action": "start",
-        "seconds_to_match": 4.0,
+        "seconds_to_match": 5.9,
         "copy_verifies": true,
         "copy_entries": 4,
         "witness_size": 4,
@@ -103,7 +103,7 @@
       ],
       "outputs": {
         "action": "stop",
-        "seconds_to_match": 1.0,
+        "seconds_to_match": 2.0,
         "copy_verifies": true,
         "copy_entries": 4,
         "witness_size": 4,
@@ -122,16 +122,16 @@
         {
           "name": "the witness shows 'ok'",
           "ok": true,
-          "detail": "witness holds 12 entries, BMC ledger has 13; alarms []; silent=False"
+          "detail": "witness holds 11 entries, BMC ledger has 12; alarms []; silent=False"
         }
       ],
       "outputs": {
         "action": "restart",
-        "seconds_to_match": 63.1,
+        "seconds_to_match": 7.0,
         "copy_verifies": true,
-        "copy_entries": 12,
-        "witness_size": 12,
-        "ledger_size": 13,
+        "copy_entries": 11,
+        "witness_size": 11,
+        "ledger_size": 12,
         "alarms": [],
         "silent": false,
         "tamper": false,
@@ -146,30 +146,30 @@
         {
           "name": "the witness shows 'tamper'",
           "ok": true,
-          "detail": "witness holds 12 entries, BMC ledger has 7; alarms ['history-rewritten']; silent=False"
+          "detail": "witness holds 11 entries, BMC ledger has 7; alarms ['history-rewritten']; silent=True"
         },
         {
           "name": "the witness kept its copy of the history (it did not shrink)",
           "ok": true,
-          "detail": "witness holds 12"
+          "detail": "witness holds 11"
         },
         {
           "name": "the witness's copy is itself a valid ledger (every line, link and signed checkpoint verifies)",
           "ok": true,
-          "detail": "12 entries; verifies=True"
+          "detail": "11 entries; verifies=True"
         }
       ],
       "outputs": {
         "action": "truncate",
-        "seconds_to_match": 6.0,
+        "seconds_to_match": 47.1,
         "copy_verifies": true,
-        "copy_entries": 12,
-        "witness_size": 12,
+        "copy_entries": 11,
+        "witness_size": 11,
         "ledger_size": 7,
         "alarms": [
           "history-rewritten"
         ],
-        "silent": false,
+        "silent": true,
         "tamper": true,
         "matched": true
       }
@@ -187,7 +187,7 @@
       ],
       "outputs": {
         "action": "start",
-        "seconds_to_match": 12.1,
+        "seconds_to_match": 11.1,
         "copy_verifies": true,
         "copy_entries": 8,
         "witness_size": 8,
@@ -206,7 +206,7 @@
         {
           "name": "the witness shows 'tamper'",
           "ok": true,
-          "detail": "witness holds 8 entries, BMC ledger has 5; alarms ['history-rewritten']; silent=True"
+          "detail": "witness holds 8 entries, BMC ledger has 4; alarms ['history-rewritten']; silent=True"
         },
         {
           "name": "the witness kept its copy of the history (it did not shrink)",
@@ -221,11 +221,11 @@
       ],
       "outputs": {
         "action": "delete-ledger",
-        "seconds_to_match": 18.0,
+        "seconds_to_match": 7.0,
         "copy_verifies": true,
         "copy_entries": 8,
         "witness_size": 8,
-        "ledger_size": 5,
+        "ledger_size": 4,
         "alarms": [
           "history-rewritten"
         ],
@@ -242,16 +242,16 @@
         {
           "name": "the witness shows 'ok'",
           "ok": true,
-          "detail": "witness holds 6 entries, BMC ledger has 6; alarms []; silent=False"
+          "detail": "witness holds 5 entries, BMC ledger has 5; alarms []; silent=False"
         }
       ],
       "outputs": {
         "action": "start",
         "seconds_to_match": 11.1,
         "copy_verifies": true,
-        "copy_entries": 6,
-        "witness_size": 6,
-        "ledger_size": 6,
+        "copy_entries": 5,
+        "witness_size": 5,
+        "ledger_size": 5,
         "alarms": [],
         "silent": false,
         "tamper": false,
@@ -266,25 +266,25 @@
         {
           "name": "the witness shows 'tamper:bad-signature'",
           "ok": true,
-          "detail": "witness holds 6 entries, BMC ledger has 4; alarms ['bad-signature']; silent=True"
+          "detail": "witness holds 5 entries, BMC ledger has 4; alarms ['bad-signature']; silent=True"
         },
         {
           "name": "the witness kept its copy of the history (it did not shrink)",
           "ok": true,
-          "detail": "witness holds 6"
+          "detail": "witness holds 5"
         },
         {
           "name": "the witness's copy is itself a valid ledger (every line, link and signed checkpoint verifies)",
           "ok": true,
-          "detail": "6 entries; verifies=True"
+          "detail": "5 entries; verifies=True"
         }
       ],
       "outputs": {
         "action": "delete-ledger-and-key",
         "seconds_to_match": 7.0,
         "copy_verifies": true,
-        "copy_entries": 6,
-        "witness_size": 6,
+        "copy_entries": 5,
+        "witness_size": 5,
         "ledger_size": 4,
         "alarms": [
           "bad-signature"
