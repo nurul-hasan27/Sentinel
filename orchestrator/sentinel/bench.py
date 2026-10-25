@@ -34,7 +34,12 @@ IMAGES = {"default": "evb-ast2600-p07.static.mtd", "hardened": "evb-ast2600-p07-
 
 
 def image_file(name: str):
-    """File name (inside bench/.cache) of the flash image for an image name, or None for 'current' (the symlink)."""
+    """File name (inside bench/.cache) of the flash image for an image name, or None for 'current' (the symlink).
+    The environment variable SENTINEL_IMAGE_DEFAULT / SENTINEL_IMAGE_HARDENED (an image name) replaces what the names "default" and "hardened" mean, so older stories that pin
+    those names can be run on a newer image (found in the P07a review: the evidence runner's image argument was ignored by such stories)."""
+    import os
+    over = os.environ.get("SENTINEL_IMAGE_" + str(name).upper()) if name in ("default", "hardened") else None
+    if over and (ROOT / "bench/.cache" / f"{over}.static.mtd").exists(): return f"{over}.static.mtd"
     if name in IMAGES: return IMAGES[name]
     if name and name != "current" and (ROOT / "bench/.cache" / f"{name}.static.mtd").exists(): return f"{name}.static.mtd"
     return None

@@ -4,7 +4,7 @@
 # during start-up (device attestation) and never because a check inside the story failed. Group "routes" = E30 + the seven update routes + a normal update.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
-IMG="${1:?image name}"; GROUP="${2:-routes}"; export PHASE="${PHASE:-P07a}"
+IMG="${1:?image name}"; GROUP="${2:-routes}"; case "$IMG" in *hardened*) export SENTINEL_IMAGE_HARDENED="$IMG";; *) export SENTINEL_IMAGE_DEFAULT="$IMG";; esac; export PHASE="${PHASE:-P07a}"
 mkdir -p evidence/P07a
 note() { echo "[run] $*"; echo "$(date -u +%FT%TZ) [$IMG] $*" >> evidence/P07a/run-log.txt; }   # the runner log is kept in the repository evidence (retries and flakes are part of the record)
 one() { # story suffix sets...
@@ -59,6 +59,14 @@ case "$GROUP" in
   regression-e17)
     export PHASE=P07a-regression
     one stories/e17-posture-default.yaml ""
+    ;;
+  regression-shield-default)
+    export PHASE=P07a-regression
+    for st in e16-ipmi-default-key e17-posture-default e17a-first-login-default e18-bad-image-default e18b-default-unsigned e18c-default-wrongkey; do one stories/$st.yaml "" || true; done
+    ;;
+  regression-shield-hardened)
+    export PHASE=P07a-regression
+    for st in e15b-route-sweep-hardened e16b-ipmi-hardened e17-posture-hardened e17a-first-login-hardened e18-bad-image-hardened; do one stories/$st.yaml "" || true; done
     ;;
   regression-hardened)
     export PHASE=P07a-regression
