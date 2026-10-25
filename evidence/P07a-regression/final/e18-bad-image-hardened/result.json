@@ -1,0 +1,315 @@
+{
+  "run_id": "20261025T042642-e18-bad-image-hardened",
+  "story": "e18-bad-image-hardened",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 52.1,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "shield/first-login",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "password change requirement matches",
+          "ok": true,
+          "detail": "PasswordChangeRequired=True, expected True"
+        },
+        {
+          "name": "normal pages refused before the change (403)",
+          "ok": true,
+          "detail": "HTTP 403"
+        },
+        {
+          "name": "normal pages work after the change",
+          "ok": true,
+          "detail": "HTTP 200"
+        }
+      ],
+      "outputs": {
+        "password_change_required": true,
+        "page_status_before": 403,
+        "message_id": "Base.1.19.PasswordChangeRequired",
+        "page_status_after": 200,
+        "ssh_ok": true
+      }
+    },
+    {
+      "step": 3,
+      "block": "shield/bad-image",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the package was accepted",
+          "ok": true,
+          "detail": "the image was staged ('BMC image ready; need reboot to get activated'); firmware entry 5bb2db9f appeared"
+        },
+        {
+          "name": "the BMC stayed healthy",
+          "ok": true,
+          "detail": "Redfish answered and the update service and web server were active (again) within 20 s"
+        },
+        {
+          "name": "the update manager did not abort",
+          "ok": true,
+          "detail": "the update manager aborted and was restarted (private finding)"
+        }
+      ],
+      "outputs": {
+        "http_status": 202,
+        "outcome": "accepted",
+        "reason": "the image was staged ('BMC image ready; need reboot to get activated'); firmware entry 5bb2db9f appeared",
+        "healthy": true,
+        "inventory_added": [
+          "5bb2db9f"
+        ],
+        "manager_aborted": true
+      }
+    },
+    {
+      "step": 4,
+      "block": "system/bmc-reboot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "came back",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "reboot_seconds": 93.8
+      }
+    },
+    {
+      "step": 5,
+      "block": "shield/bad-image",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the package was refused",
+          "ok": true,
+          "detail": "the signature check failed and the image was not activated; firmware entry b1635ddd appeared"
+        },
+        {
+          "name": "the BMC stayed healthy",
+          "ok": true,
+          "detail": "Redfish answered and the update service and web server were active (again) within 20 s"
+        },
+        {
+          "name": "the update manager did not abort",
+          "ok": true,
+          "detail": "the update manager aborted and was restarted (private finding)"
+        }
+      ],
+      "outputs": {
+        "http_status": 202,
+        "outcome": "refused",
+        "reason": "the signature check failed and the image was not activated; firmware entry b1635ddd appeared",
+        "healthy": true,
+        "inventory_added": [
+          "b1635ddd"
+        ],
+        "manager_aborted": false
+      }
+    },
+    {
+      "step": 6,
+      "block": "system/bmc-reboot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "came back",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "reboot_seconds": 88.9
+      }
+    },
+    {
+      "step": 7,
+      "block": "shield/bad-image",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the package was refused",
+          "ok": true,
+          "detail": "the signature check failed and the image was not activated; firmware entry adc01d12 appeared"
+        },
+        {
+          "name": "the BMC stayed healthy",
+          "ok": true,
+          "detail": "Redfish answered and the update service and web server were active (again) within 20 s"
+        },
+        {
+          "name": "the update manager did not abort",
+          "ok": true,
+          "detail": "the update manager aborted and was restarted (private finding)"
+        }
+      ],
+      "outputs": {
+        "http_status": 202,
+        "outcome": "refused",
+        "reason": "the signature check failed and the image was not activated; firmware entry adc01d12 appeared",
+        "healthy": true,
+        "inventory_added": [
+          "adc01d12"
+        ],
+        "manager_aborted": false
+      }
+    },
+    {
+      "step": 8,
+      "block": "system/bmc-reboot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "came back",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "reboot_seconds": 82.0
+      }
+    },
+    {
+      "step": 9,
+      "block": "shield/bad-image",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the package was refused",
+          "ok": true,
+          "detail": "the signature check failed and the image was not activated; firmware entry 32b2ec4c appeared"
+        },
+        {
+          "name": "the BMC stayed healthy",
+          "ok": true,
+          "detail": "Redfish answered and the update service and web server were active (again) within 20 s"
+        },
+        {
+          "name": "the update manager did not abort",
+          "ok": true,
+          "detail": "the update manager aborted and was restarted (private finding)"
+        }
+      ],
+      "outputs": {
+        "http_status": 202,
+        "outcome": "refused",
+        "reason": "the signature check failed and the image was not activated; firmware entry 32b2ec4c appeared",
+        "healthy": true,
+        "inventory_added": [
+          "32b2ec4c"
+        ],
+        "manager_aborted": false
+      }
+    },
+    {
+      "step": 10,
+      "block": "system/bmc-reboot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "came back",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "reboot_seconds": 86.7
+      }
+    },
+    {
+      "step": 11,
+      "block": "shield/bad-image",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the package was refused",
+          "ok": true,
+          "detail": "the package could not be unpacked"
+        },
+        {
+          "name": "the BMC stayed healthy",
+          "ok": true,
+          "detail": "Redfish answered and the update service and web server were active (again) within 20 s"
+        },
+        {
+          "name": "the update manager did not abort",
+          "ok": true,
+          "detail": "the update manager aborted and was restarted (private finding)"
+        }
+      ],
+      "outputs": {
+        "http_status": 202,
+        "outcome": "refused",
+        "reason": "the package could not be unpacked",
+        "healthy": true,
+        "inventory_added": [],
+        "manager_aborted": false
+      }
+    },
+    {
+      "step": 12,
+      "block": "system/bmc-reboot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "came back",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "reboot_seconds": 78.8
+      }
+    },
+    {
+      "step": 13,
+      "block": "shield/bad-image",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the package was refused",
+          "ok": true,
+          "detail": "the manifest could not be read"
+        },
+        {
+          "name": "the BMC stayed healthy",
+          "ok": true,
+          "detail": "Redfish answered and the update service and web server were active (again) within 20 s"
+        },
+        {
+          "name": "the update manager did not abort",
+          "ok": true,
+          "detail": "the update manager aborted and was restarted (private finding)"
+        }
+      ],
+      "outputs": {
+        "http_status": 202,
+        "outcome": "refused",
+        "reason": "the manifest could not be read",
+        "healthy": true,
+        "inventory_added": [],
+        "manager_aborted": false
+      }
+    }
+  ]
+}

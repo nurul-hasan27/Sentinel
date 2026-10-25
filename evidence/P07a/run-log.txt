@@ -161,3 +161,14 @@
 2026-10-25T04:08:17Z [evb-ast2600-p07a-s7] FAIL stories/e17-posture-default.yaml (a check inside the story failed)
 2026-10-25T04:09:32Z [evb-ast2600-p07a-s7] PASS stories/e18c-default-wrongkey.yaml attempt 1
 2026-10-25T04:09:32Z [evb-ast2600-p07a-s7] GROUP-DONE regression-rerun
+2026-10-25T04:22:48Z [evb-ast2600-p07a-s7] PASS stories/e17-posture-default.yaml attempt 1
+2026-10-25T04:22:48Z [evb-ast2600-p07a-s7] GROUP-DONE regression-e17
+2026-10-25T04:24:00Z [evb-ast2600-p07a-s6-hardened] PASS stories/e17a-first-login-hardened.yaml attempt 1
+2026-10-25T04:26:38Z [evb-ast2600-p07a-s6-hardened] PASS stories/e17-posture-hardened.yaml attempt 1
+2026-10-25T04:36:43Z [evb-ast2600-p07a-s6-hardened] PASS stories/e18-bad-image-hardened.yaml attempt 1
+2026-10-25T04:37:52Z [evb-ast2600-p07a-s6-hardened] PASS stories/e16b-ipmi-hardened.yaml attempt 1
+2026-10-25T04:43:01Z [evb-ast2600-p07a-s6-hardened] PASS stories/e15b-route-sweep-hardened.yaml attempt 1
+2026-10-25T04:45:47Z [evb-ast2600-p07a-s6-hardened] PASS stories/e35a-hardened-update-one-pass.yaml attempt 1
+2026-10-25T04:50:57Z [evb-ast2600-p07a-s6-hardened] PASS stories/e35b-hardened-bad-firmware.yaml attempt 1
+2026-10-25T04:53:55Z [evb-ast2600-p07a-s6-hardened] PASS stories/e35c-hardened-heal.yaml attempt 1
+2026-10-25T04:53:55Z [evb-ast2600-p07a-s6-hardened] GROUP-DONE regression-hardened

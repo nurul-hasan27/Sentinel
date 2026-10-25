@@ -1,0 +1,498 @@
+{
+  "run_id": "20261025T044552-e35b-hardened-bad-firmware",
+  "story": "e35b-hardened-bad-firmware",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 48.4,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 3,
+      "block": "shield/first-login",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "password change requirement matches",
+          "ok": true,
+          "detail": "PasswordChangeRequired=True, expected True"
+        },
+        {
+          "name": "normal pages refused before the change (403)",
+          "ok": true,
+          "detail": "HTTP 403"
+        },
+        {
+          "name": "normal pages work after the change",
+          "ok": true,
+          "detail": "HTTP 200"
+        }
+      ],
+      "outputs": {
+        "password_change_required": true,
+        "page_status_before": 403,
+        "message_id": "Base.1.19.PasswordChangeRequired",
+        "page_status_after": 200,
+        "ssh_ok": true
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "5e8489e696e12983"
+      }
+    },
+    {
+      "step": 5,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "genuine",
+            "lane": "serial-a"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 5
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        },
+        "firmware": "1.0.0"
+      }
+    },
+    {
+      "step": 6,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "1 verdict(s) arrived",
+          "ok": true,
+          "detail": "got 1"
+        },
+        {
+          "name": "verdict is trusted",
+          "ok": true,
+          "detail": "verdicts: ['trusted']"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
+            "identity": "success",
+            "measurements": "match"
+          }
+        ],
+        "failed_step": "",
+        "mismatched_blocks": [],
+        "hold": null,
+        "rule": "attest-trusted",
+        "ledger_index": 5,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 8,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is failed",
+          "ok": true,
+          "detail": "got 'failed'; ledger entries [7, 9, 13, 14]; device events ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"
+        }
+      ],
+      "outputs": {
+        "outcome": "failed",
+        "package": {
+          "version": "1.1.0",
+          "form": "bad-firmware",
+          "bytes": 16581,
+          "sha256": "50d7d4d83e8e4e936e634155b67d0bbf7cecafecea7ba7b8520f4de12b1a9fc9",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": 9.62,
+        "device_events": [
+          "permit-received",
+          "update-start",
+          "staged",
+          "permit-used",
+          "reboot",
+          "ready"
+        ],
+        "ledger_indexes": [
+          7,
+          9,
+          13,
+          14
+        ],
+        "wall_s": 33.0
+      }
+    },
+    {
+      "step": 9,
+      "block": "lifecycle/post-update-attest",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the new firmware was judged quarantine",
+          "ok": true,
+          "detail": "verdict 'quarantine', measurements 'mismatch'"
+        }
+      ],
+      "outputs": {
+        "verdict": "quarantine",
+        "measurements": "mismatch",
+        "matched_version": "",
+        "mismatched_blocks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "ledger_indexes": [
+          10,
+          11
+        ]
+      }
+    },
+    {
+      "step": 10,
+      "block": "lifecycle/rollback-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the update was rolled back",
+          "ok": true,
+          "detail": "outcome 'rolled_back'; update records [9, 13, 18, 21]"
+        },
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "device runs 1.0.0 from bank A"
+        },
+        {
+          "name": "hold 'update-rolled-back' is open",
+          "ok": true,
+          "detail": "open holds: ['device-untrusted:1_9', 'update-rolled-back']"
+        }
+      ],
+      "outputs": {
+        "outcome": "rolled_back",
+        "version": "1.0.0",
+        "active_bank": "A",
+        "window_s": null,
+        "time_to_settle_s": 31.5,
+        "holds": [
+          "device-untrusted:1_9",
+          "update-rolled-back"
+        ],
+        "ledger_indexes": [
+          9,
+          13,
+          18,
+          21
+        ]
+      }
+    },
+    {
+      "step": 11,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': '1.1.0'}"
+        },
+        {
+          "name": "the BMC reads 1.0.0 from the device",
+          "ok": true,
+          "detail": "BMC reads '1.0.0'"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "1.1.0"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 13,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is refused_gate",
+          "ok": true,
+          "detail": "got 'refused_gate'; ledger entries [24, 25]; device events []"
+        },
+        {
+          "name": "not a single byte of firmware reached the device",
+          "ok": true,
+          "detail": "device events: []"
+        }
+      ],
+      "outputs": {
+        "outcome": "refused_gate",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": null,
+        "device_events": [],
+        "ledger_indexes": [
+          24,
+          25
+        ],
+        "wall_s": 3.4
+      }
+    },
+    {
+      "step": 14,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "hold 'update-rolled-back' is closed",
+          "ok": true,
+          "detail": "open holds: ['device-untrusted:1_9']"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": null,
+        "decision_rule": null,
+        "ledger_index": null,
+        "holds_now": [
+          "device-untrusted:1_9"
+        ],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 15,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "hold 'device-untrusted:1_9' is closed",
+          "ok": true,
+          "detail": "open holds: []"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": null,
+        "decision_rule": null,
+        "ledger_index": null,
+        "holds_now": [],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 16,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is activated",
+          "ok": true,
+          "detail": "got 'activated'; ledger entries [29, 31]; device events ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"
+        },
+        {
+          "name": "the device received and verified the image",
+          "ok": true,
+          "detail": "device events: ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"
+        }
+      ],
+      "outputs": {
+        "outcome": "activated",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": 4.05,
+        "device_events": [
+          "permit-received",
+          "update-start",
+          "staged",
+          "permit-used",
+          "reboot",
+          "ready"
+        ],
+        "ledger_indexes": [
+          29,
+          31
+        ],
+        "wall_s": 22.7
+      }
+    },
+    {
+      "step": 17,
+      "block": "lifecycle/post-update-attest",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the new firmware was judged trusted",
+          "ok": true,
+          "detail": "verdict 'trusted', measurements 'match'"
+        },
+        {
+          "name": "its measurements match the known-good values of version 1.1.0",
+          "ok": true,
+          "detail": "matched '1.1.0'"
+        }
+      ],
+      "outputs": {
+        "verdict": "trusted",
+        "measurements": "match",
+        "matched_version": "1.1.0",
+        "mismatched_blocks": [],
+        "ledger_indexes": [
+          32,
+          33
+        ]
+      }
+    },
+    {
+      "step": 18,
+      "block": "lifecycle/rollback-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the update was confirmed",
+          "ok": true,
+          "detail": "outcome 'confirmed'; update records [31, 34]"
+        },
+        {
+          "name": "the device runs 1.1.0",
+          "ok": true,
+          "detail": "device runs 1.1.0 from bank B"
+        }
+      ],
+      "outputs": {
+        "outcome": "confirmed",
+        "version": "1.1.0",
+        "active_bank": "B",
+        "window_s": 30,
+        "time_to_settle_s": 42.6,
+        "holds": [],
+        "ledger_indexes": [
+          31,
+          34
+        ]
+      }
+    },
+    {
+      "step": 19,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 36,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "f04f436323434489709c8f658d34266bae43b033d97f21b0c57acf5ca833ab64"
+      }
+    }
+  ]
+}
