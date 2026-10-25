@@ -129,6 +129,9 @@ class LocalBench:
                 if asyncio.get_running_loop().time() > deadline: raise
                 await asyncio.sleep(3)
         import time
+        # The emulated BMC has no real-time clock and starts from the date its image was built; a real BMC has an RTC and network time. The emulated device (this machine's clock)
+        # judges permit lifetimes, so the BMC's clock is set to this machine's before anything else (found in the P07a regression: images older than a day had every permit "expired").
+        await self.ssh(f"date -u -s @{int(time.time())} >/dev/null 2>&1")
         t0 = time.time(); code, out = await self.ssh("date +%s"); t1 = time.time()
         if code == 0 and out.strip().isdigit(): self.clock_offset_s = int(out.strip()) - round((t0 + t1) / 2)
         for p in (journal_probe(self.conn), dbus_probe(self.conn)):
