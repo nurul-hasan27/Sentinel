@@ -1,5 +1,5 @@
 {
-  "run_id": "20261024T222316-e37-bmc-restart-classic",
+  "run_id": "20261025T045420-e37-bmc-restart-classic",
   "story": "e37-bmc-restart-classic",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 78.1,
+        "boot_seconds": 66.2,
         "redfish_ready": true
       }
     },
@@ -76,7 +76,7 @@
         {
           "name": "the classic restart is measured (contrast run: a thermal trip is the expected harm)",
           "ok": true,
-          "detail": "dark 110.0 s, peak 96.1 C, host tripped True"
+          "detail": "dark 83.8 s, peak 82.1 C, host tripped True"
         }
       ],
       "outputs": {
@@ -86,12 +86,12 @@
         "leak_injected": true,
         "leak_seq": 1,
         "model": true,
-        "redfish_dark_s": 110.0,
-        "ssh_dark_s": 126.1,
-        "max_temp_c": 96.1,
+        "redfish_dark_s": 83.8,
+        "ssh_dark_s": 92.7,
+        "max_temp_c": 82.1,
         "host_tripped": true,
         "limit_reached": true,
-        "work_done_s": 59.0,
+        "work_done_s": 59.1,
         "alarms": [],
         "alarm_after_s": null,
         "caught_up": false,
