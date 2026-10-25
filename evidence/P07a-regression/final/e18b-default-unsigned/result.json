@@ -1,0 +1,53 @@
+{
+  "run_id": "20261025T022947-e18b-default-unsigned",
+  "story": "e18b-default-unsigned",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 74.2,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "shield/bad-image",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the package was accepted",
+          "ok": true,
+          "detail": "the image was staged ('BMC image ready; need reboot to get activated')"
+        },
+        {
+          "name": "the BMC stayed healthy",
+          "ok": true,
+          "detail": "Redfish answered and the update service and web server were active (again) within 20 s"
+        },
+        {
+          "name": "the update manager did not abort",
+          "ok": true,
+          "detail": "the update manager aborted and was restarted (private finding)"
+        }
+      ],
+      "outputs": {
+        "http_status": 202,
+        "outcome": "accepted",
+        "reason": "the image was staged ('BMC image ready; need reboot to get activated')",
+        "healthy": true,
+        "inventory_added": [],
+        "manager_aborted": true
+      }
+    }
+  ]
+}

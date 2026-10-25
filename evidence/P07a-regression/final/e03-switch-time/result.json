@@ -1,0 +1,708 @@
+{
+  "run_id": "20261025T030356-e03-switch-time",
+  "story": "e03-switch-time",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 52.2,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "BMC discovered the accelerator",
+          "ok": true,
+          "detail": "the BMC never sent a PLDM request over the lane: check that the lane is up on the BMC (mctp link) and mctpd registered the endpoint"
+        }
+      ],
+      "outputs": {
+        "lanes": [
+          "serial-a",
+          "serial-b"
+        ],
+        "discovery_seen": true,
+        "requests_from_bmc": 21,
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          },
+          "serial-b": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 10
+          }
+        }
+      }
+    },
+    {
+      "step": 3,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": false,
+        "active_lane": "serial-a",
+        "attempts": 1,
+        "switch_ms": null
+      }
+    },
+    {
+      "step": 4,
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-a"
+      }
+    },
+    {
+      "step": 5,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "name": "expect switch_ms >= 1",
+          "ok": true,
+          "detail": "got 8194"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "serial-b",
+        "attempts": 3,
+        "switch_ms": 8194
+      }
+    },
+    {
+      "step": 6,
+      "block": "fault/restore-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is connected",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "restored_lane": "serial-a"
+      }
+    },
+    {
+      "step": 7,
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-b"
+      }
+    },
+    {
+      "step": 8,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "name": "expect switch_ms >= 1",
+          "ok": true,
+          "detail": "got 8153"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "serial-a",
+        "attempts": 3,
+        "switch_ms": 8153
+      }
+    },
+    {
+      "step": 9,
+      "block": "fault/restore-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is connected",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "restored_lane": "serial-b"
+      }
+    },
+    {
+      "step": 10,
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-a"
+      }
+    },
+    {
+      "step": 11,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "name": "expect switch_ms >= 1",
+          "ok": true,
+          "detail": "got 10224"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "serial-b",
+        "attempts": 3,
+        "switch_ms": 10224
+      }
+    },
+    {
+      "step": 12,
+      "block": "fault/restore-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is connected",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "restored_lane": "serial-a"
+      }
+    },
+    {
+      "step": 13,
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-b"
+      }
+    },
+    {
+      "step": 14,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "name": "expect switch_ms >= 1",
+          "ok": true,
+          "detail": "got 8154"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "serial-a",
+        "attempts": 3,
+        "switch_ms": 8154
+      }
+    },
+    {
+      "step": 15,
+      "block": "fault/restore-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is connected",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "restored_lane": "serial-b"
+      }
+    },
+    {
+      "step": 16,
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-a"
+      }
+    },
+    {
+      "step": 17,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "name": "expect switch_ms >= 1",
+          "ok": true,
+          "detail": "got 8134"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "serial-b",
+        "attempts": 3,
+        "switch_ms": 8134
+      }
+    },
+    {
+      "step": 18,
+      "block": "fault/restore-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is connected",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "restored_lane": "serial-a"
+      }
+    },
+    {
+      "step": 19,
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-b"
+      }
+    },
+    {
+      "step": 20,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "name": "expect switch_ms >= 1",
+          "ok": true,
+          "detail": "got 8145"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "serial-a",
+        "attempts": 3,
+        "switch_ms": 8145
+      }
+    },
+    {
+      "step": 21,
+      "block": "fault/restore-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is connected",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "restored_lane": "serial-b"
+      }
+    },
+    {
+      "step": 22,
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-a"
+      }
+    },
+    {
+      "step": 23,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "name": "expect switch_ms >= 1",
+          "ok": true,
+          "detail": "got 8091"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "serial-b",
+        "attempts": 3,
+        "switch_ms": 8091
+      }
+    },
+    {
+      "step": 24,
+      "block": "fault/restore-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is connected",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "restored_lane": "serial-a"
+      }
+    },
+    {
+      "step": 25,
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-b"
+      }
+    },
+    {
+      "step": 26,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "name": "expect switch_ms >= 1",
+          "ok": true,
+          "detail": "got 8285"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "serial-a",
+        "attempts": 3,
+        "switch_ms": 8285
+      }
+    },
+    {
+      "step": 27,
+      "block": "fault/restore-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is connected",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "restored_lane": "serial-b"
+      }
+    },
+    {
+      "step": 28,
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-a"
+      }
+    },
+    {
+      "step": 29,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "name": "expect switch_ms >= 1",
+          "ok": true,
+          "detail": "got 8119"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "serial-b",
+        "attempts": 3,
+        "switch_ms": 8119
+      }
+    },
+    {
+      "step": 30,
+      "block": "fault/restore-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is connected",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "restored_lane": "serial-a"
+      }
+    },
+    {
+      "step": 31,
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "serial-b"
+      }
+    },
+    {
+      "step": 32,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        },
+        {
+          "name": "expect switched == True",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "name": "expect switch_ms >= 1",
+          "ok": true,
+          "detail": "got 8099"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": true,
+        "active_lane": "serial-a",
+        "attempts": 3,
+        "switch_ms": 8099
+      }
+    },
+    {
+      "step": 33,
+      "block": "fault/restore-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is connected",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "restored_lane": "serial-b"
+      }
+    },
+    {
+      "step": 34,
+      "block": "signal/cper-stored",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "no report missing on the BMC",
+          "ok": true,
+          "detail": "0 of 11 reports not found in /var/cper"
+        },
+        {
+          "name": "expect missing == 0",
+          "ok": true,
+          "detail": "got 0"
+        }
+      ],
+      "outputs": {
+        "sent_unique": 11,
+        "stored_files": 11,
+        "stored_unique_matching": 11,
+        "missing": 0,
+        "duplicates": 0
+      }
+    }
+  ]
+}

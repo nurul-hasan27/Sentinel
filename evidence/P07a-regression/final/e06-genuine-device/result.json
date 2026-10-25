@@ -1,0 +1,161 @@
+{
+  "run_id": "20261025T031620-e06-genuine-device",
+  "story": "e06-genuine-device",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 57.5,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "5e8489e696e12983"
+      }
+    },
+    {
+      "step": 3,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "genuine",
+            "lane": "serial-a"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 6
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        },
+        "firmware": null
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "1 verdict(s) arrived",
+          "ok": true,
+          "detail": "got 1"
+        },
+        {
+          "name": "verdict is trusted",
+          "ok": true,
+          "detail": "verdicts: ['trusted']"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
+            "identity": "success",
+            "measurements": "match"
+          }
+        ],
+        "failed_step": "",
+        "mismatched_blocks": [],
+        "hold": null,
+        "rule": "attest-trusted",
+        "ledger_index": 5,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 5,
+      "block": "trust/component-integrity-in-redfish",
+      "ok": true,
+      "assertions": [],
+      "outputs": {
+        "available": true,
+        "members": [],
+        "statuses": []
+      }
+    },
+    {
+      "step": 6,
+      "block": "trust/quarantine-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "device.use on 1_9 is allow",
+          "ok": true,
+          "detail": "got 'allow' by rule default-allow"
+        }
+      ],
+      "outputs": {
+        "device": "1_9",
+        "verdict": "allow",
+        "rule": "default-allow",
+        "holds": []
+      }
+    },
+    {
+      "step": 7,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 8,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "62a5f09fd0e5e1baa47ba75d696e66174e676832491124582f121b498710a92c"
+      }
+    }
+  ]
+}

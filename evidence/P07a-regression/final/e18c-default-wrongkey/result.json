@@ -1,0 +1,36 @@
+{
+  "run_id": "20261025T023150-e18c-default-wrongkey",
+  "story": "e18c-default-wrongkey",
+  "ok": false,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 65.8,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "shield/bad-image",
+      "ok": false,
+      "assertions": [
+        {
+          "name": "block ran",
+          "ok": false,
+          "detail": "ReadTimeout: "
+        }
+      ],
+      "outputs": {}
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "run_id": "20261025T032400-e11-pqc-device",
+  "story": "e11-pqc-device",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "trust/pqc-device-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ML-DSA-65 was negotiated",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the challenge signature verified",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "algorithm": "ML-DSA-65",
+        "challenge_verified": true,
+        "chain_verified": true,
+        "through_bmc": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "run_id": "20261025T021844-e17-posture-default",
+  "story": "e17-posture-default",
+  "ok": false,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 76.4,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "shield/exposure",
+      "ok": false,
+      "assertions": [
+        {
+          "name": "undocumented open doors are exactly the expected ones",
+          "ok": false,
+          "detail": "found ['38512/udp', '5353/udp'], expected ['5353/udp']"
+        }
+      ],
+      "outputs": {
+        "listening": [
+          "22/tcp",
+          "443/tcp",
+          "2200/tcp",
+          "623/udp",
+          "5353/udp",
+          "38512/udp"
+        ],
+        "undocumented": [
+          "5353/udp",
+          "38512/udp"
+        ],
+        "documented_closed": [
+          "427/tcp",
+          "427/udp",
+          "5355/tcp",
+          "5355/udp"
+        ]
+      }
+    }
+  ]
+}
