@@ -14,7 +14,7 @@ Emulated device and an emulated slow management link; every number below is read
 
 **The link is NOT the bottleneck in this run: the protocol round trips are (the fastest run reached about 2.5 KB/s), so this run says nothing about link rate and gives no model.**
 
-Fit of the one-step window to a straight line in the image size: **9.2 s + 477.3 s per MiB** (about 2.15 KB/s of effective transfer, against 8 KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **3.0 s**, independent of the size. Fit error: the largest distance of a measured point from the line is **3.0 s (16.6 % of that point)** with 3 sizes.
+Fit of the one-step window to a straight line in the image size: **9.2 s + 477.3 s per MiB** (about 2.15 KB/s of effective transfer, against 8 KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **3.0 s**, independent of the size. Fit error: the largest distance of a measured point from the line is **3.1 s (the 64 KiB point, 7.4 %)**; the largest relative error is about 16 % at the 16 KiB point (2.3 s off), with 3 sizes. (Corrected after the review: the earlier text mixed the two points.)
 
 ## Link set to 32000 bytes per second (e36b-timing-faster-link)
 
@@ -25,7 +25,7 @@ Fit of the one-step window to a straight line in the image size: **9.2 s + 477.3
 
 **The link is NOT the bottleneck in this run: the protocol round trips are (the fastest run reached about 2.5 KB/s), so this run says nothing about link rate and gives no model.**
 
-Fit of the one-step window to a straight line in the image size: **16.3 s + 412.8 s per MiB** (about 2.48 KB/s of effective transfer, against 32 KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **3.0 s**, independent of the size. Fit error: the largest distance of a measured point from the line is **0.0 s (0.0 % of that point)** with 2 sizes.
+Fit of the one-step window to a straight line in the image size: **16.3 s + 412.8 s per MiB** (about 2.48 KB/s of effective transfer, against 32 KB/s set on the link: the rest is protocol and framing overhead). Staged window: mean **3.0 s**, independent of the size. Fit error: a line through only 2 sizes fits exactly, so **no fit error can be stated** from this run.
 
 ## Link set to 1000 bytes per second (e36c-timing-binding-1000)
 
