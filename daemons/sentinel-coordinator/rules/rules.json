@@ -176,7 +176,7 @@
         ],
         "hold": {
           "name": "leak-critical",
-          "text": "A critical leak ('{name}') was reported; inspect the hardware, then a named person releases this hold."
+          "text": "A critical leak ('{name}') was reported; inspect the hardware, then two named people (different roles, signed approvals) release this hold."
         }
       }
     },
@@ -204,7 +204,7 @@
       "then": {
         "grade": 0,
         "recommendation": "inspect-then-release",
-        "text": "Leak detector '{name}' reads dry again. Any hold stays until a named person has inspected and releases it."
+        "text": "Leak detector '{name}' reads dry again. Any hold stays until two named people have inspected it and released it with signed approvals."
       }
     },
     {
@@ -274,7 +274,7 @@
       },
       "then": {
         "verdict": "defer",
-        "text": "Staging is on hold: the last update was rolled back automatically. A named person must look at why and release the hold."
+        "text": "Staging is on hold: the last update was rolled back automatically. Two named people with signed approvals must look at why and release the hold."
       }
     },
     {
@@ -286,7 +286,7 @@
       },
       "then": {
         "verdict": "defer",
-        "text": "Firmware activation is on hold: the last update was rolled back automatically. A named person must look at why and release the hold."
+        "text": "Firmware activation is on hold: the last update was rolled back automatically. Two named people with signed approvals must look at why and release the hold."
       }
     },
     {
@@ -334,7 +334,7 @@
       },
       "then": {
         "verdict": "defer",
-        "text": "A planned BMC restart is on hold: a critical leak is unresolved and the BMC must keep watching it. A named person must inspect and release the leak hold."
+        "text": "A planned BMC restart is on hold: a critical leak is unresolved and the BMC must keep watching it. Two named people with signed approvals must inspect and release the leak hold."
       }
     },
     {
@@ -346,7 +346,7 @@
       },
       "then": {
         "verdict": "defer",
-        "text": "Firmware activation is on hold: a critical leak is unresolved. A named person must inspect and release the leak hold."
+        "text": "Firmware activation is on hold: a critical leak is unresolved. Two named people with signed approvals must inspect and release the leak hold."
       }
     },
     {
@@ -358,7 +358,7 @@
       },
       "then": {
         "verdict": "defer",
-        "text": "Power cycling the host is on hold: a critical leak is unresolved. A named person must inspect and release the leak hold."
+        "text": "Power cycling the host is on hold: a critical leak is unresolved. Two named people with signed approvals must inspect and release the leak hold."
       }
     },
     {
