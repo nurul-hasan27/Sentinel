@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T022123-e17a-first-login-default",
+  "run_id": "20261025T055334-e17a-first-login-default",
   "story": "e17a-first-login-default",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 90.2,
+        "boot_seconds": 56.5,
         "redfish_ready": true
       }
     },

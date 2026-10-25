@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T042012-e17-posture-default",
+  "run_id": "20261025T055056-e17-posture-default",
   "story": "e17-posture-default",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 62.6,
+        "boot_seconds": 59.3,
         "redfish_ready": true
       }
     },
@@ -48,8 +48,8 @@
           "5355/udp"
         ],
         "transient": [
-          "37899/udp",
-          "46358/udp"
+          "48667/udp",
+          "51810/udp"
         ]
       }
     },
@@ -124,7 +124,7 @@
             "source": "OpenBMC docs security/network-security-considerations.md (the documented port list)",
             "question": "no open network door beyond the documented list",
             "ok": false,
-            "evidence": "open but not documented: ['46358/udp', '5353/udp']"
+            "evidence": "open but not documented: ['51810/udp', '5353/udp']"
           },
           {
             "id": "anonymous-closed",

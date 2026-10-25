@@ -182,3 +182,16 @@
 2026-10-25T05:22:16Z [evb-ast2600-p07a-s7] PASS stories/e39-bmc-bad-image-prepared.yaml-run2 attempt 1
 2026-10-25T05:29:30Z [evb-ast2600-p07a-s7] PASS stories/e39-bmc-bad-image-prepared.yaml-run3 attempt 1
 2026-10-25T05:29:30Z [evb-ast2600-p07a-s7] GROUP-DONE h1-recover
+2026-10-25T05:50:51Z [evb-ast2600-p07a-s7] PASS stories/e16-ipmi-default-key.yaml attempt 1
+2026-10-25T05:53:30Z [evb-ast2600-p07a-s7] PASS stories/e17-posture-default.yaml attempt 1
+2026-10-25T05:54:34Z [evb-ast2600-p07a-s7] PASS stories/e17a-first-login-default.yaml attempt 1
+2026-10-25T06:00:21Z [evb-ast2600-p07a-s7] PASS stories/e18-bad-image-default.yaml attempt 1
+2026-10-25T06:01:39Z [evb-ast2600-p07a-s7] PASS stories/e18b-default-unsigned.yaml attempt 1
+2026-10-25T06:03:25Z [evb-ast2600-p07a-s7] PASS stories/e18c-default-wrongkey.yaml attempt 1
+2026-10-25T06:03:25Z [evb-ast2600-p07a-s7] GROUP-DONE regression-shield-default
+2026-10-25T06:08:34Z [evb-ast2600-p07a-s6-hardened] PASS stories/e15b-route-sweep-hardened.yaml attempt 1
+2026-10-25T06:09:42Z [evb-ast2600-p07a-s6-hardened] PASS stories/e16b-ipmi-hardened.yaml attempt 1
+2026-10-25T06:12:24Z [evb-ast2600-p07a-s6-hardened] PASS stories/e17-posture-hardened.yaml attempt 1
+2026-10-25T06:13:38Z [evb-ast2600-p07a-s6-hardened] PASS stories/e17a-first-login-hardened.yaml attempt 1
+2026-10-25T06:25:11Z [evb-ast2600-p07a-s6-hardened] PASS stories/e18-bad-image-hardened.yaml attempt 1
+2026-10-25T06:25:11Z [evb-ast2600-p07a-s6-hardened] GROUP-DONE regression-shield-hardened
