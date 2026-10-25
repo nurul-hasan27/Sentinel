@@ -75,7 +75,9 @@ class Impl(Block):
             try: led = [json.loads(l) for l in await b.ledger_lines()]
             except Exception: led = []
             done = (not p["prepare"]) or any(e["type"] == "blind_window_caught_up" and e["body"].get("ok") for e in led)
-            if done and (not out["leak_injected"] or any(e["type"] == "hold_set" for e in led)): break
+            starts = [e["index"] for e in led if e["type"] == "daemon_started"]
+            po_ok = any(e["type"] == "actuation" and e["body"].get("step") == "request_power_off" and e["body"].get("ok") and e["index"] > (starts[-1] if starts else 0) for e in led)
+            if done and (not out["leak_injected"] or (any(e["type"] == "hold_set" for e in led) and po_ok)): break
             await asyncio.sleep(1)
         try:   # keep the BMC's ledger and its public key with the run so the numbers can be checked from the bundle
             (ctx.run_dir / "ledger.jsonl").write_text("\n".join(await b.ledger_lines()) + "\n")
@@ -94,7 +96,7 @@ class Impl(Block):
         answered = [e for e in led if e["type"] == "facility_received" and e["index"] > last_start]
         out.update(max_temp_c=pl["max_temp_c"], host_tripped=ho["tripped"], limit_reached=pl["limit_reached_at"] is not None, work_done_s=ho["work_done_s"], alarms=ho["alarms"],
                    alarm_after_s=(ho["alarms"][0]["after_s"] if ho["alarms"] else None), caught_up=bool(cu and cu[-1]["body"].get("ok")), caught_up_events=(cu[-1]["body"].get("events") if cu else None),
-                   leak_response_s=leak_resp, hold_set=bool(holds), events_lost=max(0, len(persistent) - len(answered)), persistent_events=len(persistent), answered_events=len(answered))
+                   leak_response_s=leak_resp, hold_set=bool(holds), power_off_delivered=po_ok, power_off_tries=len([e for e in led if e["type"] == "actuation" and e["body"].get("step") == "request_power_off" and e["index"] > last_start]), events_lost=max(0, len(persistent) - len(answered)), persistent_events=len(persistent), answered_events=len(answered))
         ctx.emit(title_plain=f"The BMC is back after {out['redfish_dark_s']} s; the rack peaked at {out['max_temp_c']} C", result=f"host work {'LOST (thermal trip)' if out['host_tripped'] else 'kept'}",
                  frm="bmc", to="operator", kind="result", ref="bmc-self-update:result", status="fail" if out["host_tripped"] else "ok",
                  plain="The numbers come from the model rack and from the BMC's own ledger. " + LABEL, detail_eng=json.dumps({k: out[k] for k in out if k != "alarms"}, default=str))
@@ -118,6 +120,7 @@ class Impl(Block):
             if o["leak_injected"]:
                 a += [Assertion("the leak that started during the window was answered (hold set)", o["hold_set"]),
                       Assertion("the response came within 10 s of the Coordinator being ready", o["leak_response_s"] is not None and o["leak_response_s"] <= 10, f"{o['leak_response_s']} s"),
+                      Assertion("the power-off request reached the state manager (at the first try or in a ledgered retry)", o.get("power_off_delivered") is True, f"tries {o.get('power_off_tries')}"),
                       Assertion("no event from a persistent source was lost", o["events_lost"] == 0, f"lost {o['events_lost']}")]
         else:
             a.append(Assertion("the classic restart is measured (contrast run: a thermal trip is the expected harm)", o["redfish_dark_s"] is not None, f"dark {o['redfish_dark_s']} s, peak {o['max_temp_c']} C, host tripped {o['host_tripped']}"))

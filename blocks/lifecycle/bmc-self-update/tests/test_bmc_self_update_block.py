@@ -18,7 +18,7 @@ def verify(outputs, **params):
 
 
 GOOD = dict(model=True, prepared=True, prepare_verdict="allow", rack_armed=True, max_temp_c=55.2, host_tripped=False, work_done_s=300.0, alarm_after_s=30.5, caught_up=True,
-            caught_up_events=2, leak_injected=True, hold_set=True, leak_response_s=3, events_lost=0, redfish_dark_s=100.0)
+            caught_up_events=2, leak_injected=True, hold_set=True, leak_response_s=3, events_lost=0, power_off_delivered=True, redfish_dark_s=100.0)
 
 
 def test_parse_ts_reads_ledger_timestamps():
@@ -31,7 +31,7 @@ def test_a_good_prepared_run_passes_every_check():
 
 def test_each_pass_criterion_can_fail_on_its_own():
     for k, v, word in (("max_temp_c", 70.0, "70 C"), ("host_tripped", True, "work"), ("alarm_after_s", 36, "35 s"), ("caught_up", False, "caught up"),
-                       ("leak_response_s", 11, "10 s"), ("hold_set", False, "answered"), ("events_lost", 1, "lost")):
+                       ("leak_response_s", 11, "10 s"), ("hold_set", False, "answered"), ("events_lost", 1, "lost"), ("power_off_delivered", False, "power-off")):
         bad = [a for a in verify({**GOOD, k: v}) if not a.ok]
         assert bad and any(word in a.name for a in bad), (k, [a.name for a in bad])
 

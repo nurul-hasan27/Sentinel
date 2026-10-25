@@ -14,7 +14,7 @@ params:
   leak_at_s: {type: integer, minimum: 0, default: 20}
   timeout_s: {type: integer, minimum: 60, default: 400}
   settle_s: {type: integer, minimum: 0, default: 60}
-outputs: [prepared, prepare_verdict, rack_armed, redfish_dark_s, ssh_dark_s, max_temp_c, host_tripped, limit_reached, work_done_s, alarms, alarm_after_s, leak_injected, leak_seq, caught_up, caught_up_events, leak_response_s, hold_set, events_lost, persistent_events, answered_events, model]
+outputs: [prepared, prepare_verdict, rack_armed, redfish_dark_s, ssh_dark_s, max_temp_c, host_tripped, limit_reached, work_done_s, alarms, alarm_after_s, leak_injected, leak_seq, caught_up, caught_up_events, leak_response_s, hold_set, events_lost, power_off_delivered, power_off_tries, persistent_events, answered_events, model]
 requires: [bmc.running, thermal.model]
 provides: [bmc.restarted, timing.measured]
 nodes: [operator, bmc, thermal-plant, host-emu, cdu-sim, coord]

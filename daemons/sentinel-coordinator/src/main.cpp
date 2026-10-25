@@ -118,23 +118,6 @@ ActuationResult requestPowerOff()
     }
 }
 
-// Is the chassis state manager on the bus yet? After a BMC restart the Coordinator starts before it, and a power-off request sent too early fails with
-// "ServiceUnknown ... not activatable" (found in P07a: the catch-up after a restart answered a leak with a failed power-off request). Never throws.
-bool chassisServiceReady()
-{
-    try
-    {
-        auto bus = sdbusplus::bus::new_default();
-        auto m = bus.new_method_call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner");
-        m.append(kChassisService);
-        auto r = bus.call(m, 2'000'000);
-        bool has = false;
-        r.read(has);
-        return has;
-    }
-    catch (...) { return false; }
-}
-
 // Writes a journal entry that carries a registered Redfish message id (ResourceEvent.1.3.ResourceStatusChanged*), so rsyslog
 // copies it to /var/log/redfish and bmcweb pushes it to EventService subscribers (SSE). `resource` must not contain commas.
 void emitRedfishEvent(const std::string& severity, std::string resource, const std::string& text)
@@ -631,18 +614,35 @@ int main(int argc, char** argv)
             auto cuTimer = std::make_shared<boost::asio::steady_timer>(io);
             auto tries = std::make_shared<int>(0);
             auto cuTick = std::make_shared<std::function<void()>>();
-            auto waits = std::make_shared<int>(0);
-            *cuTick = [&, cuTimer, tries, waits, cuTick, facility]() {
-                // answer the gap only when the state manager can take a power-off request; give up waiting after 5 minutes (the failure is then recorded, not hidden)
-                if (std::filesystem::exists(blindCfg.cursorPath) && !chassisServiceReady() && ++*waits < 60)
-                {
-                    cuTimer->expires_after(std::chrono::seconds(5));
-                    cuTimer->async_wait([cuTick](const boost::system::error_code& ec) { if (!ec) (*cuTick)(); });
-                    return;
-                }
+            *cuTick = [&, cuTimer, tries, cuTick, facility]() {
                 auto r = catchUpAfterRestart(coord, ledger, blindCfg, facility);
                 for (const auto& f : r.responses)
+                {
                     emitRedfishEvent(eventSeverity(f.recommendation), "Sentinel facility response " + f.ruleId + " (caught up after BMC restart: " + f.name + ")", f.text);
+                    // Right after a restart the chassis state manager may not be on the bus yet, so the power-off request can fail (seen in P07a: ServiceUnknown, Timeout).
+                    // The valve and the hold were already done first; the request is repeated every 10 s (at most 12 times) and every attempt is a ledger entry.
+                    for (const auto& st : f.steps)
+                    {
+                        if (st.step != "request_power_off" || st.ok) continue;
+                        auto attempts = std::make_shared<int>(0);
+                        auto retryTimer = std::make_shared<boost::asio::steady_timer>(io);
+                        auto retry = std::make_shared<std::function<void()>>();
+                        std::string rule = f.ruleId;
+                        uint64_t firstIdx = st.ledgerIndex;
+                        *retry = [&, retryTimer, attempts, retry, rule, firstIdx]() {
+                            auto pr = requestPowerOff();
+                            ++*attempts;
+                            ledger.append("actuation", {{"rule", rule}, {"step", "request_power_off"}, {"ok", pr.ok}, {"detail", pr.detail}, {"retry_of", firstIdx}, {"attempt", *attempts}});
+                            if (!pr.ok && *attempts < 12)
+                            {
+                                retryTimer->expires_after(std::chrono::seconds(10));
+                                retryTimer->async_wait([retry](const boost::system::error_code& ec) { if (!ec) (*retry)(); });
+                            }
+                        };
+                        retryTimer->expires_after(std::chrono::seconds(10));
+                        retryTimer->async_wait([retry](const boost::system::error_code& ec) { if (!ec) (*retry)(); });
+                    }
+                }
                 if (r.attempted && !r.ok && ++*tries < 30)
                 {
                     cuTimer->expires_after(std::chrono::seconds(10));
