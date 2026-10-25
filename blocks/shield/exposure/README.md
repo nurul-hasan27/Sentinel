@@ -37,3 +37,6 @@ Sees the BMC's view, not what a firewall or the emulator's port forwarding expos
 
 ## History
 LOG.md (P06).
+
+## Looks (P07a)
+A door must be open in every one of `samples` looks (default 3), `gap_s` seconds apart (default 4). A socket seen only in some looks, for example the BMC's own short-lived time-client socket, is reported as `transient` in the output and the trace detail but is not counted as a door. Limit: a service that opens and closes between looks would also be listed only as transient. Emulated image, not real hardware.

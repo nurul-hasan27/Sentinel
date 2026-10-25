@@ -11,7 +11,7 @@ If a BMC update leaves a damaged image, the BMC must come back from the other co
 4. It reports whether the fallback was used, how long it waited on A, and the total time from the first power-on; it checks the total is within `limit_s` and that a good image is *not* abandoned.
 
 ## Parameters
-`corrupt` (none, zero-boot, zero-kernel), `good_image`, `timeout_s` (300), `limit_s` (600), `lanes`.
+`corrupt` (none, zero-boot, zero-kernel), `good_image`, `timeout_s` (300), `limit_s` (600), `lanes`, `prepare` (false). With `prepare: true` (story E39, needs a running BMC and the thermal model) the Coordinator's `PrepareBlindWindow` runs first, the old BMC is stopped, and the block reports how the model rack fared during the whole wait (peak temperature, host work kept, watchdog alarm time); the Coordinator's catch-up is not part of this flow because the emulator's writable state is lost when it is relaunched.
 
 ## Requires / provides
 Requires nothing; provides `bmc.running`, `bmc.recovered`.
