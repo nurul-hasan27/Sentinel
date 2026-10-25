@@ -62,3 +62,6 @@
 - **Blind window**: the time while the BMC restarts, in which nothing watches fans, pumps or leak sensors.
 - **Bench-emulated**: the bench (the Mac) plays a part that the real hardware would play, for example the BMC's watchdog and second flash copy. It shows the logic, not the hardware.
 
+- **Preparation (blind window)**: what the Coordinator does before a planned BMC restart: asks its rules, notes where the cooling unit's event log has got, and tells the rack to hold a safe fan setting and watch for silence.
+- **Catch-up**: after the BMC is back, the Coordinator reads the cooling unit's events since the noted position and answers each as if it had happened live.
+- **Host watchdog**: a watcher on the host side (a model here) that raises an alarm and forces the fans to the safe duty if the BMC is silent for 30 s.

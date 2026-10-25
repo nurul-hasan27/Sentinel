@@ -33,6 +33,7 @@ Out of scope: attacks on the host OS beyond the in-band update path above, side 
 | T9 | Downgrade through the forced-update flag (used by rollback) | protection only in the release list | minimum version and signed rollback entries (E30); device-side downgrade policy not claimed | device vendor policy |
 | T10 | Root mints activation tokens or approvals from keys it can read | key files on the BMC | **not prevented in the emulator**; ledger records every token and approval, off-box witness (S4) makes tampering visible | keys outside the BMC's reach (TPM, secure element, off-box approvers) |
 | T7 | A compromise of the update manager itself (private finding, D-014) | not analysed, not reported | **not tested**; BMC image upload stays blocked until D-014 | – |
+| T11 | The BMC is blind while it restarts for an update: fans, pumps and leak sensors are unwatched, and a leak that starts in the gap is not seen | not considered | preparation (rules decide, safe fan duty, host watchdog, event cursor) and catch-up from a persistent source (E37 against E38, E39) | demonstrated in the emulator against a model rack only; real fan behaviour during a reset is unverified; leak lines that are only momentary signals on the BMC's GPIO are not caught up; root can skip the preparation |
 
 ## Residual risks (written into every report)
 - Root on the BMC can disable the gate, change the roster or replace a public key; P07a adds alarms and off-box evidence, not prevention. Prevention needs measured or secure boot and a hardware key store.

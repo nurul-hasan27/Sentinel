@@ -1,5 +1,5 @@
 # ADR 0039 · Before the BMC restarts, the Coordinator prepares the rack; afterwards it reads what it missed
-Date: 2026-10-23 · Phase: P07a (H1) · Status: draft until E37/E38 are run and Nurul accepts the evidence
+Date: 2026-10-23 · Phase: P07a (H1) · Status: demonstrated in the emulator (E37, E38 x3, E39 x3, 2026-10-25); accepted only when Nurul accepts the evidence
 
 ## Context
 A BMC that updates itself must restart, and public sources show nothing that keeps fans, pumps and leak sensors under watch meanwhile (docs/research/hitless/). Whether the board keeps fans spinning during a real SoC reset is unknown and board-specific. We cannot test that here; we can test how the Coordinator prepares for and recovers from the gap against a model.
@@ -21,4 +21,4 @@ A BMC that updates itself must restart, and public sources show nothing that kee
 - Root on the BMC can skip the preparation; this is an orchestration aid, not an enforcement.
 
 ## Evidence and links
-Unit tests `blindwindow_test.cpp` (11), `emulators/cdu` and `emulators/thermal` tests, block tests; stories E37 and E38 (to be recorded). Block README: blocks/lifecycle/bmc-self-update/README.md.
+Unit tests `blindwindow_test.cpp` (11), `emulators/cdu` and `emulators/thermal` tests, block tests; stories E37, E38, E39 (evidence/P07a/final, numbers in VERIFY.md). Block README: blocks/lifecycle/bmc-self-update/README.md.
