@@ -42,7 +42,7 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 - Second review: after a prepared restart the Coordinator's power-off request failed because the state manager was not on the bus yet; now answered at once (valve, hold) with ledgered retries. The harness read of a half-written ledger line was found by the final run and fixed.
 
 ## Open items and what I need from Nurul
-1. **`three-lane-failover` stays unreliable** (old P07 image 5 of 6 pass, s10 2 of 6 before a fix; I looked: bench clock, unit set, load and boot time are not the cause, the cause stays unknown). A 90 s settle after boot now in the story raised the pass rate on s10 to 18 of 21 but not to 100 %. It is the only story that is not reliably green on the final image. Decide: accept P07a with it listed as unreliable, or continue the hunt (image builds with single changes removed, e.g. pldm patch 0004, which costs a few hours).
+1. **`three-lane-failover` stays unreliable** (old P07 image 5 of 6 pass, s10 2 of 6 before a fix; I looked: bench clock, unit set, load and boot time are not the cause, the cause stays unknown). A 90 s settle after boot now in the story raised the pass rate on s10 to 18 of 21 but not to 100 %. It is the only story that is not reliably green on the final image. I also built an image without pldm patch 0004: no difference (3 of 8 against 3 of 8 for s10), so it is not the update-agent change; the old P07 image still passed 5 of 8 in a fresh control. Left untested: the lifecycle scripts, the Coordinator changes, the trust files. Decide: accept P07a with it listed as unreliable, or continue the hunt (one image per removed change, about an hour each).
 2. Accept (or not) the evidence per item: Part S criteria 1–5, P07 deviation (f) (hardened lifecycle stories E35a–c), H1.
 3. Finding F4 (a staged-update waiter is lost on a BMC reboot) is still open. `test_shield_secrets` is older than this phase.
 4. Gates: the plan asks for Nurul's acceptance of Part S before H1, and E37's numbers to be reported before E38 starts. Both were handled in chat as "go ahead", without waiting (LOG.md); say if you want either re-opened.
@@ -50,4 +50,4 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 6. P07h stage R2 needs your own stage command; P07h A5 waits for your acceptance of H1.
 
 ## Cost
-About 3.8 VM hours, ≈ $0.73 (cap 6 h / $1.2). The VM is deallocated.
+About 4.1 VM hours, ≈ $0.79 (cap 6 h / $1.2). The VM is deallocated.
