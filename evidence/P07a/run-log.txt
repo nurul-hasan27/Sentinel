@@ -567,3 +567,13 @@
 2026-10-26T05:43:53Z [evb-ast2600-p07a-s10] FAIL stories/three-lane-failover.yaml-run2 (a check inside the story failed)
 2026-10-26T05:46:57Z [evb-ast2600-p07a-s10] PASS stories/three-lane-failover.yaml-run3 attempt 1
 2026-10-26T05:46:57Z [evb-ast2600-p07a-s10] GROUP-DONE lanes-settle
+2026-10-26T12:15:14Z [evb-ast2600-p07a-s10] PASS stories/three-lane-failover.yaml-run1 attempt 1
+2026-10-26T12:17:34Z [evb-ast2600-p07a-s10] PASS stories/three-lane-failover.yaml-run2 attempt 1
+2026-10-26T12:21:01Z [evb-ast2600-p07a-s10] PASS stories/three-lane-failover.yaml-run3 attempt 1
+2026-10-26T12:23:30Z [evb-ast2600-p07a-s10] PASS stories/lane-i2c.yaml attempt 1
+2026-10-26T12:25:53Z [evb-ast2600-p07a-s10] PASS stories/lane-usb.yaml attempt 1
+2026-10-26T12:27:45Z [evb-ast2600-p07a-s10] PASS stories/path-switch.yaml attempt 1
+2026-10-26T12:30:15Z [evb-ast2600-p07a-s10] PASS stories/e02-lane-cut.yaml attempt 1
+2026-10-26T12:32:59Z [evb-ast2600-p07a-s10] PASS stories/e03-switch-time.yaml attempt 1
+2026-10-26T12:34:36Z [evb-ast2600-p07a-s10] PASS stories/hbm-error-cable-cut.yaml attempt 1
+2026-10-26T12:34:36Z [evb-ast2600-p07a-s10] GROUP-DONE lanes-final
