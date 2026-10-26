@@ -56,6 +56,11 @@ case "$GROUP" in
     export PHASE=P07a-regression
     for st in e20-update-staged e23-health-window e17-posture-default e18c-default-wrongkey; do one stories/$st.yaml "" || true; done
     ;;
+  lanes-final)
+    export PHASE=P07a-regression
+    for n in 1 2 3; do one stories/three-lane-failover.yaml "-run$n" || true; done
+    for st in lane-i2c lane-usb path-switch e02-lane-cut e03-switch-time hbm-error-cable-cut; do one stories/$st.yaml "" || true; done
+    ;;
   lanes-settle)
     export PHASE=P07a-regression
     for n in 1 2 3; do one stories/three-lane-failover.yaml "-run$n" || true; done

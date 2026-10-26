@@ -667,12 +667,33 @@ class LocalBench:
                 ifc, phys = fixed[l]
                 before = self._lanes()[l].rx_frames
                 code, eid = await setup(ifc, phys)
-                for _try in range(3):                           # the first SetupEndpoint right after the mctpd restart sometimes fails ("Request failed", seen in 1 of 6 P05 runs): retry
-                    if code == 0 and self._lanes()[l].rx_frames > before: break
+                async def discovered() -> bool:
+                    # A lane is only really up when the BMC goes on asking after it has given the address: message types, UUID and PLDM discovery arrive within
+                    # a fraction of a second on a good bring-up (about 40 frames). On the I2C lane the BMC sometimes stops after the first two exchanges (found in
+                    # the P07a three-lane-failover investigation: the wire capture shows Get/Set Endpoint ID and then silence), and the lane then drops every report.
+                    for _ in range(30):
+                        if self._lanes()[l].rx_frames >= before + 6: return True
+                        await asyncio.sleep(0.5)
+                    return False
+                for _try in range(4):                           # the first SetupEndpoint right after the mctpd restart sometimes fails ("Request failed", seen in 1 of 6 P05 runs): retry
+                    if code == 0 and await discovered(): break
+                    self.lane_setup_retries = getattr(self, "lane_setup_retries", 0) + 1
+                    self.sink({"probe": "ssh", "ref": f"ssh.jsonl:lane-retry:{l}:{_try}", "text": f"lane {l}: the BMC did not finish setting up {ifc}; asking again",
+                               "event": {"plane": "signal", "block_id": "signal/accelerator", "from": "operator", "to": "mctpd", "kind": "process", "status": "ok",
+                                         "title_plain": f"The BMC stopped half way when setting up lane {l}: the bench asks again", "result": f"try {_try + 1}",
+                                         "plain": "The BMC gave the device an address but then asked nothing more. Without the follow-up questions the cable would drop every report, so the bench repeats the set-up.",
+                                         "detail_eng": f"{self._lanes()[l].rx_frames - before} frames from the BMC on {l} after SetupEndpoint {ifc}; need 6",
+                                         "source": {"probe": "ssh", "ref": f"ssh.jsonl:lane-retry:{l}:{_try}"}}})
+                    # Asking again for an endpoint mctpd already holds makes no new traffic: forget the half-set-up endpoint first (mctpd's Endpoint1.Remove), and from the second
+                    # repeat on also take the link down and up.
+                    if eid:
+                        await self.ssh(f"busctl call au.com.codeconstruct.MCTP1 /au/com/codeconstruct/mctp1/networks/1/endpoints/{eid} au.com.codeconstruct.MCTP.Endpoint1 Remove 2>&1; true")
+                    if _try >= 1:
+                        await self.ssh(f"mctp link set {ifc} down; mctp link set {ifc} up; mctp addr add 8 dev {ifc} 2>/dev/null; true")
                     await asyncio.sleep(4)
                     code, eid = await setup(ifc, phys)
-                if code != 0 or self._lanes()[l].rx_frames <= before:
-                    raise RuntimeError(f"no discovery traffic seen on lane {l} via {ifc}: mctpd could not set up the endpoint (see ssh.jsonl)")
+                if code != 0 or self._lanes()[l].rx_frames < before + 6:
+                    raise RuntimeError(f"lane {l} via {ifc}: the BMC did not finish discovering the device (only {self._lanes()[l].rx_frames - before} frames seen; see ssh.jsonl)")
                 mapping[l] = {"iface": ifc, "eid": eid}
         free = list(want_serial)
         for ifc in serial_ifs:                                 # serial lanes: learn the mapping by observation
