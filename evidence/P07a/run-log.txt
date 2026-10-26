@@ -558,3 +558,8 @@
 2026-10-26T02:56:47Z [evb-ast2600-p07a-s10-hardened] PASS stories/e35b-hardened-bad-firmware.yaml attempt 1
 2026-10-26T02:59:39Z [evb-ast2600-p07a-s10-hardened] PASS stories/e35c-hardened-heal.yaml attempt 1
 2026-10-26T02:59:39Z [evb-ast2600-p07a-s10-hardened] GROUP-DONE hardened
+2026-10-26T03:02:54Z [evb-ast2600-p07a-s10] PASS stories/e22c-running-bank-heal.yaml attempt 1
+2026-10-26T03:04:58Z [evb-ast2600-p07a-s10] FLAKE stories/e22c-running-bank-heal.yaml at trust/attestation-verdict (attempt 1)
+2026-10-26T03:07:43Z [evb-ast2600-p07a-s10] PASS stories/e22c-running-bank-heal.yaml attempt 2
+2026-10-26T03:11:00Z [evb-ast2600-p07a-s10] FAIL stories/three-lane-failover.yaml (a check inside the story failed)
+2026-10-26T03:11:00Z [evb-ast2600-p07a-s10] GROUP-DONE regression-rerun2

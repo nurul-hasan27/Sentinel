@@ -1,7 +1,7 @@
 {
-  "run_id": "20261025T234504-e22c-running-bank-heal",
+  "run_id": "20261026T030502-e22c-running-bank-heal",
   "story": "e22c-running-bank-heal",
-  "ok": false,
+  "ok": true,
   "steps": [
     {
       "step": 1,
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 53.4,
+        "boot_seconds": 56.8,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 7
+          "serial-a": 2
         },
         "lane_map": {
           "serial-a": {
@@ -139,7 +139,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 0.5,
+        "transfer_s": 1.16,
         "device_events": [
           "permit-received",
           "update-start",
@@ -152,21 +152,175 @@
           7,
           9
         ],
-        "wall_s": 22.5
+        "wall_s": 22.1
       }
     },
     {
       "step": 6,
       "block": "lifecycle/rollback-check",
-      "ok": false,
+      "ok": true,
       "assertions": [
         {
-          "name": "block ran",
-          "ok": false,
-          "detail": "JSONDecodeError: Unterminated string starting at: line 1 column 250 (char 249)"
+          "name": "the update was confirmed",
+          "ok": true,
+          "detail": "outcome 'confirmed'; update records [9, 12]"
+        },
+        {
+          "name": "the device runs 1.1.0",
+          "ok": true,
+          "detail": "device runs 1.1.0 from bank B"
         }
       ],
-      "outputs": {}
+      "outputs": {
+        "outcome": "confirmed",
+        "version": "1.1.0",
+        "active_bank": "B",
+        "window_s": 30,
+        "time_to_settle_s": 43.2,
+        "holds": [],
+        "ledger_indexes": [
+          9,
+          12
+        ]
+      }
+    },
+    {
+      "step": 7,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.1.0",
+          "ok": true,
+          "detail": "runs 1.1.0 from bank B {'A': '1.0.0', 'B': '1.1.0'}"
+        },
+        {
+          "name": "the BMC reads 1.1.0 from the device",
+          "ok": true,
+          "detail": "BMC reads '1.1.0'"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.1.0",
+        "active_bank": "B",
+        "banks": {
+          "A": "1.0.0",
+          "B": "1.1.0"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.1.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 9,
+      "block": "fault/corrupt-image",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "a bank was damaged",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "where": "running-bank",
+        "armed": false,
+        "applied_to_bank": "B",
+        "running_version": "",
+        "pending": null
+      }
+    },
+    {
+      "step": 10,
+      "block": "lifecycle/activate",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC reset the device",
+          "ok": true,
+          "detail": "exit code 0, device events ['permit-received', 'healed', 'reboot', 'ready']"
+        },
+        {
+          "name": "the device repaired itself by starting the other bank",
+          "ok": true,
+          "detail": " -> 1.0.0; events ['permit-received', 'healed', 'reboot', 'ready']"
+        }
+      ],
+      "outputs": {
+        "exit_code": 0,
+        "reset": true,
+        "version_before": "",
+        "version_after": "1.0.0",
+        "dark_s": 3.001,
+        "device_events": [
+          "permit-received",
+          "healed",
+          "reboot",
+          "ready"
+        ],
+        "rebooted_to": "1.0.0"
+      }
+    },
+    {
+      "step": 11,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'damaged'}"
+        },
+        {
+          "name": "the BMC recorded firmware_drift",
+          "ok": true,
+          "detail": "no firmware_drift entry within 120 s"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "damaged"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": true
+      }
+    },
+    {
+      "step": 12,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 17,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "db74ba4ee8abd32c238aca1afffc117c779523655f8b50c3423b5a3d306106c6"
+      }
     }
   ]
 }
