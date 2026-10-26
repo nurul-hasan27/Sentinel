@@ -62,7 +62,7 @@ class Impl(Block):
                 ok = await fn()
                 if ok and down[name] is None and now - t_cmd < 4: ok = False        # still the old instance shutting down
                 if not ok and down[name] is None: down[name] = now
-                elif ok and down[name] is not None: up[name] = time.monotonic()
+                elif ok and down[name] is not None and now - down[name] > 15: up[name] = time.monotonic()   # bmcweb can answer once while the BMC is shutting down (seen in E37): a real restart lasts far longer than 15 s
             await asyncio.sleep(0.5)
         if not (up["redfish"] and up["ssh"]): raise TimeoutError("the BMC did not come back")
         from sentinel.probes import RedfishSseProbe
@@ -72,6 +72,7 @@ class Impl(Block):
         if b.conn: b.conn.close(); b.conn = None
         await b.open_ssh_probes()
         marks["back_s"] = svc.state()["plant"]["model_time_s"]
+        out["blind_window_model_s"] = round(marks["back_s"] - marks["restart_s"], 1)   # the model host's own view: time from the restart command until it saw the BMC answering for good
         out["redfish_dark_s"] = round(up["redfish"] - down["redfish"], 1); out["ssh_dark_s"] = round(up["ssh"] - down["ssh"], 1)
         # give the Coordinator its catch-up and the plant its settling time (the BMC commands the fans again)
         end = time.monotonic() + p["settle_s"]; led = []
@@ -111,7 +112,7 @@ class Impl(Block):
     def _empty(svc):
         st = svc.state()
         return {"redfish_dark_s": None, "ssh_dark_s": None, "max_temp_c": st["plant"]["max_temp_c"], "host_tripped": st["host"]["tripped"], "limit_reached": False, "work_done_s": st["host"]["work_done_s"],
-                "alarms": [], "alarm_after_s": None, "caught_up": False, "caught_up_events": None, "leak_response_s": None, "hold_set": False, "events_lost": None}
+                "alarms": [], "blind_window_model_s": None, "alarm_after_s": None, "caught_up": False, "caught_up_events": None, "leak_response_s": None, "hold_set": False, "events_lost": None}
 
     async def verify(self, ctx, p):
         o = ctx.outputs
