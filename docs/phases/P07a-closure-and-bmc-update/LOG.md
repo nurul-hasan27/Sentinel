@@ -89,3 +89,9 @@ Everything code-related is re-proven on a fresh image (see VERIFY.md, "Final evi
 
 - Four test images, session D/E (user asked to keep hunting): `x-nolifecycle` 2/8, `x-nocoord` 5/8 and 4/8, `x-notrust` 1/8, versus s10 7/8 in the last session (2/6 and 3/8 in earlier sessions). Withdrawn: "the P07a images fail it more often than P07" (it mixed sessions). Conclusion: session-dependent timing sensitivity of the emulated I2C lane; not attributable to a P07a change; mitigated by a 90 s settle; left to P08.
 - Cost of the hunt: about 1.4 VM hours in total over the two builds sessions (≈ $0.12 more); VM deallocated. The scratch images (`x-*`) are in bench/.cache, not evidence.
+
+## 2026-10-26 · three-lane-failover: root cause found (wire capture), bench fix
+- The instrumented-batch idea (Mac CPU, thermal) was dropped after the first look: no thermal warnings, load 2.5-3, nothing but QEMU and the Claude app using CPU.
+- **What decided it:** `tshark -r wire/i2c.pcap` of a failing run shows only 4 frames before the reports (Get/Set Endpoint ID, request and response) and then silence from the BMC; a passing run shows Get Message Type Support, Get UUID and about 90 PLDM frames within 0.3 s. mctpd's journal in the failing run: "receive timed out ... if 9" four times. So the BMC stopped discovering the device on the I2C lane; the lane was half set up.
+- **Error on the way (mine):** the first version of the check crashed with `KeyError: 'orchestrator'` because I used an event source name that does not exist (`ssh` is the right one); that run set 12 failures that were my own, but it also proved the check fires in about half the runs. The second version (plain re-ask) recovered 3 of 5; the third (Endpoint1.Remove, then ask again) recovered all: 12 of 12.
+- Time lost on this item: about 6 hours of machine time (hypotheses, four scratch images, A/B runs). The scratch images and the 90 s settle story option stay as record; the story no longer uses the settle.
