@@ -16,7 +16,17 @@ def device_of(bench):
 
 
 async def ledger(bench) -> list[dict]:
-    return [json.loads(l) for l in await bench.ledger_lines()]
+    """The BMC's ledger as parsed entries. The file is read over SSH while the Coordinator may be appending, so a half-written LAST line is possible (seen in the P07a
+    final run: "Unterminated string"): read again once, and if the last line is still unreadable leave only that line out. A bad line anywhere else is an error."""
+    for attempt in (1, 2):
+        lines = await bench.ledger_lines()
+        try:
+            return [json.loads(l) for l in lines]
+        except json.JSONDecodeError:
+            if attempt == 1:
+                await asyncio.sleep(1)
+                continue
+            return [json.loads(l) for l in lines[:-1]]
 
 
 async def ledger_size(bench) -> int:

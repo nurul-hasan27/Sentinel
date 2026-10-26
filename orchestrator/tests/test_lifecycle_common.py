@@ -59,3 +59,20 @@ def test_put_file_uses_binary_stdin_and_reports_failure():
     import pytest
     with pytest.raises(RuntimeError):
         asyncio.run(C.put_file(SimpleNamespace(conn=Bad()), "/x/y", b"1"))
+
+
+def test_ledger_leaves_out_a_half_written_last_line_but_not_a_bad_line_elsewhere():
+    import asyncio
+    from sentinel.lifecycle import common as C
+    good = '{"index": 0, "type": "a", "body": {}}'
+    class B:
+        def __init__(self, seq): self.seq = list(seq)
+        async def ledger_lines(self): return self.seq.pop(0) if len(self.seq) > 1 else self.seq[0]
+    # the second read is complete: both lines are returned
+    assert len(asyncio.run(C.ledger(B([[good, '{"index": 1, "ty'], [good, good]])))) == 2
+    # still half written on the second read: only that last line is left out
+    assert len(asyncio.run(C.ledger(B([[good, '{"index": 1, "ty']])))) == 1
+    # a bad line in the middle is a real error
+    import pytest
+    with pytest.raises(Exception):
+        asyncio.run(C.ledger(B([['{"bad', good]])))

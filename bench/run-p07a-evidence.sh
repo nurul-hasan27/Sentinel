@@ -56,6 +56,10 @@ case "$GROUP" in
     export PHASE=P07a-regression
     for st in e20-update-staged e23-health-window e17-posture-default e18c-default-wrongkey; do one stories/$st.yaml "" || true; done
     ;;
+  regression-rerun2)
+    export PHASE=P07a-regression
+    for st in e22c-running-bank-heal e22c-running-bank-heal three-lane-failover; do one stories/$st.yaml "" || true; done
+    ;;
   regression-e17)
     export PHASE=P07a-regression
     one stories/e17-posture-default.yaml ""
