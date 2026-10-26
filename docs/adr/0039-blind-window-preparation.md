@@ -12,6 +12,7 @@ A BMC that updates itself must restart, and public sources show nothing that kee
 ## Decision
 - A Coordinator method `PrepareBlindWindow(reason)` first asks its own rules about the action `bmc.restart` (rule `leak-blocks-bmc-restart`: an open critical-leak hold defers it). Only on "allow" does it (a) read the cooling unit's event log position and store it in a file under /var/lib/sentinel, (b) tell the thermal service to hold a safe fan duty and arm a host-side watchdog (30 s). The order is cursor first, so nothing after arming can fall before it. Everything, including a rack that did not confirm, is written to the ledger (`blind_window_prepared`).
 - After start-up the Coordinator reads a stored cursor, fetches the log since then (`/sim/events?since=N`), hands each leak or pump change to the normal facility rules (so the answer is the same as if it had been live), tells the watchdog to stand down, and writes `blind_window_caught_up`. If the unit cannot be read the cursor is kept and the attempt repeated every 10 s (30 times).
+- The answer is not delayed: valve and hold are done first. The chassis state manager is often not on the bus yet right after a restart, so a failed power-off request is repeated every 10 s (at most 12 times) and every attempt is a ledger entry (`retry_of`). In E38 the first request failed in 3 of 3 runs and the retry delivered it.
 - The cooling unit's log has sequence numbers; the cursor is a sequence number, not a time, so a clock change cannot lose events.
 
 ## Consequences
