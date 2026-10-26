@@ -160,12 +160,25 @@ test("lifecycle panel: a staged update shows the milestones, the two banks befor
   await expect(page.getByTestId("dark-time")).toContainText("emulated timing");
 });
 
-// --- P07a (H1): the blind window of a prepared BMC restart, recorded run E38 ---------------------------------
-test("blind-window panel: a prepared BMC restart shows the watchdog alarm and the rack staying safe, labelled as a model", async ({ page }) => {
-  await page.goto(B + "#/run/replay/20261024T223921-e38-bmc-restart-prepared");
+// --- P07a (H1): the blind window of a BMC restart, recorded runs E37 (plain restart) and E38 (prepared) --------------------
+const E37 = "20261026T140139-e37-bmc-restart-classic", E38 = "20261026T140757-e38-bmc-restart-prepared";
+test("blind-window panel on a single prepared run: temperature curve, watchdog alarm, labelled as a model", async ({ page }) => {
+  await page.goto(B + "#/run/replay/" + E38);
   const p = page.getByTestId("blind-window-panel");
   await expect(p).toContainText("model rack, not real hardware");
   await expect(p).toContainText("ALARM: the BMC has been silent for");
   await expect(p).toContainText("host work kept");
+  await expect(p.getByTestId("thermal-chart")).toContainText("Model of ours, not real hardware");
   await expect(p).toContainText("fan behaviour during a real BMC reset is unverified");
+});
+
+test("blind window screen: classic and prepared restart side by side from their own recorded curves", async ({ page }) => {
+  await page.goto(B + "#/blind/" + E37 + "/" + E38);
+  await expect(page.getByTestId("emulated-banner")).toBeVisible();
+  const left = page.getByTestId("blind-col-classic"), right = page.getByTestId("blind-col-prepared");
+  await expect(left.getByTestId("thermal-chart")).toContainText("host work LOST");
+  await expect(right.getByTestId("thermal-chart")).toContainText("host work kept");
+  await expect(left.getByTestId("blind-outcome")).toContainText("host work LOST");
+  await expect(right.getByTestId("blind-outcome")).toContainText("host work kept");
+  await expect(page.locator("body")).toContainText("fan behaviour during a real BMC reset is unverified");
 });

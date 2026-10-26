@@ -15,7 +15,7 @@ export default function ThermalChart({ doc, title }: { doc: ThermalDoc; title: s
   const line = pts.map(([t, v], i) => `${i ? "L" : "M"}${x(t).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   const duty = pts.map(([t, , d], i) => `${i ? "L" : "M"}${x(t).toFixed(1)},${(T + (1 - d / 100) * (H - T - B)).toFixed(1)}`).join(" ");
   const mark = (t: number | undefined, label: string, col: string) => t === undefined ? null : (
-    <g key={label}><line x1={x(t)} x2={x(t)} y1={T} y2={H - B} stroke={col} strokeDasharray="4 3" /><text x={x(t) + 3} y={T + 10} fontSize="10" fill={col}>{label}</text></g>);
+    <g key={label}><line x1={x(t)} x2={x(t)} y1={T} y2={H - B} stroke={col} strokeDasharray="4 3" /><text x={x(t) > W - 120 ? x(t) - 3 : x(t) + 3} y={T + 10} fontSize="10" fill={col} textAnchor={x(t) > W - 120 ? "end" : "start"}>{label}</text></g>);
   const trip = pts.find(([, v]) => v >= doc.limit_c);
   return (
     <figure data-testid="thermal-chart" style={{ margin: "6px 0" }}>

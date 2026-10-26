@@ -23,7 +23,7 @@ Open http://localhost:8765 (the banner "EMULATED · NOT REAL HARDWARE" is at the
 | 3 | **A restart cannot switch firmware** `E31a` | `sentinel run stories/e31a-reset-forced-line.yaml` | The reset line is forced; the device restarts and keeps the old firmware because it has no permit for the stored image. |
 | 4 | **Two people, not a typed name** `E32` | `sentinel run stories/e32-hold-release.yaml` | A leak hold stays on until two different people with signed approvals release it; a typed-in name is refused. |
 | 5 | **The evidence cannot be quietly erased** `E33` | `sentinel run stories/e33-ledger-witness.yaml` | The witness on another machine keeps its own copy and raises a lasting alarm when the ledger is cut, deleted or re-keyed. |
-| 6 | **The blind window** `E37` / `E38` | open `#/blind` after both are recorded, or live: `sentinel run stories/e37-bmc-restart-classic.yaml` then `...e38-bmc-restart-prepared.yaml` | **Best slide:** two temperature curves side by side. Classic restart: the model rack passes the 70 °C line, the host loses its work, the leak starts and nobody answers. Prepared restart: peak about 57 °C, a watchdog alarm after 31 s, the leak answered 3 s after the Coordinator was ready. |
+| 6 | **The blind window** `E37` / `E38` | open `#/blind` after both are recorded, or live: `sentinel run stories/e37-bmc-restart-classic.yaml` then `...e38-bmc-restart-prepared.yaml` | **Best slide:** two temperature curves side by side. Classic restart: the model rack passes the 70 °C line, the host loses its work, the leak starts and nobody answers. Prepared restart: peak about 56-59 °C, a watchdog alarm after 31 s, the leak answered 3 s after the Coordinator was ready. |
 | 7 | **A bad BMC image** `E39` | `sentinel run stories/e39-bmc-bad-image-prepared.yaml` (takes about 7 minutes) | The new image is damaged; the bench plays the BMC's hardware watchdog and starts the good copy after 5 minutes; the rack stayed safe the whole time. |
 | 8 | **Two cables cut** `three-lane-failover` | `sentinel run stories/three-lane-failover.yaml` | Serial then I²C cut mid-stream; the reports move down the chain; none lost. |
 
@@ -36,8 +36,8 @@ Tip for time: do 1, 4, 6 live (about 10 minutes) and show 2, 3, 5, 7, 8 as recor
 - **"What did you not manage?"** The TPM-held key, the peer-BMC story, real-hardware recovery, one unrelated unit test that fails on this Mac, and the cause inside the BMC's MCTP daemon that makes an I²C lane stall about half the time (the bench now detects and repeats it).
 
 ## Numbers you can quote (all from run bundles; image s10, emulated timing)
-- E38 prepared restart, 3 of 3 runs: peak rack temperature 55.8-57.3 °C (model limit 70), watchdog alarm after 30.2-31.7 s, leak answered 3-4 s after ready, no event lost.
-- E37 classic restart: rack past 70 °C (peak about 98 °C), host work lost after 61 s, the leak was not answered.
+- E38 prepared restart, 3 of 3 runs: peak rack temperature 55.8-59.1 °C (model limit 70), watchdog alarm after 30.6-31.1 s, leak answered 3-4 s after ready, no event lost.
+- E37 classic restart: rack past 70 °C (peak 135 °C in the model), host work lost after 62 s, the leak was not answered.
 - E39 damaged BMC image: back in 362-371 s, rack safe.
 - Evidence set: more than 110 passing story runs on the final images; 130 C++ tests under ASan/UBSan; the wire traces agree with an independent decoder on 116,589 packets.
 
