@@ -563,3 +563,7 @@
 2026-10-26T03:07:43Z [evb-ast2600-p07a-s10] PASS stories/e22c-running-bank-heal.yaml attempt 2
 2026-10-26T03:11:00Z [evb-ast2600-p07a-s10] FAIL stories/three-lane-failover.yaml (a check inside the story failed)
 2026-10-26T03:11:00Z [evb-ast2600-p07a-s10] GROUP-DONE regression-rerun2
+2026-10-26T05:39:21Z [evb-ast2600-p07a-s10] FAIL stories/three-lane-failover.yaml-run1 (a check inside the story failed)
+2026-10-26T05:43:53Z [evb-ast2600-p07a-s10] FAIL stories/three-lane-failover.yaml-run2 (a check inside the story failed)
+2026-10-26T05:46:57Z [evb-ast2600-p07a-s10] PASS stories/three-lane-failover.yaml-run3 attempt 1
+2026-10-26T05:46:57Z [evb-ast2600-p07a-s10] GROUP-DONE lanes-settle
