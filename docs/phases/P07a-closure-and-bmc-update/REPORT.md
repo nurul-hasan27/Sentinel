@@ -50,5 +50,10 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 5. D-014 stays: after the project is finished and shown to the manager, ask the OpenBMC security list; nothing was posted anywhere.
 6. P07h stage R2 needs your own stage command; P07h A5 waits for your acceptance of H1.
 
+## Demo material
+- Console: `make console-build && make console`, then the **Blind window** screen (`#/blind`): E37 and E38 side by side with the rack temperature drawn from each run's own recorded curve (`thermal.json` in the bundle); the single-run panel shows the same chart. Playwright tests cover both (18 pass; one unrelated test was flaky once).
+- Runbook with the run order, commands and the questions to expect: `docs/DEMO-P07a.md`.
+- One-page manager summary (private link, shared only by its owner): https://claude.ai/artifact/UZc5DfeTGVtaijhCowH5FS
+
 ## Cost
 About 4.8 VM hours, ≈ $0.93 (cap 6 h / $1.2). The VM is deallocated.
