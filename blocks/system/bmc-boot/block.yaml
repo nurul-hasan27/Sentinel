@@ -14,6 +14,7 @@ params:
   image: {type: string, default: current}   # P06: which image to boot; current = the bench/.cache/current.mtd link (default and hardened are named files)
   ssh: {type: boolean, default: true}   # P06: false = do not open the SSH probes (the hardened image refuses SSH until root's factory password is changed; shield/first-login opens them afterwards)
   lanes: {type: string, enum: ["off", "serial", "all"], default: "off"}   # P02: "serial" = UART1/UART2 sockets; "all" = also the I2C and USB MCTP devices (patched OpenBMC QEMU)
+  settle_s: {type: integer, minimum: 0, default: 0}   # P07a: wait this long after Redfish answers before the story goes on (late boot services)
 outputs: [boot_seconds, redfish_ready]
 requires: []
 provides: [bmc.running]

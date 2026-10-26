@@ -12,6 +12,8 @@ class Impl(Block):
         ctx.bench.image_name = p.get("image", "current")
         await ctx.bench.start_qemu(p["execute_in_place"], lanes=p["lanes"])
         await ctx.bench.wait_redfish(p["timeout_s"])
+        if p.get("settle_s"):
+            await ctx.bench.settle(p["settle_s"])   # late boot services finish before the story starts (a story option; also used to test a boot-load hypothesis)
         if p.get("ssh", True):
             await ctx.bench.open_ssh_probes()
         return {"boot_seconds": round(time.monotonic() - t0, 1), "redfish_ready": True}
