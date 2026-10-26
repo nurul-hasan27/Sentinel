@@ -149,6 +149,13 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
         return {"ok": r.ok, "summary": r.summary(), "first_bad_index": r.first_bad_index, "reason": r.reason, "entries": entries,
                 "file_sha256": hashlib.sha256((p / "ledger.jsonl").read_bytes()).hexdigest(), "witness_used": w.exists()}
 
+    @app.get("/api/runs/{run_id}/thermal")
+    def thermal(run_id: str):
+        """The model rack's temperature curve kept with a run (P07a H1); 404 if the run has none."""
+        f = runs_dir / safe(run_id) / "thermal.json"
+        if not f.exists(): raise HTTPException(404)
+        return json.loads(f.read_text())
+
     @app.get("/api/runs/{run_id}/ledger")
     def ledger(run_id: str): return _ledger_view(run_id)
 

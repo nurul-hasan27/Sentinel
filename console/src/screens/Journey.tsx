@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Background, Controls, MarkerType, ReactFlow, type Edge, type Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { api, openStream, type Waiting } from "../api";
-import type { Mode, NodeInfo, Plane, TraceEvent } from "../types";
+import ThermalChart from "./ThermalChart";
+import type { Mode, NodeInfo, Plane, ThermalDoc, TraceEvent } from "../types";
 
 const RAW: Record<string, string> = { emulator: "serial.jsonl", journal: "journal.jsonl", dbus: "dbus.jsonl", redfish: "redfish.jsonl", qmp: "qmp.jsonl" };
 const colour = (p: Plane) => `var(--p-${p})`;
@@ -98,13 +99,16 @@ function LifecyclePanel({ events }: { events: TraceEvent[] }) {
 
 
 /** P07a (H1): the blind window of a BMC restart, read from the trace: what the model rack and the host watchdog did while nobody watched. A MODEL, not hardware. */
-function BlindWindowPanel({ events }: { events: TraceEvent[] }) {
+function BlindWindowPanel({ events, runId }: { events: TraceEvent[]; runId: string }) {
+  const [doc, setDoc] = useState<ThermalDoc | null>(null);
+  useEffect(() => { api.thermal(runId).then(setDoc).catch(() => setDoc(null)); }, [runId, events.length > 0]);
   const rows = events.filter((e) => ["facility/thermal-plant", "lifecycle/bmc-self-update", "lifecycle/bmc-recover"].includes(e.block_id ?? "")
     && !/^step \d+ started$|^passed$|^failed$/.test(e.result ?? "") && !/^(Start or read|Restart the BMC the way)/.test(e.title_plain));
   if (!rows.some((e) => e.block_id === "lifecycle/bmc-self-update" || e.block_id === "lifecycle/bmc-recover")) return null;
   return (
     <div data-testid="blind-window-panel" className="card" style={{ margin: "8px 0" }}>
       <b>BMC restart: the blind window</b> <span style={{ color: "var(--ink3)" }}>· model rack, not real hardware</span>
+      {doc && <ThermalChart doc={doc} title="Model rack temperature" />}
       <ol style={{ margin: "6px 0 0 18px" }}>
         {rows.map((e) => <li key={e.seq} data-testid="blind-step" className={e.status === "fail" ? "err" : ""}>{e.title_plain} <span style={{ color: "var(--ink3)" }}>· {e.result}</span></li>)}
       </ol>
@@ -199,7 +203,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
       </div>
       <GradePanel events={events} />
       <LifecyclePanel events={events} />
-      <BlindWindowPanel events={events} />
+      <BlindWindowPanel events={events} runId={runId} />
       <div className="journey">
         <div>
           <div className="flow" data-testid="flow"><ReactFlow key={rfNodes.length} nodes={rfNodes} edges={rfEdges} fitView nodesDraggable={false}><Background /><Controls showInteractive={false} /></ReactFlow></div>

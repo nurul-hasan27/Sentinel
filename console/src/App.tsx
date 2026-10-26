@@ -5,6 +5,7 @@ import Evidence from "./screens/Evidence";
 import Composer from "./screens/Composer";
 import Planned from "./screens/Planned";
 import Compare from "./screens/Compare";
+import BlindWindow from "./screens/BlindWindow";
 import type { Mode } from "./types";
 
 const PLANNED = ["break-it", "what-it-took", "impact", "data-contract", "presenter"];
@@ -22,6 +23,7 @@ export default function App() {
   if (a === "run" && (b === "live" || b === "replay") && c) screen = <Journey key={b + c} mode={b as Mode} runId={c} />;
   else if (a === "evidence") screen = <Evidence runId={b} />;
   else if (a === "compare") screen = <Compare fixedRun={b} unfixedRun={c} />;
+  else if (a === "blind") screen = <BlindWindow classicRun={b} preparedRun={c} />;
   else if (a === "composer") screen = <Composer />;
   else if (a === "planned") screen = <Planned name={LABELS[b] ?? b} />;
   else screen = <Picker />;
@@ -35,6 +37,7 @@ export default function App() {
         <a href="#/composer" className={active === "composer" ? "active" : ""}>Composer</a>
         <a href="#/evidence" className={active === "evidence" ? "active" : ""}>Evidence</a>
         <a href="#/compare" className={active === "compare" ? "active" : ""}>Bug vs fix</a>
+        <a href="#/blind" className={active === "blind" ? "active" : ""}>Blind window</a>
         {PLANNED.map((p) => <a key={p} href={`#/planned/${p}`} className="planned">{LABELS[p]}</a>)}
       </nav>
       <main>{screen}</main>

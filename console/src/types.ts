@@ -22,3 +22,10 @@ export interface LedgerInfo { checked_at?: string; file_sha256?: string; witness
   entries: { index: number | null; type: string; ts?: string; hash: string; prev: string; body: Record<string, unknown> }[] }
 
 export interface LedgerVerified extends LedgerInfo { checked_at: string; file_sha256: string; witness_used: boolean }
+
+/** The model rack's temperature curve kept with a run (P07a, H1): [model time s, temperature C, effective fan duty %]. A MODEL, not hardware. */
+export interface ThermalDoc {
+  model: boolean; label: string; limit_c: number; start_c: number; samples: [number, number, number][];
+  marks: { restart_s?: number; back_s?: number; prepared_s?: number }; alarms: { alarm: string; after_s: number; t: number; temp_c: number }[];
+  host_tripped: boolean; max_temp_c: number; board_on_bmc_loss: string;
+}

@@ -3,6 +3,7 @@ Plain English: the night-watchman shift swap, with and without a handover note. 
 import asyncio, json, time
 from sentinel.sdk import Assertion, Block
 from sentinel import bench as B
+from sentinel.thermal_record import write_thermal
 
 LABEL = "bench-emulated restart (same image) and model rack: not a real update-manager test; fan behaviour during a real reset is unverified"
 
@@ -34,6 +35,8 @@ class Impl(Block):
         for pr in [x for x in b.probes if x.name in ("journal", "dbus")]:
             await pr.stop(); b.probes.remove(pr)
         t_cmd = time.monotonic()
+        marks = {"restart_s": svc.state()["plant"]["model_time_s"]}
+        if out["prepared"]: marks["prepared_s"] = marks["restart_s"]
         try: await b.conn.run("systemctl reboot", check=False, timeout=5)
         except Exception: pass
         ctx.emit(title_plain="The BMC restart begins (same image; a real self-update would also write the new image first)", result="reboot", frm="operator", to="bmc", kind="send", ref="bmc-self-update:reboot",
@@ -68,6 +71,7 @@ class Impl(Block):
         sse = RedfishSseProbe(f"https://127.0.0.1:{b.c['https_port']}", b.c["bmc_user"], b.c["bmc_password"]); await sse.start(b.sink); b.probes.append(sse)
         if b.conn: b.conn.close(); b.conn = None
         await b.open_ssh_probes()
+        marks["back_s"] = svc.state()["plant"]["model_time_s"]
         out["redfish_dark_s"] = round(up["redfish"] - down["redfish"], 1); out["ssh_dark_s"] = round(up["ssh"] - down["ssh"], 1)
         # give the Coordinator its catch-up and the plant its settling time (the BMC commands the fans again)
         end = time.monotonic() + p["settle_s"]; led = []
@@ -83,6 +87,7 @@ class Impl(Block):
             (ctx.run_dir / "ledger.jsonl").write_text("\n".join(await b.ledger_lines()) + "\n")
             (ctx.run_dir / "ledger.pub").write_text((await b.coord_call("PublicKey"))[0][0] + "\n")
         except Exception: pass
+        write_thermal(ctx.run_dir, svc, marks)
         st = svc.state(); pl, ho = st["plant"], st["host"]
         started = [e for e in led if e["type"] == "daemon_started"]
         cu = [e for e in led if e["type"] == "blind_window_caught_up"]
