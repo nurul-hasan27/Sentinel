@@ -28,7 +28,7 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 | Task 11 thermal plant and host model | built, unit-tested, block `facility/thermal-plant` |
 | Task 12 preparation and catch-up | built: `blindwindow.cpp` (11 unit tests), cooling-unit `/sim/events`, rule `leak-blocks-bmc-restart`, ledgered power-off retries; ADR 0039 |
 | Task 13 `lifecycle/bmc-self-update`, E37–E39 | built; E37 (1 run), E38 (3/3), E39 (3/3) pass on s10; E39b peer BMC (stretch) **not built** |
-| Task 14 regression | 111 passing runs on the s10 images in the log (with the exception below); **`three-lane-failover` is unreliable** (A/B: old P07 image 5 of 6 pass, s10 2 of 6; cause not found; with a 90 s settle after boot 18 of 21 pass on s10); `e22c` failed once for a harness read that is now fixed |
+| Task 14 regression | 111 passing runs on the s10 images in the log (with the exception below); **`three-lane-failover` is unreliable** (the same s10 image passed 2/6, 3/8 and 7/8 in different sessions; no P07a change implicated by four test images; 90 s settle after boot: 18 of 21); `e22c` failed once for a harness read that is now fixed |
 | Task 14 hardened smoke | on **s10-hardened**, pass |
 | Task 14 tests | **not all pass**: `make test` has one old failing test (`test_shield_secrets`, OpenSSL on this Mac); C++ under ASan/UBSan 130 pass; `make shield` 7 pass; console 17 pass |
 | Task 14 wire cross-check | tshark and our decoder agree on all 115,257 packets of the final and regression evidence (82,637 + 32,620), no empty capture |
@@ -42,7 +42,7 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 - Second review: after a prepared restart the Coordinator's power-off request failed because the state manager was not on the bus yet; now answered at once (valve, hold) with ledgered retries. The harness read of a half-written ledger line was found by the final run and fixed.
 
 ## Open items and what I need from Nurul
-1. **`three-lane-failover` stays unreliable** (old P07 image 5 of 6 pass, s10 2 of 6 before a fix; I looked: bench clock, unit set, load and boot time are not the cause, the cause stays unknown). A 90 s settle after boot now in the story raised the pass rate on s10 to 18 of 21 but not to 100 %. It is the only story that is not reliably green on the final image. I also built an image without pldm patch 0004: no difference (3 of 8 against 3 of 8 for s10), so it is not the update-agent change; the old P07 image still passed 5 of 8 in a fresh control. Left untested: the lifecycle scripts, the Coordinator changes, the trust files. Decide: accept P07a with it listed as unreliable, or continue the hunt (one image per removed change, about an hour each).
+1. **`three-lane-failover` stays unreliable**, and I could not pin it on P07a. I built four test images, each with one group of P07a changes taken back to P07 (pldm patch, lifecycle scripts, Coordinator, trust files), and ran them against s10 and the old P07 image in alternating runs: the same s10 image passed 2 of 6, 3 of 8 and 7 of 8 in different sessions, and no image stood out. So the pass rate depends on the session (the Mac's state), not on a P07a change; my earlier suspicion of a P07a effect is withdrawn. A 90 s settle after boot, now in the story, helps (18 of 21 on s10) but does not make it reliable. It is the only story not reliably green. Proposal: leave it to the I²C lane work (P08), listed as unreliable.
 2. Accept (or not) the evidence per item: Part S criteria 1–5, P07 deviation (f) (hardened lifecycle stories E35a–c), H1.
 3. Finding F4 (a staged-update waiter is lost on a BMC reboot) is still open. `test_shield_secrets` is older than this phase.
 4. Gates: the plan asks for Nurul's acceptance of Part S before H1, and E37's numbers to be reported before E38 starts. Both were handled in chat as "go ahead", without waiting (LOG.md); say if you want either re-opened.
@@ -50,4 +50,4 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 6. P07h stage R2 needs your own stage command; P07h A5 waits for your acceptance of H1.
 
 ## Cost
-About 4.1 VM hours, ≈ $0.79 (cap 6 h / $1.2). The VM is deallocated.
+About 4.8 VM hours, ≈ $0.93 (cap 6 h / $1.2). The VM is deallocated.
