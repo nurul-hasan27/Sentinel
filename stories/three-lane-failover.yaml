@@ -1,7 +1,7 @@
 story: three-lane-failover
 title: "Three cables, two cuts mid-stream, nothing lost"
 audience_note: "The accelerator has three independent lanes to the BMC: serial, I²C and USB. While reports are streaming we cut the serial lane, then the I²C lane; the reports move down the chain and every one is stored. Emulated, not real hardware."
-# settle_s: 90 - the I2C lane drops traffic when the story starts right after the BMC answers Redfish while it is still finishing its boot (P07a: 2 of 6 passed without it on s10, 12 of 12 with 90-150 s)
+# settle_s: 90 - the I2C lane drops traffic when the story starts right after the BMC answers Redfish while it is still finishing its boot (P07a, image s10: 2 of 8 runs passed without it, 18 of 21 with 90-150 s)
 steps:
   - use: system/bmc-boot
     with: {lanes: all, settle_s: 90}

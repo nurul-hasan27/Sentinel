@@ -28,7 +28,7 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 | Task 11 thermal plant and host model | built, unit-tested, block `facility/thermal-plant` |
 | Task 12 preparation and catch-up | built: `blindwindow.cpp` (11 unit tests), cooling-unit `/sim/events`, rule `leak-blocks-bmc-restart`, ledgered power-off retries; ADR 0039 |
 | Task 13 `lifecycle/bmc-self-update`, E37–E39 | built; E37 (1 run), E38 (3/3), E39 (3/3) pass on s10; E39b peer BMC (stretch) **not built** |
-| Task 14 regression | 111 passing runs on the s10 images in the log (with the exception below); **`three-lane-failover` is failing/unreliable** (same-session A/B: old P07 image 5 of 6 pass, s10 2 of 6; a P07a effect is likely and not found, the clock fix is not the cause); `e22c` failed once for a harness read that is now fixed |
+| Task 14 regression | 111 passing runs on the s10 images in the log (with the exception below); **`three-lane-failover` is unreliable** (A/B: old P07 image 5 of 6 pass, s10 2 of 6; cause not found; with a 90 s settle after boot 18 of 21 pass on s10); `e22c` failed once for a harness read that is now fixed |
 | Task 14 hardened smoke | on **s10-hardened**, pass |
 | Task 14 tests | **not all pass**: `make test` has one old failing test (`test_shield_secrets`, OpenSSL on this Mac); C++ under ASan/UBSan 130 pass; `make shield` 7 pass; console 17 pass |
 | Task 14 wire cross-check | tshark and our decoder agree on all 115,257 packets of the final and regression evidence (82,637 + 32,620), no empty capture |
@@ -42,7 +42,7 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 - Second review: after a prepared restart the Coordinator's power-off request failed because the state manager was not on the bus yet; now answered at once (valve, hold) with ledgered retries. The harness read of a half-written ledger line was found by the final run and fixed.
 
 ## Open items and what I need from Nurul
-1. **`three-lane-failover` got less reliable with the P07a images** (old P07 image 5 of 6 pass, s10 2 of 6, s2 3 of 4, s4 2 of 4, s6 1 of 4; the I²C lane no longer carries the traffic in time after the serial cut, so it falls through to USB). I did not find the cause (probably a busier or slower emulated BMC). It is the only story that fails on the final image. Decide: look at it now, or leave it to the I²C lane work in P08 and accept P07a without it.
+1. **`three-lane-failover` stays unreliable** (old P07 image 5 of 6 pass, s10 2 of 6 before a fix; I looked: bench clock, unit set, load and boot time are not the cause, the cause stays unknown). A 90 s settle after boot now in the story raised the pass rate on s10 to 18 of 21 but not to 100 %. It is the only story that is not reliably green on the final image. Decide: accept P07a with it listed as unreliable, or continue the hunt (image builds with single changes removed, e.g. pldm patch 0004, which costs a few hours).
 2. Accept (or not) the evidence per item: Part S criteria 1–5, P07 deviation (f) (hardened lifecycle stories E35a–c), H1.
 3. Finding F4 (a staged-update waiter is lost on a BMC reboot) is still open. `test_shield_secrets` is older than this phase.
 4. Gates: the plan asks for Nurul's acceptance of Part S before H1, and E37's numbers to be reported before E38 starts. Both were handled in chat as "go ahead", without waiting (LOG.md); say if you want either re-opened.
