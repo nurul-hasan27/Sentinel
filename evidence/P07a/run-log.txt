@@ -436,3 +436,125 @@
 2026-10-25T21:30:33Z [evb-ast2600-p07a-s9-hardened] PASS stories/e35b-hardened-bad-firmware.yaml attempt 1
 2026-10-25T21:33:27Z [evb-ast2600-p07a-s9-hardened] PASS stories/e35c-hardened-heal.yaml attempt 1
 2026-10-25T21:33:27Z [evb-ast2600-p07a-s9-hardened] GROUP-DONE hardened
+2026-10-25T21:44:55Z [evb-ast2600-p07a-s10] PASS stories/e30-release-refused.yaml attempt 1
+2026-10-25T21:47:01Z [evb-ast2600-p07a-s10] PASS stories/e30a-update-path-probe.yaml-item-dbus attempt 1
+2026-10-25T21:49:06Z [evb-ast2600-p07a-s10] PASS stories/e30a-update-path-probe.yaml-legacy-dbus attempt 1
+2026-10-25T21:51:18Z [evb-ast2600-p07a-s10] PASS stories/e30a-update-path-probe.yaml-redfish-no-targets attempt 1
+2026-10-25T21:53:35Z [evb-ast2600-p07a-s10] PASS stories/e30a-update-path-probe.yaml-redfish-targets attempt 1
+2026-10-25T21:56:20Z [evb-ast2600-p07a-s10] PASS stories/e30a-update-path-probe.yaml-race-activation attempt 1
+2026-10-25T21:58:40Z [evb-ast2600-p07a-s10] PASS stories/e30a-update-path-probe.yaml-no-targets-json attempt 1
+2026-10-25T22:00:54Z [evb-ast2600-p07a-s10] PASS stories/e30a-update-path-probe.yaml-pldmtool-direct attempt 1
+2026-10-25T22:03:39Z [evb-ast2600-p07a-s10] PASS stories/e20b-update-one-pass.yaml attempt 1
+2026-10-25T22:03:39Z [evb-ast2600-p07a-s10] GROUP-DONE routes
+2026-10-25T22:06:36Z [evb-ast2600-p07a-s10] PASS stories/e31a-reset-forced-line.yaml attempt 1
+2026-10-25T22:09:26Z [evb-ast2600-p07a-s10] PASS stories/e31b-reset-power-cycle.yaml attempt 1
+2026-10-25T22:12:22Z [evb-ast2600-p07a-s10] PASS stories/e31c-reset-bmc-reboot.yaml attempt 1
+2026-10-25T22:14:21Z [evb-ast2600-p07a-s10] PASS stories/e31d-reset-damaged-bank.yaml attempt 1
+2026-10-25T22:17:15Z [evb-ast2600-p07a-s10] PASS stories/e20-update-staged.yaml attempt 1
+2026-10-25T22:19:58Z [evb-ast2600-p07a-s10] PASS stories/e20b-update-one-pass.yaml attempt 1
+2026-10-25T22:22:46Z [evb-ast2600-p07a-s10] PASS stories/e21-update-blocked-by-leak.yaml attempt 1
+2026-10-25T22:27:17Z [evb-ast2600-p07a-s10] PASS stories/e22-corrupt-image.yaml attempt 1
+2026-10-25T22:30:02Z [evb-ast2600-p07a-s10] PASS stories/e22c-running-bank-heal.yaml attempt 1
+2026-10-25T22:30:02Z [evb-ast2600-p07a-s10] GROUP-DONE permit
+2026-10-25T22:32:19Z [evb-ast2600-p07a-s10] PASS stories/e32-hold-release.yaml attempt 1
+2026-10-25T22:35:14Z [evb-ast2600-p07a-s10] PASS stories/e12-leak-tray.yaml attempt 1
+2026-10-25T22:37:34Z [evb-ast2600-p07a-s10] PASS stories/e14-leak-during-update.yaml attempt 1
+2026-10-25T22:42:05Z [evb-ast2600-p07a-s10] PASS stories/e22b-update-bad-firmware.yaml attempt 1
+2026-10-25T22:45:00Z [evb-ast2600-p07a-s10] PASS stories/bad-night-in-the-rack.yaml attempt 1
+2026-10-25T22:48:04Z [evb-ast2600-p07a-s10] PASS stories/e20b-update-one-pass.yaml attempt 1
+2026-10-25T22:48:04Z [evb-ast2600-p07a-s10] GROUP-DONE holds
+2026-10-25T22:51:22Z [evb-ast2600-p07a-s10] PASS stories/e33-ledger-witness.yaml attempt 1
+2026-10-25T22:52:45Z [evb-ast2600-p07a-s10] PASS stories/e27-ledger-tamper.yaml attempt 1
+2026-10-25T22:54:13Z [evb-ast2600-p07a-s10] PASS stories/e27b-ledger-delete.yaml attempt 1
+2026-10-25T22:55:33Z [evb-ast2600-p07a-s10] PASS stories/e27c-ledger-truncate.yaml attempt 1
+2026-10-25T22:56:52Z [evb-ast2600-p07a-s10] PASS stories/e05d-hold-survives-restart.yaml attempt 1
+2026-10-25T22:59:45Z [evb-ast2600-p07a-s10] PASS stories/e20b-update-one-pass.yaml attempt 1
+2026-10-25T22:59:45Z [evb-ast2600-p07a-s10] GROUP-DONE witness
+2026-10-25T23:00:44Z [evb-ast2600-p07a-s10] PASS stories/e34c-bmc-good-image-kept.yaml attempt 1
+2026-10-25T23:07:15Z [evb-ast2600-p07a-s10] PASS stories/e34-bmc-recover.yaml-run1 attempt 1
+2026-10-25T23:13:25Z [evb-ast2600-p07a-s10] PASS stories/e34-bmc-recover.yaml-run2 attempt 1
+2026-10-25T23:19:33Z [evb-ast2600-p07a-s10] PASS stories/e34-bmc-recover.yaml-run3 attempt 1
+2026-10-25T23:25:47Z [evb-ast2600-p07a-s10] PASS stories/e34b-bmc-recover-kernel.yaml attempt 1
+2026-10-25T23:25:47Z [evb-ast2600-p07a-s10] GROUP-DONE recover
+2026-10-25T23:28:39Z [evb-ast2600-p07a-s10] PASS stories/e20b-update-one-pass.yaml attempt 1
+2026-10-25T23:31:47Z [evb-ast2600-p07a-s10] PASS stories/e20-update-staged.yaml attempt 1
+2026-10-25T23:34:40Z [evb-ast2600-p07a-s10] PASS stories/e21-update-blocked-by-leak.yaml attempt 1
+2026-10-25T23:36:10Z [evb-ast2600-p07a-s10] PASS stories/e21b-update-blocked-quarantined.yaml attempt 1
+2026-10-25T23:40:34Z [evb-ast2600-p07a-s10] PASS stories/e22-corrupt-image.yaml attempt 1
+2026-10-25T23:45:00Z [evb-ast2600-p07a-s10] PASS stories/e22b-update-bad-firmware.yaml attempt 1
+2026-10-25T23:47:18Z [evb-ast2600-p07a-s10] FAIL stories/e22c-running-bank-heal.yaml (a check inside the story failed)
+2026-10-25T23:50:50Z [evb-ast2600-p07a-s10] PASS stories/e23-health-window.yaml attempt 1
+2026-10-25T23:53:47Z [evb-ast2600-p07a-s10] PASS stories/e23b-heal.yaml attempt 1
+2026-10-26T00:02:33Z [evb-ast2600-p07a-s10] PASS stories/e23c-dark-time.yaml attempt 1
+2026-10-26T00:07:48Z [evb-ast2600-p07a-s10] PASS stories/e15-route-sweep.yaml attempt 1
+2026-10-26T00:09:25Z [evb-ast2600-p07a-s10] PASS stories/e16-ipmi-default-key.yaml attempt 1
+2026-10-26T00:12:05Z [evb-ast2600-p07a-s10] PASS stories/e17-posture-default.yaml attempt 1
+2026-10-26T00:13:17Z [evb-ast2600-p07a-s10] PASS stories/e17a-first-login-default.yaml attempt 1
+2026-10-26T00:18:39Z [evb-ast2600-p07a-s10] PASS stories/e18-bad-image-default.yaml attempt 1
+2026-10-26T00:19:57Z [evb-ast2600-p07a-s10] PASS stories/e18b-default-unsigned.yaml attempt 1
+2026-10-26T00:21:10Z [evb-ast2600-p07a-s10] PASS stories/e18c-default-wrongkey.yaml attempt 1
+2026-10-26T00:22:45Z [evb-ast2600-p07a-s10] PASS stories/e19-cve-watch.yaml attempt 1
+2026-10-26T00:23:54Z [evb-ast2600-p07a-s10] PASS stories/hello-bmc.yaml attempt 1
+2026-10-26T00:27:25Z [evb-ast2600-p07a-s10] PASS stories/reboot-check.yaml attempt 1
+2026-10-26T00:32:36Z [evb-ast2600-p07a-s10] PASS stories/e01-lane-a.yaml attempt 1
+2026-10-26T00:33:52Z [evb-ast2600-p07a-s10] PASS stories/e04-amd-cper-redfish.yaml attempt 1
+2026-10-26T00:35:14Z [evb-ast2600-p07a-s10] PASS stories/e05-fatal-drain.yaml attempt 1
+2026-10-26T00:36:24Z [evb-ast2600-p07a-s10] PASS stories/e05b-corrected-no-hold.yaml attempt 1
+2026-10-26T00:37:35Z [evb-ast2600-p07a-s10] PASS stories/e05c-hold-blocks-reboot.yaml attempt 1
+2026-10-26T00:38:55Z [evb-ast2600-p07a-s10] PASS stories/e05d-hold-survives-restart.yaml attempt 1
+2026-10-26T00:40:14Z [evb-ast2600-p07a-s10] PASS stories/e27-ledger-tamper.yaml attempt 1
+2026-10-26T00:41:49Z [evb-ast2600-p07a-s10] PASS stories/e27b-ledger-delete.yaml attempt 1
+2026-10-26T00:43:01Z [evb-ast2600-p07a-s10] PASS stories/e27c-ledger-truncate.yaml attempt 1
+2026-10-26T00:44:23Z [evb-ast2600-p07a-s10] PASS stories/hbm-error-to-verdict.yaml attempt 1
+2026-10-26T00:47:01Z [evb-ast2600-p07a-s10] PASS stories/e02-lane-cut.yaml attempt 1
+2026-10-26T00:48:23Z [evb-ast2600-p07a-s10] PASS stories/hbm-error-cable-cut.yaml attempt 1
+2026-10-26T00:51:07Z [evb-ast2600-p07a-s10] PASS stories/e03-switch-time.yaml attempt 1
+2026-10-26T00:54:23Z [evb-ast2600-p07a-s10] FAIL stories/three-lane-failover.yaml (a check inside the story failed)
+2026-10-26T00:56:06Z [evb-ast2600-p07a-s10] PASS stories/path-switch.yaml attempt 1
+2026-10-26T00:58:24Z [evb-ast2600-p07a-s10] PASS stories/lane-i2c.yaml attempt 1
+2026-10-26T01:00:38Z [evb-ast2600-p07a-s10] PASS stories/lane-usb.yaml attempt 1
+2026-10-26T01:01:51Z [evb-ast2600-p07a-s10] PASS stories/e06-genuine-device.yaml attempt 1
+2026-10-26T01:03:08Z [evb-ast2600-p07a-s10] PASS stories/e07-stolen-cert.yaml attempt 1
+2026-10-26T01:04:36Z [evb-ast2600-p07a-s10] PASS stories/e08-tampered-fw.yaml attempt 1
+2026-10-26T01:05:48Z [evb-ast2600-p07a-s10] PASS stories/e09-unknown-cert.yaml attempt 1
+2026-10-26T01:07:08Z [evb-ast2600-p07a-s10] PASS stories/e10-two-endpoints.yaml attempt 1
+2026-10-26T01:08:22Z [evb-ast2600-p07a-s10] PASS stories/e10b-silent-device.yaml attempt 1
+2026-10-26T01:08:31Z [evb-ast2600-p07a-s10] PASS stories/e11-pqc-device.yaml attempt 1
+2026-10-26T01:09:37Z [evb-ast2600-p07a-s10] PASS stories/forged-part-refused.yaml attempt 1
+2026-10-26T01:12:34Z [evb-ast2600-p07a-s10] PASS stories/e12-leak-tray.yaml attempt 1
+2026-10-26T01:14:21Z [evb-ast2600-p07a-s10] PASS stories/e12b-leak-drip-pan.yaml attempt 1
+2026-10-26T01:16:35Z [evb-ast2600-p07a-s10] PASS stories/e13-pump-fail.yaml attempt 1
+2026-10-26T01:18:49Z [evb-ast2600-p07a-s10] PASS stories/e14-leak-during-update.yaml attempt 1
+2026-10-26T01:21:56Z [evb-ast2600-p07a-s10] PASS stories/bad-night-in-the-rack.yaml attempt 1
+2026-10-26T01:25:41Z [evb-ast2600-p07a-s10] PASS stories/e30-release-refused.yaml attempt 1
+2026-10-26T01:28:40Z [evb-ast2600-p07a-s10] PASS stories/e31a-reset-forced-line.yaml attempt 1
+2026-10-26T01:31:31Z [evb-ast2600-p07a-s10] PASS stories/e31b-reset-power-cycle.yaml attempt 1
+2026-10-26T01:34:23Z [evb-ast2600-p07a-s10] PASS stories/e31c-reset-bmc-reboot.yaml attempt 1
+2026-10-26T01:36:22Z [evb-ast2600-p07a-s10] PASS stories/e31d-reset-damaged-bank.yaml attempt 1
+2026-10-26T01:38:45Z [evb-ast2600-p07a-s10] PASS stories/e32-hold-release.yaml attempt 1
+2026-10-26T01:42:04Z [evb-ast2600-p07a-s10] PASS stories/e33-ledger-witness.yaml attempt 1
+2026-10-26T01:43:21Z [evb-ast2600-p07a-s10] PASS stories/e34c-bmc-good-image-kept.yaml attempt 1
+2026-10-26T01:43:21Z [evb-ast2600-p07a-s10] GROUP-DONE regression
+2026-10-26T01:47:46Z [evb-ast2600-p07a-s10] PASS stories/e37-bmc-restart-classic.yaml attempt 1
+2026-10-26T01:47:46Z [evb-ast2600-p07a-s10] GROUP-DONE h1-classic
+2026-10-26T01:50:42Z [evb-ast2600-p07a-s10] PASS stories/e38-bmc-restart-prepared.yaml-run1 attempt 1
+2026-10-26T01:53:21Z [evb-ast2600-p07a-s10] PASS stories/e38-bmc-restart-prepared.yaml-run2 attempt 1
+2026-10-26T01:56:46Z [evb-ast2600-p07a-s10] PASS stories/e38-bmc-restart-prepared.yaml-run3 attempt 1
+2026-10-26T01:56:46Z [evb-ast2600-p07a-s10] GROUP-DONE h1-prepared
+2026-10-26T02:04:02Z [evb-ast2600-p07a-s10] PASS stories/e39-bmc-bad-image-prepared.yaml-run1 attempt 1
+2026-10-26T02:11:36Z [evb-ast2600-p07a-s10] PASS stories/e39-bmc-bad-image-prepared.yaml-run2 attempt 1
+2026-10-26T02:18:56Z [evb-ast2600-p07a-s10] PASS stories/e39-bmc-bad-image-prepared.yaml-run3 attempt 1
+2026-10-26T02:18:56Z [evb-ast2600-p07a-s10] GROUP-DONE h1-recover
+2026-10-26T02:20:07Z [evb-ast2600-p07a-s10-hardened] PASS stories/e17a-first-login-hardened.yaml attempt 1
+2026-10-26T02:22:50Z [evb-ast2600-p07a-s10-hardened] PASS stories/e17-posture-hardened.yaml attempt 1
+2026-10-26T02:33:29Z [evb-ast2600-p07a-s10-hardened] PASS stories/e18-bad-image-hardened.yaml attempt 1
+2026-10-26T02:34:38Z [evb-ast2600-p07a-s10-hardened] PASS stories/e16b-ipmi-hardened.yaml attempt 1
+2026-10-26T02:39:59Z [evb-ast2600-p07a-s10-hardened] PASS stories/e15b-route-sweep-hardened.yaml attempt 1
+2026-10-26T02:42:37Z [evb-ast2600-p07a-s10-hardened] PASS stories/e35a-hardened-update-one-pass.yaml attempt 1
+2026-10-26T02:46:55Z [evb-ast2600-p07a-s10-hardened] PASS stories/e35b-hardened-bad-firmware.yaml attempt 1
+2026-10-26T02:49:47Z [evb-ast2600-p07a-s10-hardened] PASS stories/e35c-hardened-heal.yaml attempt 1
+2026-10-26T02:49:47Z [evb-ast2600-p07a-s10-hardened] GROUP-DONE regression-hardened
+2026-10-26T02:52:37Z [evb-ast2600-p07a-s10-hardened] PASS stories/e35a-hardened-update-one-pass.yaml attempt 1
+2026-10-26T02:56:47Z [evb-ast2600-p07a-s10-hardened] PASS stories/e35b-hardened-bad-firmware.yaml attempt 1
+2026-10-26T02:59:39Z [evb-ast2600-p07a-s10-hardened] PASS stories/e35c-hardened-heal.yaml attempt 1
+2026-10-26T02:59:39Z [evb-ast2600-p07a-s10-hardened] GROUP-DONE hardened

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T172449-e27c-ledger-truncate",
+  "run_id": "20261025T225417-e27c-ledger-truncate",
   "story": "e27c-ledger-truncate",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 54.8,
+        "boot_seconds": 63.6,
         "redfish_ready": true
       }
     },
@@ -113,7 +113,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "9f5893a83b322dad7c6be5b0e69c0e6d0d0e268bec9822d48951aa5a42e568dd"
+        "root": "6ef896320c5280b0502c545346f213e78d52e5e097d7109e6cebea64858a6bd8"
       }
     },
     {

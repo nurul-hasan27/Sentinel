@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T184009-e17-posture-default",
+  "run_id": "20261026T000929-e17-posture-default",
   "story": "e17-posture-default",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 65.0,
+        "boot_seconds": 72.6,
         "redfish_ready": true
       }
     },

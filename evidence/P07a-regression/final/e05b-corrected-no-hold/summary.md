@@ -1,42 +1,42 @@
-# Run 20261025T190637-e05b-corrected-no-hold — PASSED
+# Run 20261026T003518-e05b-corrected-no-hold — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [113 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [114 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [46513 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [52200 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [52203 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
-- [53524 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
-- [53525 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
-- [53535 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
-- [53738 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
-- [54240 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = set up by the BMC itself (sentinel-mctp-auto), EID 9)
-- [55077 ms] **The BMC found the accelerator** (journal): EID 9 discovered
-- [55077 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
-- [58287 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
-- [58287 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
-- [59002 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
-- [60519 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
-- [60521 ms] **Make the accelerator report an error** (orchestrator): step 3 started
-- [60522 ms] **Error report #1 sent on serial-a** (wire): corrected · AMD GPU non-standard error · 473 bytes
-- [60770 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
-- [60834 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
-- [60834 ms] **Make the accelerator report an error** (orchestrator): passed
-- [60836 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): step 4 started
-- [60923 ms] **A log entry is created for the report** (dbus): severity class Corrected
-- [60978 ms] **The log entry now exists** (dbus): entry 2
-- [60999 ms] **The original report bytes are fetched** (dbus): entry 2
-- [61220 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T19:07:37+00:00", "Message": "The health of resource 'Sentinel verdict corrected-once' has changed to OK.", "MessageArgs": [ "Sentinel verdict corrected-once", "OK" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedOK", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
-- [61449 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Systems/system/LogServices/EventLog/Entries
-- [61735 ms] **The original report bytes are fetched** (dbus): entry 2
-- [61751 ms] **Redfish shows the decoded report** (redfish): 12 AMD fields compared, all equal; original bytes identical
-- [61751 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): passed
-- [61754 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 5 started
-- [63786 ms] **Coordinator verdict: log-only** (ssh): A hardware error was repaired by the hardware itself. Recorded; no action needed.
-- [65779 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
-- [65954 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
-- [66068 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
-- [66072 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 6 started
-- [66992 ms] **Ledger verified** (ssh): LEDGER OK: 8 entries, 1 signed checkpoint(s) verified, root 44490ad87006f218…
-- [66993 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [127 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [127 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [47560 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [53587 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [53591 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [54046 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [54047 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [54064 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [54658 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [55072 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [55161 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = set up by the BMC itself (sentinel-mctp-auto), EID 9)
+- [55476 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/host0 ["xyz.openbmc_project.Control.Boot.RebootAttempts", {"AttemptsLeft": {"type": "u", "data": 3}}, []]
+- [57974 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [57974 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [58676 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [59684 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [59686 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [59687 ms] **Error report #1 sent on serial-a** (wire): corrected · AMD GPU non-standard error · 473 bytes
+- [61429 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [61502 ms] **A log entry is created for the report** (dbus): severity class Corrected
+- [61575 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
+- [61575 ms] **Make the accelerator report an error** (orchestrator): passed
+- [61577 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): step 4 started
+- [61821 ms] **The log entry now exists** (dbus): entry 2
+- [61854 ms] **The original report bytes are fetched** (dbus): entry 2
+- [62352 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-26T00:36:19+00:00", "Message": "The health of resource 'Sentinel verdict corrected-once' has changed to OK.", "MessageArgs": [ "Sentinel verdict corrected-once", "OK" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedOK", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [62723 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Systems/system/LogServices/EventLog/Entries
+- [63136 ms] **The original report bytes are fetched** (dbus): entry 2
+- [63166 ms] **Redfish shows the decoded report** (redfish): 12 AMD fields compared, all equal; original bytes identical
+- [63166 ms] **Check the error report shows up in Redfish, decoded, with the original kept** (orchestrator): passed
+- [63168 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 5 started
+- [64107 ms] **Coordinator verdict: log-only** (ssh): A hardware error was repaired by the hardware itself. Recorded; no action needed.
+- [64243 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
+- [64288 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
+- [64496 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [64501 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 6 started
+- [65011 ms] **Ledger verified** (ssh): LEDGER OK: 8 entries, 1 signed checkpoint(s) verified, root ba471f36e8db10ce…
+- [65012 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

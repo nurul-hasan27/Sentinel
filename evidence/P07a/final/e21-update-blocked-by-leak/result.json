@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T165124-e21-update-blocked-by-leak",
+  "run_id": "20261025T222002-e21-update-blocked-by-leak",
   "story": "e21-update-blocked-by-leak",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 54.0,
+        "boot_seconds": 63.4,
         "redfish_ready": true
       }
     },
@@ -86,7 +86,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 4
+          "serial-a": 10
         },
         "lane_map": {
           "serial-a": {
@@ -240,7 +240,7 @@
           13,
           14
         ],
-        "wall_s": 3.7
+        "wall_s": 3.4
       }
     },
     {
@@ -308,7 +308,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 0.47,
+        "transfer_s": 0.75,
         "device_events": [
           "update-start",
           "staged",
@@ -318,7 +318,7 @@
           16,
           17
         ],
-        "wall_s": 9.9
+        "wall_s": 9.3
       }
     },
     {
@@ -535,7 +535,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 35.5,
+        "time_to_settle_s": 35.6,
         "holds": [],
         "ledger_indexes": [
           17,
@@ -562,7 +562,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "056dd80550c94f9a0d931c8bee39f5a8f43309a69dee3daab20255b5fcdff92d"
+        "root": "356fb9bdcb3d822d4c0ce3d49a7aebb70fa95c148ea146b7425ec58c32368da8"
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T175634-e20b-update-one-pass",
+  "run_id": "20261025T232552-e20b-update-one-pass",
   "story": "e20b-update-one-pass",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 61.8,
+        "boot_seconds": 61.9,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 6
+          "serial-a": 4
         },
         "lane_map": {
           "serial-a": {
@@ -139,7 +139,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 32.27,
+        "transfer_s": 36.73,
         "device_events": [
           "permit-received",
           "update-start",
@@ -152,7 +152,7 @@
           7,
           9
         ],
-        "wall_s": 50.4
+        "wall_s": 57.3
       }
     },
     {
@@ -203,7 +203,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 37.8,
+        "time_to_settle_s": 35.5,
         "holds": [],
         "ledger_indexes": [
           9,
@@ -219,15 +219,15 @@
         {
           "name": "a window and a silent time were measured",
           "ok": true,
-          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 32.27, 'window_s': 35.75, 'device_dark_s': 3.002, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
+          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 36.73, 'window_s': 40.21, 'device_dark_s': 3.001, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
         }
       ],
       "outputs": {
         "target": "device",
         "kind": "one-step",
-        "transfer_s": 32.27,
-        "window_s": 35.75,
-        "device_dark_s": 3.002,
+        "transfer_s": 36.73,
+        "window_s": 40.21,
+        "device_dark_s": 3.001,
         "method": null,
         "runs": 1,
         "redfish_dark_s": null,
@@ -253,7 +253,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "e7b3ca61fbce21d3e9ba8a2f40ab1333689c41bd48a5cf8ac95e80ac0c8cb08a"
+        "root": "8b5cced189a847315e1c6e1e0473bf8640ad4210e6833e8aeb3b360255c02de3"
       }
     }
   ]

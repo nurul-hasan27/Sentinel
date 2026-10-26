@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T201219-e32-hold-release",
+  "run_id": "20261026T013626-e32-hold-release",
   "story": "e32-hold-release",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 56.6,
+        "boot_seconds": 54.7,
         "redfish_ready": true
       }
     },
@@ -105,11 +105,11 @@
         "valve_setpoint": 0,
         "escalated": false,
         "ledger_indexes": [
-          4,
           5,
           6,
           7,
-          8
+          8,
+          9
         ],
         "found": true
       }
@@ -609,7 +609,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "4036bc5727c35877070b6a6fdf8f7e2075b5f915fccccebd0c92fc75d7f8f10c"
+        "root": "a34e62dfa835c9124c186619f157ba7afa8ed8f311ce372132be82c85124e69a"
       }
     }
   ]

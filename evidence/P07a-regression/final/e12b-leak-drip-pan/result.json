@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T194753-e12b-leak-drip-pan",
+  "run_id": "20261026T011239-e12b-leak-drip-pan",
   "story": "e12b-leak-drip-pan",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 53.2,
+        "boot_seconds": 56.8,
         "redfish_ready": true
       }
     },
@@ -154,7 +154,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "da2e9d100238678ce1a485cbaa59c92a537f60e7965cf01402922fe71cf64044"
+        "root": "f3b6a04e6bfc90ad612057c49867aa8a016ee187295991fab9d9cddecead8453"
       }
     }
   ]

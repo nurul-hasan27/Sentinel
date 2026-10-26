@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T212609-e35b-hardened-bad-firmware",
+  "run_id": "20261026T025242-e35b-hardened-bad-firmware",
   "story": "e35b-hardened-bad-firmware",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 49.3,
+        "boot_seconds": 57.3,
         "redfish_ready": true
       }
     },
@@ -163,7 +163,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 19.61,
+        "transfer_s": 6.6,
         "device_events": [
           "permit-received",
           "update-start",
@@ -178,7 +178,7 @@
           13,
           14
         ],
-        "wall_s": 42.3
+        "wall_s": 31.2
       }
     },
     {
@@ -234,7 +234,7 @@
         "version": "1.0.0",
         "active_bank": "A",
         "window_s": null,
-        "time_to_settle_s": 35.4,
+        "time_to_settle_s": 27.4,
         "holds": [
           "device-untrusted:1_9",
           "update-rolled-back"
@@ -318,7 +318,7 @@
           24,
           25
         ],
-        "wall_s": 3.4
+        "wall_s": 6.8
       }
     },
     {
@@ -402,7 +402,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 15.84,
+        "transfer_s": 3.32,
         "device_events": [
           "permit-received",
           "update-start",
@@ -415,7 +415,7 @@
           29,
           31
         ],
-        "wall_s": 34.7
+        "wall_s": 22.6
       }
     },
     {
@@ -453,7 +453,7 @@
         {
           "name": "the update was confirmed",
           "ok": true,
-          "detail": "outcome 'confirmed'; update records [31, 34]"
+          "detail": "outcome 'confirmed'; update records [31, 35]"
         },
         {
           "name": "the device runs 1.1.0",
@@ -466,11 +466,11 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 35.5,
+        "time_to_settle_s": 33.7,
         "holds": [],
         "ledger_indexes": [
           31,
-          34
+          35
         ]
       }
     },
@@ -487,11 +487,11 @@
       ],
       "outputs": {
         "ok": true,
-        "entries": 36,
+        "entries": 37,
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "f450f743564a33b8c4688d22f51464a4a2ca848e79c07a3ac0838a495a29e582"
+        "root": "f0fa61ac33511835290084d228757d8fbe0a489b6b03d4cde34d2ea133c91a61"
       }
     }
   ]

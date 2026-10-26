@@ -1,41 +1,41 @@
-# Run 20261025T205443-e17-posture-hardened — PASSED
+# Run 20261026T022011-e17-posture-hardened — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [115 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
-- [115 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
-- [54222 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
-- [54229 ms] **Is the factory password forced to change at first login?** (orchestrator): step 2 started
-- [54857 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/AccountService/Accounts/root
-- [55401 ms] **The BMC answered a Redfish request** (redfish): HTTP 403 for /redfish/v1/Systems
-- [55401 ms] **Factory password must be changed first** (orchestrator): PasswordChangeRequired=True; GET /redfish/v1/Systems -> HTTP 403 (Base.1.19.PasswordChangeRequired)
-- [55440 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
-- [56521 ms] **A new password was set for root** (redfish): HTTP 204
-- [56978 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Systems
-- [63014 ms] **Is the factory password forced to change at first login?** (orchestrator): passed
-- [63016 ms] **Which network doors does the BMC leave open?** (orchestrator): step 3 started
-- [65553 ms] **The log entry now exists** (dbus): entry 2
-- [65576 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-25T20:55:48+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
-- [66153 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
-- [66189 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
-- [66209 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [66246 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [66283 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
-- [66294 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
-- [153011 ms] **4 network doors are open from outside; 1 are not on the documented list** (orchestrator): listening: 22/tcp, 443/tcp, 2200/tcp, 5353/udp; not documented: 5353/udp
-- [153015 ms] **Which network doors does the BMC leave open?** (orchestrator): passed
-- [153031 ms] **How locked-down is this BMC? A score with the reason for every point** (orchestrator): step 4 started
-- [155387 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Managers/bmc/NetworkProtocol
-- [155898 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/AccountService
-- [156483 ms] **PASS (15): IPMI over the network is off (service not listening)** (ssh): UDP 623 listening: False; Redfish IPMI.ProtocolEnabled: False
-- [156484 ms] **PASS (15): the factory password must be changed at first login** (ssh): root PasswordChangeRequired: True
-- [156484 ms] **PASS (15): firmware packages are signature-checked (a signing key is installed in the image)** (ssh): image signing key installed: True
-- [156484 ms] **PASS (10): the image does not trust the publicly known upstream signing key** (ssh): signing key installed: True; it is the public upstream key: False
-- [156484 ms] **FAIL (10): no open network door beyond the documented list** (ssh): open but not documented: ['5353/udp']
-- [156484 ms] **PASS (10): five sample management pages refuse a stranger (HTTP 401)** (ssh): stranger got: {'/redfish/v1/Systems': 401, '/redfish/v1/Managers': 401, '/redfish/v1/Chassis': 401, '/redfish/v1/AccountService': 401, '/redfish/v1/UpdateService': 401}
-- [156484 ms] **PASS (10): no SSH host key or private key is stored in the image** (ssh): keys stored in the image: False
-- [156484 ms] **FAIL (5): repeated wrong passwords lock an account (threshold above 0)** (ssh): AccountLockoutThreshold: 0
-- [156485 ms] **PASS (5): passwords must be at least 8 characters** (ssh): MinPasswordLength: 8
-- [156485 ms] **PASS (5): no plain-HTTP management port (80) is open** (ssh): TCP 80 listening: False
-- [156485 ms] **Posture score 85 / 100** (orchestrator): 8 of 10 questions pass
-- [156485 ms] **How locked-down is this BMC? A score with the reason for every point** (orchestrator): passed
+- [128 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [129 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [55849 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [55857 ms] **Is the factory password forced to change at first login?** (orchestrator): step 2 started
+- [57720 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/AccountService/Accounts/root
+- [57759 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [57974 ms] **The BMC answered a Redfish request** (redfish): HTTP 403 for /redfish/v1/Systems
+- [57975 ms] **Factory password must be changed first** (orchestrator): PasswordChangeRequired=True; GET /redfish/v1/Systems -> HTTP 403 (Base.1.19.PasswordChangeRequired)
+- [58951 ms] **A new password was set for root** (redfish): HTTP 204
+- [59270 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Systems
+- [60511 ms] **Is the factory password forced to change at first login?** (orchestrator): passed
+- [60514 ms] **Which network doors does the BMC leave open?** (orchestrator): step 3 started
+- [72246 ms] **The log entry now exists** (dbus): entry 2
+- [72285 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-26T02:21:21+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [73019 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [73069 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [73107 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [73147 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [73203 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [73219 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [154764 ms] **4 network doors are open from outside; 1 are not on the documented list** (orchestrator): listening: 22/tcp, 443/tcp, 2200/tcp, 5353/udp; not documented: 5353/udp
+- [154768 ms] **Which network doors does the BMC leave open?** (orchestrator): passed
+- [154789 ms] **How locked-down is this BMC? A score with the reason for every point** (orchestrator): step 4 started
+- [157052 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Managers/bmc/NetworkProtocol
+- [157351 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/AccountService
+- [158076 ms] **PASS (15): IPMI over the network is off (service not listening)** (ssh): UDP 623 listening: False; Redfish IPMI.ProtocolEnabled: False
+- [158076 ms] **PASS (15): the factory password must be changed at first login** (ssh): root PasswordChangeRequired: True
+- [158077 ms] **PASS (15): firmware packages are signature-checked (a signing key is installed in the image)** (ssh): image signing key installed: True
+- [158077 ms] **PASS (10): the image does not trust the publicly known upstream signing key** (ssh): signing key installed: True; it is the public upstream key: False
+- [158077 ms] **FAIL (10): no open network door beyond the documented list** (ssh): open but not documented: ['5353/udp']
+- [158077 ms] **PASS (10): five sample management pages refuse a stranger (HTTP 401)** (ssh): stranger got: {'/redfish/v1/Systems': 401, '/redfish/v1/Managers': 401, '/redfish/v1/Chassis': 401, '/redfish/v1/AccountService': 401, '/redfish/v1/UpdateService': 401}
+- [158078 ms] **PASS (10): no SSH host key or private key is stored in the image** (ssh): keys stored in the image: False
+- [158078 ms] **FAIL (5): repeated wrong passwords lock an account (threshold above 0)** (ssh): AccountLockoutThreshold: 0
+- [158079 ms] **PASS (5): passwords must be at least 8 characters** (ssh): MinPasswordLength: 8
+- [158079 ms] **PASS (5): no plain-HTTP management port (80) is open** (ssh): TCP 80 listening: False
+- [158079 ms] **Posture score 85 / 100** (orchestrator): 8 of 10 questions pass
+- [158080 ms] **How locked-down is this BMC? A score with the reason for every point** (orchestrator): passed

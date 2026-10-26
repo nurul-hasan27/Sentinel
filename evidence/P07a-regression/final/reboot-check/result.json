@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T185452-reboot-check",
+  "run_id": "20261026T002358-reboot-check",
   "story": "reboot-check",
   "ok": true,
   "steps": [
@@ -20,7 +20,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 62.3,
+        "boot_seconds": 56.1,
         "redfish_ready": true
       }
     },
@@ -37,11 +37,11 @@
         {
           "name": "expect reboot_seconds >= 1",
           "ok": true,
-          "detail": "got 51.5"
+          "detail": "got 55.9"
         }
       ],
       "outputs": {
-        "reboot_seconds": 51.5
+        "reboot_seconds": 55.9
       }
     },
     {
@@ -62,7 +62,7 @@
       ],
       "outputs": {
         "http_status": 200,
-        "latency_ms": 841,
+        "latency_ms": 902,
         "name": "Root Service"
       }
     },
@@ -79,11 +79,11 @@
         {
           "name": "expect reboot_seconds >= 1",
           "ok": true,
-          "detail": "got 107.1"
+          "detail": "got 91.9"
         }
       ],
       "outputs": {
-        "reboot_seconds": 107.1
+        "reboot_seconds": 91.9
       }
     },
     {
@@ -104,7 +104,7 @@
       ],
       "outputs": {
         "http_status": 200,
-        "latency_ms": 1156,
+        "latency_ms": 867,
         "name": "Root Service"
       }
     }

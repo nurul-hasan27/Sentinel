@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T164531-e20-update-staged",
+  "run_id": "20261025T221425-e20-update-staged",
   "story": "e20-update-staged",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 68.7,
+        "boot_seconds": 71.1,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 6
+          "serial-a": 11
         },
         "lane_map": {
           "serial-a": {
@@ -178,7 +178,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "OnReset",
-        "transfer_s": 28.53,
+        "transfer_s": 30.33,
         "device_events": [
           "update-start",
           "staged",
@@ -188,7 +188,7 @@
           7,
           8
         ],
-        "wall_s": 38.5
+        "wall_s": 35.1
       }
     },
     {
@@ -309,7 +309,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 37.8,
+        "time_to_settle_s": 31.5,
         "holds": [],
         "ledger_indexes": [
           8,
@@ -326,13 +326,13 @@
         {
           "name": "a window and a silent time were measured",
           "ok": true,
-          "detail": "{'target': 'device', 'kind': 'staged', 'transfer_s': 28.53, 'window_s': 3.0, 'device_dark_s': 3.002, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
+          "detail": "{'target': 'device', 'kind': 'staged', 'transfer_s': 30.33, 'window_s': 3.0, 'device_dark_s': 3.002, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
         }
       ],
       "outputs": {
         "target": "device",
         "kind": "staged",
-        "transfer_s": 28.53,
+        "transfer_s": 30.33,
         "window_s": 3.0,
         "device_dark_s": 3.002,
         "method": null,
@@ -399,7 +399,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "a4b42a68a75e3d0885e0beaa799d7edf95f27ce612ba69999c72fad27d3637f4"
+        "root": "f2039435dc288ef299e0b9bd163904528fd0eb0825199f0a0cd8dcaea309ed6e"
       }
     }
   ]

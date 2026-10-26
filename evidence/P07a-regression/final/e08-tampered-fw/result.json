@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T193655-e08-tampered-fw",
+  "run_id": "20261026T010313-e08-tampered-fw",
   "story": "e08-tampered-fw",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 59.9,
+        "boot_seconds": 72.6,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 10
+          "serial-a": 6
         },
         "lane_map": {
           "serial-a": {
@@ -175,7 +175,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "8f15517b9206cf47441b0d0b6814e8edce549086422badcd3f62711a92feae04"
+        "root": "f985115949b1cf89d81c05a65efb9d5881c7ad2fa3589bb0513f3acb6510c459"
       }
     }
   ]

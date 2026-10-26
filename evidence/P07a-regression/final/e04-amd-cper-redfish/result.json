@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T190348-e04-amd-cper-redfish",
+  "run_id": "20261026T003240-e04-amd-cper-redfish",
   "story": "e04-amd-cper-redfish",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 75.4,
+        "boot_seconds": 58.6,
         "redfish_ready": true
       }
     },
@@ -194,7 +194,7 @@
               }
             }
           },
-          "Created": "2026-10-25T19:05:11.931+00:00",
+          "Created": "2026-10-26T00:33:49.120+00:00",
           "DiagnosticDataType": "CPER",
           "EntryType": "Event",
           "Id": "3",
@@ -207,7 +207,7 @@
             "RelatedLogEntries@odata.count": 1
           },
           "Message": "xyz.openbmc_project.State.CPER.Fatal",
-          "Modified": "2026-10-25T19:05:11.931+00:00",
+          "Modified": "2026-10-26T00:33:49.120+00:00",
           "Name": "System Event Log Entry",
           "Resolved": false,
           "Severity": "Critical"
@@ -229,7 +229,7 @@
       "outputs": {
         "events_seen": 1,
         "latency_s": null,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"3\", \"EventTimestamp\": \"2026-10-25T19:05:12+00:00\", \"Message\": \"The health of resource `Sentinel verdict fatal-gpu-memor"
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"3\", \"EventTimestamp\": \"2026-10-26T00:33:49+00:00\", \"Message\": \"The health of resource `Sentinel verdict fatal-gpu-memor"
       }
     }
   ]

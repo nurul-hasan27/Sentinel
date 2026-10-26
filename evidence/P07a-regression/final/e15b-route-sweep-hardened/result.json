@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T210819-e15b-route-sweep-hardened",
+  "run_id": "20261026T023443-e15b-route-sweep-hardened",
   "story": "e15b-route-sweep-hardened",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 49.0,
+        "boot_seconds": 52.0,
         "redfish_ready": true
       }
     },

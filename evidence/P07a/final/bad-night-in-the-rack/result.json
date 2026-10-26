@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T171328-bad-night-in-the-rack",
+  "run_id": "20261025T224210-bad-night-in-the-rack",
   "story": "bad-night-in-the-rack",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 55.6,
+        "boot_seconds": 53.0,
         "redfish_ready": true
       }
     },
@@ -193,7 +193,7 @@
         "switched": true,
         "active_lane": "serial-b",
         "attempts": 3,
-        "switch_ms": 8285
+        "switch_ms": 8082
       }
     },
     {
@@ -330,8 +330,7 @@
           10,
           11,
           12,
-          13,
-          14
+          13
         ],
         "found": true
       }
@@ -349,13 +348,13 @@
         {
           "name": "within 5 s of 'Sensor line'",
           "ok": true,
-          "detail": "latency 0.64 s"
+          "detail": "latency 0.58 s"
         }
       ],
       "outputs": {
         "events_seen": 1,
-        "latency_s": 0.64,
-        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"5\", \"EventTimestamp\": \"2026-10-25T17:14:45+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
+        "latency_s": 0.58,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"5\", \"EventTimestamp\": \"2026-10-25T22:43:22+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
       }
     },
     {
@@ -385,7 +384,7 @@
         }
       ],
       "outputs": {
-        "reboot_seconds": 84.6
+        "reboot_seconds": 84.1
       }
     },
     {
@@ -523,7 +522,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "6f6ff5f16cfa806510888d241f1929a033058dd4efd21d5df508782531691062"
+        "root": "bbfc06825f66b5e0c0ad2bbacdbd248d292ec7627325a731d3a58c5abb8fb57a"
       }
     },
     {

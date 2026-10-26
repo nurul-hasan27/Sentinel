@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T191155-e27b-ledger-delete",
+  "run_id": "20261026T004019-e27b-ledger-delete",
   "story": "e27b-ledger-delete",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 68.1,
+        "boot_seconds": 73.5,
         "redfish_ready": true
       }
     },
@@ -113,7 +113,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "775ed383520d9166e7326b9405c4bbf124845ac99aea17e3d36a069dccf2bfe8"
+        "root": "4f3a7132b0e0cb6b87b24aa5de4e7a795b93baae8a7aafd54d4b3336691aab69"
       }
     },
     {

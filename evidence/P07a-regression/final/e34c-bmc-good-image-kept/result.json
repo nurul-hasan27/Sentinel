@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T201735-e34c-bmc-good-image-kept",
+  "run_id": "20261026T014208-e34c-bmc-good-image-kept",
   "story": "e34c-bmc-good-image-kept",
   "ok": true,
   "steps": [
@@ -21,19 +21,19 @@
         {
           "name": "recovered within 600 s of power-on",
           "ok": true,
-          "detail": "60.4 s"
+          "detail": "71.3 s"
         },
         {
           "name": "a good image is not abandoned: it answered before the watchdog time",
           "ok": true,
-          "detail": "answered after 49.2 s"
+          "detail": "answered after 47.9 s"
         }
       ],
       "outputs": {
         "corrupt": "none",
         "used_fallback": false,
-        "primary_wait_s": 49.2,
-        "total_s": 60.4,
+        "primary_wait_s": 47.9,
+        "total_s": 71.3,
         "redfish_ready": true
       }
     },
@@ -50,7 +50,7 @@
       ],
       "outputs": {
         "http_status": 200,
-        "latency_ms": 2052,
+        "latency_ms": 452,
         "name": "Root Service"
       }
     }

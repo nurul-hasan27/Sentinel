@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T202503-e38-bmc-restart-prepared",
+  "run_id": "20261026T015046-e38-bmc-restart-prepared",
   "story": "e38-bmc-restart-prepared",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 66.7,
+        "boot_seconds": 61.2,
         "redfish_ready": true
       }
     },
@@ -81,17 +81,17 @@
         {
           "name": "the rack stayed below 70 C for the whole window",
           "ok": true,
-          "detail": "peak 55.53 C"
+          "detail": "peak 56.13 C"
         },
         {
           "name": "the host's work was not lost",
           "ok": true,
-          "detail": "work done 118.2 s"
+          "detail": "work done 91.8 s"
         },
         {
           "name": "the host watchdog raised its alarm within 35 s of BMC silence",
           "ok": true,
-          "detail": "alarm after 30.2 s"
+          "detail": "alarm after 31.7 s"
         },
         {
           "name": "the Coordinator caught up after the restart",
@@ -106,7 +106,12 @@
         {
           "name": "the response came within 10 s of the Coordinator being ready",
           "ok": true,
-          "detail": "8 s"
+          "detail": "3 s"
+        },
+        {
+          "name": "the power-off request reached the state manager (at the first try or in a ledgered retry)",
+          "ok": true,
+          "detail": "tries 2"
         },
         {
           "name": "no event from a persistent source was lost",
@@ -121,25 +126,27 @@
         "leak_injected": true,
         "leak_seq": 1,
         "model": true,
-        "redfish_dark_s": 104.4,
-        "ssh_dark_s": 110.7,
-        "max_temp_c": 55.53,
+        "redfish_dark_s": 80.9,
+        "ssh_dark_s": 83.1,
+        "max_temp_c": 56.13,
         "host_tripped": false,
         "limit_reached": false,
-        "work_done_s": 118.2,
+        "work_done_s": 91.8,
         "alarms": [
           {
             "alarm": "bmc-silent",
-            "after_s": 30.2,
-            "t": 32.4,
-            "temp_c": 55.5
+            "after_s": 31.7,
+            "t": 33.4,
+            "temp_c": 56.1
           }
         ],
-        "alarm_after_s": 30.2,
+        "alarm_after_s": 31.7,
         "caught_up": true,
         "caught_up_events": 1,
-        "leak_response_s": 8,
+        "leak_response_s": 3,
         "hold_set": true,
+        "power_off_delivered": true,
+        "power_off_tries": 2,
         "events_lost": 0,
         "persistent_events": 1,
         "answered_events": 1

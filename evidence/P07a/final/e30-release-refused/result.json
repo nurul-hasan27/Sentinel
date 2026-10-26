@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T161144-e30-release-refused",
+  "run_id": "20261025T214128-e30-release-refused",
   "story": "e30-release-refused",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 75.9,
+        "boot_seconds": 51.8,
         "redfish_ready": true
       }
     },
@@ -63,7 +63,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 6
+          "serial-a": 10
         },
         "lane_map": {
           "serial-a": {
@@ -144,7 +144,7 @@
         "ledger_indexes": [
           7
         ],
-        "wall_s": 4.9
+        "wall_s": 3.7
       }
     },
     {
@@ -217,7 +217,7 @@
         "ledger_indexes": [
           9
         ],
-        "wall_s": 3.6
+        "wall_s": 3.4
       }
     },
     {
@@ -290,7 +290,7 @@
         "ledger_indexes": [
           11
         ],
-        "wall_s": 8.0
+        "wall_s": 3.3
       }
     },
     {
@@ -363,7 +363,7 @@
         "ledger_indexes": [
           13
         ],
-        "wall_s": 3.6
+        "wall_s": 4.3
       }
     },
     {
@@ -436,7 +436,7 @@
         "ledger_indexes": [
           15
         ],
-        "wall_s": 4.0
+        "wall_s": 3.7
       }
     },
     {
@@ -509,7 +509,7 @@
         "ledger_indexes": [
           17
         ],
-        "wall_s": 4.3
+        "wall_s": 3.8
       }
     },
     {
@@ -582,7 +582,7 @@
         "ledger_indexes": [
           19
         ],
-        "wall_s": 4.2
+        "wall_s": 3.7
       }
     },
     {
@@ -655,7 +655,7 @@
         "ledger_indexes": [
           21
         ],
-        "wall_s": 4.5
+        "wall_s": 3.8
       }
     },
     {
@@ -723,7 +723,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 15.04,
+        "transfer_s": 34.08,
         "device_events": [
           "permit-received",
           "update-start",
@@ -736,7 +736,7 @@
           23,
           25
         ],
-        "wall_s": 38.9
+        "wall_s": 57.7
       }
     },
     {
@@ -787,7 +787,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 36.2,
+        "time_to_settle_s": 37.9,
         "holds": [],
         "ledger_indexes": [
           25,
@@ -812,7 +812,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "1e8bbda429858e2617eb9e1a8301ede7f273076a8231f27365e0c90233592e3f"
+        "root": "90b7d2a9013e66ca3619541c0dae879af3ac6232a8dbea1d90453a9ddb29f0b1"
       }
     }
   ]

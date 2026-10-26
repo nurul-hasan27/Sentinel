@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T170640-e14-leak-during-update",
+  "run_id": "20261025T223519-e14-leak-during-update",
   "story": "e14-leak-during-update",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 70.3,
+        "boot_seconds": 66.0,
         "redfish_ready": true
       }
     },
@@ -256,7 +256,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "413a7393470241eef1f611ff92899a3a2aa0a0fe71055e839b2a6c7e8a9a50b7"
+        "root": "fa38d651321a14c88b59f9ad5f7736103564fe0f7fcbaf1be313a15ed2da4344"
       }
     }
   ]

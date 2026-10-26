@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T162657-e30a-update-path-probe",
+  "run_id": "20261025T215624-e30a-update-path-probe",
   "story": "e30a-update-path-probe",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 71.4,
+        "boot_seconds": 51.2,
         "redfish_ready": true
       }
     },
@@ -127,7 +127,7 @@
         "mismatched_blocks": [],
         "hold": null,
         "rule": "attest-trusted",
-        "ledger_index": 6,
+        "ledger_index": 5,
         "journal_hit": null
       }
     },
@@ -194,11 +194,11 @@
         "valve_setpoint": 0,
         "escalated": false,
         "ledger_indexes": [
+          6,
           7,
           8,
           9,
-          10,
-          11
+          10
         ],
         "found": true
       }
@@ -211,7 +211,7 @@
         {
           "name": "the probe ran and was observed",
           "ok": true,
-          "detail": "path no-targets-json: bytes reached the device = False; device events []; ledger []"
+          "detail": "path no-targets-json: bytes reached the device = False; device events []; ledger ['cdu_reachable']"
         },
         {
           "name": "not a single firmware byte reached the device",
@@ -223,8 +223,10 @@
         "path": "no-targets-json",
         "reached_device": false,
         "device_events": [],
-        "ledger_types": [],
-        "command_output": "setup: MOUNT_RC=0 | o \"/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_3565\""
+        "ledger_types": [
+          "cdu_reachable"
+        ],
+        "command_output": "setup: MOUNT_RC=0 | o \"/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_8521\""
       }
     },
     {

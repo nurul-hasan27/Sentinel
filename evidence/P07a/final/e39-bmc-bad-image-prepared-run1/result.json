@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T203110-e39-bmc-bad-image-prepared",
+  "run_id": "20261026T015651-e39-bmc-bad-image-prepared",
   "story": "e39-bmc-bad-image-prepared",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 60.8,
+        "boot_seconds": 53.0,
         "redfish_ready": true
       }
     },
@@ -91,7 +91,7 @@
         {
           "name": "the rack stayed below 70 C for the whole blind window",
           "ok": true,
-          "detail": "peak 55.44 C over 371.0 s"
+          "detail": "peak 55.72 C over 371.0 s"
         },
         {
           "name": "the host's work was not lost",
@@ -112,10 +112,10 @@
         "redfish_ready": true,
         "prepare_verdict": "allow",
         "rack_armed": true,
-        "max_temp_c": 55.44,
+        "max_temp_c": 55.72,
         "host_tripped": false,
-        "work_done_s": 374.7,
-        "alarm_after_s": 30.9,
+        "work_done_s": 374.3,
+        "alarm_after_s": 31.7,
         "model": true
       }
     },
@@ -132,7 +132,7 @@
       ],
       "outputs": {
         "http_status": 200,
-        "latency_ms": 3327,
+        "latency_ms": 2032,
         "name": "Root Service"
       }
     }

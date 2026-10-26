@@ -1,7 +1,7 @@
-# Run 20261025T194258-e11-pqc-device — PASSED
+# Run 20261026T010826-e11-pqc-device — PASSED
 
 Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
 
-- [151 ms] **Check a device that signs with post-quantum cryptography (prototype)** (orchestrator): step 1 started
-- [4339 ms] **Post-quantum identity check (PROTOTYPE, not through the BMC)** (emulator): ML-DSA-65: challenge signature verified
-- [4339 ms] **Check a device that signs with post-quantum cryptography (prototype)** (orchestrator): passed
+- [114 ms] **Check a device that signs with post-quantum cryptography (prototype)** (orchestrator): step 1 started
+- [4177 ms] **Post-quantum identity check (PROTOTYPE, not through the BMC)** (emulator): ML-DSA-65: challenge signature verified
+- [4177 ms] **Check a device that signs with post-quantum cryptography (prototype)** (orchestrator): passed

@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T211315-e35a-hardened-update-one-pass",
+  "run_id": "20261026T024003-e35a-hardened-update-one-pass",
   "story": "e35a-hardened-update-one-pass",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 53.0,
+        "boot_seconds": 51.6,
         "redfish_ready": true
       }
     },
@@ -92,7 +92,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 1
+          "serial-a": 6
         },
         "lane_map": {
           "serial-a": {
@@ -168,7 +168,7 @@
         },
         "previous_version": "1.0.0",
         "apply_time": "Immediate",
-        "transfer_s": 32.58,
+        "transfer_s": 31.97,
         "device_events": [
           "permit-received",
           "update-start",
@@ -181,7 +181,7 @@
           7,
           9
         ],
-        "wall_s": 51.7
+        "wall_s": 50.8
       }
     },
     {
@@ -232,7 +232,7 @@
         "version": "1.1.0",
         "active_bank": "B",
         "window_s": 30,
-        "time_to_settle_s": 35.5,
+        "time_to_settle_s": 31.5,
         "holds": [],
         "ledger_indexes": [
           9,
@@ -248,14 +248,14 @@
         {
           "name": "a window and a silent time were measured",
           "ok": true,
-          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 32.58, 'window_s': 35.9, 'device_dark_s': 3.002, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
+          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 31.97, 'window_s': 35.28, 'device_dark_s': 3.002, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
         }
       ],
       "outputs": {
         "target": "device",
         "kind": "one-step",
-        "transfer_s": 32.58,
-        "window_s": 35.9,
+        "transfer_s": 31.97,
+        "window_s": 35.28,
         "device_dark_s": 3.002,
         "method": null,
         "runs": 1,
@@ -282,7 +282,7 @@
         "first_bad_index": null,
         "reason": "",
         "checkpoints_ok": 1,
-        "root": "576d8e998235552c0ece00cf9d350b61133fdd67742c8fc10b21ec316c873121"
+        "root": "df6c21622919b3bee3cf7f26a5cf3587be4a71c9e859f08c276ef8b316a4736a"
       }
     }
   ]

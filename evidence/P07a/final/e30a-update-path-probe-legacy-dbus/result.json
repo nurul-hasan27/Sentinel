@@ -1,5 +1,5 @@
 {
-  "run_id": "20261025T161743-e30a-update-path-probe",
+  "run_id": "20261025T214705-e30a-update-path-probe",
   "story": "e30a-update-path-probe",
   "ok": true,
   "steps": [
@@ -15,7 +15,7 @@
         }
       ],
       "outputs": {
-        "boot_seconds": 53.5,
+        "boot_seconds": 53.3,
         "redfish_ready": true
       }
     },
@@ -86,7 +86,7 @@
           }
         ],
         "spdm_requests": {
-          "serial-a": 10
+          "serial-a": 6
         },
         "lane_map": {
           "serial-a": {
