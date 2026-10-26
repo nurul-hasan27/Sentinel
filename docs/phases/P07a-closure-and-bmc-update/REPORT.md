@@ -30,7 +30,7 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 | Task 13 `lifecycle/bmc-self-update`, E37–E39 | built; E37 (1 run), E38 (3/3), E39 (3/3) pass on s10; E39b peer BMC (stretch) **not built** |
 | Task 14 regression | 111 passing runs on the s10 images in the log, plus the lane stories re-run after the bench fix (all pass); `three-lane-failover` passes (3 of 3 evidence runs, 12 of 12 direct) after the bench fix described below; `e22c` failed once for a harness read that is now fixed |
 | Task 14 hardened smoke | on **s10-hardened**, pass |
-| Task 14 tests | **not all pass**: `make test` has one old failing test (`test_shield_secrets`, OpenSSL on this Mac); C++ under ASan/UBSan 130 pass; `make shield` 7 pass; console 17 pass |
+| Task 14 tests | **not all pass**: `make test` has one old failing test (`test_shield_secrets`, OpenSSL on this Mac); C++ under ASan/UBSan 130 pass; `make shield` 7 pass; console 18 pass |
 | Task 14 wire cross-check | tshark and our decoder agree on all 116,589 packets of the final and regression evidence (82,637 + 33,952, after the lane bring-up fix), no empty capture |
 | Fixed H1 numbers (s10) | E38 3/3: peak 55.8–59.1 °C (< 70), alarm 30.6–31.1 s (≤ 35), leak answered 3 s after ready (≤ 10), `events_lost` 0. **Caveat found by the second review:** the power-off request failed on the first try in all runs (the state manager is not yet on the bus after a restart) and the Coordinator's ledgered retry delivered it on try 3. E37: rack reached 70 °C (peak 135 °C in the model), host work lost after 62 s, leak not answered, window 210 s (≥ 90 s condition holds). E39: back in 362–371 s (≤ 600) |
 
