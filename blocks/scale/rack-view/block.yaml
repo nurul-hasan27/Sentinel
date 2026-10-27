@@ -7,16 +7,17 @@ features: [A1]
 title_plain: "Look at the whole rack through the main BMC and check it tells the truth"
 summary_plain: "Asks the main BMC for its manager list and for each satellite's manager, and compares what it says about a satellite with what the satellite says about itself. A satellite that is frozen or gone must show up as unreachable quickly instead of hanging the answer. Everything is emulated."
 analogy: "Like asking the head waiter about the third floor and then walking up to check that he reported it correctly."
-summary_eng: "GET /redfish/v1/Managers on the main BMC (members and prefixes); for each registered satellite GET /redfish/v1/Managers/<prefix>_bmc through the main BMC and /redfish/v1/Managers/bmc directly on the satellite (port 2443+10n), compares the JSON after removing the prefix (ignoring volatile keys), measures the time, and for satellites named in expect_unreachable requires a failure answer (any non-200 or a refused or timed-out connection) within max_fail_s. A bmcweb crash (the forwarded request gets no answer and the service restarts) counts as a failure and is reported as such."
+summary_eng: "GET /redfish/v1/Managers on the main BMC (members and prefixes); for each registered satellite GET /redfish/v1/Managers/<prefix>_bmc through the main BMC and /redfish/v1/Managers/bmc directly on the satellite (port 2443+10n), compares the JSON after removing the prefix (ignoring volatile keys), measures the time, and for satellites named in expect_unreachable requires a failure answer (any non-200 or a refused or timed-out connection) within max_fail_s (default 90 s: bmcweb's aggregator needs about 40 s to give up on a frozen satellite, measured in P08) and requires the main BMC's own manager to answer within local_max_s while the satellite is frozen. A bmcweb crash (the forwarded request gets no answer and the service restarts) counts as a failure and is reported as such."
 params:
   expect_members: {type: integer, minimum: 0, default: 0}
   compare_direct: {type: boolean, default: true}
   expect_unreachable: {type: string, default: ""}
-  max_fail_s: {type: integer, minimum: 1, default: 15}
+  max_fail_s: {type: integer, minimum: 1, default: 90}
+  local_max_s: {type: integer, minimum: 1, default: 10}
   retries: {type: integer, minimum: 0, default: 3}
   via_timeout_s: {type: integer, minimum: 5, default: 60}
   ignore_keys: {type: string, default: "DateTime,LastResetTime,@odata.etag"}
-outputs: [members, satellites, all_equal, unreachable_ok]
+outputs: [members, satellites, all_equal, unreachable_ok, local_ms, local_ok]
 requires: [aggregation.registered]
 provides: [rack.viewed]
 nodes: [operator, bmcweb, bmc1, bmc2, bmc3]

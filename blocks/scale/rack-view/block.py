@@ -29,9 +29,15 @@ class Impl(Block):
         agg = httpx.AsyncClient(timeout=60, **base)      # the list can be slow while several emulated BMCs share the CPU
         ignore = {k.strip() for k in p["ignore_keys"].split(",") if k.strip()}
         want_down = {int(x) for x in p["expect_unreachable"].split(",") if x.strip()}
+        agg = httpx.AsyncClient(timeout=p["max_fail_s"] + 30, **base)        # with a frozen satellite the merged list takes about 40 s (measured in P08)
         mem = (await agg.get("/redfish/v1/Managers")).json()
         names = [m["@odata.id"].rsplit("/", 1)[-1] for m in mem.get("Members", [])]
-        out = {"members": names, "satellites": {}, "all_equal": True, "unreachable_ok": True}
+        out = {"members": names, "satellites": {}, "all_equal": True, "unreachable_ok": True, "local_ms": None, "local_ok": True}
+        if want_down:
+            t0 = time.monotonic()
+            try: lr = await agg.get("/redfish/v1/Managers/bmc"); out["local_ok"] = lr.status_code == 200 and (time.monotonic() - t0) <= p["local_max_s"]
+            except Exception: out["local_ok"] = False
+            out["local_ms"] = int((time.monotonic() - t0) * 1000)
         ctx.emit(title_plain=f"The main BMC's manager list has {len(names)} entries", result=", ".join(names)[:80], frm="operator", to="bmcweb", kind="result", ref="rack:list",
                  plain="One list for the whole rack, from the main BMC. Entries with a prefix belong to satellites.")
         for n, prefix in sorted(getattr(b, "satellite_prefix", {}).items()):
@@ -85,5 +91,6 @@ class Impl(Block):
             a.append(Assertion("what the main BMC says equals what the satellite says (apart from the prefix)", o["all_equal"], json.dumps({k: v["differing"] for k, v in up.items() if v["differing"]}) or "identical"))
         down = {k: v for k, v in sats.items() if v["expected_down"]}
         if down:
+            a.append(Assertion(f"the main BMC's own resources still answer within {p['local_max_s']} s while a satellite is frozen", o["local_ok"], f"{o['local_ms']} ms"))
             a.append(Assertion(f"a satellite that does not answer is reported within {p['max_fail_s']} s", o["unreachable_ok"], json.dumps({k: [v["via_status"], v["via_ms"]] for k, v in down.items()})))
         return a

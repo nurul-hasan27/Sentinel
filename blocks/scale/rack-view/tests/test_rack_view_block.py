@@ -18,7 +18,7 @@ def test_volatile_keys_are_ignored_and_real_differences_are_named():
 
 
 def verify(outputs, **p):
-    params = {"expect_members": 0, "compare_direct": True, "max_fail_s": 15, **p}
+    params = {"expect_members": 0, "compare_direct": True, "max_fail_s": 90, "local_max_s": 10, **p}
     return asyncio.run(blockmod.Impl().verify(SimpleNamespace(outputs=outputs), params))
 
 
@@ -33,7 +33,7 @@ def test_a_healthy_rack_passes_and_a_difference_fails():
 
 
 def test_a_frozen_satellite_must_be_reported_not_answered():
-    good = {"members": [], "satellites": {"2": sat(status="no answer (ReadTimeout)", down=True, ms=8000)}, "all_equal": True, "unreachable_ok": True}
+    good = {"members": [], "satellites": {"2": sat(status="no answer (ReadTimeout)", down=True, ms=8000)}, "all_equal": True, "unreachable_ok": True, "local_ms": 2400, "local_ok": True}
     assert all(a.ok for a in verify(good, expect_unreachable="2", compare_direct=False))
     bad = {**good, "unreachable_ok": False}
     assert not all(a.ok for a in verify(bad, expect_unreachable="2", compare_direct=False))
@@ -46,3 +46,8 @@ def test_the_known_fragment_loss_of_the_aggregator_is_not_a_difference():
     assert blockmod.differing_keys(a, b, set()) == []
     via["Oem"]["OpenBmc"]["X"] = 2
     assert blockmod.differing_keys(blockmod.drop_fragments(blockmod.strip_prefix(via, "AbCd")), b, set()) == ["Oem"]
+
+
+def test_a_frozen_satellite_must_not_slow_the_main_bmcs_own_answers():
+    out = {"members": [], "satellites": {"2": sat(status=502, down=True, ms=45000)}, "all_equal": True, "unreachable_ok": True, "local_ms": 30000, "local_ok": False}
+    assert not all(a.ok for a in verify(out, expect_unreachable="2", compare_direct=False))

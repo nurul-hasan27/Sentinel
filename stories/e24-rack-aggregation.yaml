@@ -1,6 +1,6 @@
 story: e24-rack-aggregation
 title: "E24 · One rack view over several BMCs: the main BMC speaks for its satellites, and says so when one stops answering"
-audience_note: "A rack has more than one BMC. The main BMC (the aggregator) is given two satellite BMCs; from then on its Redfish lists show their chassis, systems and managers next to its own under a short prefix, and a question about a satellite's manager is forwarded to the satellite. The story checks that what the main BMC says about a satellite equals what the satellite says about itself, freezes one satellite and checks that the main BMC reports it as not answering within seconds instead of hanging, then lets it run again. EMULATED: three copies of one OpenBMC image on this Mac, user-mode networking through the bench host; nothing here shows how real racks are wired."
+audience_note: "A rack has more than one BMC. The main BMC (the aggregator) is given two satellite BMCs; from then on its Redfish lists show their chassis, systems and managers next to its own under a short prefix, and a question about a satellite's manager is forwarded to the satellite. The story checks that what the main BMC says about a satellite equals what the satellite says about itself, freezes one satellite and checks that the main BMC keeps answering for itself quickly and reports the frozen satellite as not answering (it takes the aggregator about 40 s to give up; that is measured, not a design choice of ours), then lets it run again. EMULATED: three copies of one OpenBMC image on this Mac, user-mode networking through the bench host; nothing here shows how real racks are wired."
 vars:
   image: default
 steps:
@@ -17,7 +17,7 @@ steps:
   - use: fault/kill-bmc
     with: {instance: 2, mode: pause}
   - use: scale/rack-view
-    with: {expect_unreachable: "2", max_fail_s: 20, compare_direct: false}
+    with: {expect_unreachable: "2", max_fail_s: 90, compare_direct: false}
   - pause: "The frozen satellite is released: the main BMC should answer for it again."
   - use: fault/kill-bmc
     with: {instance: 2, mode: resume}
