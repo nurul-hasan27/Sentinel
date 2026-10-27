@@ -62,3 +62,8 @@ heal:               {label: "Self-healing", plane: lifecycle, where: bmc, icon: 
 bmc1:               {label: "Emulated BMC 1 (satellite or peer)", plane: scale, where: bmc, icon: server}
 bmc2:               {label: "Emulated BMC 2 (satellite or peer)", plane: scale, where: bmc, icon: server}
 bmc3:               {label: "Emulated BMC 3 (satellite)", plane: scale, where: bmc, icon: server}
+
+# P08 (power, exporter, peer)
+power-model:        {label: "Power model (emulated rack power)", plane: facility, where: bench, icon: zap}
+exporter:           {label: "Metrics exporter (OpenMetrics)", plane: observe, where: bmc, icon: gauge}
+peer:               {label: "Peer service (failover)", plane: scale, where: bmc, icon: git-compare}

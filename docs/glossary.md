@@ -65,3 +65,9 @@
 - **Preparation (blind window)**: what the Coordinator does before a planned BMC restart: asks its rules, notes where the cooling unit's event log has got, and tells the rack to hold a safe fan setting and watch for silence.
 - **Catch-up**: after the BMC is back, the Coordinator reads the cooling unit's events since the noted position and answers each as if it had happened live.
 - **Host watchdog**: a watcher on the host side (a model here) that raises an alarm and forces the fans to the safe duty if the BMC is silent for 30 s.
+- **Aggregation (Redfish)**: one BMC (the main one) lists and forwards requests for other BMCs (satellites) under a prefix, so a rack looks like one list.
+- **Peer failover**: two BMCs watch each other's heartbeat; when the active one goes silent the waiting one warns, then takes over and keeps the open safety holds.
+- **Split brain**: two BMCs both believe they are in charge. Rule here: the one with the higher epoch (the one that took over) wins; the other steps down.
+- **Surge capping**: when model rack power goes over its budget the Coordinator sets a power cap (95 % of budget), reads it back, and removes it after demand stays under 85 % for 20 s.
+- **OpenMetrics**: the text format monitoring systems such as Prometheus read; the exporter publishes it on the BMC's loopback address.
+- **Carbon estimate**: energy (kWh) times the grid's carbon intensity (g CO2e per kWh) from a small attributed table. An estimate with a stated year and region, not a measurement.

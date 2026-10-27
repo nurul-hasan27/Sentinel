@@ -182,3 +182,23 @@ test("blind window screen: classic and prepared restart side by side from their 
   await expect(right.getByTestId("blind-outcome")).toContainText("host work kept");
   await expect(page.locator("body")).toContainText("fan behaviour during a real BMC reset is unverified");
 });
+
+// --- P08: the Rack screen, recorded runs E25 (failover) and E26 (surge capping) ------------------------------------------
+const E25R = "20261027T163702-e25-bmc-failover", E26R = "20261027T170125-e26-surge-capping";
+test("rack screen: failover steps from the recorded run and the power curve, both labelled emulated/model", async ({ page }) => {
+  await page.goto(B + "#/rack/" + E25R + "/" + E26R);
+  await expect(page.getByTestId("emulated-banner")).toBeVisible();
+  const fo = page.getByTestId("rack-failover"), pw = page.getByTestId("rack-power");
+  await expect(fo).toContainText(E25R);
+  await expect(fo).toContainText("in charge after");
+  await expect(fo).toContainText("leak-critical");
+  await expect(pw).toContainText(E26R);
+  await expect(pw.getByTestId("power-chart")).toBeVisible();
+  await expect(page.locator("body")).toContainText("power is a model");
+});
+
+test("rack screen: a missing run is said plainly, not faked", async ({ page }) => {
+  await page.goto(B + "#/rack/no-such-run/no-such-run");
+  await expect(page.getByTestId("rack-failover-missing")).toBeVisible();
+  await expect(page.getByTestId("rack-power-missing")).toBeVisible();
+});
