@@ -1,0 +1,18 @@
+id: observe/hold
+version: 1
+plane: observe
+kind: observe
+status: built
+features: [C4]
+title_plain: "Wait here for a while so someone can look around"
+summary_plain: "Keeps the story still for a set number of seconds, with the emulated BMC and everything else left running. Used in demos to let people look at the screen or log in to the BMC, and in investigations."
+analogy: "Like a presenter saying 'give me a minute' and leaving the stage lights on."
+summary_eng: "Sleeps seconds (default 60, up to 3600) in small steps; emits one event at the start and one at the end. Nothing is changed on the BMC. Emulated, not real hardware."
+params:
+  seconds: {type: integer, minimum: 1, maximum: 3600, default: 60}
+outputs: [held_s]
+requires: []
+provides: [time.passed]
+nodes: [operator]
+probes: []
+reuse: []
