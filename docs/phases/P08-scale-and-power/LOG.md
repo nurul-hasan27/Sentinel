@@ -1,0 +1,10 @@
+# P08 LOG (errors, decisions, dead ends; newest last)
+
+## 2026-10-27 · task 0: pin check, housekeeping, memory and boot spike
+- **Housekeeping:** deleted 17 scratch images from `bench/.cache` (the four `x-*` test images from the P07a hunt and the superseded `p07a-s1..s9` and their hardened variants); kept p05, p06-hardened, p07, p07-hardened, p07a-s10 and s10-hardened, and the P07a base images. Mac free disk 14 GB to 15 GB.
+- **Memory and boot, measured on this Mac (M1, 8 cores, 8 GB RAM), image s10, `-snapshot`, `-m 1024`, no lanes:** resident memory per emulated BMC 150 to 490 MB (the guest RAM is mostly untouched), system free memory stayed at 30 to 44 %. Time until Redfish answers: 1 BMC 70 s; 2 BMCs together 96 and 98 s; 3 BMCs together 120, 125 and 131 s, with a load average of 9 on 8 cores. **Decision (replaces the plan's cloud fallback):** all three BMCs can run on the Mac, so no cloud run is needed for A1; the limit is CPU, not memory. Timing-sensitive stories (E25 failover with its 5 s heartbeat limit) use two BMCs; E24 uses three; story steps wait for Redfish on every BMC before they start.
+- **Pins on the cloud host** (openbmc checkout 26cceb0e, 2026-10-19):
+  - bmcweb pin: the meson option `redfish-aggregation` **exists** (meson.options:495). It will be switched on in `bmcweb_%.bbappend`.
+  - mctp / mctpd recipes: upstream-layers/meta-openembedded/meta-networking/recipes-support/mctp, version **2.6** (tag v2.6 = 31ac0e86). The tag v2.7 exists (eca0e9a7f87ed478be206e4f52bcd51561da18aa). **The bump is possible** with `mctp_2.7.bb` and `mctpd_2.7.bb` in meta-sentinel that require the upstream `.inc` files and override SRCREV (upstream recipe style: `SRC_URI = git://...;tag=v${PV}`). The first build will show whether 2.7 builds with our layer.
+  - kernel: linux-aspeed dev-6.18, 6.18.55, SRCREV 9da7a3f. The four mctp-i2c fixes the scout listed (c1116859a7, 6ff2ebfef7, 1ec54187e1, 8252ae66cf) are **all in our pin**, so the P07a I²C stall is not one of those fixed bugs; its cause stays unknown.
+- Cost: cloud host about 0.4 h (start, pin check) ≈ $0.08; deallocated.
