@@ -10,3 +10,7 @@ SRC_URI:append = " file://0001-cper-logentry-93952.patch file://0002-component-i
 # 94207 adds schema symlinks (file mode 120000); plain patch cannot create them
 PATCHTOOL = "git"
 PACKAGECONFIG:append = " redfish-dbus-log"
+
+# Sentinel P08 (A1): bmcweb's Redfish aggregation (meson option redfish-aggregation, default off). Satellites are registered at run time over
+# POST /redfish/v1/AggregationService/AggregationSources (the REST route; the image has no entity-manager). Upstream-Status: not needed (an existing option).
+EXTRA_OEMESON:append = " -Dredfish-aggregation=enabled"
