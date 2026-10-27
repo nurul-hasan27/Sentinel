@@ -5,7 +5,7 @@
 **Status:** PROTOTYPE. Listens on 127.0.0.1:9101 only; no D-Bus client of its own. Metrics are model power and estimated energy in the emulator ("emulated, not real hardware").
 
 ## What it publishes
-14 metric families, among them open holds, ledger length, facility power and energy (joules), power cap state and failover role. The output is accepted by the reference parser `prometheus_client.parser` (checked in the unit tests and by the block `observe/metrics-check`, which also compares holds and ledger length with the BMC's own values: 1 = 1 and 15 = 15 in E40).
+21 metric families (E40 shows them), among them open holds, ledger length, facility power and energy (joules), power cap state and the count of peer takeovers. The output is accepted by the reference parser `prometheus_client.parser` (checked in the unit tests and by the block `observe/metrics-check`, which also compares holds and ledger length with the BMC's own values: 1 = 1 and 15 = 15 in E40).
 
 ## Files
 `src/metrics.{hpp,cpp}` (rendering) · `src/main.cpp` · `systemd/` · `test/` (6 tests).

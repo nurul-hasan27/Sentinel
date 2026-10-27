@@ -184,7 +184,7 @@ test("blind window screen: classic and prepared restart side by side from their 
 });
 
 // --- P08: the Rack screen, recorded runs E25 (failover) and E26 (surge capping) ------------------------------------------
-const E25R = "20261027T163702-e25-bmc-failover", E26R = "20261027T170125-e26-surge-capping";
+const E25R = "20261027T233330-e25-bmc-failover", E26R = "20261027T170125-e26-surge-capping";
 test("rack screen: failover steps from the recorded run and the power curve, both labelled emulated/model", async ({ page }) => {
   await page.goto(B + "#/rack/" + E25R + "/" + E26R);
   await expect(page.getByTestId("emulated-banner")).toBeVisible();

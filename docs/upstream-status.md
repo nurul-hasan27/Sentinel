@@ -44,3 +44,4 @@
 | Redundant BMC application and data sync | openbmc/phosphor-state-manager and docs | 71535 (Matt Spinler, open since 2024), design 70233, sync design 71039 | watched for P08 A2 and P07h A6; our prototype is separate and labelled; nothing posted |
 | Power cap via PLDM numeric effecters; Controls schema in bmcweb | openbmc/pldm, bmcweb | 85852, 86196 | watched for P08 F6, **not carried**; nothing posted |
 | mctpd: periodic I2C discovery and recovery | CodeConstruct/mctp | issues #177, #174, #165; release 2.7 (2026-09-18) | watched for P08 carried lane work; nothing posted |
+| bmcweb aggregator: use-after-free when forwarding a single resource (url_view) | openbmc/bmcweb | local patch 0007 (patches/bmcweb/) | found by core dump in P08 A1; **not posted**; details wait for the OpenBMC security-process decision (D-014) |

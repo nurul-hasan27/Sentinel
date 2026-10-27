@@ -48,4 +48,5 @@ class Impl(Block):
         if not p["require_discovery"]:
             return []
         return [Assertion("BMC discovered the accelerator", ctx.outputs["discovery_seen"],
-                          "the BMC never sent a PLDM request over the lane: check that the lane is up on the BMC (mctp link) and mctpd registered the endpoint")]
+                          (f"the BMC sent {ctx.outputs['requests_from_bmc']} PLDM requests over the lane" if ctx.outputs["discovery_seen"] else
+                           "the BMC never sent a PLDM request over the lane: check that the lane is up on the BMC (mctp link) and mctpd registered the endpoint"))]
