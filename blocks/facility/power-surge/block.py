@@ -25,7 +25,25 @@ def analyse(series, budget_w, t_start, observe_s):
     return {"peak_w": round(peak, 1), "first_over_s": None if first_over is None else round(first_over, 2), "under_after_s": None if under_after is None else round(under_after, 2), "stays_under": stays}
 
 
+LABEL = "rack power model of ours (fixed numbers, docs/adr/0043-surge-capping-policy.md): not real hardware"
+
+
 class Impl(Block):
+    def _keep_curve(self, ctx, rack, t_start, a, cap_w):
+        """Keep the model's power curve with the run (power.json), so the console can draw it from the real run. Never raises: evidence must not break a run."""
+        try:
+            with rack.lock:
+                rack._advance(); series = [list(x) for x in rack.series if x[0] >= t_start - 5]
+                events = [e for e in rack.log if e["kind"] in ("load", "cap", "cap-ignored")]
+            cap_on = next((x[0] for x in series if x[3] > 0), None)
+            doc = {"model": True, "label": LABEL, "budget_w": rack.budget_w, "samples": series, "marks": {"surge_s": round(t_start, 2), "cap_set_s": cap_on},
+                   "peak_w": a["peak_w"], "first_over_s": a["first_over_s"], "under_after_s": a["under_after_s"], "cap_w": cap_w, "events": [{"kind": e["kind"], **{k: v for k, v in e.items() if k in ("load_pct", "cap_w", "asked_w")}} for e in events]}
+            import json
+            from pathlib import Path
+            (Path(ctx.bench.run_dir) / "power.json").write_text(json.dumps(doc))
+        except Exception:
+            pass
+
     async def run(self, ctx, p):
         b = ctx.bench
         rack = b.power.rack
@@ -67,6 +85,7 @@ class Impl(Block):
                 ctx.emit(title_plain="The load is normal again" + (f": the BMC removed the cap after {removed} s" if removed is not None else ": the BMC did not remove the cap in time"), result="cap removed" if removed is not None else "cap still set",
                          frm="bmc", to="power-model", kind="result", status="ok" if removed is not None else "fail", ref="surge:release", plain="Once the load that wants to run stayed low for a while, the BMC lifted the cap.")
         rack.set_cap_fail(False)
+        self._keep_curve(ctx, rack, t_start, a, cap_w)
         return {**a, "budget_w": rack.budget_w, "cap_w": cap_w, "cap_step_ok": cap_ok, "escalated": escalated, "ledger_chain": chain, "cap_removed_s": removed, "energy_j": round(energy, 0)}
 
     async def verify(self, ctx, p):

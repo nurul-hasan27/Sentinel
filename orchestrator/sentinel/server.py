@@ -156,6 +156,13 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
         if not f.exists(): raise HTTPException(404)
         return json.loads(f.read_text())
 
+    @app.get("/api/runs/{run_id}/power")
+    def power(run_id: str):
+        """The model rack's power curve kept with a run (P08 F6); 404 if the run has none."""
+        f = runs_dir / safe(run_id) / "power.json"
+        if not f.exists(): raise HTTPException(404)
+        return json.loads(f.read_text())
+
     @app.get("/api/runs/{run_id}/ledger")
     def ledger(run_id: str): return _ledger_view(run_id)
 

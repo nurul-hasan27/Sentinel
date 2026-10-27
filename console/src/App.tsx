@@ -6,6 +6,7 @@ import Composer from "./screens/Composer";
 import Planned from "./screens/Planned";
 import Compare from "./screens/Compare";
 import BlindWindow from "./screens/BlindWindow";
+import Rack from "./screens/Rack";
 import type { Mode } from "./types";
 
 const PLANNED = ["break-it", "what-it-took", "impact", "data-contract", "presenter"];
@@ -24,6 +25,7 @@ export default function App() {
   else if (a === "evidence") screen = <Evidence runId={b} />;
   else if (a === "compare") screen = <Compare fixedRun={b} unfixedRun={c} />;
   else if (a === "blind") screen = <BlindWindow classicRun={b} preparedRun={c} />;
+  else if (a === "rack") screen = <Rack failoverRun={b} powerRun={c} />;
   else if (a === "composer") screen = <Composer />;
   else if (a === "planned") screen = <Planned name={LABELS[b] ?? b} />;
   else screen = <Picker />;
@@ -38,6 +40,7 @@ export default function App() {
         <a href="#/evidence" className={active === "evidence" ? "active" : ""}>Evidence</a>
         <a href="#/compare" className={active === "compare" ? "active" : ""}>Bug vs fix</a>
         <a href="#/blind" className={active === "blind" ? "active" : ""}>Blind window</a>
+        <a href="#/rack" className={active === "rack" ? "active" : ""}>Rack</a>
         {PLANNED.map((p) => <a key={p} href={`#/planned/${p}`} className="planned">{LABELS[p]}</a>)}
       </nav>
       <main>{screen}</main>

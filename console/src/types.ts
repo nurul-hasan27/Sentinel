@@ -29,3 +29,8 @@ export interface ThermalDoc {
   marks: { restart_s?: number; back_s?: number; prepared_s?: number }; alarms: { alarm: string; after_s: number; t: number; temp_c: number }[];
   host_tripped: boolean; max_temp_c: number; board_on_bmc_loss: string;
 }
+
+export interface PowerDoc {
+  model: boolean; label: string; budget_w: number; samples: [number, number, number, number][]; // t, power W, demand W, cap W (-1 = none)
+  marks: { surge_s?: number; cap_set_s?: number | null }; peak_w: number; first_over_s: number | null; under_after_s: number | null; cap_w: number | null;
+}

@@ -1,4 +1,4 @@
-import type { ThermalDoc, LedgerInfo, BlockInfo, Mode, NodeInfo, RunInfo, StoryInfo, TraceEvent } from "./types";
+import type { PowerDoc, ThermalDoc, LedgerInfo, BlockInfo, Mode, NodeInfo, RunInfo, StoryInfo, TraceEvent } from "./types";
 
 async function j<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init);
@@ -13,6 +13,7 @@ export const api = {
   runs: () => j<RunInfo[]>("/api/runs"),
   trace: (id: string) => j<{ events: TraceEvent[] }>(`/api/runs/${id}/trace`),
   thermal: (id: string) => j<ThermalDoc>(`/api/runs/${id}/thermal`),
+  power: (id: string) => j<PowerDoc>(`/api/runs/${id}/power`),
   ledger: (id: string) => j<LedgerInfo>(`/api/runs/${id}/ledger`),
   verifyLedger: (id: string) => j<LedgerInfo>(`/api/runs/${id}/ledger/verify`, { method: "POST" }),
   raw: (id: string, name: string, ref: string) => j<Record<string, unknown>>(`/api/runs/${id}/raw/${name}?ref=${encodeURIComponent(ref)}`),
