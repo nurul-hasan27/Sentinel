@@ -1,0 +1,23 @@
+id: scale/peer-pair
+version: 1
+plane: scale
+kind: system
+status: prototype
+features: [A2]
+title_plain: "Start two emulated BMCs as a pair: one in charge, one waiting"
+summary_plain: "Two emulated BMCs start next to each other. One is told it is in charge (Active), the other waits (Passive). They check on each other every second, and the one waiting keeps a checked copy of the other's evidence ledger. This is a prototype of a backup-BMC design, not IBM's product, and everything is emulated."
+analogy: "Like a pilot and a co-pilot: the co-pilot watches, keeps the same notes, and takes the controls only if the pilot stops answering."
+summary_eng: "Starts QEMU instances `active` and `passive` (default 1 and 2) with an image that has sentinel-peer, writes /etc/sentinel/peer.conf on each (id, role, partner address 10.0.2.2:<8100+n>, timings), removes any old peer state and starts sentinel-peer. Waits until both report their role on the forwarded ports 8100+n (/peer/state) and the Passive's ledger copy has caught up with the Active's ledger. EMULATED: user-mode networking through the bench host; heartbeat is HTTP, not a dedicated link."
+params:
+  active: {type: integer, minimum: 1, maximum: 9, default: 1}
+  passive: {type: integer, minimum: 1, maximum: 9, default: 2}
+  image: {type: string, default: current}
+  missed_ms: {type: integer, minimum: 1000, default: 5000}
+  imminent_ms: {type: integer, minimum: 0, default: 10000}
+  timeout_s: {type: integer, minimum: 60, default: 420}
+outputs: [active, passive, redfish_s, formed_s, copy_size, ledger_size]
+requires: []
+provides: [peer.pair, bmc.running, satellite.up]
+nodes: [operator, bmc1, bmc2]
+probes: [ssh]
+reuse: [QEMU ast2600-evb, OpenBMC State.BMC.Redundancy interface names]

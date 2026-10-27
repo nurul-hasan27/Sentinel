@@ -1,0 +1,23 @@
+id: scale/peer-leak
+version: 1
+plane: scale
+kind: stimulus
+status: prototype
+features: [A2, C5]
+title_plain: "Tell one BMC of the pair that water was found, and see it answer"
+summary_plain: "A leak report is given to one chosen BMC of the pair. It answers with its safety response (close the valve, set a hold, ask for power-off) and the bench measures how long the answer took and which holds are open now. Optionally it waits until the partner's copy of the ledger contains the hold. The cooling-unit simulator is not part of this story, so the valve step is reported as failed and escalated; that is the expected recorded outcome here."
+analogy: "Like shouting 'water on the floor' to the pilot and timing how fast the cockpit reacts, then checking the co-pilot wrote it down too."
+summary_eng: "Calls Sentinel.Coordinator1.ReportFacility(kind, name, level, state) on the chosen satellite over SSH (busctl), measures the call's duration, reads Holds, and (wait_copied) polls the partner's /peer/state until its ledger copy covers this BMC's ledger. EMULATED."
+params:
+  instance: {type: integer, minimum: 1, maximum: 9, default: 1}
+  name: {type: string, default: rack-a}
+  level: {type: string, enum: [warning, critical], default: critical}
+  state: {type: string, enum: [asserted, deasserted], default: asserted}
+  wait_copied: {type: boolean, default: true}
+  max_answer_s: {type: number, minimum: 0, default: 0}
+outputs: [instance, answer_s, rule, recommendation, holds, copied_s]
+requires: []
+provides: [leak.reported]
+nodes: [operator, bmc1, bmc2]
+probes: [ssh]
+reuse: [Sentinel Coordinator ReportFacility (P05)]

@@ -27,6 +27,7 @@ class Satellite:
         self.client: httpx.AsyncClient | None = None
         self.started_at: float | None = None
         self.state = "stopped"                    # stopped | running | paused | killed
+        self.stopped_at: float | None = None      # monotonic time of the last pause or kill (the failover check measures from it)
 
     # --- trace ---------------------------------------------------------------------------------------------------------
     def emit(self, title: str, result: str, *, plain: str = "", status: str = "ok", kind: str = "process", block: str = "scale/satellite", to: str = "operator", eng: str = ""):
@@ -89,7 +90,7 @@ class Satellite:
 
     async def pause(self):
         """The BMC stops running (QEMU `stop`): it answers nothing, but its state is kept and `resume` continues it."""
-        await self._qmp("stop"); self.state = "paused"
+        await self._qmp("stop"); self.state = "paused"; self.stopped_at = time.monotonic()
         self.emit(f"BMC {self.n} paused", "answers nothing", plain="The emulated BMC is frozen, as if it had hung.", status="fail", block="fault/kill-bmc")
 
     async def resume(self):
@@ -102,7 +103,7 @@ class Satellite:
         if pidf.exists():
             try: os.kill(int(pidf.read_text()), 9)
             except Exception: pass
-        self.state = "killed"
+        self.state = "killed"; self.stopped_at = time.monotonic()
         self.emit(f"BMC {self.n} killed", "process ended", plain="The emulated BMC's process was ended: it is gone.", status="fail", block="fault/kill-bmc")
 
     async def close_connections(self):

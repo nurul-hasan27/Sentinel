@@ -1,0 +1,19 @@
+story: e25b-split-brain
+title: "E25b · The frozen BMC wakes up after its partner took over: who is in charge?"
+audience_note: "Same pair as E25, but the BMC in charge is frozen instead of killed. After its partner took over it is woken up. It must step down within 10 seconds, and the two must never both claim to be in charge for more than 10 seconds. Two emulated BMCs work as a pair: one in charge, one waiting with a copy of the other's evidence ledger. Water is reported to the one in charge, so a safety hold opens. Then the one in charge is killed. The partner must notice, take over within 20 seconds, still hold the leak hold, and answer a new leak report quickly. PROTOTYPE of a backup-BMC design (not IBM's product); EMULATED, not real hardware."
+vars:
+  image: default
+steps:
+  - use: scale/peer-pair
+    with: {active: 1, passive: 2, image: "${image}"}
+  - pause: "Water is reported to the BMC in charge. It sets a hold; the waiting BMC copies the ledger."
+  - use: scale/peer-leak
+    with: {instance: 1, name: rack-a, max_answer_s: 10}
+  - pause: "The BMC in charge is frozen."
+  - use: fault/kill-bmc
+    with: {instance: 1, mode: pause}
+  - use: scale/failover-check
+    with: {max_takeover_s: 20, expect_holds: ["leak-critical"], resume_old: true}
+  - pause: "More water, reported to the new BMC in charge."
+  - use: scale/peer-leak
+    with: {instance: 2, name: rack-b, max_answer_s: 10, wait_copied: false}

@@ -1,0 +1,23 @@
+id: scale/failover-check
+version: 1
+plane: scale
+kind: observe
+status: prototype
+features: [A2]
+title_plain: "After the active BMC stopped: does the partner take over, keep the safety hold, and does the old one step down?"
+summary_plain: "The bench has stopped the BMC that was in charge (killed or frozen). This block watches the partner: how long until it warns it will take over, how long until it is in charge, whether the leak hold that was open is still open on it, and whether its ledger says where the hold came from. In the split-brain variant it wakes the frozen BMC and measures how fast the old one steps down and for how long two BMCs both claimed to be in charge. Prototype, emulated, not IBM's product."
+analogy: "Like watching the co-pilot after the pilot has fainted: when does he say 'I have the controls', did he keep the checklist, and what happens when the pilot wakes up."
+summary_eng: "Polls the partner's /peer/state (host port 8100+n) every 0.5 s from the moment the old Active was stopped (Satellite.stopped_at): first FailoverImminent, first role=active. Then reads Coordinator Holds over SSH and counts peer_takeover and hold_inherited entries in /var/lib/sentinel/ledger.jsonl. With resume_old: resumes the frozen BMC (QMP cont), polls both states every 0.5 s until the old one reports passive, and adds up the time both reported active. Timings are from the bench's clock; EMULATED."
+params:
+  max_takeover_s: {type: number, minimum: 1, default: 20}
+  expect_holds: {type: array, default: ["leak-critical"]}
+  resume_old: {type: boolean, default: false}
+  max_demote_s: {type: number, minimum: 1, default: 10}
+  max_dual_active_s: {type: number, minimum: 0, default: 10}
+  watch_s: {type: integer, minimum: 20, default: 90}
+outputs: [new_active, old_active, imminent_after_s, takeover_s, holds, inherited_entries, takeover_entries, demote_s, dual_active_s, old_role_after]
+requires: [peer.pair]
+provides: [failover.checked]
+nodes: [operator, bmc1, bmc2]
+probes: [ssh]
+reuse: [OpenBMC State.BMC.Redundancy / Control.Failover names (merged); design ideas from the public RBMC design review 70233 (no code)]

@@ -1,0 +1,19 @@
+story: e25-bmc-failover
+title: "E25 · The BMC in charge dies while a leak hold is open: does its partner take over and keep the hold?"
+audience_note: "Two emulated BMCs work as a pair: one in charge, one waiting with a copy of the other's evidence ledger. Water is reported to the one in charge, so a safety hold opens. Then the one in charge is killed. The partner must notice, take over within 20 seconds, still hold the leak hold, and answer a new leak report quickly. PROTOTYPE of a backup-BMC design (not IBM's product); EMULATED, not real hardware."
+vars:
+  image: default
+steps:
+  - use: scale/peer-pair
+    with: {active: 1, passive: 2, image: "${image}"}
+  - pause: "Water is reported to the BMC in charge. It sets a hold; the waiting BMC copies the ledger."
+  - use: scale/peer-leak
+    with: {instance: 1, name: rack-a, max_answer_s: 10}
+  - pause: "The BMC in charge is killed."
+  - use: fault/kill-bmc
+    with: {instance: 1, mode: kill}
+  - use: scale/failover-check
+    with: {max_takeover_s: 20, expect_holds: ["leak-critical"]}
+  - pause: "More water, reported to the new BMC in charge."
+  - use: scale/peer-leak
+    with: {instance: 2, name: rack-b, max_answer_s: 10, wait_copied: false}
