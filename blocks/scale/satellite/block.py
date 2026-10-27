@@ -3,6 +3,7 @@ Plain English: the head waiter is introduced to the waiters of another floor. RE
 import asyncio, subprocess, time
 from sentinel.sdk import Assertion, Block
 
+TRUST_DIR = "/etc/ssl/certs/authority"   # the folder bmcweb's aggregator client verifies against (found in P08: a file in /etc/ssl/certs is not used); read at connection time, no restart needed
 TRUST_NAME = "testhost"      # the common name in every emulated BMC's self-signed certificate (the image makes it at first boot); bmcweb checks the host name against it
 
 
@@ -18,9 +19,9 @@ def members_of(js: dict) -> list[str]:
 
 
 async def put_file(b, path: str, text: str):
-    import base64
-    enc = base64.b64encode(text.encode()).decode()
-    code, out = await b.ssh(f"echo {enc} | base64 -d > {path}; echo rc=$?")
+    """Write a small text file on the main BMC through its shell (BusyBox here has no base64 applet; a here-document is enough for a certificate)."""
+    if "SENTINEL_EOF" in text: raise ValueError("text contains the here-document marker")
+    code, out = await b.ssh(f"cat > {path} <<'SENTINEL_EOF'\n{text.rstrip()}\nSENTINEL_EOF\necho rc=$?")
     if "rc=0" not in out: raise RuntimeError(f"could not write {path} on the main BMC: {out.strip()[:150]}")
 
 
@@ -45,14 +46,14 @@ class Impl(Block):
         code, pem = await sat.ssh("sed -n '/BEGIN CERTIFICATE/,/END CERTIFICATE/p' /etc/ssl/certs/https/server.pem")
         if "BEGIN CERTIFICATE" not in pem: raise RuntimeError("the satellite has no server certificate yet: " + pem.strip()[:120])
         h = subject_hash(pem)
-        code, listing = await b.ssh(f"ls /etc/ssl/certs/ | grep '^{h}\\.' ; true")
+        code, listing = await b.ssh(f"ls {TRUST_DIR}/ | grep '^{h}\\.' ; true")
         idx = 0
         while f"{h}.{idx}" in listing.split(): idx += 1
-        await put_file(b, f"/etc/ssl/certs/{h}.{idx}", pem)
+        await put_file(b, f"{TRUST_DIR}/{h}.{idx}", pem)
         await b.ssh(f"grep -q ' {TRUST_NAME}$' /etc/hosts || echo '10.0.2.2 {TRUST_NAME}' >> /etc/hosts")
         b.ssh_event(f"satellite:{n}:trust", f"The main BMC is told to trust satellite {n}'s certificate", f"{h}.{idx}", frm="operator", to="bmcweb", plane="scale", block="scale/satellite",
                     plain="Each emulated BMC makes its own self-signed web certificate. The main BMC only talks to a satellite whose certificate it has been given, and under the name written in it.",
-                    eng=f"/etc/ssl/certs/{h}.{idx}; /etc/hosts: 10.0.2.2 {TRUST_NAME}")
+                    eng=f"{TRUST_DIR}/{h}.{idx}; /etc/hosts: 10.0.2.2 {TRUST_NAME}")
         # 2. register
         body = {"HostName": f"https://{TRUST_NAME}:{sat.p['https']}", "UserName": b.c["bmc_user"], "Password": b.c["bmc_password"]}
         r = await agg.post("/redfish/v1/AggregationService/AggregationSources", json=body)

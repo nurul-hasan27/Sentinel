@@ -6,7 +6,7 @@ A rack has more than one BMC. This block starts another emulated BMC next to the
 
 ## What happens inside
 1. Starts QEMU instance `n` (own ports 2222+10n and 2443+10n, own folder `/tmp/sentinel-n`, same image as the main BMC unless `image` says otherwise) and waits for Redfish and SSH; sets the satellite's clock (the emulated BMC has no clock).
-2. `register: true`: the satellite's self-signed server certificate is copied into the main BMC's `/etc/ssl/certs` under its OpenSSL subject-hash name; the host name `testhost` (the certificate's common name, which bmcweb checks) is mapped to the bench host (10.0.2.2) in the main BMC's `/etc/hosts`.
+2. `register: true`: the satellite's self-signed server certificate is copied into the main BMC's trust folder `/etc/ssl/certs/authority` under its OpenSSL subject-hash name (`<hash>.0`, `.1` for the next one with the same subject; a file in `/etc/ssl/certs` itself is not used, found in P08); the host name `testhost` (the certificate's common name, which bmcweb checks) is mapped to the bench host (10.0.2.2) in the main BMC's `/etc/hosts`.
 3. Registers `https://testhost:<port>` with `POST /redfish/v1/AggregationService/AggregationSources` and waits until the prefixed manager appears in the main BMC's Managers list; records the prefix (random 8 characters) and source id.
 
 ## Parameters

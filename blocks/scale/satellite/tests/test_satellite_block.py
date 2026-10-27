@@ -54,7 +54,7 @@ def run(monkeypatch, **params):
 
 def test_certificate_and_host_name_are_installed_and_the_source_is_registered(monkeypatch):
     b, ctx, a = run(monkeypatch)
-    assert any("/etc/ssl/certs/ac37a255.0" in c for c in b.cmds) and any("10.0.2.2 testhost" in c for c in b.cmds)
+    assert any("/etc/ssl/certs/authority/ac37a255.0" in c for c in b.cmds) and any("10.0.2.2 testhost" in c for c in b.cmds)
     assert b.redfish.client.posted[1]["HostName"] == "https://testhost:2453" and b.redfish.client.posted[0].endswith("/AggregationSources")
     assert ctx.outputs["prefix"] == "AbCd1234" and ctx.outputs["source_id"] == "xyz" and ctx.outputs["registered"] and all(x.ok for x in a)
 
@@ -69,8 +69,8 @@ def test_a_second_certificate_with_the_same_hash_gets_the_next_index(monkeypatch
     b = FakeBench()
     async def ssh(cmd):
         b.cmds.append(cmd)
-        return (0, "ac37a255.0\n") if cmd.startswith("ls /etc/ssl/certs") else (0, "rc=0\n")
+        return (0, "ac37a255.0\n") if cmd.startswith("ls /etc/ssl/certs/authority") else (0, "rc=0\n")
     b.ssh = ssh
     ctx = SimpleNamespace(bench=b, emit=Events(), outputs={})
     asyncio.run(blockmod.Impl().run(ctx, {"n": 2, "image": "current", "register": True, "replace_source": False, "timeout_s": 60}))
-    assert any("/etc/ssl/certs/ac37a255.1" in c for c in b.cmds)
+    assert any("/etc/ssl/certs/authority/ac37a255.1" in c for c in b.cmds)
