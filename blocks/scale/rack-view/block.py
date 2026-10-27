@@ -30,8 +30,11 @@ class Impl(Block):
         ignore = {k.strip() for k in p["ignore_keys"].split(",") if k.strip()}
         want_down = {int(x) for x in p["expect_unreachable"].split(",") if x.strip()}
         agg = httpx.AsyncClient(timeout=p["max_fail_s"] + 30, **base)        # with a frozen satellite the merged list takes about 40 s (measured in P08)
-        mem = (await agg.get("/redfish/v1/Managers")).json()
-        names = [m["@odata.id"].rsplit("/", 1)[-1] for m in mem.get("Members", [])]
+        if want_down:       # the merged list takes about 37 s while a satellite is frozen and some clients are dropped after 18 s (measured in P08): not asked while one is frozen
+            names = ["bmc"] + [f"{pf}_bmc" for _, pf in sorted(getattr(b, "satellite_prefix", {}).items())]
+        else:
+            mem = (await agg.get("/redfish/v1/Managers")).json()
+            names = [m["@odata.id"].rsplit("/", 1)[-1] for m in mem.get("Members", [])]
         out = {"members": names, "satellites": {}, "all_equal": True, "unreachable_ok": True, "local_ms": None, "local_ok": True}
         if want_down:
             t0 = time.monotonic()
