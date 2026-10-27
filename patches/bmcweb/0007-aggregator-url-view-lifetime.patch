@@ -1,3 +1,15 @@
+From: Sentinel <sentinel@localhost>
+Subject: [PATCH] aggregator: keep the url_view alive while its segments are used
+
+Request::url() returns a boost::urls::url_view by value and segments() keeps a
+pointer to that view. RedfishAggregator::aggregateAndHandle built the segments
+view from the temporary, so every forwarded single resource read freed memory
+(SIGSEGV in boost::urls::detail::segments_iter_impl::increment(), found with a
+core dump and addr2line on bmcweb 3cccbdb48e; upstream 63a18f4 has the same line).
+Keep the view in a local.
+
+Upstream-Status: Pending (found in Sentinel P08; not posted)
+---
 --- a/redfish-core/include/redfish_aggregator.hpp
 +++ b/redfish-core/include/redfish_aggregator.hpp
 @@ -741,7 +741,10 @@
