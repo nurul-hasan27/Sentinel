@@ -14,7 +14,7 @@ void Coordinator::restore()
     int64_t nowT = now_();
     for (const auto& e : ledger_.entries())
     {
-        if (e.type == "hold_set")
+        if (e.type == "hold_set" || e.type == "hold_inherited")
         {
             holds_[e.body.value("hold", "")] = HoldInfo{e.body.value("hold", ""), e.body.value("text", ""), e.index};
         }
@@ -42,6 +42,29 @@ void Coordinator::restore()
             }
         }
     }
+}
+
+size_t Coordinator::inheritHolds(const json& peerHolds, const json& meta)
+{
+    if (!peerHolds.is_array()) throw std::invalid_argument("peerHolds must be an array");
+    json names = json::array();
+    for (const auto& h : peerHolds)
+        if (h.contains("hold") && h["hold"].is_string()) names.push_back(h["hold"]);
+    json body = meta.is_object() ? meta : json::object();
+    body["holds"] = names;
+    ledger_.append("peer_takeover", body);
+    size_t n = 0;
+    for (const auto& h : peerHolds)
+    {
+        if (!h.contains("hold") || !h["hold"].is_string()) continue;
+        const std::string name = h["hold"].get<std::string>();
+        if (holds_.count(name)) continue; // already open here: nothing to inherit twice
+        const std::string text = h.value("text", "");
+        auto e = ledger_.append("hold_inherited", {{"hold", name}, {"text", text}, {"peer_index", h.value("peer_index", static_cast<uint64_t>(0))}});
+        holds_[name] = HoldInfo{name, text, e.index};
+        ++n;
+    }
+    return n;
 }
 
 EventResult Coordinator::onCperEvent(const json& event)

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def ports_for(n: int) -> dict:
     """The host ports and run folder of instance n (instance 0 is what every older story uses)."""
     if n < 0 or n > 9: raise ValueError("instance must be 0..9")
-    return {"ssh": 2222 + 10 * n, "https": 2443 + 10 * n, "run": Path("/tmp/sentinel") if n == 0 else Path(f"/tmp/sentinel-{n}")}
+    return {"ssh": 2222 + 10 * n, "https": 2443 + 10 * n, "peer": 8100 + n, "run": Path("/tmp/sentinel") if n == 0 else Path(f"/tmp/sentinel-{n}")}
 
 
 class Satellite:

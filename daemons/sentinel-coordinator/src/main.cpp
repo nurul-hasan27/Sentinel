@@ -218,6 +218,18 @@ int main(int argc, char** argv)
                 return std::make_tuple(std::string("rejected"), std::string("none"), std::string(e.what()), std::string(), uint64_t(0), int32_t(0));
             }
         });
+        // P08: a peer BMC took over: InheritHolds(meta-json, holds-json) -> number of holds opened here. Root only (system bus policy).
+        iface->register_method("InheritHolds", [&](const std::string& metaJson, const std::string& holdsJson) {
+            try
+            {
+                return static_cast<uint64_t>(coord.inheritHolds(json::parse(holdsJson), json::parse(metaJson)));
+            }
+            catch (const std::exception& e)
+            {
+                ledger.append("peer_takeover_rejected", {{"reason", e.what()}});
+                return uint64_t(0);
+            }
+        });
         iface->register_method("Holds", [&] {
             std::vector<std::string> names;
             for (auto& h : coord.holds()) names.push_back(h.name);

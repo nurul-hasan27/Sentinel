@@ -11,3 +11,4 @@ json_dep = dependency('nlohmann_json', include_type: 'system')
 # Order matters: the coordinator uses the AMD decoder library defined first.
 subdir('sentinel-cper-amd')
 subdir('sentinel-coordinator')
+subdir('sentinel-peer')

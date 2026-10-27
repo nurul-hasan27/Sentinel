@@ -250,3 +250,23 @@ TEST(FacilityConfigLoad, MissingFileMeansDefaultsAndBadJsonIsRejected)
     std::ofstream(p) << "{not json";
     EXPECT_THROW(FacilityConfig::load(p.string()), std::invalid_argument);
 }
+
+TEST_F(FacFixture, InheritedHoldsAreOpenWrittenToTheLedgerAndSurviveARestart)
+{
+    json holds = json::array({{{"hold", "leak-rack-a"}, {"text", "leak on rack A"}, {"peer_index", 5}}});
+    EXPECT_EQ(c->inheritHolds(holds, {{"reason", "peer-silent"}, {"peer_ledger_size", 9}}), 1u);
+    EXPECT_EQ(c->holds().size(), 1u);
+    EXPECT_EQ(c->inheritHolds(holds, {}), 0u); // a second takeover note does not open it twice
+    bool sawTakeover = false, sawInherited = false;
+    for (auto& e : ledger->entries())
+    {
+        if (e.type == "peer_takeover") sawTakeover = true;
+        if (e.type == "hold_inherited") { sawInherited = true; EXPECT_EQ(e.body.at("peer_index"), 5); }
+    }
+    EXPECT_TRUE(sawTakeover);
+    EXPECT_TRUE(sawInherited);
+    Ledger again(file, &key, "sentinel-test", [] { return std::string("2026-10-21T10:00:00Z"); });
+    Coordinator restarted(RuleSet::load(SENTINEL_RULES_JSON), again, [] { return int64_t(1000); });
+    ASSERT_EQ(restarted.holds().size(), 1u);
+    EXPECT_EQ(restarted.holds()[0].name, "leak-rack-a");
+}

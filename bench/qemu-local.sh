@@ -14,7 +14,7 @@ INSTANCE_SET="${INSTANCE+yes}"; INSTANCE="${INSTANCE:-0}"
 BASE="${SENTINEL_RUN_BASE:-/tmp/sentinel}"                 # the base folder can be moved for tests
 RUN=$BASE; [[ "$INSTANCE" != 0 ]] && RUN=$BASE-$INSTANCE
 mkdir -p "$RUN"
-SSH_PORT="${SSH_PORT:-$((2222 + 10 * INSTANCE))}"; HTTPS_PORT="${HTTPS_PORT:-$((2443 + 10 * INSTANCE))}"
+SSH_PORT="${SSH_PORT:-$((2222 + 10 * INSTANCE))}"; HTTPS_PORT="${HTTPS_PORT:-$((2443 + 10 * INSTANCE))}"; PEER_PORT="${PEER_PORT:-$((8100 + INSTANCE))}"
 XIP="${XIP:-off}"   # try XIP=on if boot is too slow
 LANES="${LANES:-0}" # 1 = also expose UART1/UART2 as unix sockets (MCTP serial lanes A/B); all = also the I2C and USB MCTP devices (needs the patched OpenBMC QEMU), see docs/phases/P02-signal-lanes/PLAN.md
 FORK="$ROOT/bench/.cache/qemu-build/out/qemu-system-arm"
@@ -38,7 +38,7 @@ case "${1:?usage: qemu-local.sh up|down|smoke|status}" in
     date +%s > "$RUN/started_at"
     nohup "$QEMU_BIN" -name "sentinel-bmc$INSTANCE" -M "ast2600-evb,execute-in-place=$XIP" -m 1024 -nographic -snapshot \
       -drive file="$IMG",format=raw,if=mtd \
-      -nic "user,model=ftgmac100,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22,hostfwd=tcp:127.0.0.1:${HTTPS_PORT}-:443" \
+      -nic "user,model=ftgmac100,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22,hostfwd=tcp:127.0.0.1:${HTTPS_PORT}-:443,hostfwd=tcp:127.0.0.1:${PEER_PORT}-:8090" \
       -chardev "socket,id=s0,path=$RUN/serial.sock,server=on,wait=off,logfile=$RUN/serial.log" -serial chardev:s0 \
       "${LANE_ARGS[@]+"${LANE_ARGS[@]}"}" \
       -qmp "unix:$RUN/qmp.sock,server=on,wait=off" \

@@ -180,6 +180,9 @@ class Coordinator
     int64_t clockNow() const { return now_(); }
     uint64_t holdSetAt(const std::string& hold) const { auto it = holds_.find(hold); return it == holds_.end() ? 0 : it->second.setAt; }
     std::vector<HoldInfo> holds() const;
+    /// Peer failover (P08): this BMC became Active. Writes one "peer_takeover" entry (`meta` plus the hold names) and one "hold_inherited" entry per hold the old
+    /// Active had open in the ledger copy (`peerHolds`: array of {hold, text, peer_index}); holds already open here are skipped. Returns how many were opened.
+    size_t inheritHolds(const nlohmann::json& peerHolds, const nlohmann::json& meta);
     const RuleSet& rules() const { return rules_; }
 
   private:

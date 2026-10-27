@@ -28,7 +28,7 @@ EXTRA_OEMESON = " \
     -Dwerror=false \
     "
 
-SYSTEMD_SERVICE:${PN} = "sentinel-coordinator.service"
+SYSTEMD_SERVICE:${PN} = "sentinel-coordinator.service sentinel-peer.service"
 
 FILES:${PN} += " \
     ${sysconfdir}/sentinel \

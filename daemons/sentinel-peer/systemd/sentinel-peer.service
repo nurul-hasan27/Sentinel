@@ -1,0 +1,16 @@
+[Unit]
+Description=Sentinel two-BMC pair service (failover prototype)
+After=dbus.service sentinel-coordinator.service network.target
+Wants=dbus.service
+ConditionPathExists=/etc/sentinel/peer.conf
+
+[Service]
+Type=dbus
+BusName=xyz.openbmc_project.Sentinel.Peer
+ExecStart=/usr/bin/sentinel-peer --config /etc/sentinel/peer.conf
+Restart=on-failure
+RestartSec=2
+StateDirectory=sentinel
+
+[Install]
+WantedBy=multi-user.target
