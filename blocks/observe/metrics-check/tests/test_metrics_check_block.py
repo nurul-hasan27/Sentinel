@@ -1,0 +1,92 @@
+"""observe/metrics-check - unit test with a fake BMC shell that returns a real rendered page."""
+import asyncio, importlib.util
+from pathlib import Path
+from types import SimpleNamespace
+
+_P = Path(__file__).resolve().parents[1] / "block.py"
+_spec = importlib.util.spec_from_file_location("observe_metrics_check", _P); blockmod = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(blockmod)
+
+PAGE = """# TYPE sentinel_ledger_entries gauge
+# HELP sentinel_ledger_entries lines
+sentinel_ledger_entries 120
+# TYPE sentinel_decisions counter
+# HELP sentinel_decisions d
+sentinel_decisions_total{verdict="allow"} 3
+# TYPE sentinel_holds_open gauge
+# HELP sentinel_holds_open h
+sentinel_holds_open 1
+# TYPE sentinel_witness_state gauge
+# HELP sentinel_witness_state w
+sentinel_witness_state{state="ok"} 1
+# TYPE sentinel_cdu_reachable gauge
+# HELP sentinel_cdu_reachable c
+sentinel_cdu_reachable 1
+# TYPE sentinel_power_model_reachable gauge
+# HELP sentinel_power_model_reachable p
+sentinel_power_model_reachable 1
+# TYPE sentinel_power_energy_joules counter
+# UNIT sentinel_power_energy_joules joules
+# HELP sentinel_power_energy_joules e
+sentinel_power_energy_joules_total 5000.0
+# TYPE sentinel_exporter_scrape_duration_seconds gauge
+# UNIT sentinel_exporter_scrape_duration_seconds seconds
+# HELP sentinel_exporter_scrape_duration_seconds s
+sentinel_exporter_scrape_duration_seconds 0.01
+# EOF
+"""
+HEADERS = "  HTTP/1.1 200 OK\n  Content-Type: application/openmetrics-text; version=1.0.0; charset=utf-8\n  Content-Length: 1000\n  Connection: close\n\n"
+
+
+class Events(list):
+    def __call__(self, **k): self.append(k)
+
+
+class FakeBench:
+    def __init__(self, page=HEADERS + PAGE, netstat="tcp 0 0 127.0.0.1:9101 0.0.0.0:* LISTEN", holds='as 1 "leak-critical"', ledger="125"):
+        self.page, self.netstat, self.holds, self.ledger = page, netstat, holds, ledger
+    async def ssh(self, cmd):
+        if "wget" in cmd: return 0, self.page
+        if "netstat" in cmd: return 0, self.netstat
+        if "Holds" in cmd: return 0, self.holds
+        if "wc -l" in cmd: return 0, self.ledger + "\n"
+        return 0, ""
+
+
+def run(**kw):
+    p = {"expect_families": ["sentinel_ledger_entries", "sentinel_decisions", "sentinel_holds_open", "sentinel_witness_state", "sentinel_cdu_reachable", "sentinel_power_model_reachable", "sentinel_exporter_scrape_duration_seconds"],
+         "expect_bind": "loopback", "compare_holds": True}
+    p.update({k: v for k, v in kw.items() if k in p})
+    b = FakeBench(**{k: v for k, v in kw.items() if k not in p})
+    ctx = SimpleNamespace(bench=b, emit=Events(), outputs={})
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, p)); return ctx, asyncio.run(blk.verify(ctx, p))
+
+
+def test_a_good_page_passes_every_check():
+    ctx, a = run()
+    assert ctx.outputs["bind"] == "loopback" and ctx.outputs["energy_joules"] == 5000.0 and all(x.ok for x in a), [x.name for x in a if not x.ok]
+
+
+def test_a_network_bind_fails_the_loopback_expectation_and_passes_the_any_expectation():
+    ctx, a = run(netstat="tcp 0 0 0.0.0.0:9101 0.0.0.0:* LISTEN")
+    assert any((not x.ok) and "BMC itself" in x.name for x in a)
+    ctx, a = run(netstat="tcp 0 0 0.0.0.0:9101 0.0.0.0:* LISTEN", expect_bind="any")
+    assert all(x.ok for x in a)
+
+
+def test_holds_that_disagree_with_the_coordinator_fail():
+    ctx, a = run(holds="as 0")
+    assert any((not x.ok) and "holds" in x.name for x in a)
+
+
+def test_a_page_the_reference_parser_rejects_is_an_error():
+    import pytest
+    with pytest.raises(ValueError):
+        run(page=HEADERS + PAGE.replace("sentinel_holds_open 1", "sentinel_holds_open one"))
+
+
+def test_a_missing_page_is_reported_with_the_service_state():
+    try:
+        run(page="wget: can't connect")
+        assert False
+    except RuntimeError as e:
+        assert "no metrics page" in str(e)

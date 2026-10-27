@@ -1,0 +1,19 @@
+id: observe/carbon-report
+version: 1
+plane: observe
+kind: check
+status: prototype
+features: [F7]
+title_plain: "Turn the rack's energy into a carbon estimate"
+summary_plain: "Takes the energy the (emulated) rack used, as the BMC's metrics page reports it, and multiplies it by how much CO2 an average kilowatt-hour of a chosen country's grid emits (a public yearly average). It shows the result as an ESTIMATE with its source, and also a projection of what a 1000 W rack would emit in a day. Emulated energy and a yearly average: a rough figure, not a measurement."
+analogy: "Like converting the litres on a fuel receipt to kilograms of CO2 with the standard factor printed in the guide."
+summary_eng: "E x I (operational part of SCI). E = sentinel_power_energy_joules_total from observe/metrics-check (or the energy_joules param) / 3.6e6 kWh; I from docs/data/grid-intensity.json (region, year, source, retrieval date). Also project(1000 W, 24 h). Embodied carbon, time-of-day intensity and cooling plant losses are not included."
+params:
+  region: {type: string, default: GB-2024}
+  energy_joules: {type: number, minimum: -1, default: -1}
+outputs: [energy_kwh, g_co2e, g_co2_per_kwh, region, year, source, label, projection_g_co2e_1kw_24h]
+requires: []
+provides: [carbon.estimated]
+nodes: [operator]
+probes: []
+reuse: [Software Carbon Intensity (Green Software Foundation) operational formula, NESO and US EPA public figures]

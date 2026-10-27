@@ -1,0 +1,9 @@
+{
+  "_note": "Annual average grid carbon intensity for the carbon ESTIMATE (F7). Public figures, retrieved 2026-10-27 with the page text as the source. Not a measurement of any rack. Add regions only from public sources and record them in docs/clean-room.md.",
+  "regions": [
+    {"id": "GB-2024", "region": "Great Britain", "year": 2024, "g_co2_per_kwh": 125, "basis": "annual average, generation (as stated by the publisher; unit read as g CO2/kWh)",
+     "source": "NESO, Britain's Electricity Explained 2024 review", "url": "https://www.neso.energy/news/britains-electricity-explained-2024-review", "retrieved": "2026-10-27", "licence": "see publisher terms; one number cited with attribution"},
+    {"id": "US-2023", "region": "United States (national average)", "year": 2023, "g_co2_per_kwh": 348.0, "basis": "eGRID2023 total output emission rate for CO2, 767.209 lb/MWh x 0.45359237 g/kWh per lb/MWh = 348.0",
+     "source": "US EPA eGRID2023 summary data", "url": "https://www.epa.gov/egrid/summary-data", "retrieved": "2026-10-27", "licence": "US government work, public domain"}
+  ]
+}

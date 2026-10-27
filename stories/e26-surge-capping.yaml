@@ -1,0 +1,14 @@
+story: e26-surge-capping
+title: "E26 · The rack suddenly wants far more power than its budget: does the BMC cap it, prove it, and lift the cap afterwards?"
+audience_note: "A pretend rack has a power budget of 1000 W and normally draws 600 W. Within 2 seconds its workload wants 1300 W. The BMC must notice, set a power cap just under the budget, confirm it by reading it back, and keep the rack under budget; when the load is normal again it must remove the cap. A second run lets the limiter ignore the cap: the BMC must record the failure and raise an escalation. MODEL of rack power with fixed numbers, EMULATED BMC; not real hardware."
+vars:
+  image: default
+  cap_fail: false
+steps:
+  - use: system/bmc-boot
+    with: {lanes: "off", image: "${image}"}
+  - use: facility/power-model
+    with: {budget_w: 1000, load_pct: 60}
+  - pause: "The rack draws 600 W of its 1000 W budget. Now the workload surges."
+  - use: facility/power-surge
+    with: {load_pct: 130, ramp_s: 2, observe_s: 70, cap_fail: "${cap_fail}", release: true}

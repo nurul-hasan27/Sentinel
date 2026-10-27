@@ -1,0 +1,22 @@
+story: e40-metrics-and-carbon
+title: "E40 · The BMC's numbers in the format monitoring tools read, and what the energy means in CO2"
+audience_note: "The BMC serves a page of numbers in the standard monitoring format (OpenMetrics). After a leak and a power surge have happened, the page is read the way Prometheus would read it, checked against what the BMC itself says, and the rack's energy is turned into a carbon ESTIMATE with its public source. Emulated BMC, modelled power and energy; the carbon figure is a rough estimate, not a measurement."
+vars:
+  image: default
+  region: GB-2024
+steps:
+  - use: system/bmc-boot
+    with: {lanes: "off", image: "${image}"}
+  - use: facility/cdu
+  - use: facility/power-model
+    with: {budget_w: 1000, load_pct: 60}
+  - pause: "A critical leak on the cooling unit's detector: the BMC closes the valve and holds."
+  - use: facility/leak
+    with: {location: tray, action: assert, settle_s: 30}
+  - pause: "A power surge, capped by the BMC."
+  - use: facility/power-surge
+    with: {load_pct: 130, ramp_s: 2, observe_s: 20, release: false}
+  - pause: "A monitoring tool reads the BMC's page of numbers."
+  - use: observe/metrics-check
+  - use: observe/carbon-report
+    with: {region: "${region}"}
