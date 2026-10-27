@@ -1,0 +1,14 @@
+--- a/redfish-core/include/redfish_aggregator.hpp
++++ b/redfish-core/include/redfish_aggregator.hpp
+@@ -741,7 +741,10 @@
+             return;
+         }
+ 
+-        const boost::urls::segments_view urlSegments = thisReq.url().segments();
++        // Request::url() returns a url_view by value and segments() keeps a pointer to that view, so the view must outlive the segments
++        // (using the temporary made bmcweb crash on every forwarded single resource: found in Sentinel P08)
++        const boost::urls::url_view reqUrl = thisReq.url();
++        const boost::urls::segments_view urlSegments = reqUrl.segments();
+         boost::urls::url currentUrl("/");
+         boost::urls::segments_view::const_iterator it = urlSegments.begin();
+         boost::urls::segments_view::const_iterator end = urlSegments.end();
