@@ -1,0 +1,28 @@
+story: e41-lane-recovery
+title: "E41 · A cable is cut for a long time and put back: do the reports flow again without anyone helping the BMC?"
+audience_note: "Reports travel from the accelerator to the BMC over an I²C cable. The cable is cut for a minute and then reconnected; after that more reports are sent. Nobody restarts anything and the bench does not help the BMC find the device again. EMULATED: the cable is a connection in this Mac's software; a real cable, connector or device can fail in more ways."
+vars:
+  image: default
+  cut_s: 60
+steps:
+  - use: system/bmc-boot
+    with: {lanes: all, image: "${image}"}
+  - use: signal/accelerator
+    with: {primary_lane: i2c, second_lane: none, third_lane: none}
+  - pause: "The accelerator reports over the I²C cable. First a batch of reports in normal conditions."
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 20, rate_hz: 10}
+  - use: signal/cper-stored
+    expect: [{key: missing, equals: 0}]
+  - pause: "Now the cable is cut and stays cut."
+  - use: fault/cut-lane
+    with: {lane: i2c}
+  - use: observe/hold
+    with: {seconds: "${cut_s}"}
+  - pause: "The cable is put back. The BMC is not told anything."
+  - use: fault/restore-lane
+    with: {lane: i2c}
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 20, rate_hz: 10}
+  - use: signal/cper-stored
+    expect: [{key: missing, equals: 0}]
