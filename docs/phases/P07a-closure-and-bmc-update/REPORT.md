@@ -28,9 +28,9 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 | Task 11 thermal plant and host model | built, unit-tested, block `facility/thermal-plant` |
 | Task 12 preparation and catch-up | built: `blindwindow.cpp` (11 unit tests), cooling-unit `/sim/events`, rule `leak-blocks-bmc-restart`, ledgered power-off retries; ADR 0039 |
 | Task 13 `lifecycle/bmc-self-update`, E37–E39 | built; E37 (1 run), E38 (3/3), E39 (3/3) pass on s10; E39b peer BMC (stretch) **not built** |
-| Task 14 regression | 111 passing runs on the s10 images in the log, plus the lane stories re-run after the bench fix (all pass); `three-lane-failover` passes (3 of 3 evidence runs, 12 of 12 direct) after the bench fix described below; `e22c` failed once for a harness read that is now fixed |
+| Task 14 regression | 129 passing runs on the s10 images in the log (including the lane stories re-run after the bench fix, all pass); `three-lane-failover` passes (3 of 3 evidence runs, 12 of 12 direct) after the bench fix described below; `e22c` failed once for a harness read that is now fixed |
 | Task 14 hardened smoke | on **s10-hardened**, pass |
-| Task 14 tests | **not all pass**: `make test` has one old failing test (`test_shield_secrets`, OpenSSL on this Mac); C++ under ASan/UBSan 130 pass; `make shield` 7 pass; console 18 pass |
+| Task 14 tests | all pass: `make test` 496 passed, 0 failed (the one old failing test was a Mac-only OpenSSL problem, now fixed with a plain-Python SHA-crypt checked against the specification's vectors); C++ under ASan/UBSan 130 pass; `make shield` 7 pass; console 18 pass |
 | Task 14 wire cross-check | tshark and our decoder agree on all 116,589 packets of the final and regression evidence (82,637 + 33,952, after the lane bring-up fix), no empty capture |
 | Fixed H1 numbers (s10) | E38 3/3: peak 55.8–59.1 °C (< 70), alarm 30.6–31.1 s (≤ 35), leak answered 3 s after ready (≤ 10), `events_lost` 0. **Caveat found by the second review:** the power-off request failed on the first try in all runs (the state manager is not yet on the bus after a restart) and the Coordinator's ledgered retry delivered it on try 3. E37: rack reached 70 °C (peak 135 °C in the model), host work lost after 62 s, leak not answered, window 210 s (≥ 90 s condition holds). E39: back in 362–371 s (≤ 600) |
 
@@ -48,7 +48,7 @@ Accepted as demonstrated in the emulator: criteria 1, 2, 3 (without Redfish iden
 ## Open items and what I need from Nurul
 1. **`three-lane-failover` is explained and fixed in the test bench**: about half of all I²C lane bring-ups on this emulator stall (the BMC's mctpd gives the device an address and then asks nothing more), and the bench did not notice. The bench now checks and redoes the setup; 3 of 3 evidence runs and 12 of 12 direct runs pass, and the five other lane stories pass. Why mctpd stalls is not known and is not fixed (it is not caused by P07a: the old image has it too). It matters for P08 (I²C lane work).
 2. Accept (or not) the evidence per item: Part S criteria 1–5, P07 deviation (f) (hardened lifecycle stories E35a–c), H1.
-3. Finding F4 (a staged-update waiter is lost on a BMC reboot) is still open. `test_shield_secrets` is older than this phase.
+3. Finding F4 (a staged-update waiter is lost on a BMC reboot) is still open. 
 4. Gates: the plan asks for Nurul's acceptance of Part S before H1, and E37's numbers to be reported before E38 starts. Both were handled in chat as "go ahead", without waiting (LOG.md); say if you want either re-opened.
 5. D-014 stays: after the project is finished and shown to the manager, ask the OpenBMC security list; nothing was posted anywhere.
 6. P07h stage R2 needs your own stage command; P07h A5 waits for your acceptance of H1.

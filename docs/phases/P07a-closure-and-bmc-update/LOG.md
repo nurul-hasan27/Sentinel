@@ -102,3 +102,6 @@ Everything code-related is re-proven on a fresh image (see VERIFY.md, "Final evi
 
 ## 2026-10-27 · owner decisions
 Nurul decided each item in chat (table in EXIT-CRITERIA.md, last section). No tag, marker or upstream action was done by me; closing the phase (git tag phase-07a-done) is his step.
+
+## 2026-10-27 · the last failing test fixed
+- `test_shield_secrets::test_factory_password_is_found_...` failed on the Mac since before P07a: `openssl passwd -6` does not exist in macOS's LibreSSL 3.3.6 (empty output), and Python 3.14 has no `crypt`. The same weakness meant the real image scan could not have reported the factory password on the Mac. Fix: `orchestrator/sentinel/shield/shacrypt.py`, SHA-256/512 crypt from the public specification, tested with its four published vectors (all match on the first try), used by `secrets.py` and the test. `make test`: 496 passed, 0 failed.

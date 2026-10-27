@@ -33,7 +33,7 @@ Tip for time: do 1, 4, 6 live (about 10 minutes) and show 2, 3, 5, 7, 8 as recor
 - **"Is this real hardware?"** No. QEMU with an OpenBMC image, an emulated accelerator, a model rack. The point is the logic and the evidence trail; real timings and real fan behaviour are the next step (hardware).
 - **"Does it stop someone with root on the BMC?"** No. Root can stop the gate or the witness sender; the design raises alarms and keeps off-box evidence. Stopping root needs a hardware root of trust (TPM or secure element), which is **not** built yet.
 - **"Is the BMC update itself tested?"** The restart is a reboot of the same image and the recovery is the bench relaunching the emulator with the other image. The real update manager is a separate piece of work (security-list gate, decision D-014).
-- **"What did you not manage?"** The TPM-held key, the peer-BMC story, real-hardware recovery, one unrelated unit test that fails on this Mac, and the cause inside the BMC's MCTP daemon that makes an I²C lane stall about half the time (the bench now detects and repeats it).
+- **"What did you not manage?"** The TPM-held key, the peer-BMC story, real-hardware recovery, and the cause inside the BMC's MCTP daemon that makes an I²C lane stall about half the time (the bench now detects and repeats it).
 
 ## Numbers you can quote (all from run bundles; image s10, emulated timing)
 - E38 prepared restart, 3 of 3 runs: peak rack temperature 55.8-59.1 °C (model limit 70), watchdog alarm after 30.6-31.1 s, leak answered 3-4 s after ready, no event lost.
