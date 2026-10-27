@@ -270,3 +270,105 @@ TEST_F(FacFixture, InheritedHoldsAreOpenWrittenToTheLedgerAndSurviveARestart)
     ASSERT_EQ(restarted.holds().size(), 1u);
     EXPECT_EQ(restarted.holds()[0].name, "leak-rack-a");
 }
+
+// --- P08 rack power (F6) ---------------------------------------------------------------------------------
+namespace
+{
+std::string powerBody(double used, double budget, const std::string& limit, double demand)
+{
+    return R"({"PowerControl":[{"PowerConsumedWatts":)" + std::to_string(used) + R"(,"PowerAllocatedWatts":)" + std::to_string(budget) + R"(,"PowerLimit":{"LimitInWatts":)" + limit +
+           R"(},"Oem":{"Sentinel":{"DemandWatts":)" + std::to_string(demand) + R"(,"EnergyJoules":1234.5}}}]})";
+}
+FacilityConfig powerCfg(const FakeCdu& f)
+{
+    FacilityConfig c;
+    c.powerAddress = "127.0.0.1:" + std::to_string(f.port);
+    c.timeoutMs = 1000;
+    c.pollTimeoutMs = 1000;
+    return c;
+}
+} // namespace
+
+TEST(Power, ReadsTheModelAndUnderstandsNoCap)
+{
+    FakeCdu f;
+    f.getBody = powerBody(900, 1000, "null", 1300);
+    std::string err;
+    auto r = readPower(powerCfg(f), err);
+    ASSERT_TRUE(err.empty()) << err;
+    EXPECT_DOUBLE_EQ(r.powerW, 900); EXPECT_DOUBLE_EQ(r.budgetW, 1000); EXPECT_DOUBLE_EQ(r.demandW, 1300); EXPECT_LT(r.capW, 0);
+    f.getBody = powerBody(900, 1000, "950", 1300);
+    EXPECT_DOUBLE_EQ(readPower(powerCfg(f), err).capW, 950);
+}
+
+TEST(Power, ACapIsOnlyReportedAfterReadBack)
+{
+    FakeCdu f;
+    f.getBody = powerBody(950, 1000, "950", 1300);
+    auto r = setPowerCap(powerCfg(f), 950);
+    EXPECT_TRUE(r.ok) << r.detail;
+    EXPECT_NE(f.lastPatch.find("\"LimitInWatts\":950"), std::string::npos);
+    f.getBody = powerBody(1300, 1000, "null", 1300); // accepted but ignored (the cap_fail case)
+    r = setPowerCap(powerCfg(f), 950);
+    EXPECT_FALSE(r.ok);
+    EXPECT_NE(r.detail.find("no cap"), std::string::npos);
+}
+
+TEST(Power, RemovingTheCapNeedsTheReadBackToShowNone)
+{
+    FakeCdu f;
+    f.getBody = powerBody(700, 1000, "null", 700);
+    EXPECT_TRUE(setPowerCap(powerCfg(f), 0).ok);
+    EXPECT_NE(f.lastPatch.find("null"), std::string::npos);
+    f.getBody = powerBody(950, 1000, "950", 700);
+    EXPECT_FALSE(setPowerCap(powerCfg(f), 0).ok);
+}
+
+TEST(Power, UnreachableOrGarbageIsAFailureWithAReason)
+{
+    FacilityConfig dead;
+    dead.powerAddress = "127.0.0.1:1";
+    dead.timeoutMs = 500; dead.pollTimeoutMs = 500;
+    std::string err;
+    readPower(dead, err);
+    EXPECT_FALSE(err.empty());
+    EXPECT_FALSE(setPowerCap(dead, 900).ok);
+    FakeCdu f;
+    f.getBody = "<html>";
+    readPower(powerCfg(f), err);
+    EXPECT_NE(err.find("not understood"), std::string::npos);
+}
+
+TEST_F(FacFixture, AnOverBudgetReportSetsTheCapAndTheReleaseRemovesItWithoutAnyHold)
+{
+    auto r = c->onFacility({{"kind", "power"}, {"name", "rack"}, {"level", "critical"}, {"state", "asserted"}});
+    EXPECT_EQ(r.ruleId, "power-over-budget");
+    ASSERT_EQ(done.size(), 1u);
+    EXPECT_EQ(done[0], "set_power_cap");
+    EXPECT_TRUE(c->holds().empty());
+    done.clear();
+    r = c->onFacility({{"kind", "power"}, {"name", "rack"}, {"level", "normal"}, {"state", "deasserted"}});
+    EXPECT_EQ(r.ruleId, "power-normal");
+    ASSERT_EQ(done.size(), 1u);
+    EXPECT_EQ(done[0], "release_power_cap");
+}
+
+TEST_F(FacFixture, AFailedCapIsRecordedAndEscalated)
+{
+    c->setActuator([](const std::string&, const json&) { return ActuationResult{false, "power model unreachable"}; });
+    auto r = c->onFacility({{"kind", "power"}, {"name", "rack"}, {"level", "critical"}, {"state", "asserted"}});
+    EXPECT_TRUE(r.escalated);
+    bool sawEscalation = false;
+    for (auto& e : ledger->entries()) if (e.type == "escalation") sawEscalation = true;
+    EXPECT_TRUE(sawEscalation);
+}
+
+TEST(FacilityConfigLoad, PowerKeysAreReadAndBadSharesAreRejected)
+{
+    auto p = fs::temp_directory_path() / "sentinel-fac-power.json";
+    std::ofstream(p) << R"({"power_address":"1.2.3.4:9","power_cap_pct":90,"power_release_pct":80,"power_release_hold_s":5})";
+    auto c = FacilityConfig::load(p.string());
+    EXPECT_EQ(c.powerAddress, "1.2.3.4:9"); EXPECT_EQ(c.powerCapPct, 90); EXPECT_EQ(c.powerReleaseHoldS, 5);
+    std::ofstream(p) << R"({"power_cap_pct":80,"power_release_pct":90})";
+    EXPECT_THROW(FacilityConfig::load(p.string()), std::invalid_argument);
+}

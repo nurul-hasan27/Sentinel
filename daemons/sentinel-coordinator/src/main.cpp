@@ -12,6 +12,7 @@
 #include <unistd.h>
 
 #include <array>
+#include <cmath>
 #include <functional>
 #include <map>
 #include <memory>
@@ -176,6 +177,14 @@ int main(int argc, char** argv)
         coord.setActuator([facility](const std::string& step, const json&) -> ActuationResult {
             if (step == "close_valve") return closeValve(facility);
             if (step == "request_power_off") return requestPowerOff();
+            if (step == "set_power_cap" || step == "release_power_cap")
+            {
+                if (step == "release_power_cap") return setPowerCap(facility, 0);
+                std::string err;
+                auto now = readPower(facility, err);
+                if (!err.empty()) return {false, "cannot read the power model to size the cap: " + err};
+                return setPowerCap(facility, std::floor(now.budgetW * facility.powerCapPct / 100.0));
+            }
             return {false, "unknown step " + step};
         });
         ledger.append("daemon_started", {{"rules", rulesPath}, {"entries_on_start", ledger.size()}, {"key", toHex(key.publicKey())}});
@@ -618,6 +627,68 @@ int main(int argc, char** argv)
             };
             pumpTimer->expires_after(std::chrono::seconds(5));
             pumpTimer->async_wait([tick](const boost::system::error_code& ec) { if (!ec) (*tick)(); });
+        }
+
+        // P08 (F6): rack power. Every second the Coordinator reads the (emulated) rack power model. Over the budget: report kind power, critical, asserted
+        // (the rule sets a cap, read back). When the load that WANTS to run (demand, not the capped power) is below the release share for the hold time: report
+        // deasserted (the rule removes the cap). A model that cannot be read is recorded once and retried every 30 s; nothing is guessed.
+        {
+            auto powerTimer = std::make_shared<boost::asio::steady_timer>(io);
+            auto surge = std::make_shared<bool>(false);
+            auto belowSince = std::make_shared<int64_t>(-1);
+            auto unreachable = std::make_shared<bool>(false);
+            auto tick = std::make_shared<std::function<void()>>();
+            *tick = [&, powerTimer, surge, belowSince, unreachable, tick, facility]() {
+                std::string err;
+                auto r = readPower(facility, err);
+                unsigned next = 1;
+                if (!err.empty())
+                {
+                    if (!*unreachable) ledger.append("power_unreachable", {{"address", facility.powerAddress}, {"reason", err}});
+                    *unreachable = true;
+                    next = 30;
+                }
+                else
+                {
+                    if (*unreachable) ledger.append("power_reachable", {{"address", facility.powerAddress}});
+                    *unreachable = false;
+                    auto report = [&](const char* level, const char* state) {
+                        json in = {{"kind", "power"}, {"name", "rack"}, {"level", level}, {"state", state}};
+                        try
+                        {
+                            auto fr = coord.onFacility(in);
+                            emitRedfishEvent(eventSeverity(fr.recommendation), "Sentinel facility response " + fr.ruleId + " (rack power)", fr.text);
+                        }
+                        catch (const std::exception& e) { ledger.append("facility_rejected", {{"reason", e.what()}, {"report", in}}); }
+                    };
+                    const int64_t nowS = static_cast<int64_t>(std::time(nullptr));
+                    if (!*surge && r.powerW > r.budgetW)
+                    {
+                        *surge = true;
+                        *belowSince = -1;
+                        report("critical", "asserted");
+                    }
+                    else if (*surge)
+                    {
+                        if (r.demandW <= r.budgetW * facility.powerReleasePct / 100.0)
+                        {
+                            if (*belowSince < 0) *belowSince = nowS;
+                            if (nowS - *belowSince >= facility.powerReleaseHoldS)
+                            {
+                                *surge = false;
+                                *belowSince = -1;
+                                report("normal", "deasserted");
+                            }
+                        }
+                        else
+                            *belowSince = -1;
+                    }
+                }
+                powerTimer->expires_after(std::chrono::seconds(next));
+                powerTimer->async_wait([tick](const boost::system::error_code& ec) { if (!ec) (*tick)(); });
+            };
+            powerTimer->expires_after(std::chrono::seconds(6));
+            powerTimer->async_wait([tick](const boost::system::error_code& ec) { if (!ec) (*tick)(); });
         }
 
         // P07a H1: catch-up after a prepared BMC restart. If a cursor file exists, read what the cooling unit logged since, respond as if live, and disarm the host

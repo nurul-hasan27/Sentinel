@@ -405,6 +405,41 @@
         "verdict": "allow",
         "text": "No rule objects to this action."
       }
+    },
+    {
+      "id": "power-over-budget",
+      "kind": "facility",
+      "note": "The rack draws more than its power budget: cap it.",
+      "when": {
+        "kind": "power",
+        "level": "critical",
+        "state": "asserted"
+      },
+      "then": {
+        "grade": 1,
+        "recommendation": "cap-power",
+        "text": "Rack power '{name}' is over its budget. Response: set a power cap just under the budget and read it back. No safety hold: a cap is reversible and removes itself when the load is normal again.",
+        "steps": [
+          "set_power_cap"
+        ]
+      }
+    },
+    {
+      "id": "power-normal",
+      "kind": "facility",
+      "note": "The load that wants to run is back under the budget: remove the cap.",
+      "when": {
+        "kind": "power",
+        "state": "deasserted"
+      },
+      "then": {
+        "grade": 0,
+        "recommendation": "release-cap",
+        "text": "Rack power '{name}' wants to run below its budget again. Response: remove the power cap and read it back.",
+        "steps": [
+          "release_power_cap"
+        ]
+      }
     }
   ]
 }

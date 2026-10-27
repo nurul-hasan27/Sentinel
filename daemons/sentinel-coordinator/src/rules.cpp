@@ -87,7 +87,7 @@ RuleSet RuleSet::parse(const json& doc)
             onlyKeys(then, {"grade", "recommendation", "text", "steps", "hold", "release_hold"}, id, "then");
             need(then.contains("grade") && then["grade"].is_number_unsigned() && then["grade"].get<unsigned>() <= 2, id, "grade must be 0, 1 or 2");
             need(then.contains("recommendation") && !then.value("text", "").empty(), id, "facility rule needs recommendation and text");
-            if (when.contains("kind")) need(when["kind"] == "leak" || when["kind"] == "pump", id, "kind must be leak or pump");
+            if (when.contains("kind")) need(when["kind"] == "leak" || when["kind"] == "pump" || when["kind"] == "power", id, "kind must be leak, pump or power");
             if (when.contains("level")) need(when["level"] == "warning" || when["level"] == "critical" || when["level"] == "normal", id, "level must be warning, critical or normal");
             if (when.contains("state")) need(when["state"] == "asserted" || when["state"] == "deasserted", id, "state must be asserted or deasserted");
             bool hasHoldStep = false;
@@ -96,7 +96,8 @@ RuleSet RuleSet::parse(const json& doc)
                 need(then["steps"].is_array(), id, "steps must be a list");
                 for (const auto& st : then["steps"])
                 {
-                    need(st == "close_valve" || st == "hold" || st == "request_power_off", id, "steps may only be close_valve, hold or request_power_off");
+                    need(st == "close_valve" || st == "hold" || st == "request_power_off" || st == "set_power_cap" || st == "release_power_cap", id,
+                         "steps may only be close_valve, hold, request_power_off, set_power_cap or release_power_cap");
                     hasHoldStep = hasHoldStep || st == "hold";
                 }
             }
