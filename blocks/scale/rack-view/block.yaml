@@ -1,0 +1,22 @@
+id: scale/rack-view
+version: 1
+plane: scale
+kind: observe
+status: prototype
+features: [A1]
+title_plain: "Look at the whole rack through the main BMC and check it tells the truth"
+summary_plain: "Asks the main BMC for its manager list and for each satellite's manager, and compares what it says about a satellite with what the satellite says about itself. A satellite that is frozen or gone must show up as unreachable quickly instead of hanging the answer. Everything is emulated."
+analogy: "Like asking the head waiter about the third floor and then walking up to check that he reported it correctly."
+summary_eng: "GET /redfish/v1/Managers on the main BMC (members and prefixes); for each registered satellite GET /redfish/v1/Managers/<prefix>_bmc through the main BMC and /redfish/v1/Managers/bmc directly on the satellite (port 2443+10n), compares the JSON after removing the prefix (ignoring volatile keys), measures the time, and for satellites named in expect_unreachable requires a failure answer (any non-200 or a refused or timed-out connection) within max_fail_s. A bmcweb crash (the forwarded request gets no answer and the service restarts) counts as a failure and is reported as such."
+params:
+  expect_members: {type: integer, minimum: 0, default: 0}
+  compare_direct: {type: boolean, default: true}
+  expect_unreachable: {type: string, default: ""}
+  max_fail_s: {type: integer, minimum: 1, default: 15}
+  ignore_keys: {type: string, default: "DateTime,LastResetTime,@odata.etag"}
+outputs: [members, satellites, all_equal, unreachable_ok]
+requires: [aggregation.registered]
+provides: [rack.viewed]
+nodes: [operator, bmcweb, bmc1, bmc2, bmc3]
+probes: [redfish]
+reuse: [bmcweb Redfish aggregation]

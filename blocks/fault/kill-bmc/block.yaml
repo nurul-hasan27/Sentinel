@@ -1,0 +1,19 @@
+id: fault/kill-bmc
+version: 1
+plane: scale
+kind: fault
+status: prototype
+features: [A1, A2]
+title_plain: "Freeze, kill or revive one of the emulated BMCs"
+summary_plain: "Makes one emulated BMC stop answering the way a hung or dead BMC would: frozen (it keeps its memory and continues when released), or killed (its process is gone). Used to see what the rest of the rack does. Emulated; a real BMC can fail in many other ways."
+analogy: "Like switching off one floor's lights, either for a moment or for good, to see whether the building notices."
+summary_eng: "mode pause: QMP `stop` on the instance's QEMU (all guest activity stops, state kept); resume: QMP `cont`; kill: SIGKILL of the instance's QEMU process (memory state lost; this emulator runs with a snapshot overlay, so nothing persists). instance 0 (the main BMC) is allowed only for pause, resume and kill when the story has no further need of it; the main bench's connections are not closed."
+params:
+  instance: {type: integer, minimum: 0, maximum: 9, default: 1}
+  mode: {type: string, enum: [pause, resume, kill], default: pause}
+outputs: [instance, mode, state]
+requires: [bmc.running]
+provides: [bmc.faulted]
+nodes: [operator, bmc1, bmc2, bmc3]
+probes: [qmp]
+reuse: [QEMU QMP]

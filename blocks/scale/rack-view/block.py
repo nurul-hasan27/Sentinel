@@ -1,0 +1,70 @@
+"""scale/rack-view — look at the rack through the main BMC and compare with each satellite directly (P08, A1). EMULATED.
+Plain English: ask the head waiter about each floor, then walk up and check. README: blocks/scale/rack-view/README.md"""
+import json, time
+import httpx
+from sentinel.sdk import Assertion, Block
+
+
+def strip_prefix(obj, prefix: str):
+    return json.loads(json.dumps(obj, sort_keys=True).replace(f"{prefix}_", ""))
+
+
+def differing_keys(a: dict, b: dict, ignore: set) -> list[str]:
+    ks = (set(a) | set(b)) - ignore
+    return sorted(k for k in ks if json.dumps(a.get(k), sort_keys=True) != json.dumps(b.get(k), sort_keys=True))
+
+
+class Impl(Block):
+    async def run(self, ctx, p):
+        b = ctx.bench
+        agg = b.redfish.client
+        ignore = {k.strip() for k in p["ignore_keys"].split(",") if k.strip()}
+        want_down = {int(x) for x in p["expect_unreachable"].split(",") if x.strip()}
+        mem = (await agg.get("/redfish/v1/Managers")).json()
+        names = [m["@odata.id"].rsplit("/", 1)[-1] for m in mem.get("Members", [])]
+        out = {"members": names, "satellites": {}, "all_equal": True, "unreachable_ok": True}
+        ctx.emit(title_plain=f"The main BMC's manager list has {len(names)} entries", result=", ".join(names)[:80], frm="operator", to="bmcweb", kind="result", ref="rack:list",
+                 plain="One list for the whole rack, from the main BMC. Entries with a prefix belong to satellites.")
+        for n, prefix in sorted(getattr(b, "satellite_prefix", {}).items()):
+            sat = b.satellites[n]
+            rec = {"prefix": prefix, "via_status": None, "via_ms": None, "direct_status": None, "equal": None, "differing": [], "expected_down": n in want_down}
+            t0 = time.monotonic()
+            try:
+                r = await httpx.AsyncClient(base_url=str(agg.base_url), auth=agg.auth, verify=False, timeout=p["max_fail_s"]).get(f"/redfish/v1/Managers/{prefix}_bmc")
+                rec["via_status"] = r.status_code; via = r.json() if r.status_code == 200 else None
+            except Exception as e:
+                rec["via_status"] = f"no answer ({type(e).__name__})"; via = None
+            rec["via_ms"] = int((time.monotonic() - t0) * 1000)
+            try:
+                d = await sat.client.get("/redfish/v1/Managers/bmc") if sat.client else None
+                rec["direct_status"] = d.status_code if d is not None else None
+                direct = d.json() if d is not None and d.status_code == 200 else None
+            except Exception as e:
+                rec["direct_status"] = f"no answer ({type(e).__name__})"; direct = None
+            if via is not None and direct is not None and p["compare_direct"]:
+                rec["differing"] = differing_keys(strip_prefix(via, prefix), direct, ignore); rec["equal"] = not rec["differing"]
+                out["all_equal"] &= rec["equal"]
+            if n in want_down:
+                ok = rec["via_status"] != 200 and rec["via_ms"] <= p["max_fail_s"] * 1000
+                out["unreachable_ok"] &= ok
+            out["satellites"][str(n)] = rec
+            ctx.emit(title_plain=(f"Satellite {n} through the main BMC: answer {rec['via_status']} in {rec['via_ms']} ms" + (", identical to its own answer" if rec["equal"] else (f", differs in {rec['differing']}" if rec["equal"] is False else ""))),
+                     result="reported unreachable" if n in want_down and rec["via_status"] != 200 else str(rec["via_status"]), frm="bmcweb", to=f"bmc{n}", kind="result", ref=f"rack:{n}",
+                     status="ok" if (rec["via_status"] == 200) != (n in want_down) else "fail",
+                     plain="What the main BMC says about a satellite, compared with what the satellite says about itself. A frozen satellite must be reported as not answering, quickly.")
+        return out
+
+    async def verify(self, ctx, p):
+        o = ctx.outputs
+        sats = o["satellites"]
+        a = []
+        if p["expect_members"]:
+            a.append(Assertion(f"the rack has {p['expect_members']} satellites registered", len(sats) == p["expect_members"], f"{len(sats)} satellites, manager list {o['members']}"))
+        up = {k: v for k, v in sats.items() if not v["expected_down"]}
+        a.append(Assertion("every healthy satellite answers through the main BMC", all(v["via_status"] == 200 for v in up.values()), json.dumps({k: v["via_status"] for k, v in up.items()})))
+        if p["compare_direct"] and up:
+            a.append(Assertion("what the main BMC says equals what the satellite says (apart from the prefix)", o["all_equal"], json.dumps({k: v["differing"] for k, v in up.items() if v["differing"]}) or "identical"))
+        down = {k: v for k, v in sats.items() if v["expected_down"]}
+        if down:
+            a.append(Assertion(f"a satellite that does not answer is reported within {p['max_fail_s']} s", o["unreachable_ok"], json.dumps({k: [v["via_status"], v["via_ms"]] for k, v in down.items()})))
+        return a
