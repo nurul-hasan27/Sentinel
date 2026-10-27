@@ -4,6 +4,7 @@ audience_note: "Reports travel from the accelerator to the BMC over an I²C cabl
 vars:
   image: default
   cut_s: 60
+  forget: false
 steps:
   - use: system/bmc-boot
     with: {lanes: all, image: "${image}"}
@@ -21,7 +22,7 @@ steps:
     with: {seconds: "${cut_s}"}
   - pause: "The cable is put back. The BMC is not told anything."
   - use: fault/restore-lane
-    with: {lane: i2c}
+    with: {lane: i2c, forget_eid: "${forget}"}
   - use: signal/cper-replay
     with: {record: hbm_uncorrectable, count: 20, rate_hz: 10}
   - use: signal/cper-stored

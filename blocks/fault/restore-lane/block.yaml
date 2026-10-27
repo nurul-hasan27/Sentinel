@@ -10,6 +10,7 @@ analogy: "Like splicing the phone line back together."
 summary_eng: "Clears the cut flag on the emulator Lane and tells the lane manager the lane is eligible again (it keeps using the current lane until that fails)."
 params:
   lane: {type: string, enum: [serial-a, serial-b, i2c, i2c-b, usb], default: serial-a}
+  forget_eid: {type: boolean, default: false}
 outputs: [restored_lane]
 requires: [lane.cut]
 provides: [lane.restored]
