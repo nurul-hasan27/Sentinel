@@ -6,4 +6,5 @@ SUMMARY = "Management Component Transport Protocol (MCTP) utilities"
 
 SRCREV = "eca0e9a7f87ed478be206e4f52bcd51561da18aa"
 
-MESON_TARGET = "mctp mctp-client"
+# 2.7 installs more utilities (mctp-req and others) than 2.6 did; naming only two targets made `meson install` fail with "File mctp-req could not be found" (P08 build s11, 2026-10-27),
+# so every default target is built.

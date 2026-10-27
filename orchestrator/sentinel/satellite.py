@@ -31,7 +31,7 @@ class Satellite:
     # --- trace ---------------------------------------------------------------------------------------------------------
     def emit(self, title: str, result: str, *, plain: str = "", status: str = "ok", kind: str = "process", block: str = "scale/satellite", to: str = "operator", eng: str = ""):
         if self.bench is None: return
-        self.bench.ssh_event(f"satellite{self.n}:{title[:30]}", title, result, plain=plain, eng=eng, status=status, kind=kind, frm=f"bmc{self.n}", to=to, plane="system", block=block, probe="ssh")
+        self.bench.ssh_event(f"satellite{self.n}:{title[:30]}", title, result, plain=plain, eng=eng, status=status, kind=kind, frm=f"bmc{self.n}", to=to, plane="scale", block=block, probe="ssh")
 
     # --- control -------------------------------------------------------------------------------------------------------
     def _env(self, extra: dict | None = None) -> dict:

@@ -58,3 +58,7 @@ health-window:      {label: "Health window", plane: lifecycle, where: bmc, icon:
 package-store:      {label: "Package store (BMC)", plane: lifecycle, where: bmc, icon: archive}
 heal:               {label: "Self-healing", plane: lifecycle, where: bmc, icon: wrench}
 
+# P08 (scale): more emulated BMCs next to the main one
+bmc1:               {label: "Emulated BMC 1 (satellite or peer)", plane: scale, where: bmc, icon: server}
+bmc2:               {label: "Emulated BMC 2 (satellite or peer)", plane: scale, where: bmc, icon: server}
+bmc3:               {label: "Emulated BMC 3 (satellite)", plane: scale, where: bmc, icon: server}
