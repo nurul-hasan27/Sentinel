@@ -99,3 +99,6 @@ Everything code-related is re-proven on a fresh image (see VERIFY.md, "Final evi
 ## 2026-10-26 · demo material (Nurul: "do whatever you want ... I want to impress them")
 - Built what the approved plan's demo story promised and was missing: the E37/E38 side-by-side with the temperature drawn from the real run (`thermal.json` per bundle, `/api/runs/<id>/thermal`, console screen `#/blind` and a chart in the single-run panel), a demo runbook (docs/DEMO-P07a.md) and a one-page private manager summary (an Artifact, link in REPORT). All numbers on them are from the run bundles; nothing is simulated beyond the model rack and emulator that the pages say they are. Nothing was accepted, tagged or posted anywhere on Nurul's behalf.
 - Found while doing it: E37's Redfish dark time was mis-measured once (7.1 s; bmcweb answered once while shutting down), so the block ignores an "up" within 15 s of "down" and also records the model host's own blind window; E37/E38 re-run for the final bundles. The Playwright test "flagship replay" failed once and passed on retry (not investigated).
+
+## 2026-10-27 · owner decisions
+Nurul decided each item in chat (table in EXIT-CRITERIA.md, last section). No tag, marker or upstream action was done by me; closing the phase (git tag phase-07a-done) is his step.

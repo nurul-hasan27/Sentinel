@@ -42,6 +42,9 @@ P07 showed a safe firmware update. An independent review then found five weak sp
 - First review: eleven shield stories had booted the old P07 images; "0 events lost" had not been measured; some numbers and wording in my write-up were wrong. All corrected.
 - Second review: after a prepared restart the Coordinator's power-off request failed because the state manager was not on the bus yet; now answered at once (valve, hold) with ledgered retries. The harness read of a half-written ledger line was found by the final run and fixed.
 
+## Decisions recorded (Nurul, chat, 2026-10-27)
+Accepted as demonstrated in the emulator: criteria 1, 2, 3 (without Redfish identity and the other missing controls), 4 (witness only), 5 (emulator only), P07 deviation (f), and H1 (demonstration only). Criterion 6 (hardware validation) rejected: it stays not started. Table with his reasons: docs/phases/P07-lifecycle/EXIT-CRITERIA.md, last section.
+
 ## Open items and what I need from Nurul
 1. **`three-lane-failover` is explained and fixed in the test bench**: about half of all I²C lane bring-ups on this emulator stall (the BMC's mctpd gives the device an address and then asks nothing more), and the bench did not notice. The bench now checks and redoes the setup; 3 of 3 evidence runs and 12 of 12 direct runs pass, and the five other lane stories pass. Why mctpd stalls is not known and is not fixed (it is not caused by P07a: the old image has it too). It matters for P08 (I²C lane work).
 2. Accept (or not) the evidence per item: Part S criteria 1–5, P07 deviation (f) (hardened lifecycle stories E35a–c), H1.

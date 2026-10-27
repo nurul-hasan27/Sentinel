@@ -31,7 +31,7 @@ Emulator-based follow-ups the owner supports (they raise confidence and do not r
 | c | Added scope: BMC-driven device reset (GPIO), recovery mode, task watcher + CancelUpdate, explicit rollback rule, single-use rollback announcement | needed to make staged activation and rollback of a hung device work and to answer the independent review | accepted by Nurul in chat, 2026-10-22 |
 | d | Redfish upload route (stretch) not done | no effect on the criteria | accepted by Nurul in chat, 2026-10-22 |
 | e | Regression: E05c test-step fix and flagship rerun | both failing bundles kept (evidence/P07-e05c-before-fix, P07-flagship-before-rerun) | accepted by Nurul in chat, 2026-10-22 |
-| f | Hardened image lifecycle coverage (below) | below | NOT accepted as is: to be closed in P07a task 9; stays open until then (Nurul, chat, 2026-10-22) |
+| f | Hardened image lifecycle coverage (below) | below | **Accepted by Nurul in chat, 2026-10-27**, on the evidence of E35a-c on the hardened image (P07a task 9); earlier: not accepted as is (2026-10-22) |
 | g | Timings are emulated | stated everywhere; real numbers are criterion 6 | accepted by Nurul in chat, 2026-10-22 |
 Nothing in this register is treated as accepted until you say so per item. PLAN.md is untouched.
 
@@ -57,3 +57,17 @@ P07 deviation (f), hardened-image lifecycle coverage: evidence offered (E35a-c);
 
 ## Blind window of a BMC restart (P07a H1; appended 2026-10-25; not one of the six criteria)
 Demonstrated in the emulator against a MODEL rack (fixed numbers, PLAN section 4): the classic restart lets the rack reach 70 C and the host stop its work, and a leak that starts during the window is never answered (E37); the prepared restart keeps the rack at 56-59 C, the host watchdog alarms after about 31 s, and the leak is answered 3-4 s after the Coordinator is ready with no event lost (E38, 3 of 3; its power-off request needed a ledgered retry each time because the state manager is not up yet); a damaged BMC image with a prepared rack falls back in 362-371 s with the rack safe (E39, 3 of 3). It does not show what real fans do during a real reset, and the restart is a reboot of the same image, not a real update (DEVIATIONS 13).
+
+## Owner decisions on the P07a evidence (Nurul, in chat, 2026-10-27)
+Wording stays "demonstrated in the emulator": none of these is a production claim. Evidence and numbers: docs/phases/P07a-closure-and-bmc-update/VERIFY.md and REPORT.md.
+| Item | Decision | Reason given |
+|---|---|---|
+| 1. Signed release list | **Accepted** | invalid firmware packages are rejected before reaching the device |
+| 2. Restart bypass prevention | **Accepted** | the permit mechanism is demonstrated in the emulator, with unit-level and root-access limitations |
+| 3. Two-person safety approval | **Accepted** | two authorized people must approve; Redfish identity and other required controls are not implemented |
+| 4. Independent evidence witness | **Accepted (witness only)** | tampering detection works in the demonstrated scenarios; TPM-backed key protection is not achieved |
+| 5. BMC firmware recovery | **Accepted (emulator only)** | recovery meets the timing target in three runs; real hardware recovery is untested |
+| 6. Hardware validation | **Rejected** | no real-hardware validation has been performed; stays Not started |
+| P07 deviation (f): lifecycle stories on the hardened image | **Accepted** | the specified lifecycle scenarios pass on the hardened image |
+| H1: BMC restart blind window | **Accepted (demonstration only)** | preparation and catch-up logic work in the model; real cooling behaviour remains unverified |
+Still open after these decisions: criterion 6 (hardware), the TPM-held key, Redfish-account identity and root-only D-Bus refusal for hold release, real BMC-recovery hardware, finding F4, the cause inside mctpd of the I2C lane stall, and the peer-BMC story (E39b). Closing the phase (tag `phase-07a-done`) is Nurul's own step.
