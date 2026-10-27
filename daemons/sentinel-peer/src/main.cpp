@@ -122,9 +122,17 @@ int main(int argc, char** argv)
         };
         HttpServer server;
         server.start(cfg.bind, cfg.port, [&](const std::string& target) -> std::pair<int, std::string> {
-            std::lock_guard<std::mutex> lock(mu);
-            if (target == "/peer/heartbeat") { json j = snapshot(); return {200, json{{"id", j["id"]}, {"role", j["role"]}, {"epoch", j["epoch"]}, {"ledger_size", j["ledger_size"]}}.dump()}; }
-            if (target == "/peer/state") return {200, snapshot().dump()};
+            if (target == "/peer/heartbeat")
+            {
+                std::lock_guard<std::mutex> lock(mu);
+                json j = snapshot();
+                return {200, json{{"id", j["id"]}, {"role", j["role"]}, {"epoch", j["epoch"]}, {"ledger_size", j["ledger_size"]}}.dump()};
+            }
+            if (target == "/peer/state")
+            {
+                std::lock_guard<std::mutex> lock(mu);
+                return {200, snapshot().dump()};
+            }
             if (target.rfind("/peer/ledger", 0) == 0)
             {
                 size_t from = 0, max = 200;
@@ -139,7 +147,7 @@ int main(int argc, char** argv)
                         if (kv.rfind("max=", 0) == 0) max = std::min<size_t>(500, std::stoul(kv.substr(4)));
                     }
                 }
-                return {200, readLedgerLines(cfg.ledger, from, max).dump()};
+                return {200, readLedgerLines(cfg.ledger, from, max).dump()}; // reads the Coordinator's file only: no shared state, no lock
             }
             return {404, "{}"};
         });
@@ -166,22 +174,40 @@ int main(int argc, char** argv)
         };
         auto takeOver = [&](const std::string& reason) {
             auto holds = json::array();
-            for (auto& h : copy.openHolds()) holds.push_back({{"hold", h.hold}, {"text", h.text}, {"peer_index", h.peerIndex}});
-            json meta = {{"reason", reason}, {"id", cfg.id}, {"epoch", machine.epoch()}, {"peer_ledger_size", copy.size()}, {"peer_ledger_head", copy.headHash()}};
+            json meta;
+            uint64_t epochNow;
+            size_t copySize;
+            {
+                std::lock_guard<std::mutex> lock(mu);
+                for (auto& h : copy.openHolds()) holds.push_back({{"hold", h.hold}, {"text", h.text}, {"peer_index", h.peerIndex}});
+                epochNow = machine.epoch();
+                copySize = copy.size();
+                meta = {{"reason", reason}, {"id", cfg.id}, {"epoch", epochNow}, {"peer_ledger_size", copySize}, {"peer_ledger_head", copy.headHash()}};
+            }
             size_t n = 0;
-            try { n = inheritHolds(meta, holds); }
-            catch (const std::exception& e) { lastError = std::string("InheritHolds failed: ") + e.what(); say(lastError); }
-            say("TOOK OVER epoch=" + std::to_string(machine.epoch()) + " reason=" + reason + " holds_inherited=" + std::to_string(n) + " of " + std::to_string(holds.size()) + " copy_size=" + std::to_string(copy.size()));
+            try { n = inheritHolds(meta, holds); } // bus call, no lock held
+            catch (const std::exception& e)
+            {
+                std::lock_guard<std::mutex> lock(mu);
+                lastError = std::string("InheritHolds failed: ") + e.what();
+                say(lastError);
+            }
+            say("TOOK OVER epoch=" + std::to_string(epochNow) + " reason=" + reason + " holds_inherited=" + std::to_string(n) + " of " + std::to_string(holds.size()) + " copy_size=" + std::to_string(copySize));
         };
 
         // StartFailover(force): a Passive takes over now (planned hand-over); the old Active steps down when it hears the higher epoch.
         auto fo = objects.add_interface(kPath, kFailover);
         fo->register_method("StartFailover", [&](bool) {
-            std::lock_guard<std::mutex> lock(mu);
-            if (machine.forceTakeover())
+            bool forced;
             {
-                save();
+                std::lock_guard<std::mutex> lock(mu);
+                forced = machine.forceTakeover();
+                if (forced) save();
+            }
+            if (forced)
+            {
                 takeOver("start-failover");
+                std::lock_guard<std::mutex> lock(mu);
                 publish();
             }
             else
@@ -189,45 +215,89 @@ int main(int argc, char** argv)
         });
         fo->initialize();
 
+        // The lock `mu` protects the machine, the ledger copy and the status for the HTTP thread. It is never held across a network or bus call: two BMCs that each
+        // waited for the other while holding their lock would stall each other's answers until the time-outs (found in the first E25 runs: takeover took 3 s too long).
         int64_t lastBeat = 0;
         auto timer = std::make_shared<boost::asio::steady_timer>(io);
         std::function<void()> step = [&] {
-            std::lock_guard<std::mutex> lock(mu);
             int64_t t = nowMs();
-            Role before = machine.role();
-            bool wasImminent = machine.failoverImminent();
             PeerOutput out;
+            bool wasImminent, imminentNow;
+            Role before;
+            {
+                std::lock_guard<std::mutex> lock(mu);
+                before = machine.role();
+                wasImminent = machine.failoverImminent();
+            }
             if (t - lastBeat >= 1000)
             {
                 lastBeat = t;
-                auto r = httpRequest(cfg.peer, "GET", "/peer/heartbeat", "", 700);
+                auto r = httpRequest(cfg.peer, "GET", "/peer/heartbeat", "", 700); // no lock held
                 if (r.status == 200)
                 {
                     try
                     {
                         Heartbeat hb = Heartbeat::fromJson(json::parse(r.body));
-                        out = machine.onHeartbeat(nowMs(), hb);
-                        if (machine.role() == Role::Passive && hb.role == Role::Active)
+                        size_t have;
                         {
-                            auto l = httpRequest(cfg.peer, "GET", "/peer/ledger?from=" + std::to_string(copy.size()) + "&max=200", "", 1500);
+                            std::lock_guard<std::mutex> lock(mu);
+                            out = machine.onHeartbeat(nowMs(), hb);
+                            have = copy.size();
+                            status.erase("last_heartbeat_error");
+                        }
+                        if (hb.role == Role::Active && before == Role::Passive && !out.demoted)
+                        {
+                            auto l = httpRequest(cfg.peer, "GET", "/peer/ledger?from=" + std::to_string(have) + "&max=200", "", 1500); // no lock held
                             if (l.status == 200)
                             {
-                                try { copy.append(json::parse(l.body).at("entries")); lastError.clear(); }
-                                catch (const std::exception& e) { lastError = std::string("ledger copy refused: ") + e.what(); say(lastError); }
+                                try
+                                {
+                                    json entries = json::parse(l.body).at("entries");
+                                    std::lock_guard<std::mutex> lock(mu);
+                                    copy.append(entries);
+                                    lastError.clear();
+                                }
+                                catch (const std::exception& e)
+                                {
+                                    std::lock_guard<std::mutex> lock(mu);
+                                    lastError = std::string("ledger copy refused: ") + e.what();
+                                    say(lastError);
+                                }
                             }
                         }
                     }
-                    catch (const std::exception& e) { lastError = std::string("bad heartbeat: ") + e.what(); say(lastError); }
+                    catch (const std::exception& e)
+                    {
+                        std::lock_guard<std::mutex> lock(mu);
+                        lastError = std::string("bad heartbeat: ") + e.what();
+                        say(lastError);
+                    }
                 }
                 else
+                {
+                    std::lock_guard<std::mutex> lock(mu);
                     status["last_heartbeat_error"] = r.error.empty() ? ("http " + std::to_string(r.status)) : r.error;
+                }
             }
-            PeerOutput o2 = machine.tick(nowMs());
-            if (o2.tookOver) { save(); takeOver("partner-silent"); }
-            if (out.demoted) { save(); say("DEMOTED: the partner is Active with epoch " + std::to_string(machine.epoch()) + "; this BMC is Passive now"); }
-            if (!wasImminent && machine.failoverImminent()) say("FAILOVER IMMINENT: partner silent for " + std::to_string(cfg.times.missedMs) + " ms");
-            if (wasImminent && !machine.failoverImminent() && machine.role() == before) say("failover cancelled: the partner answered again");
-            publish();
+            PeerOutput o2;
+            {
+                std::lock_guard<std::mutex> lock(mu);
+                o2 = machine.tick(nowMs());
+                imminentNow = machine.failoverImminent();
+                if (o2.tookOver || out.demoted) save();
+            }
+            if (o2.tookOver) takeOver("partner-silent"); // bus call, no lock held
+            if (out.demoted)
+            {
+                std::lock_guard<std::mutex> lock(mu);
+                say("DEMOTED: the partner is Active with epoch " + std::to_string(machine.epoch()) + "; this BMC is Passive now");
+            }
+            if (!wasImminent && imminentNow) say("FAILOVER IMMINENT: partner silent for " + std::to_string(cfg.times.missedMs) + " ms");
+            if (wasImminent && !imminentNow && !o2.tookOver) say("failover cancelled: the partner answered again");
+            {
+                std::lock_guard<std::mutex> lock(mu);
+                publish();
+            }
             timer->expires_after(std::chrono::milliseconds(500));
             timer->async_wait([&](const boost::system::error_code& ec) { if (!ec) step(); });
         };

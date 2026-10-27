@@ -1,0 +1,16 @@
+[Unit]
+Description=Sentinel metrics exporter (OpenMetrics, loopback by default)
+After=sentinel-coordinator.service network.target
+
+[Service]
+ExecStart=/usr/bin/sentinel-exporter
+Restart=on-failure
+RestartSec=2
+StateDirectory=sentinel
+DynamicUser=no
+ProtectSystem=strict
+ReadOnlyPaths=/var/lib/sentinel /etc/sentinel
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

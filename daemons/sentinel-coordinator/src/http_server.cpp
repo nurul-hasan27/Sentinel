@@ -83,7 +83,7 @@ void HttpServer::loop()
             }
         }
         const char* reason = resp.first == 200 ? "OK" : (resp.first == 404 ? "Not Found" : "Error");
-        std::string out = "HTTP/1.1 " + std::to_string(resp.first) + " " + reason + "\r\nContent-Type: application/json\r\nContent-Length: " +
+        std::string out = "HTTP/1.1 " + std::to_string(resp.first) + " " + reason + "\r\nContent-Type: " + contentType_ + "\r\nContent-Length: " +
                           std::to_string(resp.second.size()) + "\r\nConnection: close\r\n\r\n" + resp.second;
         size_t sent = 0;
         while (sent < out.size())

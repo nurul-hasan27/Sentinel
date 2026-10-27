@@ -65,6 +65,7 @@ class LocalBench:
         self.stop_thermal()
         self.stop_witness()
         self.stop_cdu()
+        self.stop_power()
         await self.stop_accelerator()
         for p in self.probes:
             try: await p.stop()
@@ -447,6 +448,21 @@ class LocalBench:
         loop = asyncio.get_running_loop()
         self.cdu = CduServer(Cdu(pumps=pumps, on_change=lambda ev: loop.call_soon_threadsafe(self._cdu_event, ev)), host="0.0.0.0", port=port).start()
         return self.cdu
+
+    def start_power(self, budget_w: float = 1000.0, load_pct: float = 60.0, port: int = 8072):
+        """P08 (F6): the pretend rack power model on this host (the BMC reaches it at 10.0.2.2:<port>). MODEL of ours, not real hardware."""
+        sys.path.insert(0, str(ROOT / "emulators"))
+        from power.power import PowerRack, PowerServer
+        self.stop_power()
+        self.power = PowerServer(PowerRack(budget_w=budget_w, load_pct=load_pct), host="0.0.0.0", port=port).start()
+        return self.power
+
+    def stop_power(self):
+        srv = getattr(self, "power", None)
+        if srv is not None:
+            try: srv.stop()
+            except Exception: pass
+            self.power = None
 
     async def start_witness(self, port: int = 8071, interval_s: int = 5, silence_limit_s: float = 25.0):
         """P07a: start the off-box ledger witness (a Python process on this machine) and tell the Coordinator on the BMC where it is (10.0.2.2 is this machine

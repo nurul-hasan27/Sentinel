@@ -1,8 +1,7 @@
-// http_server.hpp — a tiny HTTP/1.1 server for the two BMCs to talk to each other (GET only, one request per connection).
-// Plain English: each BMC answers three short questions from its partner: "are you alive and in charge?", "send me the ledger lines I lack", and "what is
-// your state?" No web library: a few dozen lines on plain sockets, so the safety path has little code in it. Plain HTTP on the bench network only.
-// Limits: no TLS, no authentication, bench-network only; the ledger lines it serves are not secret but a real pair needs an authenticated link
-// (ADR 0041, "What a real pair needs").
+// http_server.hpp — a tiny HTTP/1.1 server (GET only, one request per connection), used by the pair service and the metrics exporter.
+// Plain English: lets a small BMC service answer a few fixed questions over the network ("are you alive and in charge?", "what are your numbers?") without a
+// web library: a few dozen lines on plain sockets, so the safety path has little code in it. Plain HTTP on the bench network or loopback only.
+// Limits: no TLS, no authentication, no keep-alive; a real deployment needs an authenticated link (ADR 0041, "What a real pair needs"; ADR 0042 for the exporter).
 #pragma once
 #include <atomic>
 #include <functional>
@@ -24,6 +23,8 @@ class HttpServer
     HttpServer& operator=(const HttpServer&) = delete;
     /// Binds `bindAddr:port` (port 0 = any free port; see port()) and starts the serving thread. Throws std::runtime_error if it cannot bind.
     void start(const std::string& bindAddr, int port, Handler handler);
+    /// Content-Type of every answer (default JSON); set before start().
+    void setContentType(std::string t) { contentType_ = std::move(t); }
     void stop();
     int port() const { return port_; }
 
@@ -34,6 +35,7 @@ class HttpServer
     std::atomic<bool> running_{false};
     std::thread thread_;
     Handler handler_;
+    std::string contentType_ = "application/json";
 };
 
 } // namespace sentinel

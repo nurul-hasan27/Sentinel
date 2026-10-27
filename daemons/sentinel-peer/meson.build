@@ -1,4 +1,4 @@
-peer_src = files('src/peer.cpp', 'src/http_server.cpp')
+peer_src = files('src/peer.cpp')
 peer_lib = static_library(
     'sentinel-peer-core',
     peer_src,

@@ -1,0 +1,20 @@
+id: facility/power-model
+version: 1
+plane: facility
+kind: device
+status: prototype
+features: [F6, F5, F7]
+title_plain: "Attach a pretend rack power meter and limiter"
+summary_plain: "A fake electricity meter and limiter for one rack is started next to the emulated BMC: a workload that draws power, a power budget, a cap the BMC can set, and an energy counter. It is a model with fixed numbers, not real hardware."
+analogy: "Like a training dummy for the power system: it draws what it is told to draw and obeys a limiter, so the BMC's reactions can be watched."
+summary_eng: "Starts emulators/power (Redfish Power shape, PowerControl[0]) on 0.0.0.0:<port>; the BMC reaches it at 10.0.2.2:<port>. Sets the budget and the starting load share. A MODEL: fixed slew limit of 500 W/s when a cap pulls the draw down, energy by integration."
+params:
+  budget_w: {type: number, minimum: 100, default: 1000}
+  load_pct: {type: number, minimum: 0, maximum: 200, default: 60}
+  port: {type: integer, minimum: 1024, maximum: 65535, default: 8072}
+outputs: [power_port, budget_w, power_w, cap_w]
+requires: []
+provides: [power.model]
+nodes: [operator, power-model]
+probes: [emulator]
+reuse: [DMTF Redfish Power schema shape (public)]

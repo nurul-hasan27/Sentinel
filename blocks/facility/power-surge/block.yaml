@@ -1,0 +1,26 @@
+id: facility/power-surge
+version: 1
+plane: facility
+kind: fault
+status: prototype
+features: [F6]
+title_plain: "A power surge hits the rack: does the BMC cap it back under budget?"
+summary_plain: "The pretend rack suddenly wants more power than its budget (for example 60 % to 130 % within 2 seconds). The BMC must notice, set a power cap just under the budget, and confirm by reading it back. The bench measures how long the rack was over budget, whether it stays under, and what the BMC wrote in its evidence ledger. With 'cap_fail' the limiter ignores the cap, and the BMC must record the failure and raise an escalation. Afterwards the load returns to normal and the cap must be removed."
+analogy: "Like a circuit-breaker's polite cousin: when the rack asks for too much current it is told 'no more than this', and when the demand is gone the limit is lifted again."
+summary_eng: "Sets the model's workload (rack.set_load: load_pct over ramp_s), watches the model's own 0.25 s series for observe_s, then reads the Coordinator's ledger lines written since the start over SSH (facility_received/verdict/actuation/escalation). Measures: first sample over budget, time to first sample at or under budget, whether every later sample stays under, peak, cap value, and (release) time until the model reports no cap after the load is set back. MODEL, not real hardware."
+params:
+  load_pct: {type: number, minimum: 0, maximum: 300, default: 130}
+  ramp_s: {type: number, minimum: 0, default: 2}
+  observe_s: {type: integer, minimum: 10, default: 70}
+  cap_fail: {type: boolean, default: false}
+  release: {type: boolean, default: true}
+  back_to_pct: {type: number, minimum: 0, maximum: 100, default: 60}
+  release_wait_s: {type: integer, minimum: 10, default: 90}
+  max_under_s: {type: number, minimum: 1, default: 10}
+  stay_under_s: {type: number, minimum: 0, default: 60}
+outputs: [peak_w, budget_w, first_over_s, under_after_s, stays_under, cap_w, cap_step_ok, escalated, ledger_chain, cap_removed_s, energy_j]
+requires: [power.model, bmc.running]
+provides: [power.surge.handled]
+nodes: [operator, power-model, bmc, coordinator]
+probes: [ssh]
+reuse: [Sentinel Coordinator facility response (P05), thermal-plant measurement style (P07a)]
