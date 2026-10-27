@@ -6,6 +6,8 @@ from __future__ import annotations
 import hashlib, re, subprocess, tarfile
 from dataclasses import dataclass
 
+from .shacrypt import shacrypt
+
 DEFAULT_PASSWORD = "0penBmc"                                        # documented factory default of OpenBMC images (public)
 UPSTREAM_INSECURE_PUBKEY_SHA256 = "a48ae977cf91ad27f3a90c2550a990f9e221c083b000d6e4739a6bedd140daa6"   # DER SHA-256 of the public half of meta-phosphor OpenBMC.priv (a public file)
 PRIVKEY = re.compile(rb"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----")
@@ -26,6 +28,11 @@ def _crypt_matches(hash_: str, password: str) -> bool:
     parts = hash_.split("$")                                      # ['', '6', salt, hash]
     if len(parts) < 4 or parts[1] not in ("1", "5", "6"):
         return False
+    if parts[1] in ("5", "6"):                                    # computed here: macOS's LibreSSL cannot do $5$/$6$ (found when a P07a test failed on the Mac)
+        try:
+            return shacrypt(password, hash_) == hash_
+        except ValueError:
+            return False
     r = subprocess.run(["openssl", "passwd", f"-{parts[1]}", "-salt", parts[2], password], capture_output=True, text=True)
     return r.stdout.strip() == hash_
 

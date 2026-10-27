@@ -1,4 +1,5 @@
 """secrets scanner on small synthetic rootfs tarballs (the real images are scanned by story E16)."""
+from sentinel.shield.shacrypt import shacrypt
 import io, subprocess, sys, tarfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -14,7 +15,7 @@ def make_tar(tmp_path, files: dict) -> str:
 
 
 def pw(lastchg="15069"):
-    h = subprocess.run(["openssl", "passwd", "-6", "-salt", "abcdefgh", "0penBmc"], capture_output=True, text=True).stdout.strip()
+    h = shacrypt("0penBmc", "$6$abcdefgh")
     return f"root:{h}:{lastchg}:0:99999:7:::\n".encode()
 
 
@@ -29,7 +30,7 @@ def test_factory_password_is_found_and_the_forced_change_is_recognised(tmp_path)
 
 
 def test_a_changed_password_is_not_reported(tmp_path):
-    other = subprocess.run(["openssl", "passwd", "-6", "-salt", "abcdefgh", "something-else"], capture_output=True, text=True).stdout.strip()
+    other = shacrypt("something-else", "$6$abcdefgh")
     hits = sc.scan_rootfs(make_tar(tmp_path, {"./etc/shadow": f"root:{other}:0:0:99999:7:::\n".encode()}))
     assert "factory-root-password" not in rules(hits)
 
