@@ -33,6 +33,10 @@ case "$GROUP" in
     for n in 1 2 3; do one stories/e40-metrics-and-carbon.yaml "-run$n"; done
     for n in 1 2 3 4 5 6; do one stories/e41-lane-recovery.yaml "-run$n"; done
     ;;
+  rerun)   # E24 after the rack-view block got a retry for the first list request, and E25b after one run stepped down in 10.3 s; the failed bundles are kept in evidence/P08/superseded/
+    for n in 1 2 3; do one stories/e24-rack-aggregation.yaml "-run$n"; done
+    for n in 1 2 3; do one stories/e25b-split-brain.yaml "-run$n"; done
+    ;;
   routes)
     one stories/e30-release-refused.yaml "" 
     for p in item-dbus legacy-dbus redfish-no-targets redfish-targets race-activation no-targets-json; do

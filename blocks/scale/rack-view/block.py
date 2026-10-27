@@ -33,7 +33,14 @@ class Impl(Block):
         if want_down:       # the merged list takes about 37 s while a satellite is frozen and some clients are dropped after 18 s (measured in P08): not asked while one is frozen
             names = ["bmc"] + [f"{pf}_bmc" for _, pf in sorted(getattr(b, "satellite_prefix", {}).items())]
         else:
-            mem = (await agg.get("/redfish/v1/Managers")).json()
+            list_attempts = 0
+            for list_attempt in range(1 + p["retries"]):     # right after a satellite is released, the main BMC can drop the first list request while it re-opens its connection to it
+                list_attempts += 1
+                try:
+                    mem = (await agg.get("/redfish/v1/Managers")).json(); break
+                except httpx.TransportError:
+                    if list_attempt == p["retries"]: raise
+                    await asyncio.sleep(5)
             names = [m["@odata.id"].rsplit("/", 1)[-1] for m in mem.get("Members", [])]
         out = {"members": names, "satellites": {}, "all_equal": True, "unreachable_ok": True, "local_ms": None, "local_ok": True}
         if want_down:
@@ -41,7 +48,7 @@ class Impl(Block):
             try: lr = await agg.get("/redfish/v1/Managers/bmc"); out["local_ok"] = lr.status_code == 200 and (time.monotonic() - t0) <= p["local_max_s"]
             except Exception: out["local_ok"] = False
             out["local_ms"] = int((time.monotonic() - t0) * 1000)
-        ctx.emit(title_plain=f"The main BMC's manager list has {len(names)} entries", result=", ".join(names)[:80], frm="operator", to="bmcweb", kind="result", ref="rack:list",
+        ctx.emit(title_plain=f"The main BMC's manager list has {len(names)} entries" + (f" (attempt {list_attempts})" if not want_down and list_attempts > 1 else ""), result=", ".join(names)[:80], frm="operator", to="bmcweb", kind="result", ref="rack:list",
                  plain="One list for the whole rack, from the main BMC. Entries with a prefix belong to satellites.")
         for n, prefix in sorted(getattr(b, "satellite_prefix", {}).items()):
             sat = b.satellites[n]
