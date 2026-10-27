@@ -37,6 +37,10 @@ case "$GROUP" in
     for n in 1 2 3; do one stories/e24-rack-aggregation.yaml "-run$n"; done
     for n in 1 2 3; do one stories/e25b-split-brain.yaml "-run$n"; done
     ;;
+  pair)   # E25 and E25b again: their env.json named the bench default image instead of the booted one (fixed in scale/peer-pair); old bundles kept in evidence/P08/superseded/
+    for n in 1 2 3; do one stories/e25-bmc-failover.yaml "-run$n"; done
+    for n in 1 2 3; do one stories/e25b-split-brain.yaml "-run$n"; done
+    ;;
   routes)
     one stories/e30-release-refused.yaml "" 
     for p in item-dbus legacy-dbus redfish-no-targets redfish-targets race-activation no-targets-json; do

@@ -20,6 +20,7 @@ class Impl(Block):
         if a == q: raise ValueError("the pair needs two different instances")
         ctx.emit(title_plain=f"Two emulated BMCs ({a} and {q}) are switched on", result="booting", frm="operator", to=f"bmc{a}", kind="send", ref="pair:start",
                  plain="Two emulated BMCs start together. Emulated, not real hardware.")
+        b.image_name = p["image"]          # env.json must name the image the pair really booted, not the bench default
         (sa, ra), (sq, rq) = await asyncio.gather(up(b, a, p["image"], p["timeout_s"]), up(b, q, p["image"], p["timeout_s"]))
         t0 = time.monotonic()
         for n, partner, role, sat in ((a, q, "active", sa), (q, a, "passive", sq)):

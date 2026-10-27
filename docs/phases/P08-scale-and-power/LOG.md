@@ -43,3 +43,7 @@
 - **Console:** Rack screen (`#/rack/<failoverRun>/<powerRun>`) and power chart; `npm run build` ok.
 - Mac notes: `sed -i ''`, no `timeout` command, and heavy builds during story runs inflate timings: keep the Mac idle for evidence.
 - 2026-10-27 19:51Z: regression story bad-night-in-the-rack missed 'within 5 s of Sensor line' (5.82 s) on the first run of the holds group; passed (attempt 1) in the regression group at 22:07Z. Emulated timing under load; both runs are in evidence.
+
+## 2026-10-28 — env.json of E25/E25b named the wrong image (found while preparing the verifier review)
+- Symptom: the six final bundles of E25 and E25b had `image: evb-ast2600-p07a-s10.static.mtd, image_note: current image`. Cause: `scale/peer-pair` boots the two BMCs as satellites with `image=${image}` but never set `bench.image_name`, so `env.json` showed the bench default. The peer service exists only from s13, so the runs were not on s10, but the record has to say it itself.
+- Fix: peer-pair sets `bench.image_name`. The six runs are repeated on s15 (group `pair`); the old bundles stay in `evidence/P08/superseded/`. Lesson: check `env.json` of every bundle, not only of the first of each story.
