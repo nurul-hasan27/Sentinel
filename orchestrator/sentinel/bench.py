@@ -58,6 +58,10 @@ class LocalBench:
         self.em, self.run_dir = em, run_dir
 
     async def detach(self):
+        for sat in list(getattr(self, "satellites", {}).values()):       # P08: the other emulated BMCs end with the run
+            try: await sat.stop()
+            except Exception: pass
+        self.satellites = {}
         self.stop_thermal()
         self.stop_witness()
         self.stop_cdu()
@@ -851,7 +855,17 @@ class LocalBench:
             self.accel = None
 
     async def stop_qemu(self):
-        self._sh("down")
+        import os
+        subprocess.run([str(ROOT / "bench/qemu-local.sh"), "down"], capture_output=True, text=True, env={**os.environ, "INSTANCE": "0"})   # only the main BMC (instance 0)
+
+    # --- P08: more emulated BMCs ---------------------------------------------------------------------------------------
+    def add_satellite(self, n: int, image: str = "current"):
+        """Create (not start) instance n; stories start it with start() and wait_redfish(). Kept in self.satellites so the run's end stops it."""
+        from .satellite import Satellite
+        self.satellites = getattr(self, "satellites", {})
+        if n in self.satellites: return self.satellites[n]
+        self.satellites[n] = Satellite(n, self.c, bench=self, image=image)
+        return self.satellites[n]
 
     # --- facts for env.json --------------------------------------------------
     def env(self) -> dict:
