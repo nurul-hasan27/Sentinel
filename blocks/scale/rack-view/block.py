@@ -17,7 +17,8 @@ def differing_keys(a: dict, b: dict, ignore: set) -> list[str]:
 class Impl(Block):
     async def run(self, ctx, p):
         b = ctx.bench
-        agg = b.redfish.client
+        base = dict(base_url=str(b.redfish.client.base_url), auth=b.redfish.client.auth, verify=False)
+        agg = httpx.AsyncClient(timeout=60, **base)      # the list can be slow while several emulated BMCs share the CPU
         ignore = {k.strip() for k in p["ignore_keys"].split(",") if k.strip()}
         want_down = {int(x) for x in p["expect_unreachable"].split(",") if x.strip()}
         mem = (await agg.get("/redfish/v1/Managers")).json()
@@ -30,7 +31,8 @@ class Impl(Block):
             rec = {"prefix": prefix, "via_status": None, "via_ms": None, "direct_status": None, "equal": None, "differing": [], "expected_down": n in want_down}
             t0 = time.monotonic()
             try:
-                r = await httpx.AsyncClient(base_url=str(agg.base_url), auth=agg.auth, verify=False, timeout=p["max_fail_s"]).get(f"/redfish/v1/Managers/{prefix}_bmc")
+                async with httpx.AsyncClient(timeout=p["max_fail_s"], **base) as one:
+                    r = await one.get(f"/redfish/v1/Managers/{prefix}_bmc")
                 rec["via_status"] = r.status_code; via = r.json() if r.status_code == 200 else None
             except Exception as e:
                 rec["via_status"] = f"no answer ({type(e).__name__})"; via = None
@@ -52,6 +54,7 @@ class Impl(Block):
                      result="reported unreachable" if n in want_down and rec["via_status"] != 200 else str(rec["via_status"]), frm="bmcweb", to=f"bmc{n}", kind="result", ref=f"rack:{n}",
                      status="ok" if (rec["via_status"] == 200) != (n in want_down) else "fail",
                      plain="What the main BMC says about a satellite, compared with what the satellite says about itself. A frozen satellite must be reported as not answering, quickly.")
+        await agg.aclose()
         return out
 
     async def verify(self, ctx, p):

@@ -1,6 +1,7 @@
 """scale/satellite — start another emulated BMC and register it with the main BMC (P08, A1). EMULATED.
 Plain English: the head waiter is introduced to the waiters of another floor. README: blocks/scale/satellite/README.md"""
 import asyncio, subprocess, time
+import httpx
 from sentinel.sdk import Assertion, Block
 
 TRUST_DIR = "/etc/ssl/certs/authority"   # the folder bmcweb's aggregator client verifies against (found in P08: a file in /etc/ssl/certs is not used); read at connection time, no restart needed
@@ -37,7 +38,8 @@ class Impl(Block):
         await sat.open_ssh()
         out = {"n": n, "https_port": sat.p["https"], "ssh_port": sat.p["ssh"], "redfish_s": redfish_s, "registered": False, "source_id": None, "prefix": None, "members_before": None, "members_after": None}
         if not p["register"]: return out
-        agg = b.redfish.client
+        # the main BMC is slow while other emulated BMCs boot on the same CPU: a client with a long timeout for these calls
+        agg = httpx.AsyncClient(base_url=str(b.redfish.client.base_url), auth=b.redfish.client.auth, verify=False, timeout=90)
         if p["replace_source"] and getattr(b, "satellite_sources", {}).get(n):
             await agg.delete(f"/redfish/v1/AggregationService/AggregationSources/{b.satellite_sources[n]}")
         before = members_of((await agg.get("/redfish/v1/Managers")).json())
@@ -77,6 +79,7 @@ class Impl(Block):
         ctx.emit(title_plain=f"The main BMC lists satellite {n} under the prefix {out['prefix']}" if out["registered"] else f"The main BMC does not list satellite {n}", result=f"source {out['source_id']}",
                  frm="bmcweb", to=f"bmc{n}", kind="result", status="ok" if out["registered"] else "fail", ref=f"satellite:{n}:registered",
                  plain="The main BMC now answers for the satellite too: its chassis, system and manager appear in the main BMC's lists with a short prefix. (Emulated.)")
+        await agg.aclose()
         return out
 
     async def verify(self, ctx, p):

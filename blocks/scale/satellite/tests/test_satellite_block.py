@@ -37,9 +37,14 @@ class FakeSat:
     async def ssh(self, cmd): return 0, PEM
 
 
+class FakeClient(FakeAgg):
+    base_url = 'https://x'; auth = ('root', 'pw')
+    async def aclose(self): pass
+
+
 class FakeBench:
     c = {"bmc_user": "root", "bmc_password": "pw"}
-    def __init__(self): self.redfish = SimpleNamespace(client=FakeAgg()); self.sat = FakeSat(); self.cmds = []; self.events = []
+    def __init__(self): self.redfish = SimpleNamespace(client=FakeClient()); self.sat = FakeSat(); self.cmds = []; self.events = []
     def add_satellite(self, n, image="current"): return self.sat
     async def ssh(self, cmd): self.cmds.append(cmd); return 0, "rc=0\n"
     def ssh_event(self, *a, **k): self.events.append(a)
@@ -47,7 +52,8 @@ class FakeBench:
 
 def run(monkeypatch, **params):
     monkeypatch.setattr(blockmod, "subject_hash", lambda pem: "ac37a255")
-    b = FakeBench(); ctx = SimpleNamespace(bench=b, emit=Events(), outputs={})
+    b = FakeBench()
+    monkeypatch.setattr(blockmod.httpx, "AsyncClient", lambda **k: b.redfish.client); ctx = SimpleNamespace(bench=b, emit=Events(), outputs={})
     p = {"n": 1, "image": "current", "register": True, "replace_source": False, "timeout_s": 60, **params}
     blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, p)); return b, ctx, asyncio.run(blk.verify(ctx, p))
 
@@ -67,6 +73,7 @@ def test_without_register_nothing_is_installed(monkeypatch):
 def test_a_second_certificate_with_the_same_hash_gets_the_next_index(monkeypatch):
     monkeypatch.setattr(blockmod, "subject_hash", lambda pem: "ac37a255")
     b = FakeBench()
+    monkeypatch.setattr(blockmod.httpx, "AsyncClient", lambda **k: b.redfish.client)
     async def ssh(cmd):
         b.cmds.append(cmd)
         return (0, "ac37a255.0\n") if cmd.startswith("ls /etc/ssl/certs/authority") else (0, "rc=0\n")
