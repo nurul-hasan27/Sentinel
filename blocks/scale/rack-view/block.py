@@ -1,12 +1,20 @@
 """scale/rack-view — look at the rack through the main BMC and compare with each satellite directly (P08, A1). EMULATED.
 Plain English: ask the head waiter about each floor, then walk up and check. README: blocks/scale/rack-view/README.md"""
-import json, time
+import asyncio, json, time
 import httpx
 from sentinel.sdk import Assertion, Block
 
 
 def strip_prefix(obj, prefix: str):
     return json.loads(json.dumps(obj, sort_keys=True).replace(f"{prefix}_", ""))
+
+
+def drop_fragments(obj):
+    """The aggregator rewrites an embedded link such as /redfish/v1/Managers/bmc#/Oem/OpenBmc to /redfish/v1/Managers/bmc (the fragment is lost; measured in P08 on bmcweb 3cccbdb48e).
+    Both sides are compared without the fragment so that this known difference is named in the docs and does not hide a real one."""
+    if isinstance(obj, dict): return {k: (v.split("#", 1)[0] if k == "@odata.id" and isinstance(v, str) else drop_fragments(v)) for k, v in obj.items()}
+    if isinstance(obj, list): return [drop_fragments(x) for x in obj]
+    return obj
 
 
 def differing_keys(a: dict, b: dict, ignore: set) -> list[str]:
@@ -29,13 +37,18 @@ class Impl(Block):
         for n, prefix in sorted(getattr(b, "satellite_prefix", {}).items()):
             sat = b.satellites[n]
             rec = {"prefix": prefix, "via_status": None, "via_ms": None, "direct_status": None, "equal": None, "differing": [], "expected_down": n in want_down}
-            t0 = time.monotonic()
-            try:
-                async with httpx.AsyncClient(timeout=(p["max_fail_s"] if n in want_down else p["via_timeout_s"]), **base) as one:
-                    r = await one.get(f"/redfish/v1/Managers/{prefix}_bmc")
-                rec["via_status"] = r.status_code; via = r.json() if r.status_code == 200 else None
-            except Exception as e:
-                rec["via_status"] = f"no answer ({type(e).__name__})"; via = None
+            t0 = time.monotonic(); via = None; rec["attempts"] = 0
+            tries = 1 if n in want_down else 1 + p["retries"]
+            for attempt in range(tries):
+                rec["attempts"] += 1; t0 = time.monotonic()
+                try:
+                    async with httpx.AsyncClient(timeout=(p["max_fail_s"] if n in want_down else p["via_timeout_s"]), **base) as one:
+                        r = await one.get(f"/redfish/v1/Managers/{prefix}_bmc")
+                    rec["via_status"] = r.status_code; via = r.json() if r.status_code == 200 else None
+                except Exception as e:
+                    rec["via_status"] = f"no answer ({type(e).__name__})"; via = None
+                if via is not None or attempt == tries - 1: break
+                await asyncio.sleep(5)       # a satellite that has just finished booting can be slow to answer its first forwarded request
             rec["via_ms"] = int((time.monotonic() - t0) * 1000)
             try:
                 d = await sat.client.get("/redfish/v1/Managers/bmc") if sat.client else None
@@ -44,7 +57,7 @@ class Impl(Block):
             except Exception as e:
                 rec["direct_status"] = f"no answer ({type(e).__name__})"; direct = None
             if via is not None and direct is not None and p["compare_direct"]:
-                sv = strip_prefix(via, prefix)
+                sv = drop_fragments(strip_prefix(via, prefix)); direct = drop_fragments(direct)
                 rec["differing"] = differing_keys(sv, direct, ignore); rec["equal"] = not rec["differing"]
                 rec["diff_detail"] = {k: [json.dumps(sv.get(k), sort_keys=True)[:300], json.dumps(direct.get(k), sort_keys=True)[:300]] for k in rec["differing"][:3]}
                 out["all_equal"] &= rec["equal"]
@@ -52,7 +65,7 @@ class Impl(Block):
                 ok = rec["via_status"] != 200 and rec["via_ms"] <= p["max_fail_s"] * 1000
                 out["unreachable_ok"] &= ok
             out["satellites"][str(n)] = rec
-            ctx.emit(title_plain=(f"Satellite {n} through the main BMC: answer {rec['via_status']} in {rec['via_ms']} ms" + (", identical to its own answer" if rec["equal"] else (f", differs in {rec['differing']}" if rec["equal"] is False else ""))),
+            ctx.emit(title_plain=(f"Satellite {n} through the main BMC: answer {rec['via_status']} in {rec['via_ms']} ms" + (f" (attempt {rec['attempts']})" if rec["attempts"] > 1 else "") + (", identical to its own answer" if rec["equal"] else (f", differs in {rec['differing']}" if rec["equal"] is False else ""))),
                      result="reported unreachable" if n in want_down and rec["via_status"] != 200 else str(rec["via_status"]), frm="bmcweb", to=f"bmc{n}", kind="result", ref=f"rack:{n}",
                      status="ok" if (rec["via_status"] == 200) != (n in want_down) else "fail",
                      plain="What the main BMC says about a satellite, compared with what the satellite says about itself. A frozen satellite must be reported as not answering, quickly.",

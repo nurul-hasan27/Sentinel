@@ -37,3 +37,12 @@ def test_a_frozen_satellite_must_be_reported_not_answered():
     assert all(a.ok for a in verify(good, expect_unreachable="2", compare_direct=False))
     bad = {**good, "unreachable_ok": False}
     assert not all(a.ok for a in verify(bad, expect_unreachable="2", compare_direct=False))
+
+
+def test_the_known_fragment_loss_of_the_aggregator_is_not_a_difference():
+    direct = {"Oem": {"OpenBmc": {"@odata.id": "/redfish/v1/Managers/bmc#/Oem/OpenBmc", "X": 1}}, "@odata.id": "/redfish/v1/Managers/bmc"}
+    via = {"Oem": {"OpenBmc": {"@odata.id": "/redfish/v1/Managers/AbCd_bmc", "X": 1}}, "@odata.id": "/redfish/v1/Managers/AbCd_bmc"}
+    a, b = blockmod.drop_fragments(blockmod.strip_prefix(via, "AbCd")), blockmod.drop_fragments(direct)
+    assert blockmod.differing_keys(a, b, set()) == []
+    via["Oem"]["OpenBmc"]["X"] = 2
+    assert blockmod.differing_keys(blockmod.drop_fragments(blockmod.strip_prefix(via, "AbCd")), b, set()) == ["Oem"]

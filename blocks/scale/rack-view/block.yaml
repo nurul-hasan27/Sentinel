@@ -13,6 +13,7 @@ params:
   compare_direct: {type: boolean, default: true}
   expect_unreachable: {type: string, default: ""}
   max_fail_s: {type: integer, minimum: 1, default: 15}
+  retries: {type: integer, minimum: 0, default: 3}
   via_timeout_s: {type: integer, minimum: 5, default: 60}
   ignore_keys: {type: string, default: "DateTime,LastResetTime,@odata.etag"}
 outputs: [members, satellites, all_equal, unreachable_ok]
