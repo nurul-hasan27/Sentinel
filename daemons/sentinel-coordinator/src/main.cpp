@@ -631,7 +631,7 @@ int main(int argc, char** argv)
 
         // P08 (F6): rack power. Every second the Coordinator reads the (emulated) rack power model. Over the budget: report kind power, critical, asserted
         // (the rule sets a cap, read back). When the load that WANTS to run (demand, not the capped power) is below the release share for the hold time: report
-        // deasserted (the rule removes the cap). A model that cannot be read is recorded once and retried every 30 s; nothing is guessed.
+        // deasserted (the rule removes the cap). A model that cannot be read is recorded once and retried every 5 s (a refused connection costs almost nothing); nothing is guessed.
         {
             auto powerTimer = std::make_shared<boost::asio::steady_timer>(io);
             auto surge = std::make_shared<bool>(false);
@@ -646,7 +646,7 @@ int main(int argc, char** argv)
                 {
                     if (!*unreachable) ledger.append("power_unreachable", {{"address", facility.powerAddress}, {"reason", err}});
                     *unreachable = true;
-                    next = 30;
+                    next = 5;
                 }
                 else
                 {

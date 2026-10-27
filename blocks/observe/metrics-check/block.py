@@ -19,21 +19,36 @@ def parse_openmetrics(text: str):
     return out
 
 
+def listen_scope(proc_net_tcp: str) -> str:
+    """'loopback' if every listening socket on port 9101 is bound to 127.0.0.1 (or ::1), 'any' if one is bound wider, 'none' if nothing listens."""
+    scopes = []
+    for line in proc_net_tcp.splitlines():
+        f = line.split()
+        for i, tok in enumerate(f):
+            if tok.upper().endswith(":238D") and i + 2 < len(f):       # local address:port, then remote address:port, then the state
+                if f[i + 2] == "0A":                                      # 0A = LISTEN
+                    scopes.append("loopback" if tok.split(":")[0].upper() in ("0100007F", "00000000000000000000000001000000") else "any")
+                break
+    return "none" if not scopes else ("loopback" if all(x == "loopback" for x in scopes) else "any")
+
+
 class Impl(Block):
     async def run(self, ctx, p):
         b = ctx.bench
-        code, raw = await b.ssh("wget -S -q -O - http://127.0.0.1:9101/metrics 2>&1")
+        # the image has no wget or curl: bash can open the TCP connection itself
+        code, raw = await b.ssh("bash -c 'exec 3<>/dev/tcp/127.0.0.1/9101; printf \"GET /metrics HTTP/1.1\\r\\nHost: bmc\\r\\nConnection: close\\r\\n\\r\\n\" >&3; cat <&3' 2>&1")
+        raw = raw.replace("\r", "")
         if "# EOF" not in raw:
             code2, st = await b.ssh("systemctl is-active sentinel-exporter; journalctl -u sentinel-exporter --no-pager | tail -5")
-            raise RuntimeError(f"no metrics page from the exporter (wget exit {code}): {raw.strip()[:200]} | {st.strip()[:200]}")
+            raise RuntimeError(f"no metrics page from the exporter (exit {code}): {raw.strip()[:200]} | {st.strip()[:200]}")
         head, _, body = raw.partition("\n\n") if "\n\n" in raw else ("", "", raw)
         m = re.search(r"Content-Type:\s*(.+)", raw, re.I)
         content_type = m.group(1).strip() if m else ""
         body = raw[raw.index("# TYPE"):] if "# TYPE" in raw else body
         fams = parse_openmetrics(body)
         samples = {s[0] + ("{" + ",".join(f'{k}="{v}"' for k, v in sorted(s[1].items())) + "}" if s[1] else ""): s[2] for f in fams.values() for s in f}
-        code, ns = await b.ssh("netstat -ltn 2>/dev/null | grep ':9101 ' ; true")
-        bind = "loopback" if "127.0.0.1:9101" in ns and "0.0.0.0:9101" not in ns and ":::9101" not in ns else ("any" if ns.strip() else "none")
+        code, ns = await b.ssh("grep -i ':238D ' /proc/net/tcp /proc/net/tcp6; true")       # 9101 = 0x238D; the image has no netstat or ss
+        bind = listen_scope(ns)
         holds_metric = int(samples.get("sentinel_holds_open", -1))
         code, h = await b.ssh(f"busctl call {COORD} Holds 2>&1")
         holds_bmc = int(h.split()[1]) if h.strip().startswith("as") and len(h.split()) > 1 else -1

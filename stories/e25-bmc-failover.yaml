@@ -8,7 +8,7 @@ steps:
     with: {active: 1, passive: 2, image: "${image}"}
   - pause: "Water is reported to the BMC in charge. It sets a hold; the waiting BMC copies the ledger."
   - use: scale/peer-leak
-    with: {instance: 1, name: rack-a, max_answer_s: 10}
+    with: {instance: 1, name: rack-a}
   - pause: "The BMC in charge is killed."
   - use: fault/kill-bmc
     with: {instance: 1, mode: kill}

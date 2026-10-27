@@ -232,7 +232,7 @@ int main(int argc, char** argv)
             if (t - lastBeat >= 1000)
             {
                 lastBeat = t;
-                auto r = httpRequest(cfg.peer, "GET", "/peer/heartbeat", "", 700); // no lock held
+                auto r = httpRequest(cfg.peer, "GET", "/peer/heartbeat", "", 500); // no lock held
                 if (r.status == 200)
                 {
                     try
@@ -298,7 +298,7 @@ int main(int argc, char** argv)
                 std::lock_guard<std::mutex> lock(mu);
                 publish();
             }
-            timer->expires_after(std::chrono::milliseconds(500));
+            timer->expires_after(std::chrono::milliseconds(250));
             timer->async_wait([&](const boost::system::error_code& ec) { if (!ec) step(); });
         };
         step();

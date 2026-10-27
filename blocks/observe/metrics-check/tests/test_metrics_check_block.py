@@ -42,11 +42,11 @@ class Events(list):
 
 
 class FakeBench:
-    def __init__(self, page=HEADERS + PAGE, netstat="tcp 0 0 127.0.0.1:9101 0.0.0.0:* LISTEN", holds='as 1 "leak-critical"', ledger="125"):
+    def __init__(self, page=HEADERS + PAGE, netstat="/proc/net/tcp:   0: 0100007F:238D 00000000:0000 0A 00000000:00000000", holds='as 1 "leak-critical"', ledger="125"):
         self.page, self.netstat, self.holds, self.ledger = page, netstat, holds, ledger
     async def ssh(self, cmd):
-        if "wget" in cmd: return 0, self.page
-        if "netstat" in cmd: return 0, self.netstat
+        if "/dev/tcp" in cmd: return 0, self.page
+        if "/proc/net/tcp" in cmd: return 0, self.netstat
         if "Holds" in cmd: return 0, self.holds
         if "wc -l" in cmd: return 0, self.ledger + "\n"
         return 0, ""
@@ -67,9 +67,9 @@ def test_a_good_page_passes_every_check():
 
 
 def test_a_network_bind_fails_the_loopback_expectation_and_passes_the_any_expectation():
-    ctx, a = run(netstat="tcp 0 0 0.0.0.0:9101 0.0.0.0:* LISTEN")
+    ctx, a = run(netstat="/proc/net/tcp:   0: 00000000:238D 00000000:0000 0A 00000000:00000000")
     assert any((not x.ok) and "BMC itself" in x.name for x in a)
-    ctx, a = run(netstat="tcp 0 0 0.0.0.0:9101 0.0.0.0:* LISTEN", expect_bind="any")
+    ctx, a = run(netstat="/proc/net/tcp:   0: 00000000:238D 00000000:0000 0A 00000000:00000000", expect_bind="any")
     assert all(x.ok for x in a)
 
 
@@ -86,7 +86,15 @@ def test_a_page_the_reference_parser_rejects_is_an_error():
 
 def test_a_missing_page_is_reported_with_the_service_state():
     try:
-        run(page="wget: can't connect")
+        run(page="bash: connect: Connection refused")
         assert False
     except RuntimeError as e:
         assert "no metrics page" in str(e)
+
+
+def test_listen_scope_reads_the_proc_table():
+    f = blockmod.listen_scope
+    assert f("") == "none"
+    assert f("a: 0:  0100007F:238D 00000000:0000 0A x") == "loopback"
+    assert f("a: 0:  0100007F:238D 00000000:0000 0A x\na: 1: 00000000:238D 00000000:0000 0A x") == "any"
+    assert f("a: 0:  0100007F:238D 0100007F:9999 01 x") == "none"        # an established connection is not a listener
