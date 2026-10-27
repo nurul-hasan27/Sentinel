@@ -31,7 +31,7 @@ class Impl(Block):
             rec = {"prefix": prefix, "via_status": None, "via_ms": None, "direct_status": None, "equal": None, "differing": [], "expected_down": n in want_down}
             t0 = time.monotonic()
             try:
-                async with httpx.AsyncClient(timeout=p["max_fail_s"], **base) as one:
+                async with httpx.AsyncClient(timeout=(p["max_fail_s"] if n in want_down else p["via_timeout_s"]), **base) as one:
                     r = await one.get(f"/redfish/v1/Managers/{prefix}_bmc")
                 rec["via_status"] = r.status_code; via = r.json() if r.status_code == 200 else None
             except Exception as e:
@@ -44,7 +44,9 @@ class Impl(Block):
             except Exception as e:
                 rec["direct_status"] = f"no answer ({type(e).__name__})"; direct = None
             if via is not None and direct is not None and p["compare_direct"]:
-                rec["differing"] = differing_keys(strip_prefix(via, prefix), direct, ignore); rec["equal"] = not rec["differing"]
+                sv = strip_prefix(via, prefix)
+                rec["differing"] = differing_keys(sv, direct, ignore); rec["equal"] = not rec["differing"]
+                rec["diff_detail"] = {k: [json.dumps(sv.get(k), sort_keys=True)[:300], json.dumps(direct.get(k), sort_keys=True)[:300]] for k in rec["differing"][:3]}
                 out["all_equal"] &= rec["equal"]
             if n in want_down:
                 ok = rec["via_status"] != 200 and rec["via_ms"] <= p["max_fail_s"] * 1000
@@ -53,7 +55,8 @@ class Impl(Block):
             ctx.emit(title_plain=(f"Satellite {n} through the main BMC: answer {rec['via_status']} in {rec['via_ms']} ms" + (", identical to its own answer" if rec["equal"] else (f", differs in {rec['differing']}" if rec["equal"] is False else ""))),
                      result="reported unreachable" if n in want_down and rec["via_status"] != 200 else str(rec["via_status"]), frm="bmcweb", to=f"bmc{n}", kind="result", ref=f"rack:{n}",
                      status="ok" if (rec["via_status"] == 200) != (n in want_down) else "fail",
-                     plain="What the main BMC says about a satellite, compared with what the satellite says about itself. A frozen satellite must be reported as not answering, quickly.")
+                     plain="What the main BMC says about a satellite, compared with what the satellite says about itself. A frozen satellite must be reported as not answering, quickly.",
+                     detail_eng=(json.dumps(rec.get("diff_detail"))[:700] if rec.get("diff_detail") else ""))
         await agg.aclose()
         return out
 
