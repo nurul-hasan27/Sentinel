@@ -42,6 +42,11 @@ sed -i '/^# sentinel-variant/,/^# end-sentinel-variant/d' "$CONF"
 } >> "$CONF"
 echo "configured: $CONF (variant $VARIANT)"
 
+# P09: the TPM tools come from meta-security/meta-tpm (the OpenBMC tpm2 feature expects that layer; it is not in the default bblayers.conf)
+if [[ -d "$SRC/meta-security/meta-tpm" ]] && ! bitbake-layers show-layers 2>/dev/null | grep -q meta-tpm; then
+  bitbake-layers add-layer "$SRC/meta-security/meta-tpm"
+fi
+
 # P02: wire in meta-sentinel (idempotent)
 if [[ -d "$SENT/meta-sentinel" ]] && ! bitbake-layers show-layers 2>/dev/null | grep -q meta-sentinel; then
   bitbake-layers add-layer "$SENT/meta-sentinel"
