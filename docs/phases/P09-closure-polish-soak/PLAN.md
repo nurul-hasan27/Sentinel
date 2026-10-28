@@ -23,6 +23,7 @@ Three stages with a stop after each (you accept the evidence per item before the
 
 **Stage B, final polish (mostly Mac; the soak runs on the cloud host):**
 - B1 Presenter mode, `run --speed`, composer polish, the console screens left on the list (break-it, what-it-took, impact, data contract).
+  **Design reference:** your Design canvas (https://claude.ai/artifact/GxDMyeApbqCkXzrLYqm1FS; boards Main, Journey, Evidence, BreakIt, Compare, Data, Effort, Impact, Presenter) is the look to build the screens from. At the start of Stage B (not before, so it reflects what Stage A really changed) I update that canvas with small edits only, no full redraw: add boards for the screens that now exist (Rack and power chart, Blind window, Peer failover and takeover, TPM-key state, Redfish-identity hold release, Soak and footprint), and fix the existing boards where the workflow changed (labels "emulated / model / prototype", run bundles, the plain/engineering toggle). Boards that still match are left untouched. Your approval of the canvas edits comes before the React screens are built.
 - B2 Three flagship stories (section 8), each with a recorded bundle and a replay.
 - B3 Full regression on the final images (default and hardened) plus all P08 and P09 stories.
 - B4 **Soak**: 24 h baseline (Q3) with repeated update and rollback cycles, a recorder for memory, descriptors, restarts, journal size; footprint numbers (flash/rootfs size per package via buildhistory, RAM, CPU).
