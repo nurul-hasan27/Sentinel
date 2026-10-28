@@ -1,3 +1,14 @@
+From: Sentinel <sentinel@localhost>
+Subject: [PATCH] redfish: Sentinel OEM action to approve a hold release as the logged-in user
+
+Adds POST /redfish/v1/Managers/<id>/Actions/Oem/Sentinel.ReleaseHold/ {"Hold": "<name>"}.
+The user name and role come from the authenticated session (req.session->username, req.userRole)
+and are passed to the Sentinel Coordinator method ApproveHoldRelease, which needs two different
+users and accepts the call only from this service. Privilege: ConfigureComponents (Operator and
+Administrator). Sentinel-specific.
+
+Upstream-Status: Inappropriate (Sentinel-specific)
+---
 diff --git a/redfish-core/lib/sentinel_hold_release.hpp b/redfish-core/lib/sentinel_hold_release.hpp
 new file mode 100644
 index 0000000..0cf2e85
