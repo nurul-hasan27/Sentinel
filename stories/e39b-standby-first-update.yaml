@@ -1,0 +1,27 @@
+story: e39b-standby-first-update
+title: "E39b · Update the waiting BMC first: the pair keeps its leak hold through a BMC update"
+audience_note: "Two emulated BMCs work as a pair, one in charge and one waiting with a copy of the other's evidence ledger. A leak hold is open. The waiting BMC is updated first (switched to the new firmware image) and must rejoin with a checked copy of the ledger. Only then does the BMC in charge go down for its own update: the updated partner takes over within 20 s with the hold still open, a new leak is answered, and the former BMC in charge comes back on the new image as the waiting partner. EMULATED: a relaunch with another image file stands in for a BMC update; the real BMC update procedure (upload, signature, dual flash) is not exercised."
+vars:
+  image_old: default
+  image_new: default
+  expect_change: false
+steps:
+  - use: scale/peer-pair
+    with: {active: 1, passive: 2, image: "${image_old}"}
+  - pause: "Water is reported to the BMC in charge. It sets a hold and the waiting BMC copies the ledger."
+  - use: scale/peer-leak
+    with: {instance: 1, name: rack-a}
+  - pause: "Step 1: the WAITING BMC is updated first. The BMC in charge keeps watching the rack."
+  - use: lifecycle/standby-first-update
+    with: {instance: 2, partner: 1, image: "${image_new}", expect_version_change: "${expect_change}"}
+  - pause: "Step 2: the BMC in charge goes down for its own update. The updated partner must take over with the hold."
+  - use: fault/kill-bmc
+    with: {instance: 1, mode: kill}
+  - use: scale/failover-check
+    with: {max_takeover_s: 20, expect_holds: ["leak-critical"]}
+  - pause: "More water, reported to the BMC that is now in charge."
+  - use: scale/peer-leak
+    with: {instance: 2, name: rack-b, max_answer_s: 10, wait_copied: false}
+  - pause: "Step 3: the former BMC in charge comes back on the new image as the waiting partner."
+  - use: lifecycle/standby-first-update
+    with: {instance: 1, partner: 2, image: "${image_new}", expect_version_change: "${expect_change}"}

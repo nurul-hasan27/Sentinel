@@ -1,0 +1,23 @@
+id: core/hold-release-redfish
+version: 1
+plane: core
+kind: stimulus
+status: prototype
+features: [C2, C3]
+title_plain: "Release a safety hold by logging in: two different people, not a typed name"
+summary_plain: "A safety hold can be released by two different people who are logged in to the BMC's web interface with an Operator or Administrator account. The BMC takes the name and role from the login, not from anything typed into the request. A read-only account is refused, the same person twice counts once, and someone with a root shell on the BMC who calls the Coordinator directly is refused because the call must come from the web service. Every step is written in the evidence ledger with the name and role."
+analogy: "Like a vault that opens only when two different staff badges are swiped at the reader; shouting 'it's me, the manager' at the door does nothing, and neither does reaching into the lock from the back room."
+summary_eng: "action=create-users makes Redfish accounts (AccountService, as root). action=approve POSTs /redfish/v1/Managers/bmc/Actions/Oem/Sentinel.ReleaseHold/ {Hold} as the given user (HTTP basic) and reads Released/Reason. action=direct calls Coordinator ApproveHoldRelease over SSH as root (caller unit is not bmcweb.service). EMULATED BMC; identity is a label against a hostile root (bmcweb runs as root)."
+params:
+  action: {type: string, enum: [create-users, approve, direct], default: approve}
+  user: {type: string, default: alice}
+  hold: {type: string, default: "leak-critical"}
+  expect_reason: {type: string, default: ""}
+  expect_released: {type: boolean, default: false}
+  expect_http: {type: integer, default: 200}
+outputs: [action, user, http, released, reason, approved_by, users_created]
+requires: [bmc.running]
+provides: [hold.release.tried]
+nodes: [operator, bmcweb, coord, ledger]
+probes: [ssh, redfish]
+reuse: [bmcweb AccountService and role privileges, Sentinel Coordinator (P07a)]

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# run-lane-stall-series.sh <image-name> [runs] [retries] — run the three-lane story several times and count how often the I2C lane stalls (P09, A3).
+# Plain English: the BMC sometimes stops half way through setting up the I2C lane. With the bench's retries switched off (default 0) each stall fails the run, and the
+# bench writes the BMC's interface counters and kernel messages (ssh.jsonl: stall-diag) so the runs can be compared. Prints one line per run and the stall rate.
+# Usage: bench/run-lane-stall-series.sh evb-ast2600-p09-s16 10 0     (needs a clean tree for evidence, an idle Mac for fair timing)
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
+IMG="${1:?image name}"; N="${2:-10}"; RETRIES="${3:-0}"
+export SENTINEL_IMAGE_DEFAULT="$IMG" SENTINEL_LANE_RETRIES="$RETRIES"
+ln -sf "$IMG.static.mtd" bench/.cache/current.mtd
+stalls=0; fails=0
+for i in $(seq 1 "$N"); do
+  bench/qemu-local.sh down >/dev/null 2>&1; sleep 3
+  .venv/bin/sentinel run stories/three-lane-failover.yaml --set image="$IMG" > /tmp/stall-series-$i.out 2>&1
+  run=$(ls -td runs/*-three-lane-failover | head -1)
+  ok=$(jq -r '.ok' "$run/result.json" 2>/dev/null)
+  diag=$(grep -c 'stall-diag' "$run/ssh.jsonl" 2>/dev/null || true)
+  echo "run $i: ok=$ok stall_diagnostics=$diag $run"
+  [[ "${diag:-0}" -gt 0 ]] && stalls=$((stalls+1)); [[ "$ok" != "true" ]] && fails=$((fails+1))
+done
+echo "SERIES $IMG: $N runs, $stalls with a stall, $fails failed (retries=$RETRIES)"

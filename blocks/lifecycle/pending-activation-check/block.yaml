@@ -1,0 +1,21 @@
+id: lifecycle/pending-activation-check
+version: 1
+plane: lifecycle
+kind: check
+status: prototype
+features: [L2, L4]
+title_plain: "Does the BMC remember that a staged update is waiting, even across its own reboot?"
+summary_plain: "After a staged update the BMC waits for the device to be switched to the new firmware. This looks at the BMC's note about that wait (a small file that survives a reboot) and at the evidence ledger, so a story can check that the note exists before the reboot, that the BMC started waiting again after the reboot, and that the note is gone once the update has been checked and confirmed."
+analogy: "Like a sticky note on the duty desk: 'new system goes live tonight, check it afterwards'. It must still be there after the lights go out and back on."
+summary_eng: "Reads /var/lib/sentinel/packages/pending-activation.json (P09, ADR 0045) and counts ledger entries update_wait_resumed over SSH; optionally waits (wait_s) for the expected state."
+params:
+  expect_marker: {type: string, enum: [present, absent, any], default: any}
+  expect_version: {type: string, default: ""}
+  expect_resumed: {type: string, enum: ["yes", "no", any], default: any}
+  wait_s: {type: integer, minimum: 0, default: 30}
+outputs: [marker, marker_version, resumed_entries]
+requires: [bmc.running]
+provides: [activation.noted]
+nodes: [operator, update-gate, coord, bmc-linux]
+probes: [ssh]
+reuse: [Sentinel update gate and health window (P07)]

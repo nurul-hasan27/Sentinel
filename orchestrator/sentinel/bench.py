@@ -696,9 +696,11 @@ class LocalBench:
                         if self._lanes()[l].rx_frames >= before + 6: return True
                         await asyncio.sleep(0.5)
                     return False
-                for _try in range(4):                           # the first SetupEndpoint right after the mctpd restart sometimes fails ("Request failed", seen in 1 of 6 P05 runs): retry
+                import os as _os
+                for _try in range(int(_os.environ.get("SENTINEL_LANE_RETRIES", "4"))):    # the first SetupEndpoint right after the mctpd restart sometimes fails ("Request failed", seen in 1 of 6 P05 runs): retry
                     if code == 0 and await discovered(): break
                     self.lane_setup_retries = getattr(self, "lane_setup_retries", 0) + 1
+                    if _try == 0: await self._lane_stall_diagnostics(l, ifc, before)       # P09 (A3): what the BMC's side looked like at the moment of the stall, kept in the bundle
                     self.sink({"probe": "ssh", "ref": f"ssh.jsonl:lane-retry:{l}:{_try}", "text": f"lane {l}: the BMC did not finish setting up {ifc}; asking again",
                                "event": {"plane": "signal", "block_id": "signal/accelerator", "from": "operator", "to": "mctpd", "kind": "process", "status": "ok",
                                          "title_plain": f"The BMC stopped half way when setting up lane {l}: the bench asks again", "result": f"try {_try + 1}",
@@ -727,6 +729,28 @@ class LocalBench:
         if free:
             raise RuntimeError(f"no discovery traffic seen on lane(s) {free}; mctpd could not set up the endpoint (see ssh.jsonl)")
         return mapping
+
+    async def _lane_stall_diagnostics(self, lane: str, ifc: str, before: int):
+        """P09 (A3): the I2C lane stall (the BMC stops after Set Endpoint ID). Take the facts that tell where the frame was lost, once per stall: the interface counters
+        (a frame that never reached the bus shows as a TX error or drop, or not at all), kernel messages about the I2C controller or the MCTP interface, mctpd's journal
+        lines, and the frames the device side has seen. Saved in ssh.jsonl so a series of runs can be compared. Never changes anything."""
+        cmds = {
+            "link_stats": f"ip -s link show {ifc} 2>&1",
+            "sysfs_tx": f"for f in tx_errors tx_dropped tx_packets rx_errors rx_dropped rx_packets; do echo $f=$(cat /sys/class/net/{ifc}/statistics/$f 2>&1); done",
+            "dmesg_i2c_mctp": "dmesg | grep -i 'i2c\\|mctp\\|aspeed' | tail -25",
+            "mctpd_journal": "journalctl -u mctpd --no-pager | tail -15",
+            "mctp_routes": "mctp route 2>&1; mctp neigh 2>&1",
+        }
+        raw = {}
+        for k, c in cmds.items():
+            try: raw[k] = (await self.ssh(c))[1][-1500:]
+            except Exception as e: raw[k] = f"(could not read: {e})"
+        frames = self._lanes()[lane].rx_frames - before
+        self.sink({"probe": "ssh", "ref": f"ssh.jsonl:stall-diag:{lane}", "text": f"lane {lane} stall diagnostics: {frames} frames from the BMC since the set-up", "raw": {"lane": lane, "iface": ifc, "frames_since_setup": frames, **raw},
+                   "event": {"plane": "signal", "block_id": "signal/accelerator", "from": "bmc-linux", "to": "operator", "kind": "result", "status": "ok",
+                             "title_plain": f"Lane {lane} stalled: facts taken from the BMC's side ({frames} frames seen)", "result": "kept in ssh.jsonl",
+                             "plain": "When the BMC stops half way through setting up a lane, the bench writes down the BMC's interface counters and kernel messages so the cause can be studied. Nothing is changed.",
+                             "source": {"probe": "ssh", "ref": f"ssh.jsonl:stall-diag:{lane}"}}})
 
     # kept for older callers
     async def _wait_for_auto_lanes(self, lane_names: list[str], timeout: float = 120.0) -> dict:

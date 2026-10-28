@@ -1,0 +1,22 @@
+id: lifecycle/standby-first-update
+version: 1
+plane: lifecycle
+kind: system
+status: prototype
+features: [L7, A2]
+title_plain: "Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair"
+summary_plain: "With two BMCs in a pair, the safe order is: update the one that is not in charge, check that it is healthy and has caught up with the other's evidence, and only then let the first one go. This swaps the chosen BMC to the new firmware image (the bench restarts the emulated BMC with the other image file; this is not the real BMC update procedure), tells it to rejoin as the waiting partner, and waits until it holds a checked copy of the partner's ledger."
+analogy: "Like replacing the co-pilot's seat while the pilot keeps flying, checking the new seat works, and only then swapping places."
+summary_eng: "Kills the instance's QEMU (if running), starts it again with `image`, waits for Redfish/SSH, writes /etc/sentinel/peer.conf (role=passive, partner = the other instance), restarts sentinel-peer, and polls /peer/state until role=passive and copy_size >= the partner's ledger_size. Reads /etc/os-release VERSION_ID before and after. EMULATED: a relaunch with another image file stands in for a BMC firmware update; the real update manager is not exercised (decision D-014)."
+params:
+  instance: {type: integer, minimum: 1, maximum: 9, default: 2}
+  partner: {type: integer, minimum: 1, maximum: 9, default: 1}
+  image: {type: string, default: current}
+  expect_version_change: {type: boolean, default: true}
+  timeout_s: {type: integer, minimum: 60, default: 420}
+outputs: [instance, version_before, version_after, role, copy_size, ledger_size, rejoin_s]
+requires: [peer.pair]
+provides: [standby.updated]
+nodes: [operator, bmc1, bmc2, qemu-host]
+probes: [ssh, qmp]
+reuse: [Sentinel peer service (P08), bench QEMU relaunch (as E34/E39)]

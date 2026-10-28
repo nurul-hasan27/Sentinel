@@ -1,0 +1,36 @@
+story: e32b-hold-release-redfish
+title: "E32b · Two logged-in people or nothing: releasing a safety hold through the web interface"
+audience_note: "A critical leak opens a safety hold. Besides the signed approvals of E32, the hold can be released by two different people logged in to the BMC's web interface as Operator or Administrator. The BMC takes who they are from the login, not from the request. A read-only account is refused, the same person twice counts once, and someone with a root shell who calls the Coordinator directly is refused because the call must come from the web service. Every step is in the ledger with name and role. EMULATED BMC. The web service runs as root on OpenBMC, so this protects against mistakes and ordinary callers, not against a hostile root."
+vars:
+  image: default
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: facility/cdu
+  - use: facility/leak
+    with: {location: tray, action: assert}
+  - use: facility/leak-state
+    with: {name: tray, state: asserted, expect_grade: 2, expect_valve: closed, expect_hold: leak-critical}
+  - use: core/hold-release-redfish
+    with: {action: create-users}
+  - pause: "A read-only user may not release anything."
+  - use: core/hold-release-redfish
+    with: {action: approve, user: carol, expect_http: 403}
+  - pause: "Someone with a root shell calls the Coordinator directly and claims to be an Administrator."
+  - use: core/hold-release-redfish
+    with: {action: direct, expect_reason: caller-not-bmcweb}
+  - pause: "Alice (Operator) approves. One person is not enough."
+  - use: core/hold-release-redfish
+    with: {action: approve, user: alice, expect_released: false, expect_reason: pending}
+  - pause: "Alice again does not count twice."
+  - use: core/hold-release-redfish
+    with: {action: approve, user: alice, expect_released: false, expect_reason: same-person}
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: defer}
+  - pause: "Bob (Administrator) approves as the second, different person."
+  - use: core/hold-release-redfish
+    with: {action: approve, user: bob, expect_released: true, expect_reason: ok}
+  - use: core/coordinator-decision
+    with: {action: firmware.activate, expect_verdict: allow}
+  - use: core/ledger-verify
+    with: {expect: ok}

@@ -14,7 +14,9 @@ params:
   register: {type: boolean, default: true}
   replace_source: {type: boolean, default: false}
   timeout_s: {type: integer, minimum: 60, default: 420}
-outputs: [n, https_port, ssh_port, redfish_s, registered, source_id, prefix, members_before, members_after]
+  max_listed_s: {type: number, minimum: 0, default: 0}   # P09: > 0 asserts the satellite is listed within this many seconds of the registration (E24b: 60)
+  max_total_s: {type: number, minimum: 0, default: 0}    # P09: > 0 asserts the whole way (boot, trust, register, listed) takes at most this long (E24b records it)
+outputs: [n, listed_s, total_s, https_port, ssh_port, redfish_s, registered, source_id, prefix, members_before, members_after]
 requires: [bmc.running]
 provides: [satellite.up, aggregation.registered]
 nodes: [operator, bmcweb, bmc1, bmc2, bmc3]

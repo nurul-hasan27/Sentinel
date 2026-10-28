@@ -36,7 +36,8 @@ class Impl(Block):
         if sat.state != "running": sat.start()
         redfish_s = await sat.wait_redfish(p["timeout_s"])
         await sat.open_ssh()
-        out = {"n": n, "https_port": sat.p["https"], "ssh_port": sat.p["ssh"], "redfish_s": redfish_s, "registered": False, "source_id": None, "prefix": None, "members_before": None, "members_after": None}
+        t_start = time.monotonic()
+        out = {"n": n, "listed_s": None, "total_s": None, "https_port": sat.p["https"], "ssh_port": sat.p["ssh"], "redfish_s": redfish_s, "registered": False, "source_id": None, "prefix": None, "members_before": None, "members_after": None}
         if not p["register"]: return out
         # the main BMC is slow while other emulated BMCs boot on the same CPU: a client with a long timeout for these calls
         agg = httpx.AsyncClient(base_url=str(b.redfish.client.base_url), auth=b.redfish.client.auth, verify=False, timeout=90)
@@ -73,6 +74,7 @@ class Impl(Block):
             new = [m for m in now if m not in before and "_" in m]
             if new:
                 out["prefix"] = new[0].split("_", 1)[0]; out["members_after"] = len(now); out["registered"] = True
+                out["listed_s"] = round(time.monotonic() - t0, 1); out["total_s"] = round(time.monotonic() - t_start, 1)      # P09: recorded for E24b
                 break
             await asyncio.sleep(3)
         b.satellite_prefix = getattr(b, "satellite_prefix", {}); b.satellite_prefix[n] = out["prefix"]
@@ -88,4 +90,8 @@ class Impl(Block):
         if p["register"]:
             a += [Assertion("the main BMC lists the satellite under a prefix", o["registered"] and bool(o["prefix"]), f"prefix {o['prefix']}, source {o['source_id']}"),
                   Assertion("the main BMC's manager list grew", (o["members_after"] or 0) > (o["members_before"] or 0), f"{o['members_before']} -> {o['members_after']}")]
+            if p.get("max_listed_s"):
+                a.append(Assertion(f"listed within {p['max_listed_s']} s of the registration", o["listed_s"] is not None and o["listed_s"] <= p["max_listed_s"], f"listed after {o['listed_s']} s"))
+            if p.get("max_total_s"):
+                a.append(Assertion(f"back within {p['max_total_s']} s of switching the satellite on", o["total_s"] is not None and o["total_s"] <= p["max_total_s"], f"total {o['total_s']} s (boot {o['redfish_s']} s + listing {o['listed_s']} s)"))
         return a
