@@ -1,0 +1,10 @@
+# P09 · LOG (errors, decisions, dead ends as they happen)
+
+## 2026-10-28 · Task 1: facts re-checked before building (no VM; GitHub and Gerrit APIs)
+| Question | Answer | How checked |
+|---|---|---|
+| Does our kernel (linux-aspeed dev-6.18, SRCREV 9da7a3f) carry the 2026 mctp-i2c fixes? | **Yes, all four**: read-request reset (ae4744e173fa), read bytes initialised (2a14e91b76), skb leak freed (e3f5e0f22c, CVE-2026-43457), length check before the flow state (4ca07b9239). The pin's `mctp-i2c.c` has the changed lines (READ_REQUESTED/PROCESSED case with `*val = 0xff`, `rx_pos == 0` return, `kfree_skb` in the drop path, flow state after the length check). Together with the four fixes found in P08 this means **no known upstream mctp-i2c fix is missing**; the stall cause stays open (Task 6) | fetched the pin's `drivers/net/mctp/mctp-i2c.c` and compared it with each upstream commit's diff |
+| Is `CONFIG_TCG_TIS_I2C` in the kernel config? | Yes: `aspeed_g5_defconfig` at the pin has `CONFIG_TCG_TPM=y` and `CONFIG_TCG_TIS_I2C=y` (generic TPM I2C driver). No kernel config change needed for the TPM; the device still has to be registered at boot (`new_device 0x2e` on i2c-12, as in the QEMU test) | pin's defconfig and Kconfig |
+| tpm2 packages in the image? | Layers exist in the OpenBMC tree: `meta-security/meta-tpm` (tpm2-tools 5.7, tpm2-pkcs11) and `meta-phosphor/.../packagegroup-openbmc-tpm.bb`. Our image does not include them yet: add in Task 3 | openbmc/openbmc tree search |
+| Does bmcweb 93147 (merged 2026-10-15) touch our patch 0007? | It changes `redfish_aggregator.hpp` ("Validate aggregated Members array"). Upstream master **still has the bug** (`thisReq.url().segments()` at line 744; our patch targets line 741), so 0007 stays and only needs a rebase of its context if the bmcweb pin moves. No pin move planned in P09 | master file fetched |
+Result: no change to the plan from these facts; the TPM needs no kernel config change (one less risk), the stall hunt starts from "nothing known is missing".
