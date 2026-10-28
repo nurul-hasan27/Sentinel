@@ -1,0 +1,242 @@
+{
+  "run_id": "20261027T230919-e35c-hardened-heal",
+  "story": "e35c-hardened-heal",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 70.2,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 3,
+      "block": "shield/first-login",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "password change requirement matches",
+          "ok": true,
+          "detail": "PasswordChangeRequired=True, expected True"
+        },
+        {
+          "name": "normal pages refused before the change (403)",
+          "ok": true,
+          "detail": "HTTP 403"
+        },
+        {
+          "name": "normal pages work after the change",
+          "ok": true,
+          "detail": "HTTP 200"
+        }
+      ],
+      "outputs": {
+        "password_change_required": true,
+        "page_status_before": 403,
+        "message_id": "Base.1.19.PasswordChangeRequired",
+        "page_status_after": 200,
+        "ssh_ok": true
+      }
+    },
+    {
+      "step": 4,
+      "block": "lifecycle/heal-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC repaired itself",
+          "ok": true,
+          "detail": "not repaired within 60 s"
+        },
+        {
+          "name": "the earlier evidence is still there (the ledger only grew)",
+          "ok": true,
+          "detail": "5 -> 8 entries"
+        },
+        {
+          "name": "the Coordinator started again and said so in the ledger",
+          "ok": true,
+          "detail": "records: ['daemon_started', 'daemon_started']"
+        }
+      ],
+      "outputs": {
+        "target": "coordinator-killed",
+        "recovered": true,
+        "recovery_s": 4.6,
+        "record_types": [
+          "daemon_started",
+          "daemon_started"
+        ],
+        "ledger_before": 5,
+        "ledger_after": 8,
+        "file": null
+      }
+    },
+    {
+      "step": 5,
+      "block": "lifecycle/heal-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC repaired itself",
+          "ok": true,
+          "detail": "not repaired within 120 s"
+        },
+        {
+          "name": "the earlier evidence is still there (the ledger only grew)",
+          "ok": true,
+          "detail": "8 -> 12 entries"
+        },
+        {
+          "name": "the repair is in the ledger as service_healed",
+          "ok": true,
+          "detail": "records: ['daemon_started', 'daemon_started', 'daemon_started', 'service_healed']"
+        }
+      ],
+      "outputs": {
+        "target": "coordinator-stopped",
+        "recovered": true,
+        "recovery_s": 51.7,
+        "record_types": [
+          "daemon_started",
+          "daemon_started",
+          "daemon_started",
+          "service_healed"
+        ],
+        "ledger_before": 8,
+        "ledger_after": 12,
+        "file": null
+      }
+    },
+    {
+      "step": 6,
+      "block": "lifecycle/heal-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC repaired itself",
+          "ok": true,
+          "detail": "not repaired within 120 s"
+        },
+        {
+          "name": "the earlier evidence is still there (the ledger only grew)",
+          "ok": true,
+          "detail": "12 -> 16 entries"
+        },
+        {
+          "name": "the repair is in the ledger as config_restored",
+          "ok": true,
+          "detail": "records: ['daemon_started', 'daemon_started', 'daemon_started', 'service_healed', 'daemon_started', 'config_restored']"
+        }
+      ],
+      "outputs": {
+        "target": "rules-file",
+        "recovered": true,
+        "recovery_s": 10.0,
+        "record_types": [
+          "daemon_started",
+          "daemon_started",
+          "daemon_started",
+          "service_healed",
+          "daemon_started",
+          "config_restored"
+        ],
+        "ledger_before": 12,
+        "ledger_after": 16,
+        "file": "/etc/sentinel/rules.json"
+      }
+    },
+    {
+      "step": 7,
+      "block": "lifecycle/heal-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC repaired itself",
+          "ok": true,
+          "detail": "not repaired within 120 s"
+        },
+        {
+          "name": "the earlier evidence is still there (the ledger only grew)",
+          "ok": true,
+          "detail": "16 -> 22 entries"
+        },
+        {
+          "name": "the repair is in the ledger as config_restored",
+          "ok": true,
+          "detail": "records: ['daemon_started', 'daemon_started', 'service_healed', 'daemon_started', 'daemon_started', 'config_restored']"
+        }
+      ],
+      "outputs": {
+        "target": "trust-file",
+        "recovered": true,
+        "recovery_s": 4.9,
+        "record_types": [
+          "daemon_started",
+          "daemon_started",
+          "service_healed",
+          "daemon_started",
+          "daemon_started",
+          "config_restored"
+        ],
+        "ledger_before": 16,
+        "ledger_after": 22,
+        "file": "/etc/sentinel/trust/refvals.json"
+      }
+    },
+    {
+      "step": 9,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'allow', wanted 'allow'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "allow",
+        "decision_rule": "default-allow",
+        "ledger_index": 24,
+        "holds_now": [],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 10,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 26,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "291c8d6d0ba4e46770f555aa270d737847a2ac78b58dd2e94155884e1a09099a"
+      }
+    }
+  ]
+}

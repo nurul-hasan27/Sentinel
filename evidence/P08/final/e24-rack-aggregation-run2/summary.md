@@ -1,0 +1,56 @@
+# Run 20261027T175157-e24-rack-aggregation — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [148 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [148 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [69356 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [70232 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [70235 ms] **Start another emulated BMC and let the main BMC take it into its rack view** (orchestrator): step 2 started
+- [70237 ms] **Another emulated BMC (number 1) is switched on next to the main one** (orchestrator): ports ssh 2232, https 2453
+- [70284 ms] **Emulated BMC 1 switched on** (ssh): ports ssh 2232, https 2453
+- [72940 ms] **The log entry now exists** (dbus): entry 2
+- [73064 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-27T17:53:09+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [73979 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [73996 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [74040 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [74064 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [74111 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [74127 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [181982 ms] **BMC 1 answers on Redfish** (ssh): 111 s after the wait began
+- [210438 ms] **The main BMC is told to trust satellite 1's certificate** (ssh): ac37a255.0
+- [212261 ms] **The main BMC lists satellite 1 under the prefix pZ7dhIyt** (orchestrator): source pZ7dhIyt
+- [212262 ms] **Start another emulated BMC and let the main BMC take it into its rack view** (orchestrator): passed
+- [212271 ms] **Start another emulated BMC and let the main BMC take it into its rack view** (orchestrator): step 3 started
+- [212272 ms] **Another emulated BMC (number 2) is switched on next to the main one** (orchestrator): ports ssh 2242, https 2463
+- [212345 ms] **Emulated BMC 2 switched on** (ssh): ports ssh 2242, https 2463
+- [344614 ms] **BMC 2 answers on Redfish** (ssh): 132 s after the wait began
+- [359749 ms] **The main BMC is told to trust satellite 2's certificate** (ssh): ac37a255.1
+- [363179 ms] **The main BMC lists satellite 2 under the prefix QQKJGs3M** (orchestrator): source QQKJGs3M
+- [363180 ms] **Start another emulated BMC and let the main BMC take it into its rack view** (orchestrator): passed
+- [363182 ms] **Presenter pause** (orchestrator): Both satellites are registered. The main BMC now lists three managers: its own and the two satellites'.
+- [363190 ms] **Look at the whole rack through the main BMC and check it tells the truth** (orchestrator): step 5 started
+- [365207 ms] **The main BMC's manager list has 3 entries** (orchestrator): QQKJGs3M_bmc, bmc, pZ7dhIyt_bmc
+- [370839 ms] **Satellite 1 through the main BMC: answer 200 in 4935 ms, identical to its own answer** (orchestrator): 200
+- [396629 ms] **Satellite 2 through the main BMC: answer 200 in 1720 ms (attempt 2), identical to its own answer** (orchestrator): 200
+- [396630 ms] **Look at the whole rack through the main BMC and check it tells the truth** (orchestrator): passed
+- [396631 ms] **Presenter pause** (orchestrator): Now satellite 2 is frozen, as if it had hung.
+- [396634 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): step 7 started
+- [396634 ms] **BMC 2: pause** (orchestrator): pause
+- [396641 ms] **BMC 2 paused** (ssh): answers nothing
+- [396642 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): passed
+- [396645 ms] **Look at the whole rack through the main BMC and check it tells the truth** (orchestrator): step 8 started
+- [399411 ms] **The main BMC's manager list has 3 entries** (orchestrator): bmc, pZ7dhIyt_bmc, QQKJGs3M_bmc
+- [401565 ms] **Satellite 1 through the main BMC: answer 200 in 1331 ms** (orchestrator): 200
+- [439608 ms] **Satellite 2 through the main BMC: answer no answer (RemoteProtocolError) in 18034 ms** (orchestrator): reported unreachable
+- [439610 ms] **Look at the whole rack through the main BMC and check it tells the truth** (orchestrator): passed
+- [439611 ms] **Presenter pause** (orchestrator): The frozen satellite is released: the main BMC should answer for it again.
+- [439613 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): step 10 started
+- [439613 ms] **BMC 2: resume** (orchestrator): resume
+- [439621 ms] **BMC 2 continues** (ssh): running again
+- [439622 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): passed
+- [439627 ms] **Look at the whole rack through the main BMC and check it tells the truth** (orchestrator): step 11 started
+- [455960 ms] **The main BMC's manager list has 3 entries** (orchestrator): QQKJGs3M_bmc, bmc, pZ7dhIyt_bmc
+- [461358 ms] **Satellite 1 through the main BMC: answer 200 in 4600 ms, identical to its own answer** (orchestrator): 200
+- [465182 ms] **Satellite 2 through the main BMC: answer 200 in 2757 ms, identical to its own answer** (orchestrator): 200
+- [465183 ms] **Look at the whole rack through the main BMC and check it tells the truth** (orchestrator): passed

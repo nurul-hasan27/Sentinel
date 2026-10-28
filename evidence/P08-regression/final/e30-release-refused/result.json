@@ -1,0 +1,819 @@
+{
+  "run_id": "20261027T220717-e30-release-refused",
+  "story": "e30-release-refused",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 79.3,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "5e8489e696e12983"
+      }
+    },
+    {
+      "step": 3,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "genuine",
+            "lane": "serial-a"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 8
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        },
+        "firmware": "1.0.0"
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "1 verdict(s) arrived",
+          "ok": true,
+          "detail": "got 1"
+        },
+        {
+          "name": "verdict is trusted",
+          "ok": true,
+          "detail": "verdicts: ['trusted']"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
+            "identity": "success",
+            "measurements": "match"
+          }
+        ],
+        "failed_step": "",
+        "mismatched_blocks": [],
+        "hold": null,
+        "rule": "attest-trusted",
+        "ledger_index": 6,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 6,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is refused_release",
+          "ok": true,
+          "detail": "got 'refused_release'; ledger entries [8]; device events []"
+        },
+        {
+          "name": "not a single byte of firmware reached the device",
+          "ok": true,
+          "detail": "device events: []"
+        }
+      ],
+      "outputs": {
+        "outcome": "refused_release",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": null,
+        "device_events": [],
+        "ledger_indexes": [
+          8
+        ],
+        "wall_s": 9.1
+      }
+    },
+    {
+      "step": 7,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'empty'}"
+        },
+        {
+          "name": "nothing waits in the spare bank",
+          "ok": true,
+          "detail": "pending None"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "empty"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 9,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is refused_release",
+          "ok": true,
+          "detail": "got 'refused_release'; ledger entries [10]; device events []"
+        },
+        {
+          "name": "not a single byte of firmware reached the device",
+          "ok": true,
+          "detail": "device events: []"
+        }
+      ],
+      "outputs": {
+        "outcome": "refused_release",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": null,
+        "device_events": [],
+        "ledger_indexes": [
+          10
+        ],
+        "wall_s": 3.5
+      }
+    },
+    {
+      "step": 10,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'empty'}"
+        },
+        {
+          "name": "nothing waits in the spare bank",
+          "ok": true,
+          "detail": "pending None"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "empty"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 12,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is refused_release",
+          "ok": true,
+          "detail": "got 'refused_release'; ledger entries [12]; device events []"
+        },
+        {
+          "name": "not a single byte of firmware reached the device",
+          "ok": true,
+          "detail": "device events: []"
+        }
+      ],
+      "outputs": {
+        "outcome": "refused_release",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": null,
+        "device_events": [],
+        "ledger_indexes": [
+          12
+        ],
+        "wall_s": 4.1
+      }
+    },
+    {
+      "step": 13,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'empty'}"
+        },
+        {
+          "name": "nothing waits in the spare bank",
+          "ok": true,
+          "detail": "pending None"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "empty"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 15,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is refused_release",
+          "ok": true,
+          "detail": "got 'refused_release'; ledger entries [14]; device events []"
+        },
+        {
+          "name": "not a single byte of firmware reached the device",
+          "ok": true,
+          "detail": "device events: []"
+        }
+      ],
+      "outputs": {
+        "outcome": "refused_release",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": null,
+        "device_events": [],
+        "ledger_indexes": [
+          14
+        ],
+        "wall_s": 4.0
+      }
+    },
+    {
+      "step": 16,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'empty'}"
+        },
+        {
+          "name": "nothing waits in the spare bank",
+          "ok": true,
+          "detail": "pending None"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "empty"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 18,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is refused_release",
+          "ok": true,
+          "detail": "got 'refused_release'; ledger entries [16]; device events []"
+        },
+        {
+          "name": "not a single byte of firmware reached the device",
+          "ok": true,
+          "detail": "device events: []"
+        }
+      ],
+      "outputs": {
+        "outcome": "refused_release",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": null,
+        "device_events": [],
+        "ledger_indexes": [
+          16
+        ],
+        "wall_s": 4.3
+      }
+    },
+    {
+      "step": 19,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'empty'}"
+        },
+        {
+          "name": "nothing waits in the spare bank",
+          "ok": true,
+          "detail": "pending None"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "empty"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 21,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is refused_release",
+          "ok": true,
+          "detail": "got 'refused_release'; ledger entries [18]; device events []"
+        },
+        {
+          "name": "not a single byte of firmware reached the device",
+          "ok": true,
+          "detail": "device events: []"
+        }
+      ],
+      "outputs": {
+        "outcome": "refused_release",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": null,
+        "device_events": [],
+        "ledger_indexes": [
+          18
+        ],
+        "wall_s": 4.4
+      }
+    },
+    {
+      "step": 22,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'empty'}"
+        },
+        {
+          "name": "nothing waits in the spare bank",
+          "ok": true,
+          "detail": "pending None"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "empty"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 24,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is refused_release",
+          "ok": true,
+          "detail": "got 'refused_release'; ledger entries [20]; device events []"
+        },
+        {
+          "name": "not a single byte of firmware reached the device",
+          "ok": true,
+          "detail": "device events: []"
+        }
+      ],
+      "outputs": {
+        "outcome": "refused_release",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": null,
+        "device_events": [],
+        "ledger_indexes": [
+          20
+        ],
+        "wall_s": 4.3
+      }
+    },
+    {
+      "step": 25,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'empty'}"
+        },
+        {
+          "name": "nothing waits in the spare bank",
+          "ok": true,
+          "detail": "pending None"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "empty"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 27,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is refused_release",
+          "ok": true,
+          "detail": "got 'refused_release'; ledger entries [22]; device events []"
+        },
+        {
+          "name": "not a single byte of firmware reached the device",
+          "ok": true,
+          "detail": "device events: []"
+        }
+      ],
+      "outputs": {
+        "outcome": "refused_release",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": null,
+        "device_events": [],
+        "ledger_indexes": [
+          22
+        ],
+        "wall_s": 4.8
+      }
+    },
+    {
+      "step": 28,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'empty'}"
+        },
+        {
+          "name": "nothing waits in the spare bank",
+          "ok": true,
+          "detail": "pending None"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "empty"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 30,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is activated",
+          "ok": true,
+          "detail": "got 'activated'; ledger entries [24, 26]; device events ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"
+        },
+        {
+          "name": "the device received and verified the image",
+          "ok": true,
+          "detail": "device events: ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"
+        }
+      ],
+      "outputs": {
+        "outcome": "activated",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": 13.2,
+        "device_events": [
+          "permit-received",
+          "update-start",
+          "staged",
+          "permit-used",
+          "reboot",
+          "ready"
+        ],
+        "ledger_indexes": [
+          24,
+          26
+        ],
+        "wall_s": 39.0
+      }
+    },
+    {
+      "step": 31,
+      "block": "lifecycle/post-update-attest",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the new firmware was judged trusted",
+          "ok": true,
+          "detail": "verdict 'trusted', measurements 'match'"
+        },
+        {
+          "name": "its measurements match the known-good values of version 1.1.0",
+          "ok": true,
+          "detail": "matched '1.1.0'"
+        }
+      ],
+      "outputs": {
+        "verdict": "trusted",
+        "measurements": "match",
+        "matched_version": "1.1.0",
+        "mismatched_blocks": [],
+        "ledger_indexes": [
+          27,
+          28
+        ]
+      }
+    },
+    {
+      "step": 32,
+      "block": "lifecycle/rollback-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the update was confirmed",
+          "ok": true,
+          "detail": "outcome 'confirmed'; update records [26, 29]"
+        },
+        {
+          "name": "the device runs 1.1.0",
+          "ok": true,
+          "detail": "device runs 1.1.0 from bank B"
+        }
+      ],
+      "outputs": {
+        "outcome": "confirmed",
+        "version": "1.1.0",
+        "active_bank": "B",
+        "window_s": 30,
+        "time_to_settle_s": 47.0,
+        "holds": [],
+        "ledger_indexes": [
+          26,
+          29
+        ]
+      }
+    },
+    {
+      "step": 33,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 31,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "91a0e204cc44e82fa988a27192289a296fbca4288a3e2a31294585b037c25931"
+      }
+    }
+  ]
+}

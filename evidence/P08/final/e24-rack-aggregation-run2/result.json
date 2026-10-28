@@ -1,0 +1,292 @@
+{
+  "run_id": "20261027T175157-e24-rack-aggregation",
+  "story": "e24-rack-aggregation",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 70.1,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "scale/satellite",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the satellite answers on Redfish",
+          "ok": true,
+          "detail": "after 111 s"
+        },
+        {
+          "name": "the main BMC lists the satellite under a prefix",
+          "ok": true,
+          "detail": "prefix pZ7dhIyt, source pZ7dhIyt"
+        },
+        {
+          "name": "the main BMC's manager list grew",
+          "ok": true,
+          "detail": "1 -> 2"
+        }
+      ],
+      "outputs": {
+        "n": 1,
+        "https_port": 2453,
+        "ssh_port": 2232,
+        "redfish_s": 111,
+        "registered": true,
+        "source_id": "pZ7dhIyt",
+        "prefix": "pZ7dhIyt",
+        "members_before": 1,
+        "members_after": 2
+      }
+    },
+    {
+      "step": 3,
+      "block": "scale/satellite",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the satellite answers on Redfish",
+          "ok": true,
+          "detail": "after 132 s"
+        },
+        {
+          "name": "the main BMC lists the satellite under a prefix",
+          "ok": true,
+          "detail": "prefix QQKJGs3M, source QQKJGs3M"
+        },
+        {
+          "name": "the main BMC's manager list grew",
+          "ok": true,
+          "detail": "2 -> 3"
+        }
+      ],
+      "outputs": {
+        "n": 2,
+        "https_port": 2463,
+        "ssh_port": 2242,
+        "redfish_s": 132,
+        "registered": true,
+        "source_id": "QQKJGs3M",
+        "prefix": "QQKJGs3M",
+        "members_before": 2,
+        "members_after": 3
+      }
+    },
+    {
+      "step": 5,
+      "block": "scale/rack-view",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the rack has 2 satellites registered",
+          "ok": true,
+          "detail": "2 satellites, manager list ['QQKJGs3M_bmc', 'bmc', 'pZ7dhIyt_bmc']"
+        },
+        {
+          "name": "every healthy satellite answers through the main BMC",
+          "ok": true,
+          "detail": "{\"1\": 200, \"2\": 200}"
+        },
+        {
+          "name": "what the main BMC says equals what the satellite says (apart from the prefix)",
+          "ok": true,
+          "detail": "{}"
+        }
+      ],
+      "outputs": {
+        "members": [
+          "QQKJGs3M_bmc",
+          "bmc",
+          "pZ7dhIyt_bmc"
+        ],
+        "satellites": {
+          "1": {
+            "prefix": "pZ7dhIyt",
+            "via_status": 200,
+            "via_ms": 4935,
+            "direct_status": 200,
+            "equal": true,
+            "differing": [],
+            "expected_down": false,
+            "attempts": 1,
+            "diff_detail": {}
+          },
+          "2": {
+            "prefix": "QQKJGs3M",
+            "via_status": 200,
+            "via_ms": 1720,
+            "direct_status": 200,
+            "equal": true,
+            "differing": [],
+            "expected_down": false,
+            "attempts": 2,
+            "diff_detail": {}
+          }
+        },
+        "all_equal": true,
+        "unreachable_ok": true,
+        "local_ms": null,
+        "local_ok": true
+      }
+    },
+    {
+      "step": 7,
+      "block": "fault/kill-bmc",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC is now paused",
+          "ok": true,
+          "detail": "state paused"
+        }
+      ],
+      "outputs": {
+        "instance": 2,
+        "mode": "pause",
+        "state": "paused"
+      }
+    },
+    {
+      "step": 8,
+      "block": "scale/rack-view",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "every healthy satellite answers through the main BMC",
+          "ok": true,
+          "detail": "{\"1\": 200}"
+        },
+        {
+          "name": "the main BMC's own resources still answer within 10 s while a satellite is frozen",
+          "ok": true,
+          "detail": "2764 ms"
+        },
+        {
+          "name": "a satellite that does not answer is reported within 90 s",
+          "ok": true,
+          "detail": "{\"2\": [\"no answer (RemoteProtocolError)\", 18034]}"
+        }
+      ],
+      "outputs": {
+        "members": [
+          "bmc",
+          "pZ7dhIyt_bmc",
+          "QQKJGs3M_bmc"
+        ],
+        "satellites": {
+          "1": {
+            "prefix": "pZ7dhIyt",
+            "via_status": 200,
+            "via_ms": 1331,
+            "direct_status": 200,
+            "equal": null,
+            "differing": [],
+            "expected_down": false,
+            "attempts": 1
+          },
+          "2": {
+            "prefix": "QQKJGs3M",
+            "via_status": "no answer (RemoteProtocolError)",
+            "via_ms": 18034,
+            "direct_status": "no answer (ConnectTimeout)",
+            "equal": null,
+            "differing": [],
+            "expected_down": true,
+            "attempts": 1
+          }
+        },
+        "all_equal": true,
+        "unreachable_ok": true,
+        "local_ms": 2764,
+        "local_ok": true
+      }
+    },
+    {
+      "step": 10,
+      "block": "fault/kill-bmc",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC is now running",
+          "ok": true,
+          "detail": "state running"
+        }
+      ],
+      "outputs": {
+        "instance": 2,
+        "mode": "resume",
+        "state": "running"
+      }
+    },
+    {
+      "step": 11,
+      "block": "scale/rack-view",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the rack has 2 satellites registered",
+          "ok": true,
+          "detail": "2 satellites, manager list ['QQKJGs3M_bmc', 'bmc', 'pZ7dhIyt_bmc']"
+        },
+        {
+          "name": "every healthy satellite answers through the main BMC",
+          "ok": true,
+          "detail": "{\"1\": 200, \"2\": 200}"
+        },
+        {
+          "name": "what the main BMC says equals what the satellite says (apart from the prefix)",
+          "ok": true,
+          "detail": "{}"
+        }
+      ],
+      "outputs": {
+        "members": [
+          "QQKJGs3M_bmc",
+          "bmc",
+          "pZ7dhIyt_bmc"
+        ],
+        "satellites": {
+          "1": {
+            "prefix": "pZ7dhIyt",
+            "via_status": 200,
+            "via_ms": 4600,
+            "direct_status": 200,
+            "equal": true,
+            "differing": [],
+            "expected_down": false,
+            "attempts": 1,
+            "diff_detail": {}
+          },
+          "2": {
+            "prefix": "QQKJGs3M",
+            "via_status": 200,
+            "via_ms": 2757,
+            "direct_status": 200,
+            "equal": true,
+            "differing": [],
+            "expected_down": false,
+            "attempts": 1,
+            "diff_detail": {}
+          }
+        },
+        "all_equal": true,
+        "unreachable_ok": true,
+        "local_ms": null,
+        "local_ok": true
+      }
+    }
+  ]
+}

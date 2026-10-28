@@ -1,0 +1,100 @@
+{
+  "run_id": "20261027T170529-e26-surge-capping",
+  "story": "e26-surge-capping",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 110.2,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "facility/power-model",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the power model answers",
+          "ok": true,
+          "detail": "budget 1000.0 W"
+        },
+        {
+          "name": "it starts under budget with no cap",
+          "ok": true,
+          "detail": "600.0 W, cap None"
+        }
+      ],
+      "outputs": {
+        "power_port": 8072,
+        "budget_w": 1000.0,
+        "power_w": 600.0,
+        "cap_w": null
+      }
+    },
+    {
+      "step": 4,
+      "block": "facility/power-surge",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the rack went over budget before the cap",
+          "ok": true,
+          "detail": "peak 1300.0 W of 1000.0 W"
+        },
+        {
+          "name": "the cap was set and read back",
+          "ok": true,
+          "detail": "cap 950.0 W"
+        },
+        {
+          "name": "back under budget within 10 s of going over",
+          "ok": true,
+          "detail": "5.44 s"
+        },
+        {
+          "name": "the draw stays under budget afterwards",
+          "ok": true,
+          "detail": "observed up to 70 s"
+        },
+        {
+          "name": "the ledger shows report, verdict and cap step",
+          "ok": true,
+          "detail": "chain ['facility_received', 'verdict', 'actuation']"
+        },
+        {
+          "name": "the cap was removed after the load returned to normal",
+          "ok": true,
+          "detail": "25.0 s"
+        }
+      ],
+      "outputs": {
+        "peak_w": 1300.0,
+        "first_over_s": 1.3,
+        "under_after_s": 5.44,
+        "stays_under": true,
+        "budget_w": 1000.0,
+        "cap_w": 950.0,
+        "cap_step_ok": true,
+        "escalated": false,
+        "ledger_chain": [
+          "facility_received",
+          "verdict",
+          "actuation"
+        ],
+        "cap_removed_s": 25.0,
+        "energy_j": 68154.0
+      }
+    }
+  ]
+}

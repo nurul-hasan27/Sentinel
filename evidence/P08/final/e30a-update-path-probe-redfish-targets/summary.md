@@ -1,0 +1,77 @@
+# Run 20261027T185454-e30a-update-path-probe — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [143 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [143 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [68137 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [69113 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [69115 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [69442 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [69442 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [69444 ms] **Attach the pretend cooling unit** (orchestrator): step 3 started
+- [69500 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
+- [69500 ms] **Attach the pretend cooling unit** (orchestrator): passed
+- [69502 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 4 started
+- [70519 ms] **The log entry now exists** (dbus): entry 2
+- [70620 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-27T18:56:04+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [71317 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [71340 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [71388 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [71394 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [71417 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [71421 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [77567 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [77568 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [77579 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [77655 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [77660 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [77745 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [77747 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [77783 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [77807 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [77868 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [77870 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [77916 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [77919 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [77921 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [78088 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [78161 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [78165 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [78390 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
+- [78394 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
+- [78423 ms] **Device(s) attached** (orchestrator): genuine on serial-a
+- [78423 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
+- [78426 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 5 started
+- [78676 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [78677 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [78683 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [79325 ms] **BMC verdict on 1_9: TRUSTED** (ssh): 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
+- [79326 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
+- [79327 ms] **Make a leak sensor trip** (orchestrator): step 6 started
+- [97817 ms] **Sensor line gpioV4 driven active** (qmp): gpioV4 = 1
+- [97818 ms] **Make a leak sensor trip** (orchestrator): passed
+- [97821 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 7 started
+- [97841 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.DetectorStat
+- [97878 ms] **The log entry now exists** (dbus): entry 3
+- [98359 ms] **The BMC's leak detector noticed a leak** (journal): Critical leak: /xyz/openbmc_project/state/leak/detector/tray
+- [98370 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-27T18:56:27+00:00", "Message": "Leak detector 'tray' reports a critical level leak.", "MessageArgs": [ "tray" ], "MessageId": "Environmental.1.1.LeakDetectedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
+- [98373 ms] **Cooling valve set to 0 % open (simulator)** (emulator): closed
+- [98685 ms] **A chassis power state change was requested** (journal): xyz.openbmc_project.State.Chassis.Transition.Off
+- [98754 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-10-27T18:56:27+00:00", "Message": "The health of resource `Sentinel facility response leak-critical (tray)` has changed to Critical.", "MessageArgs": [ "Sentinel facility response leak-critical (tray)", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "5", "Name": "Event Log" }
+- [101567 ms] **The Coordinator received a facility report** (ssh): leak tray critical asserted
+- [101568 ms] **Coordinator graded it 2: isolate-and-power-off** (ssh): Leak detector 'tray' reports water in a critical place. Response: close the cooling valve, block risky actions, and request a chassis power-off. A person must inspect and release the hold.
+- [101568 ms] **Step close_valve: done** (ssh): valve confirmed closed by read-back (SetPoint 0)
+- [101568 ms] **Hold set: leak-critical** (ssh): A critical leak ('tray') was reported; inspect the hardware, then two named people (different roles, signed approvals) release this hold.
+- [101568 ms] **Step request_power_off: request delivered** (ssh): power-off REQUEST delivered to the state manager; this emulated board has no power-off unit, so nothing was switched (raw: sd_bus_call: org.freedesktop.systemd1.NoSuchUnit: Unit phosphor-wait-power-off@0.service not found.)
+- [101568 ms] **Cooling unit says its valve is closed (simulator)** (emulator): valve 0 % open
+- [101568 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [101576 ms] **Try to start a firmware update by a route other than the normal one, and see whether the safety check stops it** (orchestrator): step 8 started
+- [103852 ms] **The operator tries the route 'redfish-targets' while the Coordinator would refuse** (orchestrator): sha256 0644fa4530bc
+- [105505 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "@odata.type": "#Message.v1_1_1.Message", "EventId": 5, "EventTimestamp": "2026-10-27T18:56:33+00:00", "MemberId": "0", "Message": "The task with Id '0' has started.", "MessageArgs": [ "0" ], "MessageId": "TaskEvent.1.0.TaskStarted", "MessageSeverity": "OK", "OriginOfCondition": "/redfish/v1/TaskService/Tasks/0", "Resolution": "None." } ], "Id": 5, "Name": "Event Log" }
+- [107254 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "@odata.type": "#Message.v1_1_1.Message", "EventId": 6, "EventTimestamp": "2026-10-27T18:56:35+00:00", "MemberId": "0", "Message": "The task with Id '0' has completed with warnings.", "MessageArgs": [ "0" ], "MessageId": "TaskEvent.1.0.TaskCompletedWarning", "MessageSeverity": "Warning", "OriginOfCondition": "/redfish/v1/TaskService/Tasks/0", "Resolution": "None." } ], "Id": 6, "Name": "Event Log" }
+- [107271 ms] **The update was stopped before it began** (journal): refused
+- [145583 ms] **Try to start a firmware update by a route other than the normal one, and see whether the safety check stops it** (orchestrator): passed
+- [145585 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 9 started
+- [146028 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
+- [146028 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed

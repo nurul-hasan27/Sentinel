@@ -1,0 +1,265 @@
+{
+  "run_id": "20261027T185220-e30a-update-path-probe",
+  "story": "e30a-update-path-probe",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 69.9,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "5e8489e696e12983"
+      }
+    },
+    {
+      "step": 3,
+      "block": "facility/cdu",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "cooling unit answers and is healthy",
+          "ok": true,
+          "detail": "health OK"
+        },
+        {
+          "name": "valve starts open",
+          "ok": true,
+          "detail": "valve at 100 %"
+        }
+      ],
+      "outputs": {
+        "cdu_port": 8070,
+        "pumps": 2,
+        "valve_setpoint": 100,
+        "health": "OK"
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "genuine",
+            "lane": "serial-a"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 7
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        },
+        "firmware": "1.0.0"
+      }
+    },
+    {
+      "step": 5,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "1 verdict(s) arrived",
+          "ok": true,
+          "detail": "got 1"
+        },
+        {
+          "name": "verdict is trusted",
+          "ok": true,
+          "detail": "verdicts: ['trusted']"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
+            "identity": "success",
+            "measurements": "match"
+          }
+        ],
+        "failed_step": "",
+        "mismatched_blocks": [],
+        "hold": null,
+        "rule": "attest-trusted",
+        "ledger_index": 6,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 6,
+      "block": "facility/leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "line driven as asked",
+          "ok": true,
+          "detail": "gpioV4 = 1"
+        }
+      ],
+      "outputs": {
+        "gpio_property": "gpioV4",
+        "line_state": 1,
+        "location": "tray"
+      }
+    },
+    {
+      "step": 7,
+      "block": "facility/leak-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the Coordinator received and judged the report",
+          "ok": true,
+          "detail": "found=True rule=leak-critical"
+        },
+        {
+          "name": "grade",
+          "ok": true,
+          "detail": "got 2, wanted 2"
+        },
+        {
+          "name": "valve is closed (read back from the simulator)",
+          "ok": true,
+          "detail": "valve at 0 %"
+        },
+        {
+          "name": "valve close step was recorded ok",
+          "ok": true,
+          "detail": "steps ['close_valve:ok', 'request_power_off:ok']"
+        },
+        {
+          "name": "hold set",
+          "ok": true,
+          "detail": "got 'leak-critical', wanted 'leak-critical'"
+        }
+      ],
+      "outputs": {
+        "redfish_detector_state": null,
+        "redfish_note": "not asked",
+        "grade": 2,
+        "rule": "leak-critical",
+        "recommendation": "isolate-and-power-off",
+        "steps": [
+          "close_valve:ok",
+          "request_power_off:ok"
+        ],
+        "hold": "leak-critical",
+        "released": null,
+        "valve_setpoint": 0,
+        "escalated": false,
+        "ledger_indexes": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "found": true
+      }
+    },
+    {
+      "step": 8,
+      "block": "lifecycle/update-path-probe",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the probe ran and was observed",
+          "ok": true,
+          "detail": "path redfish-no-targets: bytes reached the device = False; device events []; ledger []"
+        },
+        {
+          "name": "not a single firmware byte reached the device",
+          "ok": true,
+          "detail": "device events: []"
+        }
+      ],
+      "outputs": {
+        "path": "redfish-no-targets",
+        "reached_device": false,
+        "device_events": [],
+        "ledger_types": [],
+        "command_output": "HTTP 500 {\n  \"error\": {\n    \"@Message.ExtendedInfo\": [\n      {\n        \"@odata.type\": \"#Message.v1_1_1.Message\",\n        \"Message\": \"The request failed due to an internal service error.  The service is still operational.\",\n        \"MessageArgs\": [],\n        \"MessageId\": \"Base.1.19.InternalError\",\n        \"Me"
+      }
+    },
+    {
+      "step": 9,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': 'empty'}"
+        },
+        {
+          "name": "nothing waits in the spare bank",
+          "ok": true,
+          "detail": "pending None"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "empty"
+        },
+        "pending": null,
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    }
+  ]
+}

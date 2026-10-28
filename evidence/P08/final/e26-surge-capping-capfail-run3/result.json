@@ -1,0 +1,86 @@
+{
+  "run_id": "20261027T171712-e26-surge-capping",
+  "story": "e26-surge-capping",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 68.1,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "facility/power-model",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the power model answers",
+          "ok": true,
+          "detail": "budget 1000.0 W"
+        },
+        {
+          "name": "it starts under budget with no cap",
+          "ok": true,
+          "detail": "600.0 W, cap None"
+        }
+      ],
+      "outputs": {
+        "power_port": 8072,
+        "budget_w": 1000.0,
+        "power_w": 600.0,
+        "cap_w": null
+      }
+    },
+    {
+      "step": 4,
+      "block": "facility/power-surge",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the rack went over budget",
+          "ok": true,
+          "detail": "peak 1300.0 W of 1000.0 W"
+        },
+        {
+          "name": "the failed cap is recorded as failed",
+          "ok": true,
+          "detail": "chain ['facility_received', 'verdict', 'actuation', 'escalation']"
+        },
+        {
+          "name": "an escalation was raised",
+          "ok": true,
+          "detail": "escalation entry in the ledger"
+        }
+      ],
+      "outputs": {
+        "peak_w": 1300.0,
+        "first_over_s": 1.3,
+        "under_after_s": null,
+        "stays_under": false,
+        "budget_w": 1000.0,
+        "cap_w": null,
+        "cap_step_ok": false,
+        "escalated": true,
+        "ledger_chain": [
+          "facility_received",
+          "verdict",
+          "actuation",
+          "escalation"
+        ],
+        "cap_removed_s": 0.0,
+        "energy_j": 90518.0
+      }
+    }
+  ]
+}

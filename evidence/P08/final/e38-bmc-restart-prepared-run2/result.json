@@ -1,0 +1,157 @@
+{
+  "run_id": "20261027T223331-e38-bmc-restart-prepared",
+  "story": "e38-bmc-restart-prepared",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 87.4,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "facility/cdu",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "cooling unit answers and is healthy",
+          "ok": true,
+          "detail": "health OK"
+        },
+        {
+          "name": "valve starts open",
+          "ok": true,
+          "detail": "valve at 100 %"
+        }
+      ],
+      "outputs": {
+        "cdu_port": 8070,
+        "pumps": 2,
+        "valve_setpoint": 100,
+        "health": "OK"
+      }
+    },
+    {
+      "step": 3,
+      "block": "facility/thermal-plant",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "it is a model, and says so",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "temp_c": 40.0,
+        "max_temp_c": 40.0,
+        "fan_duty_effective": 60.0,
+        "host_tripped": false,
+        "work_done_s": 0.0,
+        "alarms": [],
+        "model": true
+      }
+    },
+    {
+      "step": 5,
+      "block": "lifecycle/bmc-self-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the result is labelled as a model and a bench-emulated restart",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Coordinator allowed the restart and the rack confirmed it was armed",
+          "ok": true,
+          "detail": "verdict allow, armed True"
+        },
+        {
+          "name": "the rack stayed below 70 C for the whole window",
+          "ok": true,
+          "detail": "peak 55.91 C"
+        },
+        {
+          "name": "the host's work was not lost",
+          "ok": true,
+          "detail": "work done 121.4 s"
+        },
+        {
+          "name": "the host watchdog raised its alarm within 35 s of BMC silence",
+          "ok": true,
+          "detail": "alarm after 31.6 s"
+        },
+        {
+          "name": "the Coordinator caught up after the restart",
+          "ok": true,
+          "detail": "events read 1"
+        },
+        {
+          "name": "the leak that started during the window was answered (hold set)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the response came within 10 s of the Coordinator being ready",
+          "ok": true,
+          "detail": "2 s"
+        },
+        {
+          "name": "the power-off request reached the state manager (at the first try or in a ledgered retry)",
+          "ok": true,
+          "detail": "tries 2"
+        },
+        {
+          "name": "no event from a persistent source was lost",
+          "ok": true,
+          "detail": "lost 0"
+        }
+      ],
+      "outputs": {
+        "prepared": true,
+        "prepare_verdict": "allow",
+        "rack_armed": true,
+        "leak_injected": true,
+        "leak_seq": 1,
+        "model": true,
+        "blind_window_model_s": 121.4,
+        "redfish_dark_s": 116.3,
+        "ssh_dark_s": 117.3,
+        "max_temp_c": 55.91,
+        "host_tripped": false,
+        "limit_reached": false,
+        "work_done_s": 121.4,
+        "alarms": [
+          {
+            "alarm": "bmc-silent",
+            "after_s": 31.6,
+            "t": 33.3,
+            "temp_c": 55.9
+          }
+        ],
+        "alarm_after_s": 31.6,
+        "caught_up": true,
+        "caught_up_events": 1,
+        "leak_response_s": 2,
+        "hold_set": true,
+        "power_off_delivered": true,
+        "power_off_tries": 2,
+        "events_lost": 0,
+        "persistent_events": 1,
+        "answered_events": 1
+      }
+    }
+  ]
+}

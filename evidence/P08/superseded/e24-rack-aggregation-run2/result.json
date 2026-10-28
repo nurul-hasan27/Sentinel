@@ -1,0 +1,248 @@
+{
+  "run_id": "20261027T161701-e24-rack-aggregation",
+  "story": "e24-rack-aggregation",
+  "ok": false,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 97.9,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "scale/satellite",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the satellite answers on Redfish",
+          "ok": true,
+          "detail": "after 144 s"
+        },
+        {
+          "name": "the main BMC lists the satellite under a prefix",
+          "ok": true,
+          "detail": "prefix R1gYV3vg, source R1gYV3vg"
+        },
+        {
+          "name": "the main BMC's manager list grew",
+          "ok": true,
+          "detail": "1 -> 2"
+        }
+      ],
+      "outputs": {
+        "n": 1,
+        "https_port": 2453,
+        "ssh_port": 2232,
+        "redfish_s": 144,
+        "registered": true,
+        "source_id": "R1gYV3vg",
+        "prefix": "R1gYV3vg",
+        "members_before": 1,
+        "members_after": 2
+      }
+    },
+    {
+      "step": 3,
+      "block": "scale/satellite",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the satellite answers on Redfish",
+          "ok": true,
+          "detail": "after 188 s"
+        },
+        {
+          "name": "the main BMC lists the satellite under a prefix",
+          "ok": true,
+          "detail": "prefix OmQruWlC, source OmQruWlC"
+        },
+        {
+          "name": "the main BMC's manager list grew",
+          "ok": true,
+          "detail": "2 -> 3"
+        }
+      ],
+      "outputs": {
+        "n": 2,
+        "https_port": 2463,
+        "ssh_port": 2242,
+        "redfish_s": 188,
+        "registered": true,
+        "source_id": "OmQruWlC",
+        "prefix": "OmQruWlC",
+        "members_before": 2,
+        "members_after": 3
+      }
+    },
+    {
+      "step": 5,
+      "block": "scale/rack-view",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the rack has 2 satellites registered",
+          "ok": true,
+          "detail": "2 satellites, manager list ['OmQruWlC_bmc', 'R1gYV3vg_bmc', 'bmc']"
+        },
+        {
+          "name": "every healthy satellite answers through the main BMC",
+          "ok": true,
+          "detail": "{\"1\": 200, \"2\": 200}"
+        },
+        {
+          "name": "what the main BMC says equals what the satellite says (apart from the prefix)",
+          "ok": true,
+          "detail": "{}"
+        }
+      ],
+      "outputs": {
+        "members": [
+          "OmQruWlC_bmc",
+          "R1gYV3vg_bmc",
+          "bmc"
+        ],
+        "satellites": {
+          "1": {
+            "prefix": "R1gYV3vg",
+            "via_status": 200,
+            "via_ms": 7139,
+            "direct_status": 200,
+            "equal": true,
+            "differing": [],
+            "expected_down": false,
+            "attempts": 1,
+            "diff_detail": {}
+          },
+          "2": {
+            "prefix": "OmQruWlC",
+            "via_status": 200,
+            "via_ms": 10047,
+            "direct_status": 200,
+            "equal": true,
+            "differing": [],
+            "expected_down": false,
+            "attempts": 3,
+            "diff_detail": {}
+          }
+        },
+        "all_equal": true,
+        "unreachable_ok": true,
+        "local_ms": null,
+        "local_ok": true
+      }
+    },
+    {
+      "step": 7,
+      "block": "fault/kill-bmc",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC is now paused",
+          "ok": true,
+          "detail": "state paused"
+        }
+      ],
+      "outputs": {
+        "instance": 2,
+        "mode": "pause",
+        "state": "paused"
+      }
+    },
+    {
+      "step": 8,
+      "block": "scale/rack-view",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "every healthy satellite answers through the main BMC",
+          "ok": true,
+          "detail": "{\"1\": 200}"
+        },
+        {
+          "name": "the main BMC's own resources still answer within 10 s while a satellite is frozen",
+          "ok": true,
+          "detail": "5914 ms"
+        },
+        {
+          "name": "a satellite that does not answer is reported within 90 s",
+          "ok": true,
+          "detail": "{\"2\": [\"no answer (RemoteProtocolError)\", 18029]}"
+        }
+      ],
+      "outputs": {
+        "members": [
+          "bmc",
+          "R1gYV3vg_bmc",
+          "OmQruWlC_bmc"
+        ],
+        "satellites": {
+          "1": {
+            "prefix": "R1gYV3vg",
+            "via_status": 200,
+            "via_ms": 5648,
+            "direct_status": 200,
+            "equal": null,
+            "differing": [],
+            "expected_down": false,
+            "attempts": 1
+          },
+          "2": {
+            "prefix": "OmQruWlC",
+            "via_status": "no answer (RemoteProtocolError)",
+            "via_ms": 18029,
+            "direct_status": "no answer (ConnectTimeout)",
+            "equal": null,
+            "differing": [],
+            "expected_down": true,
+            "attempts": 1
+          }
+        },
+        "all_equal": true,
+        "unreachable_ok": true,
+        "local_ms": 5914,
+        "local_ok": true
+      }
+    },
+    {
+      "step": 10,
+      "block": "fault/kill-bmc",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC is now running",
+          "ok": true,
+          "detail": "state running"
+        }
+      ],
+      "outputs": {
+        "instance": 2,
+        "mode": "resume",
+        "state": "running"
+      }
+    },
+    {
+      "step": 11,
+      "block": "scale/rack-view",
+      "ok": false,
+      "assertions": [
+        {
+          "name": "block ran",
+          "ok": false,
+          "detail": "RemoteProtocolError: Server disconnected without sending a response."
+        }
+      ],
+      "outputs": {}
+    }
+  ]
+}

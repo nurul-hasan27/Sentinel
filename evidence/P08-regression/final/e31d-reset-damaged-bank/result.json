@@ -1,0 +1,271 @@
+{
+  "run_id": "20261027T222017-e31d-reset-damaged-bank",
+  "story": "e31d-reset-damaged-bank",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 70.7,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "5e8489e696e12983"
+      }
+    },
+    {
+      "step": 3,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "genuine",
+            "lane": "serial-a"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 10
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        },
+        "firmware": "1.0.0"
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "1 verdict(s) arrived",
+          "ok": true,
+          "detail": "got 1"
+        },
+        {
+          "name": "verdict is trusted",
+          "ok": true,
+          "detail": "verdicts: ['trusted']"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
+            "identity": "success",
+            "measurements": "match"
+          }
+        ],
+        "failed_step": "",
+        "mismatched_blocks": [],
+        "hold": null,
+        "rule": "attest-trusted",
+        "ledger_index": 6,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 6,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is staged",
+          "ok": true,
+          "detail": "got 'staged'; ledger entries [8, 9]; device events ['update-start', 'staged', 'waiting-for-reset']"
+        },
+        {
+          "name": "the device received and verified the image",
+          "ok": true,
+          "detail": "device events: ['update-start', 'staged', 'waiting-for-reset']"
+        }
+      ],
+      "outputs": {
+        "outcome": "staged",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "f621252be358b6b204ada101d7846a1726e9773549fe6e38a1151e402cabe418",
+          "staged": true
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "OnReset",
+        "transfer_s": 33.69,
+        "device_events": [
+          "update-start",
+          "staged",
+          "waiting-for-reset"
+        ],
+        "ledger_indexes": [
+          8,
+          9
+        ],
+        "wall_s": 39.6
+      }
+    },
+    {
+      "step": 7,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': '1.1.0'}"
+        },
+        {
+          "name": "what waits in the spare bank",
+          "ok": true,
+          "detail": "pending '1.1.0'"
+        },
+        {
+          "name": "the BMC reads 1.0.0 from the device",
+          "ok": true,
+          "detail": "BMC reads '1.0.0'"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "1.1.0"
+        },
+        "pending": "1.1.0",
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 9,
+      "block": "fault/corrupt-image",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "a bank was damaged",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "where": "running-bank",
+        "armed": false,
+        "applied_to_bank": "A",
+        "running_version": "",
+        "pending": "B"
+      }
+    },
+    {
+      "step": 10,
+      "block": "lifecycle/reset-path",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device restarted",
+          "ok": true,
+          "detail": "device events ['permit-missing', 'heal-refused', 'recovery', 'reboot', 'ready']"
+        },
+        {
+          "name": "the device did not start the unapproved image",
+          "ok": true,
+          "detail": "device events ['permit-missing', 'heal-refused', 'recovery', 'reboot', 'ready']; pending B"
+        },
+        {
+          "name": "the device is in recovery mode",
+          "ok": true,
+          "detail": "recovery=True"
+        }
+      ],
+      "outputs": {
+        "path": "gpio-forced",
+        "version_before": "",
+        "version_after": "",
+        "pending_before": "B",
+        "pending_after": "B",
+        "device_events": [
+          "permit-missing",
+          "heal-refused",
+          "recovery",
+          "reboot",
+          "ready"
+        ],
+        "recovery": true
+      }
+    },
+    {
+      "step": 11,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 11,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "fab6292e85dde96ca3f17a0495b6343aff06e69818f73621f4635e302650b41f"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "run_id": "20261027T205006-e16-ipmi-default-key",
+  "story": "e16-ipmi-default-key",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 66.0,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 3,
+      "block": "shield/rakp-default-key",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the weak-default constant is as expected",
+          "ok": true,
+          "detail": "found=True, expected True"
+        },
+        {
+          "name": "the IPMI port state is as expected",
+          "ok": true,
+          "detail": "open=True, expected True"
+        },
+        {
+          "name": "after the switch the port state is as expected",
+          "ok": true,
+          "detail": "open after=False"
+        }
+      ],
+      "outputs": {
+        "constant_found": true,
+        "port_open": true,
+        "port_open_after": false,
+        "fingerprint": "87711c44d0958353",
+        "redfish_state": true
+      }
+    }
+  ]
+}

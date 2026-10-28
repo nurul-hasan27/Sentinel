@@ -1,0 +1,132 @@
+{
+  "run_id": "20261027T165240-e25b-split-brain",
+  "story": "e25b-split-brain",
+  "ok": false,
+  "steps": [
+    {
+      "step": 1,
+      "block": "scale/peer-pair",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "one BMC is Active and the other Passive",
+          "ok": true,
+          "detail": "BMC 1 active, BMC 2 passive"
+        },
+        {
+          "name": "the Passive's ledger copy has caught up",
+          "ok": true,
+          "detail": "5 of 5 lines"
+        }
+      ],
+      "outputs": {
+        "active": 1,
+        "passive": 2,
+        "redfish_s": 176,
+        "formed_s": 8.8,
+        "copy_size": 5,
+        "ledger_size": 5
+      }
+    },
+    {
+      "step": 3,
+      "block": "scale/peer-leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC answered with a response rule",
+          "ok": true,
+          "detail": "isolate-and-power-off / leak-critical"
+        },
+        {
+          "name": "a leak hold is open",
+          "ok": true,
+          "detail": "holds ['leak-critical']"
+        },
+        {
+          "name": "the partner's copy caught up",
+          "ok": true,
+          "detail": "6.3 s"
+        }
+      ],
+      "outputs": {
+        "instance": 1,
+        "answer_s": 1.84,
+        "rule": "leak-critical",
+        "recommendation": "isolate-and-power-off",
+        "holds": [
+          "leak-critical"
+        ],
+        "copied_s": 6.3
+      }
+    },
+    {
+      "step": 5,
+      "block": "fault/kill-bmc",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC is now paused",
+          "ok": true,
+          "detail": "state paused"
+        }
+      ],
+      "outputs": {
+        "instance": 1,
+        "mode": "pause",
+        "state": "paused"
+      }
+    },
+    {
+      "step": 6,
+      "block": "scale/failover-check",
+      "ok": false,
+      "assertions": [
+        {
+          "name": "the partner took over within 20 s",
+          "ok": true,
+          "detail": "takeover after 15.0 s"
+        },
+        {
+          "name": "a failover warning came before the takeover",
+          "ok": true,
+          "detail": "warning after 3.2 s"
+        },
+        {
+          "name": "hold 'leak-critical' is open on the new BMC in charge",
+          "ok": true,
+          "detail": "holds ['leak-critical']"
+        },
+        {
+          "name": "the new BMC wrote takeover and inherited-hold entries",
+          "ok": true,
+          "detail": "1 takeover, 1 inherited"
+        },
+        {
+          "name": "the old BMC stepped down within 10 s",
+          "ok": false,
+          "detail": "10.3 s"
+        },
+        {
+          "name": "two BMCs claimed to be in charge for at most 10 s",
+          "ok": true,
+          "detail": "0.0 s"
+        }
+      ],
+      "outputs": {
+        "new_active": 2,
+        "old_active": 1,
+        "imminent_after_s": 3.2,
+        "takeover_s": 15.0,
+        "holds": [
+          "leak-critical"
+        ],
+        "inherited_entries": 1,
+        "takeover_entries": 1,
+        "demote_s": 10.3,
+        "dual_active_s": 0.0,
+        "old_role_after": "passive"
+      }
+    }
+  ]
+}

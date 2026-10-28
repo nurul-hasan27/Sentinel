@@ -1,0 +1,360 @@
+{
+  "run_id": "20261027T193917-e12-leak-tray",
+  "story": "e12-leak-tray",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 63.0,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "facility/cdu",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "cooling unit answers and is healthy",
+          "ok": true,
+          "detail": "health OK"
+        },
+        {
+          "name": "valve starts open",
+          "ok": true,
+          "detail": "valve at 100 %"
+        }
+      ],
+      "outputs": {
+        "cdu_port": 8070,
+        "pumps": 2,
+        "valve_setpoint": 100,
+        "health": "OK"
+      }
+    },
+    {
+      "step": 4,
+      "block": "facility/leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "line driven as asked",
+          "ok": true,
+          "detail": "gpioV4 = 1"
+        }
+      ],
+      "outputs": {
+        "gpio_property": "gpioV4",
+        "line_state": 1,
+        "location": "tray"
+      }
+    },
+    {
+      "step": 5,
+      "block": "facility/leak-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the Coordinator received and judged the report",
+          "ok": true,
+          "detail": "found=True rule=leak-critical"
+        },
+        {
+          "name": "grade",
+          "ok": true,
+          "detail": "got 2, wanted 2"
+        },
+        {
+          "name": "rule",
+          "ok": true,
+          "detail": "got 'leak-critical', wanted 'leak-critical'"
+        },
+        {
+          "name": "valve is closed (read back from the simulator)",
+          "ok": true,
+          "detail": "valve at 0 %"
+        },
+        {
+          "name": "valve close step was recorded ok",
+          "ok": true,
+          "detail": "steps ['close_valve:ok', 'request_power_off:ok']"
+        },
+        {
+          "name": "hold set",
+          "ok": true,
+          "detail": "got 'leak-critical', wanted 'leak-critical'"
+        },
+        {
+          "name": "chassis power-off was requested",
+          "ok": true,
+          "detail": "steps ['close_valve:ok', 'request_power_off:ok']"
+        },
+        {
+          "name": "order: valve before power-off",
+          "ok": true,
+          "detail": "steps ['close_valve', 'request_power_off']"
+        },
+        {
+          "name": "Redfish LeakDetector shows the state (prototype route)",
+          "ok": true,
+          "detail": "/redfish/v1/Chassis/Sentinel_Rack_Leak_Detectors: DetectorState Critical"
+        }
+      ],
+      "outputs": {
+        "redfish_detector_state": "Critical",
+        "redfish_note": "/redfish/v1/Chassis/Sentinel_Rack_Leak_Detectors: DetectorState Critical",
+        "grade": 2,
+        "rule": "leak-critical",
+        "recommendation": "isolate-and-power-off",
+        "steps": [
+          "close_valve:ok",
+          "request_power_off:ok"
+        ],
+        "hold": "leak-critical",
+        "released": null,
+        "valve_setpoint": 0,
+        "escalated": false,
+        "ledger_indexes": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "found": true
+      }
+    },
+    {
+      "step": 6,
+      "block": "observe/redfish-events",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the stream carried LeakDetectedCritical",
+          "ok": true,
+          "detail": "saw 1, wanted 1"
+        },
+        {
+          "name": "within 5 s of 'Sensor line'",
+          "ok": true,
+          "detail": "latency 0.68 s"
+        }
+      ],
+      "outputs": {
+        "events_seen": 1,
+        "latency_s": 0.68,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"3\", \"EventTimestamp\": \"2026-10-27T19:40:45+00:00\", \"Message\": \"Leak detector 'tray' reports a critical level leak.\", \"M"
+      }
+    },
+    {
+      "step": 7,
+      "block": "observe/redfish-events",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the stream carried ResourceStatusChangedCritical",
+          "ok": true,
+          "detail": "saw 1, wanted 1"
+        }
+      ],
+      "outputs": {
+        "events_seen": 1,
+        "latency_s": null,
+        "first_event": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"4\", \"EventTimestamp\": \"2026-10-27T19:40:45+00:00\", \"Message\": \"The health of resource `Sentinel facility response leak-"
+      }
+    },
+    {
+      "step": 9,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'defer', wanted 'defer'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "defer",
+        "decision_rule": "leak-blocks-firmware",
+        "ledger_index": 11,
+        "holds_now": [
+          "leak-critical"
+        ],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 10,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'defer', wanted 'defer'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "defer",
+        "decision_rule": "leak-blocks-power-cycle",
+        "ledger_index": 12,
+        "holds_now": [
+          "leak-critical"
+        ],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 12,
+      "block": "facility/leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "line driven as asked",
+          "ok": true,
+          "detail": "gpioV4 = 0"
+        }
+      ],
+      "outputs": {
+        "gpio_property": "gpioV4",
+        "line_state": 0,
+        "location": "tray"
+      }
+    },
+    {
+      "step": 13,
+      "block": "facility/leak-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the Coordinator received and judged the report",
+          "ok": true,
+          "detail": "found=True rule=leak-dry"
+        },
+        {
+          "name": "grade",
+          "ok": true,
+          "detail": "got 0, wanted 0"
+        },
+        {
+          "name": "rule",
+          "ok": true,
+          "detail": "got 'leak-dry', wanted 'leak-dry'"
+        },
+        {
+          "name": "Redfish LeakDetector shows the state (prototype route)",
+          "ok": true,
+          "detail": "/redfish/v1/Chassis/Sentinel_Rack_Leak_Detectors: DetectorState OK"
+        }
+      ],
+      "outputs": {
+        "redfish_detector_state": "OK",
+        "redfish_note": "/redfish/v1/Chassis/Sentinel_Rack_Leak_Detectors: DetectorState OK",
+        "grade": 0,
+        "rule": "leak-dry",
+        "recommendation": "inspect-then-release",
+        "steps": [],
+        "hold": null,
+        "released": null,
+        "valve_setpoint": 0,
+        "escalated": false,
+        "ledger_indexes": [
+          13,
+          14
+        ],
+        "found": true
+      }
+    },
+    {
+      "step": 14,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'defer', wanted 'defer'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "defer",
+        "decision_rule": "leak-blocks-firmware",
+        "ledger_index": 15,
+        "holds_now": [
+          "leak-critical"
+        ],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 15,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'allow', wanted 'allow'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "allow",
+        "decision_rule": "default-allow",
+        "ledger_index": 17,
+        "holds_now": [],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 16,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 19,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "4ece7b602a096076e466bf0d451099181b1feac55cda1b8b7f6317541ea20381"
+      }
+    }
+  ]
+}
