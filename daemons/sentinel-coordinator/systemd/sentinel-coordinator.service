@@ -1,6 +1,6 @@
 [Unit]
 Description=Sentinel Safety Coordinator and evidence ledger
-After=dbus.service
+After=dbus.service sentinel-tpm-attach.service
 Wants=dbus.service
 
 [Service]

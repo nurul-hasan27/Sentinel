@@ -1,0 +1,10 @@
+#!/bin/sh
+# sentinel-tpm-attach — tell the kernel where the (emulated) TPM is, then wait for /dev/tpm0.
+# Plain English: QEMU's TPM is an I2C chip at address 0x2e on bus 12 that the device tree does not list, so this registers it by hand. On a real board
+# the device tree would name the chip and this unit would not run (it only starts when /etc/sentinel/keystore.conf exists).
+BUS=${TPM_BUS:-12}; ADDR=${TPM_ADDR:-0x2e}
+if [ ! -c /dev/tpm0 ]; then
+    echo "tpm_tis_i2c $ADDR" > "/sys/bus/i2c/devices/i2c-$BUS/new_device" 2>/dev/null || logger -t sentinel-tpm-attach "could not register the TPM at i2c-$BUS $ADDR"
+fi
+n=0; while [ ! -c /dev/tpm0 ] && [ $n -lt 30 ]; do sleep 1; n=$((n+1)); done
+[ -c /dev/tpm0 ] && logger -t sentinel-tpm-attach "TPM present (/dev/tpm0)" || { logger -t sentinel-tpm-attach "no TPM device after 30 s"; exit 1; }

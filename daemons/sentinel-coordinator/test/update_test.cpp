@@ -144,3 +144,16 @@ TEST_F(UpdFixture, HoldFromARollbackSurvivesARestart)
     ASSERT_EQ(again.holds().size(), 1u);
     EXPECT_EQ(again.decide("firmware.activate").verdict, "defer");
 }
+
+TEST_F(UpdFixture, AnUnavailableLedgerKeyHoldBlocksStagingAndActivationButNotARollbackOrTheLeakResponse)
+{
+    // the daemon writes this hold when the TPM cannot open the key (main.cpp); a restart restores it from the ledger like any hold
+    ledger->append("hold_set", {{"hold", "ledger-key-unavailable"}, {"text", "the ledger signing key cannot be opened"}, {"rule", "key-unavailable"}, {"about", 0}});
+    Coordinator again(RuleSet::load(SENTINEL_RULES_JSON), *ledger, [this] { return t; });
+    ASSERT_EQ(again.holds().size(), 1u);
+    EXPECT_EQ(again.decide("firmware.stage").verdict, "defer");
+    EXPECT_EQ(again.decide("firmware.activate").verdict, "defer");
+    EXPECT_EQ(again.decide("firmware.rollback").verdict, "allow") << "putting the old firmware back is never blocked by this hold";
+    auto leak = again.onFacility({{"kind", "leak"}, {"name", "tray"}, {"level", "critical"}, {"state", "asserted"}});
+    EXPECT_EQ(leak.ruleId, "leak-critical") << "the leak response does not depend on the key";
+}

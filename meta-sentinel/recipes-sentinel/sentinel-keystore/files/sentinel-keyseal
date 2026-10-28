@@ -1,0 +1,44 @@
+#!/bin/sh
+# sentinel-keyseal <status|unseal|seal> — keep the ledger's signing seed sealed inside the TPM (P09).
+# Plain English: `seal` reads 64 hex characters (the 32-byte seed) on standard input and stores them in a TPM "sealed data" object; the two
+# blob files in /var/lib/sentinel/keys are useless without THIS TPM. `unseal` prints the 64 characters (only the Coordinator calls it, at start).
+# `status` prints sealed or absent (exit 1 if the TPM does not answer). The seed is only ever in a private tmpfs folder that is removed at once.
+# The TPM protects the key at rest; once unsealed the Coordinator holds it in memory like any process.
+# Docs: docs/adr/0046-tpm-sealed-ledger-key.md
+DIR=${KEYSEAL_DIR:-/var/lib/sentinel/keys}
+PUB=$DIR/ledger-key.pub; PRIV=$DIR/ledger-key.priv
+verb="$1"
+if [ -z "$TPM2TOOLS_TCTI" ]; then
+    if [ -c /dev/tpmrm0 ]; then TPM2TOOLS_TCTI="device:/dev/tpmrm0"; else TPM2TOOLS_TCTI="device:/dev/tpm0"; fi
+    export TPM2TOOLS_TCTI
+fi
+tpm2_getrandom 4 >/dev/null 2>&1 || { echo "the TPM does not answer" >&2; exit 1; }
+case "$verb" in
+    status)
+        if [ -s "$PUB" ] && [ -s "$PRIV" ]; then echo sealed; else echo absent; fi
+        exit 0 ;;
+esac
+umask 077
+T=$(mktemp -d /run/sentinel-keyseal.XXXXXX 2>/dev/null || mktemp -d /tmp/sentinel-keyseal.XXXXXX) || exit 1
+trap 'rm -rf "$T"' EXIT INT TERM
+# the primary key comes from the TPM's owner seed and a fixed template: the same TPM gives the same primary each time, a reset TPM does not
+tpm2_createprimary -C o -g sha256 -G ecc -c "$T/primary.ctx" -Q 2>/dev/null || { echo "cannot make the primary key" >&2; exit 1; }
+case "$verb" in
+    seal)
+        [ -s "$PUB" ] && [ -s "$PRIV" ] && { echo "a key is already sealed; refusing to replace it" >&2; exit 2; }
+        read -r hex
+        case "$hex" in *[!0-9a-fA-F]*|"") echo "expected 64 hex characters" >&2; exit 2 ;; esac
+        [ ${#hex} -eq 64 ] || { echo "expected 64 hex characters" >&2; exit 2; }
+        printf '%s' "$hex" > "$T/seed"
+        mkdir -p "$DIR"
+        tpm2_create -C "$T/primary.ctx" -i "$T/seed" -u "$T/k.pub" -r "$T/k.priv" -Q 2>/dev/null || { echo "TPM refused to seal" >&2; exit 1; }
+        cp "$T/k.pub" "$PUB.tmp" && cp "$T/k.priv" "$PRIV.tmp" && mv "$PRIV.tmp" "$PRIV" && mv "$PUB.tmp" "$PUB" || exit 1
+        sync
+        exit 0 ;;
+    unseal)
+        [ -s "$PUB" ] && [ -s "$PRIV" ] || { echo "nothing is sealed" >&2; exit 1; }
+        tpm2_load -C "$T/primary.ctx" -u "$PUB" -r "$PRIV" -c "$T/obj.ctx" -Q 2>/dev/null || { echo "the blob does not load in this TPM" >&2; exit 1; }
+        tpm2_unseal -c "$T/obj.ctx" 2>/dev/null || { echo "unseal failed" >&2; exit 1; }
+        exit 0 ;;
+    *) echo "usage: sentinel-keyseal status|seal|unseal" >&2; exit 2 ;;
+esac

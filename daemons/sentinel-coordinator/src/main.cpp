@@ -31,6 +31,7 @@
 #include "blindwindow.hpp"
 #include "coordinator.hpp"
 #include "cper_summary.hpp"
+#include "keystore.hpp"
 #include "refvals.hpp"
 #include "witness.hpp"
 
@@ -169,8 +170,29 @@ int main(int argc, char** argv)
     }
     try
     {
-        auto key = Ed25519Key::loadOrCreate(keyPath);
-        Ledger ledger(ledgerPath, &key, "sentinel-ledger", nowIso);
+        // P09: the key may be sealed in a TPM. If it cannot be opened the Coordinator runs WITHOUT a key (the leak response and the chained ledger keep
+        // working; no permit, checkpoint or hold release is possible), records why, and keeps a hold open. It never makes a new key by itself.
+        const KeyStoreConfig keyCfg = KeyStoreConfig::load("/etc/sentinel/keystore.conf");
+        ShellKeyHelper keyHelper(keyCfg.helper);
+        std::error_code fsec;
+        const bool ledgerHasEntries = std::filesystem::exists(ledgerPath, fsec) && std::filesystem::file_size(ledgerPath, fsec) > 0;
+        KeyOutcome keyOutcome = obtainLedgerKey(keyCfg, keyPath, ledgerHasEntries, keyHelper);
+        const Ed25519Key* keyPtr = keyOutcome.key ? &*keyOutcome.key : nullptr;
+        Ledger ledger(ledgerPath, keyPtr, "sentinel-ledger", nowIso);
+        if (!keyPtr)
+        {
+            ledger.append("ledger_key_unavailable", {{"mode", keyCfg.mode}, {"reason", keyOutcome.problem}});
+            bool open = false;
+            for (const auto& e : ledger.entries())
+            {
+                if ((e.type == "hold_set" || e.type == "hold_inherited") && e.body.value("hold", "") == "ledger-key-unavailable") open = true;
+                else if (e.type == "hold_released" && e.body.value("hold", "") == "ledger-key-unavailable") open = false;
+            }
+            if (!open)
+                ledger.append("hold_set", {{"hold", "ledger-key-unavailable"}, {"text", "the ledger signing key cannot be opened (" + keyOutcome.problem + "): no update, permit or hold release until a person has looked"}, {"rule", "key-unavailable"}, {"about", ledger.size() - 1}});
+        }
+        else if (!keyOutcome.problem.empty())
+            ledger.append("ledger_key_warning", {{"source", keyOutcome.source}, {"reason", keyOutcome.problem}});
         Coordinator coord(RuleSet::load(rulesPath), ledger, [] { return static_cast<int64_t>(std::time(nullptr)); });
         const std::string facilityPath = "/etc/sentinel/facility.json";
         FacilityConfig facility = FacilityConfig::load(facilityPath);
@@ -187,14 +209,14 @@ int main(int argc, char** argv)
             }
             return {false, "unknown step " + step};
         });
-        ledger.append("daemon_started", {{"rules", rulesPath}, {"entries_on_start", ledger.size()}, {"key", toHex(key.publicKey())}});
+        ledger.append("daemon_started", {{"rules", rulesPath}, {"entries_on_start", ledger.size()}, {"key", keyPtr ? toHex(keyPtr->publicKey()) : std::string("unavailable")}, {"key_source", keyOutcome.source}});
 
         boost::asio::io_context io;
         auto conn = std::make_shared<sdbusplus::asio::connection>(io);
         conn->request_name(kService);
         auto server = sdbusplus::asio::object_server(conn);
         std::set<std::string> attested; // "<path>|<status>" already handled (ForgetAttestation clears a device's entries so it can be attested again)
-        coord.setPermitSigner([&key](const Bytes& m) { return key.sign(m); });
+        if (keyPtr) coord.setPermitSigner([keyPtr](const Bytes& m) { return keyPtr->sign(m); });
         auto iface = server.add_interface(kPath, kIface);
 
         iface->register_method("Decide", [&](const std::string& action, const std::string& context) {
@@ -322,7 +344,8 @@ int main(int argc, char** argv)
             auto r = prepareBlindWindow(coord, ledger, blindCfg, facility, reason);
             return std::make_tuple(r.verdict, r.ruleId, r.text, r.cursor, r.thermalArmed && r.cursorSaved, r.detail, r.ledgerIndex);
         });
-        iface->register_method("PublicKey", [&] { return toHex(key.publicKey()); });
+        iface->register_method("PublicKey", [&] { return keyPtr ? toHex(keyPtr->publicKey()) : std::string(); });
+        iface->register_method("KeySource", [&] { return keyOutcome.source; });
         iface->register_method("LedgerPath", [&] { return ledgerPath; });
         if (debugSubmit)
         {
@@ -367,7 +390,8 @@ int main(int argc, char** argv)
                 else ledger.append("release_policy_missing", {{"reason", "no release key at " + trustDir + "/release.pub: every package will be refused"}});
             }
             // P07a: who may release a hold: the roster is signed by the provisioning key and is read again at every ReleaseHold
-            if (!pubHex.empty()) coord.setApprovalPolicy(trustDir + "/approvers.json", pubHex, toHex(key.publicKey()));
+            if (!keyPtr) ledger.append("approval_policy_missing", {{"reason", "the ledger key is unavailable: no hold can be released by a person"}});
+            else if (!pubHex.empty()) coord.setApprovalPolicy(trustDir + "/approvers.json", pubHex, toHex(keyPtr->publicKey()));
             else ledger.append("approval_policy_missing", {{"reason", "no provisioning key: no hold can be released by a person"}});
             // P07: known-good values for other firmware versions, each signed by the same provisioning key (refvals.d/<version>.json)
             if (!pubHex.empty())

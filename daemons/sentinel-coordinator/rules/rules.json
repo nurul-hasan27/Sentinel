@@ -266,6 +266,30 @@
       }
     },
     {
+      "id": "key-unavailable-blocks-stage",
+      "kind": "action",
+      "when": {
+        "action": "firmware.stage",
+        "hold_active": "ledger-key-unavailable"
+      },
+      "then": {
+        "verdict": "defer",
+        "text": "Staging is on hold: the ledger signing key cannot be opened (TPM cleared, removed or not answering), so nothing could be signed or proven. A person must look at the TPM first."
+      }
+    },
+    {
+      "id": "key-unavailable-blocks-firmware",
+      "kind": "action",
+      "when": {
+        "action": "firmware.activate",
+        "hold_active": "ledger-key-unavailable"
+      },
+      "then": {
+        "verdict": "defer",
+        "text": "Firmware activation is on hold: the ledger signing key cannot be opened, so no activation permit can be issued. A person must look at the TPM first."
+      }
+    },
+    {
       "id": "rolled-back-blocks-stage",
       "kind": "action",
       "when": {

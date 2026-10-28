@@ -3,6 +3,7 @@
 // Usage: sentinel-ledger-tool <ledger-file> <key-file> append <type> '<json body>' | checkpoint | pubkey
 #include <iostream>
 
+#include "keystore.hpp"
 #include "ledger.hpp"
 
 using namespace sentinel;
@@ -16,7 +17,12 @@ int main(int argc, char** argv)
     }
     try
     {
-        auto key = Ed25519Key::loadOrCreate(argv[2]);
+        // P09: with the key sealed in a TPM this tool opens it through the helper and never makes a key
+        const KeyStoreConfig keyCfg = KeyStoreConfig::load("/etc/sentinel/keystore.conf");
+        ShellKeyHelper keyHelper(keyCfg.helper);
+        KeyOutcome keyOutcome = openLedgerKey(keyCfg, argv[2], keyHelper);
+        if (!keyOutcome.key) { std::cerr << "no ledger key: " << keyOutcome.problem << "\n"; return 3; }
+        const Ed25519Key& key = *keyOutcome.key;
         auto clock = [] {
             char buf[32];
             std::time_t t = std::time(nullptr);

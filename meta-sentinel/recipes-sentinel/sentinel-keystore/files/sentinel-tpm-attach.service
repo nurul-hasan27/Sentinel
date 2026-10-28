@@ -1,0 +1,13 @@
+[Unit]
+Description=Sentinel: register the emulated TPM (bench only; needs /etc/sentinel/keystore.conf)
+ConditionPathExists=/etc/sentinel/keystore.conf
+Before=sentinel-coordinator.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/sentinel-tpm-attach
+
+[Install]
+WantedBy=multi-user.target

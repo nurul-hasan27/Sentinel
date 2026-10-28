@@ -1,0 +1,19 @@
+id: trust/tpm-key-check
+version: 1
+plane: trust
+kind: check
+status: prototype
+features: [C3, T3]
+title_plain: "Is the evidence key kept in the TPM, and what happens when the TPM is gone?"
+summary_plain: "The ledger's signing key normally lives in a file. Here it is moved into a (pretend) TPM chip: the file disappears, the same key is used after a restart, and the ledger stays verifiable. Then the chip is cleared or removed: the Coordinator must refuse to sign, say so in the ledger and keep a hold open. It must never quietly make a new key. The safety response to a leak still works without the key."
+analogy: "Like moving the stamp of the night guard from his desk drawer into a bank safe: still his stamp, but gone from the drawer, and if the safe is emptied he says so instead of cutting himself a new stamp."
+summary_eng: "mode=enable writes /etc/sentinel/keystore.conf (mode=tpm), starts sentinel-tpm-attach (registers the QEMU swtpm tpm-tis-i2c device), restarts the Coordinator and reads PublicKey/KeySource over D-Bus (expect tpm-migrated, same public key, no /var/lib/sentinel/ledger.key). mode=restart expects tpm-sealed and the same key. mode=tpm-clear runs tpm2_clear (owner seed changes), mode=tpm-removed deletes the i2c device; both expect key source none, an empty PublicKey, ledger entry ledger_key_unavailable, an open hold ledger-key-unavailable, no key file and the sealed blobs untouched. EMULATED TPM (swtpm): protects the key at rest, not against a running root process."
+params:
+  mode: {type: string, enum: [enable, restart, tpm-clear, tpm-removed], default: enable}
+  wait_s: {type: integer, minimum: 10, default: 90}
+outputs: [mode, key_source, public_key, key_file_present, sealed_blobs, hold_open, unavailable_entry]
+requires: [bmc.running]
+provides: [key.checked]
+nodes: [operator, tpm, coordinator, bmc-linux]
+probes: [ssh, dbus]
+reuse: [QEMU tpm-tis-i2c + swtpm, OpenBMC tpm2 machine feature (tpm2-tools)]

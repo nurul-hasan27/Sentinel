@@ -91,8 +91,9 @@ class LocalBench:
         return subprocess.run([str(ROOT / "bench/qemu-local.sh"), *args], capture_output=True, text=True).stdout.strip()
 
     # --- bench control -----------------------------------------------------
-    async def start_qemu(self, xip: str = "off", lanes: bool = False) -> None:
+    async def start_qemu(self, xip: str = "off", lanes: bool = False, tpm: bool = False) -> None:
         self._lanes_env = {True: "1", False: "0", "off": "0", "serial": "1", "all": "all"}[lanes]
+        self._tpm_env = "1" if tpm else "0"       # P09: a software TPM (swtpm) as a tpm-tis-i2c device
         for p in (SerialProbe(RUN / "serial.log"),):
             self.probes.append(p)
         # the serial log is recreated by qemu-local.sh up; watcher polls until it exists
@@ -106,7 +107,7 @@ class LocalBench:
     def _sh_env(self, xip: str):
         import os
         img = image_file(getattr(self, "image_name", "current"))
-        env = {**os.environ, "XIP": xip, "LANES": getattr(self, "_lanes_env", "0"), **({"IMG": str(ROOT / "bench/.cache" / img)} if img else {})}
+        env = {**os.environ, "XIP": xip, "LANES": getattr(self, "_lanes_env", "0"), "TPM": getattr(self, "_tpm_env", "0"), **({"IMG": str(ROOT / "bench/.cache" / img)} if img else {})}
         r = subprocess.run([str(ROOT / "bench/qemu-local.sh"), "up"], capture_output=True, text=True, env=env)
         if r.returncode != 0: raise RuntimeError(f"qemu-local.sh up failed: {r.stderr or r.stdout}")
 

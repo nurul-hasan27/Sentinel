@@ -100,6 +100,14 @@ static EVP_PKEY* fromSeed(const Bytes& seed)
     return EVP_PKEY_new_raw_private_key(EVP_PKEY_ED25519, nullptr, seed.data(), seed.size());
 }
 
+Ed25519Key Ed25519Key::fromSeedBytes(const Bytes& seed)
+{
+    if (seed.size() != 32) throw std::invalid_argument("an Ed25519 seed is 32 bytes");
+    EVP_PKEY* k = fromSeed(seed);
+    if (!k) throw std::runtime_error("ed25519 key failed");
+    return Ed25519Key(k);
+}
+
 Ed25519Key Ed25519Key::generate()
 {
     Bytes seed(32);

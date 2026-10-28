@@ -24,6 +24,8 @@ class Ed25519Key
 {
   public:
     static Ed25519Key generate();
+    /// P09: a key from its 32-byte seed (for a seed opened from the TPM); throws std::invalid_argument on a wrong length.
+    static Ed25519Key fromSeedBytes(const Bytes& seed);
     /// Load a key stored as 64 hex characters (the 32-byte seed); create and save it (mode 0600) if absent.
     static Ed25519Key loadOrCreate(const std::filesystem::path& file);
     Bytes sign(const Bytes& msg) const;
