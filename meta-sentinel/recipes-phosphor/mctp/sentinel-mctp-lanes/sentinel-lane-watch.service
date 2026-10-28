@@ -1,0 +1,14 @@
+[Unit]
+Description=Sentinel: set a lane's endpoint up again when its device stops answering (needs /etc/sentinel/lane-watch.conf)
+After=mctpd.service sentinel-coordinator.service
+Wants=mctpd.service
+ConditionPathExists=/etc/sentinel/lane-watch.conf
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sentinel-lane-watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

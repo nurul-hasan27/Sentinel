@@ -105,6 +105,7 @@ class Accelerator:
         self.dark_until = 0.0                  # while rebooting the device answers nothing
         self.fw_events: list[dict] = []        # device-side facts for the blocks: boots, activations, healing
         self.on_restart = None                 # async callable(info): lets the bench restart the SPDM side with the new firmware
+        self.unconfigured: set[str] = set()   # P09: lanes where the device was reset and has no endpoint id yet: it answers only MCTP control messages until it is given one
         self.fw_listener = None                # optional callable(dict): told about each device-side firmware event as it happens
 
     def set_rate(self, bps: int):
@@ -128,9 +129,13 @@ class Accelerator:
             if msg and msg[0] & 0x7F == mctp.MSG_CONTROL:
                 ctl = self.controls[lane.name]
                 resp = ctl.handle(msg)
+                if lane.name in self.unconfigured and ctl.eid:
+                    self.unconfigured.discard(lane.name)       # given an endpoint id again: back in service
                 if resp is not None:
                     self._send(lane, src, False, tag, resp)
                 continue
+            if lane.name in self.unconfigured:
+                continue                                      # P09: a device that lost its endpoint id ignores everything but control messages
             if msg and msg[0] & 0x7F == mctp.MSG_SPDM and self.spdm is not None:
                 if to:                                    # a request from the BMC: ask the pretend device, send its answer back
                     asyncio.create_task(self._answer_spdm(lane, src, tag, msg))
@@ -268,6 +273,15 @@ class Accelerator:
         resp = await self.spdm.request(msg)
         if resp is not None:
             self._send(lane, src, False, tag, resp)
+
+    def reset_endpoint(self, lane_name: str | None = None):
+        """P09: the device lost its MCTP endpoint id (a reset, or a cable put back with the device powered off meanwhile). It answers only control messages
+        (Get Endpoint ID reports 0) until the bus owner gives it an id again; everything else is ignored."""
+        names = [lane_name] if lane_name else list(self.controls)
+        for n in names:
+            if n in self.controls:
+                self.controls[n].eid = 0
+                self.unconfigured.add(n)
 
     def eid_on(self, lane: Lane) -> int:
         """Our endpoint ID on this lane: the one mctpd assigned there, else the default."""

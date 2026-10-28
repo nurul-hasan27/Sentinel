@@ -95,6 +95,9 @@ TEST_F(UpdFixture, UpdateRecordsAreWhitelistedAndRolledBackOpensTheHold)
     EXPECT_EQ(c->onUpdateRecord("update_activated", {{"device", "gpu0"}}), first + 1) << "each record is one ledger entry";
     EXPECT_NO_THROW(c->onUpdateRecord("firmware_drift", {{"device", "gpu0"}, {"confirmed", "1.1.0"}, {"running", "1.0.0"}}));
     EXPECT_NO_THROW(c->onUpdateRecord("config_restored", {{"file", "/etc/sentinel/rules.json"}}));
+    EXPECT_NO_THROW(c->onUpdateRecord("update_wait_resumed", {{"device", "gpu0"}, {"version", "1.1.0"}}));            // P09: the boot-time resume unit
+    EXPECT_NO_THROW(c->onUpdateRecord("lane_recovered", {{"lane", "i2c"}, {"old_eid", 9}, {"new_eid", 9}}));            // P09: the lane watcher
+    EXPECT_NO_THROW(c->onUpdateRecord("lane_recovery_failed", {{"lane", "i2c"}, {"reason", "no answer"}}));
     EXPECT_THROW(c->onUpdateRecord("ledger_clear", json::object()), std::invalid_argument);
     EXPECT_THROW(c->onUpdateRecord("update_staged", json::array()), std::invalid_argument);
     EXPECT_TRUE(c->holds().empty());

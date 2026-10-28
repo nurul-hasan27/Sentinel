@@ -1,0 +1,21 @@
+id: signal/lane-watch
+version: 1
+plane: signal
+kind: system
+status: prototype
+features: [S5, S2]
+title_plain: "Let the BMC watch a lane and set it up again by itself when the device stops answering"
+summary_plain: "Switches on a small watcher inside the BMC. If the accelerator on the cable stops answering (for example after a reset that made it forget its address), the BMC forgets the endpoint, sets it up again and writes down how long the outage was. 'start' switches it on; 'check' waits for the BMC's note that it recovered the lane."
+analogy: "Like a night guard who, finding a colleague's desk phone dead, redials the number from the staff list instead of waiting for someone to tell him."
+summary_eng: "mode=start writes /etc/sentinel/lane-watch.conf ('<lane> <iface> <phys>') and starts sentinel-lane-watch (checks PLDM GetTID every 5 s; three misses: Endpoint1.Remove, SetupEndpoint, GetTID). mode=check polls the Coordinator ledger for a lane_recovered entry (and lane_recovery_failed) and returns outage_s and the new EID. Replaces the bench-side forget-and-ask-again workaround (P07a) for an I2C lane. EMULATED."
+params:
+  mode: {type: string, enum: [start, check], default: start}
+  lane: {type: string, enum: [i2c, i2c-b], default: i2c}
+  wait_s: {type: integer, minimum: 5, default: 90}
+  max_outage_s: {type: number, minimum: 1, default: 60}   # the BMC must have set the lane up again within this many seconds of the check starting
+outputs: [mode, recovered, outage_s, new_eid, failed_entries, seconds_to_recover]
+requires: [bmc.running]
+provides: [lane.watched]
+nodes: [operator, mctpd, lane-active, bmc-linux]
+probes: [ssh]
+reuse: [mctpd BusOwner1.SetupEndpoint and Endpoint1.Remove, pldmtool GetTID]

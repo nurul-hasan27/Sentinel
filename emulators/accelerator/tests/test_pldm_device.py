@@ -110,3 +110,40 @@ async def test_usb_lane_wraps_packets_in_dsp0283_transfers_and_splits_multi_pack
     it = lane.read_packets()
     got = [await asyncio.wait_for(it.__anext__(), 2) for _ in range(2)]
     assert [g.payload for g in got] == [b"AAAA", b"BB"] and got[0].som and got[1].eom
+
+
+async def test_a_device_that_lost_its_endpoint_id_answers_only_control_messages_until_given_one():
+    """P09 (E41b): after reset_endpoint the device ignores PLDM and answers Get Endpoint ID with 0; a Set Endpoint ID puts it back in service."""
+    class Pipe:
+        def __init__(self): self.r = asyncio.StreamReader()
+        def write(self, d): self.r.feed_data(d)
+        async def drain(self): pass
+    to_bmc, to_dev = Pipe(), Pipe()
+    lane = Lane("serial-a", to_dev.r, to_bmc, lambda e: None)
+    acc = Accelerator(9, 8, lambda e: None); acc.add_lane(lane)
+
+    def send(msg):
+        for p in mctp.fragment(9, 8, 1, True, msg): to_dev.write(mctp.encode_frame(p.encode()))
+
+    async def reply(timeout=0.4):
+        dec = mctp.FrameDecoder(); re = mctp.Reassembler()
+        try:
+            while True:
+                for raw in dec.feed(await asyncio.wait_for(to_bmc.r.read(256), timeout)):
+                    got = re.add(mctp.Packet.decode(raw))
+                    if got: return got[3]
+        except asyncio.TimeoutError:
+            return None
+
+    ctl_get_eid = bytes([mctp.MSG_CONTROL, 0x80 | 1, mctp.CTRL_GET_EID])
+    ctl_set_eid = bytes([mctp.MSG_CONTROL, 0x80 | 2, mctp.CTRL_SET_EID, 0x00, 9])
+    send(ctl_set_eid); r = await reply(); assert r is not None and r[-2] == 9
+    acc.reset_endpoint()
+    send(pldm.mctp_msg(pldm.request(1, 0, 0x02)))                 # PLDM GetTID: ignored while unconfigured
+    assert await reply() is None
+    send(ctl_get_eid); r = await reply(); assert r is not None and r[4] == 0, "Get Endpoint ID reports 0"
+    send(pldm.mctp_msg(pldm.request(2, 0, 0x02)))
+    assert await reply() is None
+    send(ctl_set_eid); assert await reply() is not None
+    send(pldm.mctp_msg(pldm.request(3, 0, 0x02))); r = await reply(); assert r is not None, "back in service after Set Endpoint ID"
+    acc.close()
