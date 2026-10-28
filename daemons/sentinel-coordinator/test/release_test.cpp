@@ -291,3 +291,88 @@ TEST_F(RelCoordFixture, AnOlderListIsRefusedOnceANewerOneWasAccepted)
     c->setReleasePolicy(list.string(), toHex(rel.publicKey()));
     EXPECT_EQ(c->checkRelease(ask(H2)).reason, "stale-list");
 }
+
+// --- P09: hold release by two different logged-in Redfish users (the caller's unit must be bmcweb) ----------------------------------------------------
+TEST(UnitFromCgroup, FindsTheServiceLeaf)
+{
+    EXPECT_EQ(unitFromCgroup("0::/system.slice/bmcweb.service\n"), "bmcweb.service");
+    EXPECT_EQ(unitFromCgroup("12:cpu:/x\n0::/user.slice/user-0.slice/session-1.scope\n"), "");
+    EXPECT_EQ(unitFromCgroup("0::/system.slice/sentinel-coordinator.service\n"), "sentinel-coordinator.service");
+    EXPECT_EQ(unitFromCgroup(""), "");
+}
+
+struct IdFixture : ::testing::Test
+{
+    std::filesystem::path file = std::filesystem::temp_directory_path() / "sentinel-id-test.jsonl";
+    Ed25519Key key = Ed25519Key::generate();
+    std::unique_ptr<Ledger> ledger;
+    std::unique_ptr<Coordinator> c;
+    int64_t t = 1000;
+    void SetUp() override
+    {
+        std::filesystem::remove(file);
+        ledger = std::make_unique<Ledger>(file, &key, "sentinel-test", [] { return std::string("2026-10-28T10:00:00Z"); });
+        ledger->append("hold_set", {{"hold", "leak-critical"}, {"text", "water"}, {"rule", "leak-critical"}, {"about", 0}});
+        c = std::make_unique<Coordinator>(RuleSet::load(SENTINEL_RULES_JSON), *ledger, [this] { return t; });
+    }
+};
+
+TEST_F(IdFixture, TwoDifferentLoggedInUsersReleaseTheHoldOneDoesNot)
+{
+    auto a = c->approveHoldRelease("leak-critical", "alice", "Operator", "bmcweb.service");
+    EXPECT_FALSE(a.released);
+    EXPECT_EQ(a.reason, "pending");
+    ASSERT_EQ(c->holds().size(), 1u);
+    auto b = c->approveHoldRelease("leak-critical", "bob", "Administrator", "bmcweb.service");
+    EXPECT_TRUE(b.released) << b.reason << " " << b.detail;
+    EXPECT_TRUE(c->holds().empty());
+    bool sawRelease = false, sawApproval = false;
+    for (const auto& e : ledger->entries())
+    {
+        if (e.type == "hold_released" && e.body.value("via", "") == "redfish-identity") { sawRelease = true; EXPECT_EQ(e.body["approvers"].size(), 2u); EXPECT_EQ(e.body["approvers"][0]["user"], "alice"); }
+        if (e.type == "hold_release_approved") sawApproval = true;
+    }
+    EXPECT_TRUE(sawRelease && sawApproval);
+}
+
+TEST_F(IdFixture, TheSamePersonTwiceDoesNotCountTwice)
+{
+    c->approveHoldRelease("leak-critical", "alice", "Operator", "bmcweb.service");
+    auto again = c->approveHoldRelease("leak-critical", "alice", "Operator", "bmcweb.service");
+    EXPECT_FALSE(again.released);
+    EXPECT_EQ(again.reason, "same-person");
+    EXPECT_EQ(c->holds().size(), 1u);
+}
+
+TEST_F(IdFixture, ACallerThatIsNotBmcwebIsRefusedEvenWithAGoodRoleAndName)
+{
+    for (const char* unit : {"", "sshd.service", "sentinel-update-window-123.service"})
+    {
+        auto r = c->approveHoldRelease("leak-critical", "alice", "Administrator", unit);
+        EXPECT_FALSE(r.released);
+        EXPECT_EQ(r.reason, "caller-not-bmcweb");
+    }
+    EXPECT_EQ(c->holds().size(), 1u);
+}
+
+TEST_F(IdFixture, AReadOnlyRoleCannotApprove)
+{
+    auto r = c->approveHoldRelease("leak-critical", "carol", "ReadOnly", "bmcweb.service");
+    EXPECT_EQ(r.reason, "role-not-allowed");
+    auto n = c->approveHoldRelease("leak-critical", "", "Operator", "bmcweb.service");
+    EXPECT_EQ(n.reason, "no-user");
+}
+
+TEST_F(IdFixture, ApprovalsRunOutAfterTheWindow)
+{
+    c->approveHoldRelease("leak-critical", "alice", "Operator", "bmcweb.service");
+    t += 601;
+    auto b = c->approveHoldRelease("leak-critical", "bob", "Operator", "bmcweb.service");
+    EXPECT_FALSE(b.released) << "alice's approval is too old";
+    EXPECT_EQ(b.reason, "pending");
+}
+
+TEST_F(IdFixture, NoSuchHoldIsSaidPlainly)
+{
+    EXPECT_EQ(c->approveHoldRelease("nothing", "alice", "Operator", "bmcweb.service").reason, "no-such-hold");
+}

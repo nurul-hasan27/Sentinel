@@ -429,6 +429,57 @@ FacilityResult Coordinator::onFacility(const json& in)
     return res;
 }
 
+std::string unitFromCgroup(const std::string& text)
+{
+    // the last path component that ends in .service, taken from the unified (0::) line first, then any line
+    std::string found;
+    size_t pos = 0;
+    while (pos < text.size())
+    {
+        size_t eol = text.find('\n', pos);
+        std::string line = text.substr(pos, eol == std::string::npos ? std::string::npos : eol - pos);
+        pos = eol == std::string::npos ? text.size() : eol + 1;
+        size_t slash = line.find_last_of('/');
+        std::string leaf = slash == std::string::npos ? line : line.substr(slash + 1);
+        if (leaf.size() > 8 && leaf.compare(leaf.size() - 8, 8, ".service") == 0)
+        {
+            if (line.rfind("0::", 0) == 0) return leaf;
+            if (found.empty()) found = leaf;
+        }
+    }
+    return found;
+}
+
+IdentityApprovalResult Coordinator::approveHoldRelease(const std::string& hold, const std::string& user, const std::string& role, const std::string& callerUnit)
+{
+    IdentityApprovalResult r;
+    auto refuse = [&](const std::string& reason, const std::string& detail) {
+        r.reason = reason; r.detail = detail;
+        r.ledgerIndex = ledger_.append("release_refused", {{"hold", hold}, {"reason", reason}, {"detail", detail}, {"via", "redfish-identity"}, {"user", user}, {"role", role}, {"caller_unit", callerUnit}}).index;
+        return r;
+    };
+    if (callerUnit != identityUnit_) return refuse("caller-not-bmcweb", "this method only accepts the Redfish service (" + identityUnit_ + "), not " + (callerUnit.empty() ? std::string("an unknown caller") : callerUnit));
+    auto it = holds_.find(hold);
+    if (it == holds_.end()) { r.reason = "no-such-hold"; r.detail = "there is no open hold with this name"; return r; }
+    if (user.empty()) return refuse("no-user", "no logged-in user was named");
+    if (role != "Administrator" && role != "Operator") return refuse("role-not-allowed", "role " + role + " may not release a hold (Administrator or Operator needed)");
+    const int64_t nowT = now_();
+    auto& seen = identityApprovals_[hold];
+    for (auto i = seen.begin(); i != seen.end();) i = (nowT - i->second.second > identityWindowS_) ? seen.erase(i) : std::next(i);
+    if (seen.count(user)) { r.users.push_back(user); for (auto& kv : seen) if (kv.first != user) r.users.push_back(kv.first); return refuse("same-person", user + " already approved this release; a second, different person is needed"); }
+    seen[user] = {role, nowT};
+    r.ledgerIndex = ledger_.append("hold_release_approved", {{"hold", hold}, {"user", user}, {"role", role}, {"via", "redfish-identity"}, {"set_at", it->second.setAt}}).index;
+    for (auto& kv : seen) r.users.push_back(kv.first);
+    if (seen.size() < 2) { r.reason = "pending"; r.detail = "approval counted; one more different person is needed within " + std::to_string(identityWindowS_) + " s"; return r; }
+    json who = json::array();
+    for (auto& kv : seen) who.push_back({{"user", kv.first}, {"role", kv.second.first}});
+    r.ledgerIndex = ledger_.append("hold_released", {{"hold", hold}, {"approvers", who}, {"via", "redfish-identity"}, {"set_at", it->second.setAt}}).index;
+    holds_.erase(it);
+    identityApprovals_.erase(hold);
+    r.released = true; r.reason = "ok"; r.detail = "released by two different logged-in users";
+    return r;
+}
+
 HoldReleaseResult Coordinator::releaseHold(const std::string& hold, const json& approvals)
 {
     HoldReleaseResult r;

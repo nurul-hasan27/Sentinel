@@ -21,6 +21,7 @@
 #include <fstream>
 #include <random>
 #include <set>
+#include <sstream>
 #include <chrono>
 #include <ctime>
 #include <iostream>
@@ -278,6 +279,26 @@ int main(int argc, char** argv)
             {
                 return std::make_tuple(false, std::string("bad-form"), std::string(e.what()), uint64_t(0));
             }
+        });
+        // P09: ApproveHoldRelease(hold, user, role) -> (released, reason, detail, ledger index, users). Called by bmcweb for a logged-in Redfish user; the caller's
+        // systemd unit is looked up from its process id (the cgroup file), so a root shell on the BMC is refused even though it is root too.
+        iface->register_method("ApproveHoldRelease", [&](sdbusplus::message_t& m, const std::string& hold, const std::string& user, const std::string& role) {
+            std::string unit;
+            try
+            {
+                auto q = conn->new_method_call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetConnectionUnixProcessID");
+                q.append(std::string(m.get_sender() ? m.get_sender() : ""));
+                auto reply = conn->call(q);
+                uint32_t pid = 0;
+                reply.read(pid);
+                std::ifstream cg("/proc/" + std::to_string(pid) + "/cgroup");
+                std::stringstream ss;
+                ss << cg.rdbuf();
+                unit = unitFromCgroup(ss.str());
+            }
+            catch (const std::exception&) {}
+            auto r = coord.approveHoldRelease(hold, user, role, unit);
+            return std::make_tuple(r.released, r.reason, r.detail, r.ledgerIndex, r.users);
         });
         // P07: update lifecycle. Record(type, json): the update units and the health window report what happened (whitelisted types only).
         iface->register_method("Record", [&](const std::string& type, const std::string& bodyJson) {

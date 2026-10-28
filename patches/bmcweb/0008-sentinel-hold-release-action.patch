@@ -1,0 +1,122 @@
+diff --git a/redfish-core/lib/sentinel_hold_release.hpp b/redfish-core/lib/sentinel_hold_release.hpp
+new file mode 100644
+index 0000000..0cf2e85
+--- /dev/null
++++ b/redfish-core/lib/sentinel_hold_release.hpp
+@@ -0,0 +1,96 @@
++// SPDX-License-Identifier: Apache-2.0
++// Sentinel P09: a Redfish OEM action to approve the release of a safety hold as the LOGGED-IN user.
++// Plain English: POST /redfish/v1/Managers/bmc/Actions/Oem/Sentinel.ReleaseHold/ {"Hold": "leak-critical"} tells the Sentinel Coordinator which user
++// (and role) is asking. The user name and role come from the session, never from the request body. The Coordinator needs two DIFFERENT users and only
++// accepts the call from this service. Upstream-Status: Pending (Sentinel-specific; not for upstream).
++#pragma once
++
++#include "app.hpp"
++#include "async_resp.hpp"
++#include "bmcweb_config.h"
++#include "dbus_singleton.hpp"
++#include "error_messages.hpp"
++#include "http_request.hpp"
++#include "logging.hpp"
++#include "query.hpp"
++#include "registries/privilege_registry.hpp"
++#include "utils/json_utils.hpp"
++
++#include <boost/beast/http/verb.hpp>
++#include <boost/system/error_code.hpp>
++#include <nlohmann/json.hpp>
++
++#include <cstdint>
++#include <functional>
++#include <memory>
++#include <string>
++#include <tuple>
++#include <vector>
++
++namespace redfish
++{
++
++inline void handleSentinelReleaseHold(
++    crow::App& app, const crow::Request& req,
++    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
++    const std::string& managerId)
++{
++    if (!redfish::setUpRedfishRoute(app, req, asyncResp))
++    {
++        return;
++    }
++    if (managerId != BMCWEB_REDFISH_MANAGER_URI_NAME)
++    {
++        messages::resourceNotFound(asyncResp->res, "Manager", managerId);
++        return;
++    }
++
++    std::string hold;
++    if (!json_util::readJsonAction(req, asyncResp->res, "Hold", hold))
++    {
++        return;
++    }
++    // who is asking: taken from the authenticated session of this request
++    std::string user;
++    if (req.session != nullptr)
++    {
++        user = req.session->username;
++    }
++    const std::string role = req.userRole;
++
++    crow::connections::systemBus->async_method_call(
++        [asyncResp, user, role,
++         hold](const boost::system::error_code& ec,
++               const std::tuple<bool, std::string, std::string, uint64_t,
++                                std::vector<std::string>>& reply) {
++            if (ec)
++            {
++                BMCWEB_LOG_ERROR("Sentinel ApproveHoldRelease failed: {}", ec);
++                messages::internalError(asyncResp->res);
++                return;
++            }
++            asyncResp->res.jsonValue["Hold"] = hold;
++            asyncResp->res.jsonValue["Released"] = std::get<0>(reply);
++            asyncResp->res.jsonValue["Reason"] = std::get<1>(reply);
++            asyncResp->res.jsonValue["Detail"] = std::get<2>(reply);
++            asyncResp->res.jsonValue["LedgerIndex"] = std::get<3>(reply);
++            asyncResp->res.jsonValue["ApprovedBy"] = std::get<4>(reply);
++            asyncResp->res.jsonValue["YourUser"] = user;
++            asyncResp->res.jsonValue["YourRole"] = role;
++        },
++        "xyz.openbmc_project.Sentinel.Coordinator",
++        "/xyz/openbmc_project/sentinel/coordinator",
++        "xyz.openbmc_project.Sentinel.Coordinator1", "ApproveHoldRelease", hold,
++        user, role);
++}
++
++inline void requestRoutesSentinelHoldRelease(App& app)
++{
++    BMCWEB_ROUTE(app,
++                 "/redfish/v1/Managers/<str>/Actions/Oem/Sentinel.ReleaseHold/")
++        .privileges(redfish::privileges::postComputerSystem)
++        .methods(boost::beast::http::verb::post)(
++            std::bind_front(handleSentinelReleaseHold, std::ref(app)));
++}
++
++} // namespace redfish
+diff --git a/redfish-core/src/redfish.cpp b/redfish-core/src/redfish.cpp
+index 5393478..22f20d2 100644
+--- a/redfish-core/src/redfish.cpp
++++ b/redfish-core/src/redfish.cpp
+@@ -24,6 +24,7 @@
+ #include "hypervisor_system.hpp"
+ #include "leak_detection.hpp"
+ #include "leak_detector.hpp"
++#include "sentinel_hold_release.hpp"
+ #include "log_services.hpp"
+ #include "log_services_rawcper.hpp"
+ #include "manager_diagnostic_data.hpp"
+@@ -115,6 +116,7 @@ RedfishService::RedfishService(App& app)
+     }
+     requestRoutesManager(app);
+     requestRoutesManagerResetAction(app);
++    requestRoutesSentinelHoldRelease(app);
+     requestRoutesManagerDiagnosticData(app);
+     requestRoutesChassisCollection(app);
+     requestRoutesChassis(app);

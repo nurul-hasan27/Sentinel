@@ -124,6 +124,19 @@ struct HoldReleaseResult
     uint64_t ledgerIndex = 0;
 };
 
+/// P09: the systemd unit named in the text of /proc/<pid>/cgroup ("0::/system.slice/bmcweb.service" gives "bmcweb.service"); empty if none.
+std::string unitFromCgroup(const std::string& cgroupText);
+
+/// P09: the answer to one Redfish-identity approval of a hold release.
+struct IdentityApprovalResult
+{
+    bool released = false;
+    std::string reason; // ok (released), pending (counted, more needed), no-such-hold, caller-not-bmcweb, role-not-allowed, same-person
+    std::string detail;
+    std::vector<std::string> users; // the distinct users counted so far (or the approvers when released)
+    uint64_t ledgerIndex = 0;
+};
+
 struct HoldInfo
 {
     std::string name;
@@ -175,6 +188,11 @@ class Coordinator
     /// Releases a hold only on enough valid, distinct, role-correct, unused signed approvals (see approvals.hpp). A typed-in name no longer releases anything.
     /// Every outcome is a ledger entry: "hold_released" (with the approvers' key ids and the nonces) or "release_refused" (with the reason).
     HoldReleaseResult releaseHold(const std::string& hold, const nlohmann::json& approvals);
+    /// P09: one Redfish login's approval to release a hold. The caller's systemd unit must be the configured identity unit (bmcweb.service): the identity is
+    /// whatever that program says, so this is a label against a hostile root, not a defence. Role must be Administrator or Operator; two DIFFERENT users
+    /// within the window release the hold (the two-person rule stays). Approvals are kept in memory and in the ledger; a Coordinator restart forgets the count.
+    IdentityApprovalResult approveHoldRelease(const std::string& hold, const std::string& user, const std::string& role, const std::string& callerUnit);
+    void setIdentityPolicy(std::string unit, int64_t windowS) { identityUnit_ = std::move(unit); identityWindowS_ = windowS; }
     /// Test helper: the ledger index at which the hold was set (0 if there is no such hold).
     /// The Coordinator's own clock reading (tests use it to make approvals that expire soon enough).
     int64_t clockNow() const { return now_(); }
@@ -196,6 +214,9 @@ class Coordinator
     std::string rosterPath_, provisioningPubHex_, bmcId_;
     int64_t maxListIssued_ = 0; // the newest 'issued' time of any release list this Coordinator has accepted: an older list is refused (no undoing a revocation)
     std::set<std::string> usedApprovalNonces_;
+    std::string identityUnit_ = "bmcweb.service";
+    int64_t identityWindowS_ = 600;
+    std::map<std::string, std::map<std::string, std::pair<std::string, int64_t>>> identityApprovals_; // hold -> user -> (role, time)
     std::string releaseList_;
     std::string releasePubHex_;
     RefValues ref_;
