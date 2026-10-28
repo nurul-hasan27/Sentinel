@@ -19,6 +19,12 @@ XIP="${XIP:-off}"   # try XIP=on if boot is too slow
 LANES="${LANES:-0}" # 1 = also expose UART1/UART2 as unix sockets (MCTP serial lanes A/B); all = also the I2C and USB MCTP devices (needs the patched OpenBMC QEMU), see docs/phases/P02-signal-lanes/PLAN.md
 FORK="$ROOT/bench/.cache/qemu-build/out/qemu-system-arm"
 QEMU_BIN="${QEMU:-qemu-system-arm}"; [[ "$LANES" == "all" && -z "${QEMU:-}" ]] && QEMU_BIN="$FORK"
+TPM="${TPM:-0}"     # P09: 1 = a software TPM (swtpm) as a tpm-tis-i2c device on aspeed.i2c.bus.12 at 0x2e (QEMU's own documented place); emulated TPM, not a real chip
+TPM_ARGS=()
+if [[ "$TPM" == "1" ]]; then
+  TPM_ARGS=(-chardev "socket,id=chrtpm,path=$RUN/swtpm.ctrl" -tpmdev emulator,id=tpm0,chardev=chrtpm
+            -device "tpm-tis-i2c,tpmdev=tpm0,bus=aspeed.i2c.bus.12,address=0x2e")
+fi
 LANE_ARGS=()
 if [[ "$LANES" == "1" || "$LANES" == "all" ]]; then
   LANE_ARGS=(-chardev "socket,id=la,path=$RUN/lane-serial-a.sock,server=on,wait=off" -serial chardev:la
@@ -36,11 +42,18 @@ case "${1:?usage: qemu-local.sh up|down|smoke|status}" in
     if [[ -f "$RUN/qemu.pid" ]] && kill -0 "$(cat "$RUN/qemu.pid")" 2>/dev/null; then echo "already running"; exit 0; fi
     rm -f "$RUN"/qmp.sock "$RUN"/serial.sock "$RUN"/serial.log "$RUN"/lane-*.sock
     date +%s > "$RUN/started_at"
+    if [[ "$TPM" == "1" ]]; then     # the TPM's state folder lives under the run folder; it starts empty each boot unless TPM_KEEP=1 (kept state = the same TPM across restarts)
+      [[ "${TPM_KEEP:-0}" == "1" ]] || rm -rf "$RUN/tpmstate"
+      mkdir -p "$RUN/tpmstate"; rm -f "$RUN/swtpm.ctrl"
+      nohup swtpm socket --tpm2 --tpmstate dir="$RUN/tpmstate" --ctrl type=unixio,path="$RUN/swtpm.ctrl" --flags not-need-init > "$RUN/swtpm.out" 2>&1 &
+      echo $! > "$RUN/swtpm.pid"
+      for _ in $(seq 1 50); do [[ -S "$RUN/swtpm.ctrl" ]] && break; sleep 0.2; done     # QEMU must not start before the TPM socket exists
+    fi
     nohup "$QEMU_BIN" -name "sentinel-bmc$INSTANCE" -M "ast2600-evb,execute-in-place=$XIP" -m 1024 -nographic -snapshot \
       -drive file="$IMG",format=raw,if=mtd \
       -nic "user,model=ftgmac100,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22,hostfwd=tcp:127.0.0.1:${HTTPS_PORT}-:443,hostfwd=tcp:127.0.0.1:${PEER_PORT}-:8090" \
       -chardev "socket,id=s0,path=$RUN/serial.sock,server=on,wait=off,logfile=$RUN/serial.log" -serial chardev:s0 \
-      "${LANE_ARGS[@]+"${LANE_ARGS[@]}"}" \
+      "${LANE_ARGS[@]+"${LANE_ARGS[@]}"}" "${TPM_ARGS[@]+"${TPM_ARGS[@]}"}" \
       -qmp "unix:$RUN/qmp.sock,server=on,wait=off" \
       > "$RUN/qemu.out" 2>&1 &
     echo $! > "$RUN/qemu.pid"; echo "started pid $(cat "$RUN/qemu.pid") (XIP=$XIP, lanes=$LANES, qemu=$(basename "$(dirname "$(dirname "$QEMU_BIN")")")/$(basename "$QEMU_BIN"))" ;;
@@ -49,10 +62,14 @@ case "${1:?usage: qemu-local.sh up|down|smoke|status}" in
       for d in "$BASE" "$BASE"-[0-9]*; do
         [[ -f "$d/qemu.pid" ]] && kill "$(cat "$d/qemu.pid")" 2>/dev/null || true
         rm -f "$d/qemu.pid"
+        [[ -f "$d/swtpm.pid" ]] && kill "$(cat "$d/swtpm.pid")" 2>/dev/null || true
+        rm -f "$d/swtpm.pid"
       done
     else
       [[ -f "$RUN/qemu.pid" ]] && kill "$(cat "$RUN/qemu.pid")" 2>/dev/null || true
       rm -f "$RUN/qemu.pid"
+      [[ -f "$RUN/swtpm.pid" ]] && kill "$(cat "$RUN/swtpm.pid")" 2>/dev/null || true
+      rm -f "$RUN/swtpm.pid"
     fi
     echo stopped ;;
   status)

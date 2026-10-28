@@ -36,6 +36,8 @@ sed -i '/^# sentinel-variant/,/^# end-sentinel-variant/d' "$CONF"
   echo "# sentinel-variant"
   echo "SENTINEL_VARIANT = \"$VARIANT\""
   [[ "$VARIANT" == "hardened" ]] && echo "SIGNING_PUBLIC_KEY = \"$SENT/bench/keys/p06-signing.pub\""
+  echo 'MACHINE_FEATURES:append = " tpm2"    # P09: OpenBMC's own tpm2 feature (kernel TPM drivers via linux-aspeed tpm2.cfg, tpm2-tools, tss2 device TCTI); the emulated TPM is swtpm on the bench'
+  echo "require conf/machine/include/tpm2.inc    # P09: the OpenBMC tpm2 feature (kernel TPM drivers, tpm2-tools); on the bench the TPM is swtpm"
   echo "# end-sentinel-variant"
 } >> "$CONF"
 echo "configured: $CONF (variant $VARIANT)"
