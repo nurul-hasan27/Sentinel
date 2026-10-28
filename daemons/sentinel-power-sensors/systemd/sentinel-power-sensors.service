@@ -1,0 +1,15 @@
+[Unit]
+Description=Sentinel: rack power model as OpenBMC D-Bus sensors (bench; needs the power model's address in /etc/sentinel/facility.json)
+After=dbus.service sentinel-coordinator.service
+Wants=dbus.service
+ConditionPathExists=/etc/sentinel/power-sensors.conf
+
+[Service]
+Type=dbus
+BusName=xyz.openbmc_project.Sentinel.PowerSensors
+ExecStart=/usr/bin/sentinel-power-sensors --facility /etc/sentinel/facility.json
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
