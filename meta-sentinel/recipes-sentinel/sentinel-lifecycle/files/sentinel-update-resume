@@ -1,0 +1,20 @@
+#!/bin/sh
+# sentinel-update-resume — at boot, start the waiter of a staged update again (finding F4).
+# Plain English: after pass 1 of a staged update the BMC waits for the device to be activated. That waiter was a temporary unit, so a BMC
+# reboot lost it, and a later activation was never checked (no fresh trust session, no attestation, no health window). pass 1 now leaves a
+# marker file; this unit reads it at boot and starts the waiter again, so the late activation is checked like any other. If the marker is stale
+# (the stored package changed or is gone) it is removed. It never activates anything.
+# Docs: docs/adr/0045-pending-activation-marker.md
+LOG_TAG=sentinel-update-resume
+. /usr/lib/sentinel/lifecycle.sh
+[ -r "$PENDING" ] || exit 0
+want=$(pending_version)
+cur=$(cat "$STORE/incoming.version" 2>/dev/null)
+if [ -z "$want" ] || [ "$cur" != "$want" ]; then
+    log "removing a stale pending-activation marker (marker ${want:-empty}, stored ${cur:-none})"; pending_clear; exit 0
+fi
+wait_coordinator 120 || log "the Safety Coordinator did not answer within 120 s; starting the waiter anyway"
+record update_wait_resumed "$(printf '{"device":"%s","version":"%s","note":"BMC restarted while an update was staged; the wait for its activation was started again"}' "$DEVICE" "$want")"
+systemd-run --no-block --unit="sentinel-update-window-$(now)" --description="Sentinel update health window (resumed after boot)" \
+    /usr/bin/sentinel-update-window waiting "$want" >/dev/null 2>&1 || { log "could not start the waiter"; exit 1; }
+log "waiting for the activation of $want again"

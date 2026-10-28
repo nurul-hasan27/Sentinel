@@ -17,13 +17,15 @@ SRC_URI = " \
     file://sentinel-update-task-watch \
     file://sentinel-heal \
     file://sentinel-heal.service \
+    file://sentinel-update-resume \
+    file://sentinel-update-resume.service \
     file://sentinel-update-gate@.service \
     file://sentinel-update-attest@.service \
     "
 S = "${UNPACKDIR}"
 
 inherit systemd
-SYSTEMD_SERVICE:${PN} = "sentinel-heal.service"
+SYSTEMD_SERVICE:${PN} = "sentinel-heal.service sentinel-update-resume.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
 do_install() {
@@ -31,12 +33,13 @@ do_install() {
     install -m 0644 ${UNPACKDIR}/lifecycle.sh ${D}${libdir}/sentinel/lifecycle.sh
     install -m 0644 ${UNPACKDIR}/lifecycle.conf ${D}${sysconfdir}/sentinel/lifecycle.conf
     install -m 0644 ${UNPACKDIR}/fw-update-targets.json ${D}${datadir}/sentinel/fw-update-targets.json
-    for b in sentinel-update-gate sentinel-update-attest sentinel-update-window sentinel-device-reset sentinel-update-task-watch sentinel-heal; do
+    for b in sentinel-update-gate sentinel-update-attest sentinel-update-window sentinel-device-reset sentinel-update-task-watch sentinel-heal sentinel-update-resume; do
         install -m 0755 ${UNPACKDIR}/$b ${D}${bindir}/$b
     done
     install -m 0644 ${UNPACKDIR}/sentinel-update-gate@.service ${D}${systemd_system_unitdir}/
     install -m 0644 ${UNPACKDIR}/sentinel-update-attest@.service ${D}${systemd_system_unitdir}/
     install -m 0644 ${UNPACKDIR}/sentinel-heal.service ${D}${systemd_system_unitdir}/
+    install -m 0644 ${UNPACKDIR}/sentinel-update-resume.service ${D}${systemd_system_unitdir}/
 }
 
 FILES:${PN} += " \
@@ -46,5 +49,6 @@ FILES:${PN} += " \
     ${systemd_system_unitdir}/sentinel-update-gate@.service \
     ${systemd_system_unitdir}/sentinel-update-attest@.service \
     ${systemd_system_unitdir}/sentinel-heal.service \
+    ${systemd_system_unitdir}/sentinel-update-resume.service \
     "
 RDEPENDS:${PN} += "pldm pldmtool sentinel-daemons libgpiod-tools"

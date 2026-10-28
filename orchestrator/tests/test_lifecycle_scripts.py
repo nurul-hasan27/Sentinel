@@ -332,3 +332,52 @@ esac
     (box.tmp / "pkg.pldm").write_bytes(b"x")
     r = subprocess.run(["sh", "-c", f". {box.tmp}/lifecycle.sh; start_update {box.tmp}/pkg.pldm Immediate; echo RC=$?"], env=box.env, capture_output=True, text=True, timeout=20)
     assert "RC=1" in r.stdout and (box.state / "n").read_text().strip() == "1", r.stdout + r.stderr
+
+
+# --- P09 (finding F4): a staged update's wait for its activation survives a BMC reboot -------------------------------------
+
+def _staged_attest(box):
+    store = box.tmp / "store"; store.mkdir(exist_ok=True); (store / "incoming.version").write_text("2.0.0")
+    stub(box.tmp / "bin", "systemd-run", 'echo "$@" >> "$STATE/systemd-run"\n')
+    stub(box.tmp / "bin", "pldmtool", 'case "$*" in *GetFirmwareParameters*) echo \'"ActiveComponentImageSetVersionString": "1.0.0",\';; esac\nexit 0\n')
+    return box.run("sentinel-update-attest", "boardName=B,applyTime=OnReset", timeout=60)
+
+
+def test_staging_pass_one_leaves_a_marker_and_starts_the_waiter(box):
+    r = _staged_attest(box)
+    marker = box.tmp / "store" / "pending-activation.json"
+    assert marker.exists(), r.stdout + r.stderr
+    assert '"version":"2.0.0"' in marker.read_text()
+    assert "sentinel-update-window" in (box.state / "systemd-run").read_text() and "waiting" in (box.state / "systemd-run").read_text()
+
+
+def test_resume_at_boot_starts_the_waiter_again_and_records_it(box):
+    _staged_attest(box); (box.state / "systemd-run").unlink()        # the BMC rebooted: the temporary waiter is gone, the marker is not
+    (box.state / "busctl").unlink(missing_ok=True)
+    r = box.run("sentinel-update-resume", timeout=30)
+    assert "waiting" in (box.state / "systemd-run").read_text() and "2.0.0" in (box.state / "systemd-run").read_text(), r.stdout + r.stderr
+    assert "update_wait_resumed" in box.busctl()
+    assert (box.tmp / "store" / "pending-activation.json").exists()      # the waiter removes it when the wait ends, not the resume unit
+
+
+def test_resume_ignores_and_removes_a_stale_marker(box):
+    _staged_attest(box); (box.state / "systemd-run").unlink()
+    (box.tmp / "store" / "incoming.version").write_text("3.0.0")      # a newer package was stored meanwhile
+    box.run("sentinel-update-resume", timeout=30)
+    assert not (box.state / "systemd-run").exists()
+    assert not (box.tmp / "store" / "pending-activation.json").exists()
+
+
+def test_resume_without_a_marker_does_nothing(box):
+    stub(box.tmp / "bin", "systemd-run", 'echo "$@" >> "$STATE/systemd-run"\n')
+    box.run("sentinel-update-resume", timeout=30)
+    assert not (box.state / "systemd-run").exists()
+
+
+def test_the_waiter_removes_the_marker_when_a_newer_update_replaces_it(box):
+    store = box.tmp / "store"; store.mkdir(exist_ok=True)
+    (store / "pending-activation.json").write_text('{"device":"1_9","version":"2.0.0","since":1}\n')
+    (store / "incoming.version").write_text("9.9.9")                   # replaced
+    stub(box.tmp / "bin", "sleep", "exit 0\n")
+    box.run("sentinel-update-window", "waiting", "2.0.0", timeout=30)
+    assert not (store / "pending-activation.json").exists()

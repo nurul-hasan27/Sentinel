@@ -72,6 +72,8 @@ if [ "$mode" = failed ]; then take_lock; rollback "the new firmware failed its p
 
 if [ "$mode" = waiting ]; then      # staged: no lock while we wait; the window starts when the device runs the new firmware
     log "waiting for the activation of $want"
+    KEEP_PENDING=0
+    trap '[ "$KEEP_PENDING" = 1 ] || pending_clear' EXIT     # P09: the marker goes when this wait ends for a decided reason (finished, rolled back, failed, replaced)
     n=0; got=""
     while [ $n -lt 1800 ]; do
         sleep 3; n=$((n+3))
@@ -83,8 +85,9 @@ if [ "$mode" = waiting ]; then      # staged: no lock while we wait; the window 
             log "the device was reset but still runs $got instead of $want"; exit 1
         fi
     done
-    [ "$got" = "$want" ] || { log "no activation seen; stopping the wait"; exit 0; }
+    [ "$got" = "$want" ] || { log "no activation seen; stopping the wait"; KEEP_PENDING=1; exit 0; }     # still pending: the marker stays for the next boot
     take_lock
+    trap 'rm -rf "$LOCK" 2>/dev/null; pending_clear' EXIT
     record update_activated "$(printf '{"device":"%s","version":"%s","how":"device reset"}' "$DEVICE" "$want")"
     if ! fresh_attestation; then rollback "no attestation result after the activation"; exit $?; fi
     { [ "$A_VERDICT" = trusted ] && [ "$A_VER" = "$want" ]; } || { rollback "the activated firmware failed attestation ($A_VERDICT, $A_MEAS, matched $A_VER)"; exit $?; }

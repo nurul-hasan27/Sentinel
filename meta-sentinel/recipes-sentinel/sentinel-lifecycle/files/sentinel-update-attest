@@ -28,6 +28,7 @@ if [ "$apply" = OnReset ] && [ "$is_rb" = 0 ]; then
 fi
 if [ "$staged_only" = 1 ]; then
     record update_staged "$(printf '{"device":"%s","version":"%s","note":"image stored in the inactive bank; the device keeps running the old firmware until it is reset"}' "$DEVICE" "$want")"
+    pending_set "$want"      # P09: survives a BMC reboot; sentinel-update-resume starts the waiter again at boot
     start_window waiting
     exit 0
 fi

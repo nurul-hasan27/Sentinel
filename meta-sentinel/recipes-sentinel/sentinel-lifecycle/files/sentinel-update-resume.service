@@ -1,0 +1,12 @@
+[Unit]
+Description=Sentinel: start the wait for a staged update's activation again after a BMC reboot
+After=sentinel-coordinator.service pldmd.service spdmd.service
+Wants=sentinel-coordinator.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/sentinel-update-resume
+RemainAfterExit=no
+
+[Install]
+WantedBy=multi-user.target

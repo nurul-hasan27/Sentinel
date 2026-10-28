@@ -22,6 +22,15 @@ COORD_PATH=/xyz/openbmc_project/sentinel/coordinator
 COORD_IFACE=xyz.openbmc_project.Sentinel.Coordinator1
 PLDM_DEST=xyz.openbmc_project.PLDM
 mkdir -p "$RUN" 2>/dev/null
+# P09 (finding F4): a staged update waits for its activation. The marker lives with the stored packages (it survives a BMC reboot, /run does not),
+# so a boot-time unit can start the waiter again. Written atomically; removed when the waiting ends for a decided reason.
+PENDING=${PENDING:-$STORE/pending-activation.json}
+pending_set() {   # $1 = version awaited
+    mkdir -p "$STORE" 2>/dev/null
+    printf '{"device":"%s","version":"%s","since":%s}\n' "$DEVICE" "$1" "$(now)" > "$PENDING.tmp" && mv "$PENDING.tmp" "$PENDING"
+}
+pending_clear() { rm -f "$PENDING" "$PENDING.tmp" 2>/dev/null; }
+pending_version() { sed -n 's/.*"version":"\([^"]*\)".*/\1/p' "$PENDING" 2>/dev/null; }
 
 log() { logger -t "${LOG_TAG:-sentinel-lifecycle}" -- "$*"; }
 now() { date +%s; }
