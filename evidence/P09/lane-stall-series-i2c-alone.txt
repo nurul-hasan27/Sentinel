@@ -1,0 +1,11 @@
+run 1: ok=true stall_diagnostics=0 runs/20261029T211526-lane-i2c
+run 2: ok=true stall_diagnostics=0 runs/20261029T211757-lane-i2c
+run 3: ok=true stall_diagnostics=0 runs/20261029T212028-lane-i2c
+run 4: ok=true stall_diagnostics=0 runs/20261029T212246-lane-i2c
+run 5: ok=true stall_diagnostics=0 runs/20261029T212609-lane-i2c
+run 6: ok=true stall_diagnostics=0 runs/20261029T212904-lane-i2c
+run 7: ok=true stall_diagnostics=0 runs/20261029T213146-lane-i2c
+run 8: ok=true stall_diagnostics=0 runs/20261029T213432-lane-i2c
+run 9: ok=true stall_diagnostics=0 runs/20261029T213656-lane-i2c
+run 10: ok=true stall_diagnostics=0 runs/20261029T213916-lane-i2c
+SERIES evb-ast2600-p09-s17: 10 runs, 0 with a stall, 0 failed (retries=0)

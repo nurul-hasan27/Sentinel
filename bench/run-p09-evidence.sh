@@ -40,6 +40,16 @@ case "$GROUP" in
   e39b-redo)   # env.json of the first three E39b bundles named only the old image; the block now lists every image it booted (old bundles kept in evidence/P09/superseded/)
     for n in 1 2 3; do one stories/e39b-standby-first-update.yaml "-run$n" --set image_old=$IMG_OLD --set image_new=$IMG --set expect_change=true || true; done
     ;;
+  stageA-hardened)   # one run of each Stage A story on the hardened image (the three-run set is on the default image)
+    one stories/e31e-staged-update-survives-bmc-reboot.yaml "-run1" || true
+    one stories/e42-tpm-ledger-key.yaml "-clear-run1" --set fault=tpm-clear || true
+    one stories/e42-tpm-ledger-key.yaml "-removed-run1" --set fault=tpm-removed || true
+    one stories/e32b-hold-release-redfish.yaml "-run1" || true
+    one stories/e40b-metrics-vs-redfish.yaml "-run1" || true
+    one stories/e41b-lane-reset-rediscovery.yaml "-run1" || true
+    one stories/e24b-satellite-restart-and-holds.yaml "-run1" || true
+    one stories/e39b-standby-first-update.yaml "-run1" --set image_old=${IMG_OLD_H:-evb-ast2600-p08-s15-hardened} --set image_new=$IMG --set expect_change=true || true
+    ;;
   series)   # 10 runs of the three-lane story with the bench's lane retries OFF, counting stalls (the stall hunt, timeboxed to 3 attempts)
     bench/run-lane-stall-series.sh "$IMG" "${RUNS:-10}" 0 | tee -a evidence/P09/lane-stall-series.txt
     ;;
