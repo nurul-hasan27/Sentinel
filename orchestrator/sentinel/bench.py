@@ -916,5 +916,9 @@ class LocalBench:
         binary = str(ROOT / "bench/.cache/qemu-build/out/qemu-system-arm") if getattr(self, "_lanes_env", "0") == "all" else "qemu-system-arm"
         try: qv = subprocess.run([binary, "--version"], capture_output=True, text=True).stdout.splitlines()[0] + (" (OpenBMC fork + Sentinel patches)" if getattr(self, "_lanes_env", "0") == "all" else " (Homebrew)")
         except Exception: qv = "unknown"
-        return {"image": img.name, "image_note": getattr(self, "image_name", "current") + " image", "image_sha256": hashlib.sha256(img.read_bytes()).hexdigest() if img.exists() else None,
-                "qemu": qv, "bench": "local (QEMU -M ast2600-evb, TCG)", "clock_offset_s": getattr(self, "clock_offset_s", None)}
+        out = {"image": img.name, "image_note": getattr(self, "image_name", "current") + " image", "image_sha256": hashlib.sha256(img.read_bytes()).hexdigest() if img.exists() else None,
+               "qemu": qv, "bench": "local (QEMU -M ast2600-evb, TCG)", "clock_offset_s": getattr(self, "clock_offset_s", None)}
+        booted = getattr(self, "_images_booted", None)          # stories that swap images (E39b) list every image they booted, in order
+        if booted:
+            out["images_booted"] = [{"image": f.name, "sha256": hashlib.sha256(f.read_bytes()).hexdigest()} for f in ((ROOT / "bench/.cache" / image_file(n)).resolve() for n in booted) if f.exists()]
+        return out

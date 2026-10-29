@@ -24,7 +24,10 @@ class Impl(Block):
         if sat.state in ("running", "paused"):
             try: version_before = version_of((await sat.ssh(FINGERPRINT_CMD))[1])
             except Exception: pass
-        sat.kill(); await sat.close_connections(); sat.image = p["image"]
+        booted = b.__dict__.setdefault("_images_booted", [])      # env.json names every image this story booted; the newest is the main one
+        for name in (sat.image, p["image"]):
+            if name not in booted: booted.append(name)
+        sat.kill(); await sat.close_connections(); sat.image = p["image"]; b.image_name = p["image"]
         t0 = time.monotonic()
         ctx.emit(title_plain=f"BMC {n} is switched to the new firmware image", result=p["image"], frm="operator", to=f"bmc{n}", kind="send", ref=f"standby:{n}:swap",
                  plain="The waiting BMC is restarted with the new firmware image while the other BMC stays in charge. (Emulated: the bench starts the emulator with another image file; this is not the real BMC update.)")

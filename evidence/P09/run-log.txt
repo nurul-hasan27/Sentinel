@@ -1,0 +1,25 @@
+2026-10-29T18:25:35Z [evb-ast2600-p09-s17] PASS stories/e31e-staged-update-survives-bmc-reboot.yaml-run1 attempt 1
+2026-10-29T18:29:52Z [evb-ast2600-p09-s17] PASS stories/e31e-staged-update-survives-bmc-reboot.yaml-run2 attempt 1
+2026-10-29T18:33:59Z [evb-ast2600-p09-s17] PASS stories/e31e-staged-update-survives-bmc-reboot.yaml-run3 attempt 1
+2026-10-29T18:36:41Z [evb-ast2600-p09-s17] PASS stories/e42-tpm-ledger-key.yaml-clear-run1 attempt 1
+2026-10-29T18:39:33Z [evb-ast2600-p09-s17] PASS stories/e42-tpm-ledger-key.yaml-clear-run2 attempt 1
+2026-10-29T18:42:22Z [evb-ast2600-p09-s17] PASS stories/e42-tpm-ledger-key.yaml-clear-run3 attempt 1
+2026-10-29T18:45:06Z [evb-ast2600-p09-s17] PASS stories/e42-tpm-ledger-key.yaml-removed-run1 attempt 1
+2026-10-29T18:47:46Z [evb-ast2600-p09-s17] PASS stories/e42-tpm-ledger-key.yaml-removed-run2 attempt 1
+2026-10-29T18:50:26Z [evb-ast2600-p09-s17] PASS stories/e42-tpm-ledger-key.yaml-removed-run3 attempt 1
+2026-10-29T18:53:05Z [evb-ast2600-p09-s17] PASS stories/e32b-hold-release-redfish.yaml-run1 attempt 1
+2026-10-29T18:55:37Z [evb-ast2600-p09-s17] PASS stories/e32b-hold-release-redfish.yaml-run2 attempt 1
+2026-10-29T18:58:13Z [evb-ast2600-p09-s17] PASS stories/e32b-hold-release-redfish.yaml-run3 attempt 1
+2026-10-29T18:59:53Z [evb-ast2600-p09-s17] PASS stories/e40b-metrics-vs-redfish.yaml-run1 attempt 1
+2026-10-29T19:01:49Z [evb-ast2600-p09-s17] PASS stories/e40b-metrics-vs-redfish.yaml-run2 attempt 1
+2026-10-29T19:03:31Z [evb-ast2600-p09-s17] PASS stories/e40b-metrics-vs-redfish.yaml-run3 attempt 1
+2026-10-29T19:05:51Z [evb-ast2600-p09-s17] PASS stories/e41b-lane-reset-rediscovery.yaml-run1 attempt 1
+2026-10-29T19:08:11Z [evb-ast2600-p09-s17] PASS stories/e41b-lane-reset-rediscovery.yaml-run2 attempt 1
+2026-10-29T19:10:53Z [evb-ast2600-p09-s17] PASS stories/e41b-lane-reset-rediscovery.yaml-run3 attempt 1
+2026-10-29T19:15:34Z [evb-ast2600-p09-s17] PASS stories/e24b-satellite-restart-and-holds.yaml-run1 attempt 1
+2026-10-29T19:20:18Z [evb-ast2600-p09-s17] PASS stories/e24b-satellite-restart-and-holds.yaml-run2 attempt 1
+2026-10-29T19:25:03Z [evb-ast2600-p09-s17] PASS stories/e24b-satellite-restart-and-holds.yaml-run3 attempt 1
+2026-10-29T19:31:35Z [evb-ast2600-p09-s17] PASS stories/e39b-standby-first-update.yaml-run1 attempt 1
+2026-10-29T19:37:01Z [evb-ast2600-p09-s17] PASS stories/e39b-standby-first-update.yaml-run2 attempt 1
+2026-10-29T19:42:34Z [evb-ast2600-p09-s17] PASS stories/e39b-standby-first-update.yaml-run3 attempt 1
+2026-10-29T19:42:34Z [evb-ast2600-p09-s17] GROUP-DONE stageA

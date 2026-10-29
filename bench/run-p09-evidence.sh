@@ -37,6 +37,9 @@ case "$GROUP" in
     for n in 1 2 3; do one stories/e24b-satellite-restart-and-holds.yaml "-run$n" || true; done
     for n in 1 2 3; do one stories/e39b-standby-first-update.yaml "-run$n" --set image_old=$IMG_OLD --set image_new=$IMG --set expect_change=true || true; done
     ;;
+  e39b-redo)   # env.json of the first three E39b bundles named only the old image; the block now lists every image it booted (old bundles kept in evidence/P09/superseded/)
+    for n in 1 2 3; do one stories/e39b-standby-first-update.yaml "-run$n" --set image_old=$IMG_OLD --set image_new=$IMG --set expect_change=true || true; done
+    ;;
   series)   # 10 runs of the three-lane story with the bench's lane retries OFF, counting stalls (the stall hunt, timeboxed to 3 attempts)
     bench/run-lane-stall-series.sh "$IMG" "${RUNS:-10}" 0 | tee -a evidence/P09/lane-stall-series.txt
     ;;

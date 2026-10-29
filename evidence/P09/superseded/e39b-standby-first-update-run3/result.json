@@ -1,0 +1,216 @@
+{
+  "run_id": "20261029T193706-e39b-standby-first-update",
+  "story": "e39b-standby-first-update",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "scale/peer-pair",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "one BMC is Active and the other Passive",
+          "ok": true,
+          "detail": "BMC 1 active, BMC 2 passive"
+        },
+        {
+          "name": "the Passive's ledger copy has caught up",
+          "ok": true,
+          "detail": "5 of 5 lines"
+        }
+      ],
+      "outputs": {
+        "active": 1,
+        "passive": 2,
+        "redfish_s": 88,
+        "formed_s": 11.3,
+        "copy_size": 5,
+        "ledger_size": 5
+      }
+    },
+    {
+      "step": 3,
+      "block": "scale/peer-leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC answered with a response rule",
+          "ok": true,
+          "detail": "isolate-and-power-off / leak-critical"
+        },
+        {
+          "name": "a leak hold is open",
+          "ok": true,
+          "detail": "holds ['leak-critical']"
+        },
+        {
+          "name": "the partner's copy caught up",
+          "ok": true,
+          "detail": "1.1 s"
+        }
+      ],
+      "outputs": {
+        "instance": 1,
+        "answer_s": 4.79,
+        "rule": "leak-critical",
+        "recommendation": "isolate-and-power-off",
+        "holds": [
+          "leak-critical"
+        ],
+        "copied_s": 1.1
+      }
+    },
+    {
+      "step": 5,
+      "block": "lifecycle/standby-first-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the updated BMC is the waiting partner",
+          "ok": true,
+          "detail": "role passive"
+        },
+        {
+          "name": "it holds a copy of the partner's whole ledger",
+          "ok": true,
+          "detail": "11 of 11 lines"
+        },
+        {
+          "name": "it runs a different firmware version than before",
+          "ok": true,
+          "detail": "none-b8390ad4 -> none-92f4b017"
+        }
+      ],
+      "outputs": {
+        "instance": 2,
+        "version_before": "none-b8390ad4",
+        "version_after": "none-92f4b017",
+        "role": "passive",
+        "copy_size": 11,
+        "ledger_size": 11,
+        "rejoin_s": 96.0
+      }
+    },
+    {
+      "step": 7,
+      "block": "fault/kill-bmc",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC is now killed",
+          "ok": true,
+          "detail": "state killed"
+        }
+      ],
+      "outputs": {
+        "instance": 1,
+        "mode": "kill",
+        "state": "killed"
+      }
+    },
+    {
+      "step": 8,
+      "block": "scale/failover-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the partner took over within 20 s",
+          "ok": true,
+          "detail": "takeover after 18.3 s"
+        },
+        {
+          "name": "a failover warning came before the takeover",
+          "ok": true,
+          "detail": "warning after 6.2 s"
+        },
+        {
+          "name": "hold 'leak-critical' is open on the new BMC in charge",
+          "ok": true,
+          "detail": "holds ['leak-critical']"
+        },
+        {
+          "name": "the new BMC wrote takeover and inherited-hold entries",
+          "ok": true,
+          "detail": "1 takeover, 1 inherited"
+        }
+      ],
+      "outputs": {
+        "new_active": 2,
+        "old_active": 1,
+        "imminent_after_s": 6.2,
+        "takeover_s": 18.3,
+        "holds": [
+          "leak-critical"
+        ],
+        "inherited_entries": 1,
+        "takeover_entries": 1,
+        "demote_s": null,
+        "dual_active_s": null,
+        "old_role_after": null
+      }
+    },
+    {
+      "step": 10,
+      "block": "scale/peer-leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC answered with a response rule",
+          "ok": true,
+          "detail": "isolate-and-power-off / leak-critical"
+        },
+        {
+          "name": "a leak hold is open",
+          "ok": true,
+          "detail": "holds ['leak-critical']"
+        },
+        {
+          "name": "answered within 10 s",
+          "ok": true,
+          "detail": "0.45 s"
+        }
+      ],
+      "outputs": {
+        "instance": 2,
+        "answer_s": 0.45,
+        "rule": "leak-critical",
+        "recommendation": "isolate-and-power-off",
+        "holds": [
+          "leak-critical"
+        ],
+        "copied_s": null
+      }
+    },
+    {
+      "step": 12,
+      "block": "lifecycle/standby-first-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the updated BMC is the waiting partner",
+          "ok": true,
+          "detail": "role passive"
+        },
+        {
+          "name": "it holds a copy of the partner's whole ledger",
+          "ok": true,
+          "detail": "12 of 12 lines"
+        },
+        {
+          "name": "it runs a different firmware version than before",
+          "ok": true,
+          "detail": "? -> none-92f4b017"
+        }
+      ],
+      "outputs": {
+        "instance": 1,
+        "version_before": "",
+        "version_after": "none-92f4b017",
+        "role": "passive",
+        "copy_size": 12,
+        "ledger_size": 12,
+        "rejoin_s": 95.5
+      }
+    }
+  ]
+}
