@@ -43,3 +43,4 @@
 2026-10-29T20:32:09Z [evb-ast2600-p09-s17] NOTE the first 'series' group above is INVALID: every run failed to start (--set image on a story without that variable) and the script read an old bundle; script fixed, series rerun
 2026-10-29T20:46:16Z [evb-ast2600-p09-s17] GROUP-DONE series
 2026-10-29T20:47:03Z [evb-ast2600-p09-s17] NOTE the second 'series' group (10 of 10 failed) is INVALID: retries=0 skipped the wait for discovery (bench fix, see LOG finding 10); series rerun
+2026-10-29T21:13:57Z [evb-ast2600-p09-s17] GROUP-DONE series
