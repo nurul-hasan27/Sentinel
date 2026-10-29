@@ -17,13 +17,17 @@ class Device:
     def __init__(self, after, events): self.banks, self.fw_events, self._after, self._events = Banks(), [], after, events
 
 
+async def _no_ledger():
+    return []
+
+
 def run(rc, events, after, expect):
     dev = Device(after, events)
     async def ssh(cmd):
         if rc == 0:
             dev.fw_events += events; dev.banks.version = after
         return 0, f"...\nEXIT={rc}\n"
-    ctx = SimpleNamespace(bench=SimpleNamespace(devices={"a": dev}, accel=None, ssh=ssh), emit=lambda **k: None, outputs={})
+    ctx = SimpleNamespace(bench=SimpleNamespace(devices={"a": dev}, accel=None, ssh=ssh, ledger_lines=_no_ledger), emit=lambda **k: None, outputs={})
     p = {"expect": expect, "wait_s": 5}
     blk = m.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, p)); return ctx.outputs, asyncio.run(blk.verify(ctx, p))
 
