@@ -30,13 +30,13 @@ class Impl(Block):
     async def run(self, ctx, p):
         b = ctx.bench
         n = p["n"]
+        t_start = time.monotonic()      # P09: counted from the switch-on, so the boot is inside total_s
         sat = b.add_satellite(n, image=p["image"])
         ctx.emit(title_plain=f"Another emulated BMC (number {n}) is switched on next to the main one", result=f"ports ssh {sat.p['ssh']}, https {sat.p['https']}", frm="operator", to=f"bmc{n}", kind="send",
                  ref=f"satellite:{n}:start", plain="A second emulated BMC, a copy of the same image, starts on its own ports on this Mac. Emulated, not real hardware.")
         if sat.state != "running": sat.start()
         redfish_s = await sat.wait_redfish(p["timeout_s"])
         await sat.open_ssh()
-        t_start = time.monotonic()
         out = {"n": n, "listed_s": None, "total_s": None, "https_port": sat.p["https"], "ssh_port": sat.p["ssh"], "redfish_s": redfish_s, "registered": False, "source_id": None, "prefix": None, "members_before": None, "members_after": None}
         if not p["register"]: return out
         # the main BMC is slow while other emulated BMCs boot on the same CPU: a client with a long timeout for these calls

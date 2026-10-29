@@ -17,6 +17,6 @@ steps:
   - use: fault/kill-bmc
     with: {instance: 1, mode: kill}
   - use: scale/satellite
-    with: {n: 1, image: "${image}", register: true, replace_source: true, max_listed_s: 60, max_total_s: 300}
+    with: {n: 1, image: "${image}", register: true, replace_source: true, max_listed_s: 60, max_total_s: 120}
   - use: scale/rack-view
     with: {expect_members: 1, compare_direct: true}

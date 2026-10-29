@@ -24,6 +24,8 @@ class Impl(Block):
         if sat.state in ("running", "paused"):
             try: version_before = version_of((await sat.ssh(FINGERPRINT_CMD))[1])
             except Exception: pass
+        if version_before: b.__dict__.setdefault("_fp_old", version_before)      # the old image's fingerprint, kept for the second swap (its BMC is already dead when it starts)
+        elif not version_before: version_before = b.__dict__.get("_fp_old", "")
         booted = b.__dict__.setdefault("_images_booted", [])      # env.json names every image this story booted; the newest is the main one
         for name in (sat.image, p["image"]):
             if name not in booted: booted.append(name)
