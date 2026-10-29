@@ -1,0 +1,24 @@
+story: e24b-satellite-restart-and-holds-hardened
+title: "E24b · A satellite restarts and is registered again; a satellite's leak response is visible from the main BMC"
+audience_note: "HARDENED image variant (forced first password change). The main BMC lists one satellite BMC under a prefix. A leak is reported to the satellite: it closes its valve and sets a hold, and the satellite's event log, read through the main BMC, shows the leak. Then the satellite is switched off and switched on again (a restart, not a freeze) and registered again; the times are recorded: listed within 60 s of the registration, the whole way back within 300 s on this loaded Mac (the P08 plan said 120 s from restart; booting an emulated BMC alone takes 70-190 s here). The main BMC only lets a person read the satellite's events; it does not take over the satellite's hold. EMULATED BMCs on one Mac."
+vars:
+  image: hardened
+steps:
+  - use: system/bmc-boot
+    with: {lanes: "off", image: "${image}", ssh: false}
+  - use: shield/first-login
+    with: {expect_forced: true, change: true}
+  - use: scale/satellite
+    with: {n: 1, image: "${image}", register: true, max_listed_s: 60}
+  - use: scale/rack-view
+    with: {expect_members: 1, compare_direct: true}
+  - pause: "Water is reported to the satellite. It sets its own hold. Can the main BMC show it?"
+  - use: scale/rack-holds
+    with: {n: 1, location: tray}
+  - pause: "The satellite is switched off completely, then switched on again and registered again."
+  - use: fault/kill-bmc
+    with: {instance: 1, mode: kill}
+  - use: scale/satellite
+    with: {n: 1, image: "${image}", register: true, replace_source: true, max_listed_s: 60, max_total_s: 300}
+  - use: scale/rack-view
+    with: {expect_members: 1, compare_direct: true}

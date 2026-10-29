@@ -1,0 +1,39 @@
+story: e31e-staged-update-survives-bmc-reboot-hardened
+title: "E31e · The BMC reboots while an update waits: is the late switch-over still checked?"
+audience_note: "HARDENED image variant (forced first password change). New firmware (1.1.0) is stored in the device's spare bank and the BMC waits for a safe moment to switch. Then the BMC reboots hard. Before the fix (finding F4 of the earlier phase) the BMC forgot it was waiting, so the later switch-over ran the new firmware without a fresh trust check or health window. Now the BMC keeps a note, starts waiting again at boot, and the late switch-over is attested and confirmed like any other. EMULATED device and BMC."
+vars:
+  image: hardened
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}", ssh: false}
+  - use: shield/first-login
+    with: {expect_forced: true, change: true}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 64}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - pause: "Pass 1: firmware 1.1.0 is staged. The BMC writes a note that an update is waiting."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", staged: true, expect_outcome: staged}
+  - use: lifecycle/pending-activation-check
+    with: {expect_marker: present, expect_version: "1.1.0", expect_resumed: "no"}
+  - pause: "The BMC reboots hard. The waiting update is the thing it used to forget."
+  - use: system/bmc-reboot
+    with: {mode: hard}
+  - use: lifecycle/device-state
+    with: {expect_version: "1.0.0", expect_pending: "1.1.0", alive_wait_s: 180}
+  - use: lifecycle/pending-activation-check
+    with: {expect_marker: present, expect_version: "1.1.0", expect_resumed: "yes", wait_s: 120}
+  - pause: "Pass 2: the switch-over. It is attested and confirmed as if the BMC had never rebooted."
+  - use: lifecycle/activate
+    with: {expect: reset}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/pending-activation-check
+    with: {expect_marker: absent, wait_s: 60}
+  - use: core/ledger-verify
+    with: {expect: ok}

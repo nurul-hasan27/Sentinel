@@ -1,0 +1,35 @@
+story: e41b-lane-reset-rediscovery-hardened
+title: "E41b · The accelerator is reset and forgets its address: does the BMC set it up again by itself?"
+audience_note: "HARDENED image variant (forced first password change). Reports travel from the accelerator to the BMC over an I²C cable. The cable is cut for a while; while it is unplugged the accelerator is reset and, when the cable is put back, it has forgotten the address the BMC gave it and ignores everything except 'who are you?'. The bench does nothing to help the BMC. A watcher inside the BMC notices the silent device, forgets the endpoint, sets it up again and records the outage; after that reports flow again. EMULATED: the device, the cable and the I²C controller are emulators; the emulator cannot model a device that really powers off and on, so 'forgot its address' is modelled by the device."
+vars:
+  image: hardened
+  cut_s: 20
+steps:
+  - use: system/bmc-boot
+    with: {lanes: all, image: "${image}", ssh: false}
+  - use: shield/first-login
+    with: {expect_forced: true, change: true}
+  - use: signal/accelerator
+    with: {primary_lane: i2c, second_lane: none, third_lane: none}
+  - use: signal/lane-watch
+    with: {mode: start, lane: i2c}
+  - pause: "The BMC watches the lane. First a batch of reports in normal conditions."
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 20, rate_hz: 10}
+  - use: signal/cper-stored
+    expect: [{key: missing, equals: 0}]
+  - pause: "The cable is cut. The accelerator is reset while it is unplugged and forgets its address."
+  - use: fault/cut-lane
+    with: {lane: i2c}
+  - use: observe/hold
+    with: {seconds: "${cut_s}"}
+  - pause: "The cable is put back. The device ignores everything but 'who are you?'. Nothing is done from the bench."
+  - use: fault/restore-lane
+    with: {lane: i2c, forget_eid: true}
+  - use: signal/lane-watch
+    with: {mode: check, lane: i2c, wait_s: 90, max_outage_s: 60}
+  - pause: "The BMC set the endpoint up again by itself. Reports again."
+  - use: signal/cper-replay
+    with: {record: hbm_uncorrectable, count: 20, rate_hz: 10}
+  - use: signal/cper-stored
+    expect: [{key: missing, equals: 0}]

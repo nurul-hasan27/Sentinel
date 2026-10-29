@@ -1,0 +1,20 @@
+story: e40b-metrics-vs-redfish-hardened
+title: "E40b · Two ways to read the rack's power agree: the monitoring page and Redfish"
+audience_note: "HARDENED image variant (forced first password change). After a power surge has been capped by the BMC, the rack's power is read two ways: from the monitoring page (OpenMetrics, as in E40) and from the standard Redfish interface (EnvironmentMetrics: current power and the power limit). The BMC publishes the model's power to its internal bus as a standard sensor; the web service turns that into Redfish. The two readings must agree within 5 %, and the power limit Redfish shows must be the cap the BMC set. MODEL power, EMULATED BMC: both numbers come from the same model, so this proves the plumbing agrees, not that any meter is right."
+vars:
+  image: hardened
+steps:
+  - use: system/bmc-boot
+    with: {lanes: "off", image: "${image}", ssh: false}
+  - use: shield/first-login
+    with: {expect_forced: true, change: true}
+  - use: facility/cdu
+  - use: facility/power-model
+    with: {budget_w: 1000, load_pct: 60}
+  - pause: "A power surge, capped by the BMC at 95 % of the budget."
+  - use: facility/power-surge
+    with: {load_pct: 130, ramp_s: 2, observe_s: 20, release: false}
+  - pause: "The monitoring page is read, then Redfish is asked for the same thing."
+  - use: observe/metrics-check
+  - use: observe/metrics-vs-redfish
+    with: {expect_cap_w: 950, tolerance_pct: 5}
