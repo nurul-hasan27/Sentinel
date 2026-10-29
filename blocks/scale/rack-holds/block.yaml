@@ -7,10 +7,10 @@ features: [A1, F4]
 title_plain: "Can the main BMC show what a satellite's leak response did?"
 summary_plain: "A leak is reported to one satellite BMC. The satellite closes its valve and sets a hold. This looks at the main BMC's rack view: the satellite's event log, read through the main BMC under the satellite's prefix, must show the leak event, and it must match what the satellite itself says. The main BMC does not forward events or take over the hold; it only lets a person see them in one place."
 analogy: "Like the head waiter being able to read the other floors' incident book from his own desk."
-summary_eng: "Reports a critical leak to satellite n over SSH (Coordinator ReportFacility), then polls GET /redfish/v1/Systems/<prefix>_system/LogServices/EventLog/Entries on the main BMC (aggregation forwards GET only) for an entry whose MessageId contains the expected id, and compares with the satellite's own entries. Polling prefixed LogEntries only: no event or SSE forwarding."
+summary_eng: "Drives the satellite's leak sensor line over its own QMP socket (/tmp/sentinel-<n>/qmp.sock, qom-set on the GPIO), so its leak detector logs the event and its Coordinator responds; then polls GET /redfish/v1/Systems/<prefix>_system/LogServices/EventLog/Entries on the main BMC (aggregation forwards GET only) for an entry whose MessageId contains the expected id, and compares with the satellite's own entries. Polling prefixed LogEntries only: no event or SSE forwarding."
 params:
   n: {type: integer, minimum: 1, maximum: 9, default: 1}
-  name: {type: string, default: rack-a}
+  location: {type: string, enum: [tray, manifold, drip_pan], default: tray}
   message_id: {type: string, default: LeakDetectedCritical}
   wait_s: {type: integer, minimum: 10, default: 90}
 outputs: [n, prefix, via_found, direct_found, via_s, holds_on_satellite, via_entries, direct_entries]

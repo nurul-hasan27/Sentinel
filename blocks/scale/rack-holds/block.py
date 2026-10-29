@@ -1,6 +1,6 @@
 """scale/rack-holds — a satellite's leak response, read through the main BMC (P09). EMULATED. Plain English: read the other floor's incident book from the head desk.
 README: blocks/scale/rack-holds/README.md"""
-import asyncio, re, time
+import asyncio, json, re, time
 import httpx
 from sentinel.sdk import Assertion, Block
 
@@ -8,9 +8,24 @@ COORD = "busctl call xyz.openbmc_project.Sentinel.Coordinator /xyz/openbmc_proje
 ENTRIES = "/redfish/v1/Systems/{sys}/LogServices/EventLog/Entries"
 
 
+async def qmp_set_gpio(sock_path: str, prop: str, value: bool) -> dict:
+    """Drive one emulated GPIO line of the BMC whose QMP socket is `sock_path` (qom-set on /machine/soc/gpio): the same move as a sensor strip getting wet."""
+    reader, writer = await asyncio.open_unix_connection(sock_path)
+    try:
+        await reader.readline()                                                  # greeting
+        for cmd in ({"execute": "qmp_capabilities"}, {"execute": "qom-set", "arguments": {"path": "/machine/soc/gpio", "property": prop, "value": value}}):
+            writer.write((json.dumps(cmd) + "\n").encode()); await writer.drain()
+            while True:
+                reply = json.loads(await asyncio.wait_for(reader.readline(), 15))
+                if "return" in reply or "error" in reply: break
+        return reply
+    finally:
+        writer.close()
+
+
 def has_message(js: dict, message_id: str) -> int:
-    """How many entries of a LogEntryCollection carry a MessageId that contains `message_id`."""
-    return sum(1 for m in (js or {}).get("Members", []) if message_id in str(m.get("MessageId", "")))
+    """How many entries of a LogEntryCollection name `message_id` in their MessageId or, when the BMC wrote the entry without one, in their Message text."""
+    return sum(1 for m in (js or {}).get("Members", []) if message_id in str(m.get("MessageId") or "") or message_id in str(m.get("Message") or ""))
 
 
 class Impl(Block):
@@ -19,8 +34,9 @@ class Impl(Block):
         sat = b.satellites.get(n) if hasattr(b, "satellites") else None
         prefix = (getattr(b, "satellite_prefix", {}) or {}).get(n)
         if sat is None or not prefix: raise RuntimeError(f"satellite {n} is not registered: use scale/satellite first")
-        code, out = await sat.ssh(f"{COORD} ReportFacility ssss leak {p['name']} critical asserted 2>&1")
-        if code != 0: raise RuntimeError("the leak report to the satellite failed: " + out.strip()[:200])
+        line = b.GPIO_LINES[p["location"]]
+        reply = await qmp_set_gpio(f"/tmp/sentinel-{n}/qmp.sock", line, True)   # the satellite's own leak detector sees the line go active and logs it
+        if "error" in reply: raise RuntimeError("the leak line could not be driven on the satellite: " + str(reply["error"])[:200])
         t0 = time.monotonic(); via = direct = 0; via_n = direct_n = 0
         base = dict(base_url=str(b.redfish.client.base_url), auth=b.redfish.client.auth, verify=False, timeout=90)
         async with httpx.AsyncClient(**base) as main:

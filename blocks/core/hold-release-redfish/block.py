@@ -4,7 +4,7 @@ import re
 import httpx
 from sentinel.sdk import Assertion, Block
 
-USERS = {"alice": ("Operator", "Sentinel#Alice1"), "bob": ("Administrator", "Sentinel#Bobby2"), "carol": ("ReadOnly", "Sentinel#Carol3")}
+USERS = {"alice": ("Operator", "Vault#Gate71x"), "bob": ("Administrator", "Vault#Door82y"), "carol": ("ReadOnly", "Vault#Lock93z")}
 COORD = "busctl call xyz.openbmc_project.Sentinel.Coordinator /xyz/openbmc_project/sentinel/coordinator xyz.openbmc_project.Sentinel.Coordinator1"
 ACTION = "/redfish/v1/Managers/bmc/Actions/Oem/Sentinel.ReleaseHold/"
 
@@ -30,7 +30,7 @@ class Impl(Block):
             async with self.client(b) as c:
                 for name, (role, pw) in USERS.items():
                     r = await c.post("/redfish/v1/AccountService/Accounts", json={"UserName": name, "Password": pw, "RoleId": role})
-                    if r.status_code not in (200, 201): raise RuntimeError(f"could not create {name}: HTTP {r.status_code} {r.text[:150]}")
+                    if r.status_code not in (200, 201): raise RuntimeError(f"could not create {name}: HTTP {r.status_code} {r.text[:700]}")
                     out["users_created"].append(f"{name}:{role}")
             ctx.emit(title_plain="Three accounts created on the BMC", result=", ".join(out["users_created"]), frm="operator", to="bmcweb", kind="send", ref="accounts",
                      plain="An Operator, an Administrator and a read-only user are created through the BMC's account service.")

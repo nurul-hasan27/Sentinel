@@ -9,6 +9,7 @@ class Impl(Block):
     async def run(self, ctx, p):
         b = ctx.bench; acc = C.device_of(b)
         before = acc.banks.version; n = len(acc.fw_events)
+        b._lc_mark = await C.ledger_size(b)   # the attestation and the confirmation that count come after this point (a BMC reboot between stage and activate adds an older attestation)
         ctx.emit(title_plain="The operator asks the BMC to activate the staged firmware", result="sentinel-device-reset", frm="operator", to="update-gate", kind="send", ref="activate:ask",
                  plain="Pass two of a staged update: the new firmware is already in the spare bank; making it run needs a device reset, and the BMC will only do that if the Coordinator says so.")
         code, out = await b.ssh("sentinel-device-reset; echo EXIT=$?")

@@ -12,7 +12,7 @@ steps:
     with: {expect_members: 1, compare_direct: true}
   - pause: "Water is reported to the satellite. It sets its own hold. Can the main BMC show it?"
   - use: scale/rack-holds
-    with: {n: 1, name: rack-a}
+    with: {n: 1, location: tray}
   - pause: "The satellite is switched off completely, then switched on again and registered again."
   - use: fault/kill-bmc
     with: {instance: 1, mode: kill}

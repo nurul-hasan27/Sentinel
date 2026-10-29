@@ -10,6 +10,7 @@ _spec = importlib.util.spec_from_file_location("lc_sfu", _P); blockmod = importl
 def test_version_of_os_release():
     assert blockmod.version_of('NAME="OpenBMC"\nVERSION_ID="2.18-a1b2c3"\n') == "2.18-a1b2c3"
     assert blockmod.version_of("") == ""
+    assert blockmod.version_of('VERSION_ID=none\n0123456789abcdef0123456789abcdef  /usr/bin/sentinel-coordinator\n') == "none-01234567"
 
 
 def verdict(o, **params):

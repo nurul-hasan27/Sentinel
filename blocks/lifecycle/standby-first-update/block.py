@@ -5,9 +5,15 @@ from sentinel.peer import conf_text, peer_state
 from sentinel.sdk import Assertion, Block
 
 
-def version_of(os_release: str) -> str:
-    m = re.search(r'^VERSION_ID="?([^"\n]+)"?', os_release, re.M)
-    return m.group(1) if m else ""
+FINGERPRINT_CMD = "cat /etc/os-release; md5sum /usr/bin/sentinel-coordinator"
+
+
+def version_of(text: str) -> str:
+    """A name for the image from FINGERPRINT_CMD's output: VERSION_ID, plus the first 8 hex digits of the Coordinator program's checksum.
+    Our builds all say VERSION_ID=none, so the checksum is what tells two of our images apart."""
+    m = re.search(r'^VERSION_ID="?([^"\n]+)"?', text, re.M)
+    c = re.search(r'^([0-9a-f]{32})\s+/usr/bin/sentinel-coordinator', text, re.M)
+    return (m.group(1) if m else "") + (("-" + c.group(1)[:8]) if c else "") if (m or c) else ""
 
 
 class Impl(Block):
@@ -16,14 +22,14 @@ class Impl(Block):
         sat = b.satellites[n]
         version_before = ""
         if sat.state in ("running", "paused"):
-            try: version_before = version_of((await sat.ssh("cat /etc/os-release"))[1])
+            try: version_before = version_of((await sat.ssh(FINGERPRINT_CMD))[1])
             except Exception: pass
         sat.kill(); await sat.close_connections(); sat.image = p["image"]
         t0 = time.monotonic()
         ctx.emit(title_plain=f"BMC {n} is switched to the new firmware image", result=p["image"], frm="operator", to=f"bmc{n}", kind="send", ref=f"standby:{n}:swap",
                  plain="The waiting BMC is restarted with the new firmware image while the other BMC stays in charge. (Emulated: the bench starts the emulator with another image file; this is not the real BMC update.)")
         sat.start(); await sat.wait_redfish(p["timeout_s"]); await sat.open_ssh()
-        version_after = version_of((await sat.ssh("cat /etc/os-release"))[1])
+        version_after = version_of((await sat.ssh(FINGERPRINT_CMD))[1])
         conf = conf_text(n, other, "passive")
         code, out = await sat.ssh(f"mkdir -p /etc/sentinel /var/lib/sentinel; rm -f /var/lib/sentinel/peer-state.json /var/lib/sentinel/peer-ledger.jsonl*; "
                                   f"cat > /etc/sentinel/peer.conf <<'SENTINEL_EOF'\n{conf.rstrip()}\nSENTINEL_EOF\nsystemctl restart sentinel-peer; sleep 1; systemctl is-active sentinel-peer")

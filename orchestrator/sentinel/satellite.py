@@ -101,7 +101,13 @@ class Satellite:
         """The BMC's process is ended: everything it held in memory is gone (this emulator keeps no flash state between runs)."""
         pidf = self.p["run"] / "qemu.pid"
         if pidf.exists():
-            try: os.kill(int(pidf.read_text()), 9)
+            try:
+                pid = int(pidf.read_text()); os.kill(pid, 9)
+                for _ in range(100):                      # wait until the process is really gone: "qemu-local.sh up" refuses to start while the old pid still answers
+                    try: os.kill(pid, 0)
+                    except ProcessLookupError: break
+                    time.sleep(0.1)
+                pidf.unlink(missing_ok=True)
             except Exception: pass
         self.state = "killed"; self.stopped_at = time.monotonic()
         self.emit(f"BMC {self.n} killed", "process ended", plain="The emulated BMC's process was ended: it is gone.", status="fail", block="fault/kill-bmc")
