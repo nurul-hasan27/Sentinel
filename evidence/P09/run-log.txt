@@ -23,3 +23,21 @@
 2026-10-29T19:37:01Z [evb-ast2600-p09-s17] PASS stories/e39b-standby-first-update.yaml-run2 attempt 1
 2026-10-29T19:42:34Z [evb-ast2600-p09-s17] PASS stories/e39b-standby-first-update.yaml-run3 attempt 1
 2026-10-29T19:42:34Z [evb-ast2600-p09-s17] GROUP-DONE stageA
+2026-10-29T19:50:00Z [evb-ast2600-p09-s17] PASS stories/e39b-standby-first-update.yaml-run1 attempt 1
+2026-10-29T19:55:06Z [evb-ast2600-p09-s17] PASS stories/e39b-standby-first-update.yaml-run2 attempt 1
+2026-10-29T20:00:20Z [evb-ast2600-p09-s17] PASS stories/e39b-standby-first-update.yaml-run3 attempt 1
+2026-10-29T20:00:20Z [evb-ast2600-p09-s17] GROUP-DONE e39b-redo
+2026-10-29T20:00:55Z [evb-ast2600-p09-s17] GROUP-DONE series
+2026-10-29T20:03:54Z [evb-ast2600-p09-s17] PASS stories/e20b-update-one-pass.yaml attempt 1
+2026-10-29T20:07:04Z [evb-ast2600-p09-s17] PASS stories/e12-leak-tray.yaml attempt 1
+2026-10-29T20:09:36Z [evb-ast2600-p09-s17] PASS stories/e32-hold-release.yaml attempt 1
+2026-10-29T20:12:38Z [evb-ast2600-p09-s17] PASS stories/e33-ledger-witness.yaml attempt 1
+2026-10-29T20:13:54Z [evb-ast2600-p09-s17] PASS stories/e05d-hold-survives-restart.yaml attempt 1
+2026-10-29T20:19:28Z [evb-ast2600-p09-s17] PASS stories/e24-rack-aggregation.yaml attempt 1
+2026-10-29T20:21:50Z [evb-ast2600-p09-s17] PASS stories/e25-bmc-failover.yaml attempt 1
+2026-10-29T20:24:31Z [evb-ast2600-p09-s17] PASS stories/e26-surge-capping.yaml attempt 1
+2026-10-29T20:26:33Z [evb-ast2600-p09-s17] PASS stories/e40-metrics-and-carbon.yaml attempt 1
+2026-10-29T20:29:23Z [evb-ast2600-p09-s17] PASS stories/e41-lane-recovery.yaml attempt 1
+2026-10-29T20:31:31Z [evb-ast2600-p09-s17] PASS stories/three-lane-failover.yaml attempt 1
+2026-10-29T20:31:31Z [evb-ast2600-p09-s17] GROUP-DONE regress-a
+2026-10-29T20:32:09Z [evb-ast2600-p09-s17] NOTE the first 'series' group above is INVALID: every run failed to start (--set image on a story without that variable) and the script read an old bundle; script fixed, series rerun

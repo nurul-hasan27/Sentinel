@@ -11,9 +11,13 @@ ln -sf "$IMG.static.mtd" bench/.cache/current.mtd
 stalls=0; fails=0
 for i in $(seq 1 "$N"); do
   bench/qemu-local.sh down >/dev/null 2>&1; sleep 3
-  .venv/bin/sentinel run stories/three-lane-failover.yaml --set image="$IMG" > /tmp/stall-series-$i.out 2>&1
+  MARK=$(mktemp); sleep 1
+  sets=""; grep -q '^  image:' stories/three-lane-failover.yaml && sets="--set image=$IMG"      # this story boots current.mtd (linked above) unless it has an image variable
+  .venv/bin/sentinel run stories/three-lane-failover.yaml $sets > /tmp/stall-series-$i.out 2>&1
   run=$(ls -td runs/*-three-lane-failover | head -1)
-  ok=$(jq -r '.ok' "$run/result.json" 2>/dev/null)
+  if [[ "$run/result.json" -nt "$MARK" ]]; then ok=$(jq -r '.ok' "$run/result.json" 2>/dev/null)   # a run that made no new bundle must never be read as the previous run (found in P09: ten "runs" were one old bundle)
+  else ok="no-new-bundle"; run="(none: see /tmp/stall-series-$i.out)"; fi
+  rm -f "$MARK"
   diag=$(grep -c 'stall-diag' "$run/ssh.jsonl" 2>/dev/null || true)
   echo "run $i: ok=$ok stall_diagnostics=$diag $run"
   [[ "${diag:-0}" -gt 0 ]] && stalls=$((stalls+1)); [[ "$ok" != "true" ]] && fails=$((fails+1))
