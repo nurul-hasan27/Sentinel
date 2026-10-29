@@ -450,8 +450,18 @@ std::string unitFromCgroup(const std::string& text)
     return found;
 }
 
-IdentityApprovalResult Coordinator::approveHoldRelease(const std::string& hold, const std::string& user, const std::string& role, const std::string& callerUnit)
+// bmcweb hands over the BMC's own privilege names (priv-admin, priv-operator, priv-user); the Redfish role names are accepted too.
+static std::string normalizeRole(const std::string& r)
 {
+    if (r == "priv-admin") return "Administrator";
+    if (r == "priv-operator") return "Operator";
+    if (r == "priv-user") return "ReadOnly";
+    return r;
+}
+
+IdentityApprovalResult Coordinator::approveHoldRelease(const std::string& hold, const std::string& user, const std::string& roleIn, const std::string& callerUnit)
+{
+    const std::string role = normalizeRole(roleIn);
     IdentityApprovalResult r;
     auto refuse = [&](const std::string& reason, const std::string& detail) {
         r.reason = reason; r.detail = detail;

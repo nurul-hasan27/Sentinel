@@ -335,6 +335,16 @@ TEST_F(IdFixture, TwoDifferentLoggedInUsersReleaseTheHoldOneDoesNot)
     EXPECT_TRUE(sawRelease && sawApproval);
 }
 
+TEST_F(IdFixture, TheBmcsOwnPrivilegeNamesAreUnderstood)
+{
+    auto a = c->approveHoldRelease("leak-critical", "alice", "priv-operator", "bmcweb.service");
+    EXPECT_EQ(a.reason, "pending") << a.detail;
+    auto ro = c->approveHoldRelease("leak-critical", "carol", "priv-user", "bmcweb.service");
+    EXPECT_EQ(ro.reason, "role-not-allowed");
+    auto b = c->approveHoldRelease("leak-critical", "bob", "priv-admin", "bmcweb.service");
+    EXPECT_TRUE(b.released) << b.reason << " " << b.detail;
+}
+
 TEST_F(IdFixture, TheSamePersonTwiceDoesNotCountTwice)
 {
     c->approveHoldRelease("leak-critical", "alice", "Operator", "bmcweb.service");

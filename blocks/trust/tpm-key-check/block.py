@@ -66,7 +66,7 @@ class Impl(Block):
                   Assertion("the same key as before", o["public_key"] == o["before"] and bool(o["public_key"])),
                   Assertion("no clear key file", not o["key_file_present"])]
         else:
-            a += [Assertion("the Coordinator has no key", o["key_source"] == "none" and o["public_key"] == "", f"source {o['key_source']}"),
+            a += [Assertion("the Coordinator has no key and made no new one", o["key_source"] == "none" and o["public_key"] in ("", o["before"]), f"source {o['key_source']}, public key {'unchanged' if o['public_key'] == o['before'] else 'none'}"),
                   Assertion("it did not make a new key file", not o["key_file_present"]),
                   Assertion("the sealed files were not replaced", o["sealed_blobs"] == 2, f"{o['sealed_blobs']} files"),
                   Assertion("the ledger says the key is unavailable", o["unavailable_entry"] >= 1, f"{o['unavailable_entry']} entries"),

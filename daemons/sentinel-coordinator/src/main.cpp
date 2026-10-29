@@ -210,6 +210,13 @@ int main(int argc, char** argv)
             }
             return {false, "unknown step " + step};
         });
+        // The public half is not secret: keep it beside the ledger so a Coordinator without a key (TPM cleared) can still tell a checker which key signed the ledger.
+        const std::string pubPath = std::filesystem::path(ledgerPath).parent_path().string() + "/ledger.pub";
+        if (keyPtr)
+        {
+            std::ofstream pf(pubPath, std::ios::trunc);
+            pf << toHex(keyPtr->publicKey()) << "\n";
+        }
         ledger.append("daemon_started", {{"rules", rulesPath}, {"entries_on_start", ledger.size()}, {"key", keyPtr ? toHex(keyPtr->publicKey()) : std::string("unavailable")}, {"key_source", keyOutcome.source}});
 
         boost::asio::io_context io;
@@ -365,7 +372,13 @@ int main(int argc, char** argv)
             auto r = prepareBlindWindow(coord, ledger, blindCfg, facility, reason);
             return std::make_tuple(r.verdict, r.ruleId, r.text, r.cursor, r.thermalArmed && r.cursorSaved, r.detail, r.ledgerIndex);
         });
-        iface->register_method("PublicKey", [&] { return keyPtr ? toHex(keyPtr->publicKey()) : std::string(); });
+        iface->register_method("PublicKey", [&] {
+            if (keyPtr) return toHex(keyPtr->publicKey());
+            std::ifstream pf(pubPath);        // no key right now: report the key the ledger was signed with (public data), KeySource still says none
+            std::string hex;
+            pf >> hex;
+            return hex;
+        });
         iface->register_method("KeySource", [&] { return keyOutcome.source; });
         iface->register_method("LedgerPath", [&] { return ledgerPath; });
         if (debugSubmit)
