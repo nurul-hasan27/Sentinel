@@ -697,10 +697,12 @@ class LocalBench:
                         await asyncio.sleep(0.5)
                     return False
                 import os as _os
-                for _try in range(int(_os.environ.get("SENTINEL_LANE_RETRIES", "4"))):    # the first SetupEndpoint right after the mctpd restart sometimes fails ("Request failed", seen in 1 of 6 P05 runs): retry
+                retries = int(_os.environ.get("SENTINEL_LANE_RETRIES", "4"))             # 0 = one full attempt (with the normal wait) and no repeat: used to count how often the lane stalls
+                for _try in range(max(retries, 1)):    # the first SetupEndpoint right after the mctpd restart sometimes fails ("Request failed", seen in 1 of 6 P05 runs): retry
                     if code == 0 and await discovered(): break
                     self.lane_setup_retries = getattr(self, "lane_setup_retries", 0) + 1
                     if _try == 0: await self._lane_stall_diagnostics(l, ifc, before)       # P09 (A3): what the BMC's side looked like at the moment of the stall, kept in the bundle
+                    if retries == 0: break
                     self.sink({"probe": "ssh", "ref": f"ssh.jsonl:lane-retry:{l}:{_try}", "text": f"lane {l}: the BMC did not finish setting up {ifc}; asking again",
                                "event": {"plane": "signal", "block_id": "signal/accelerator", "from": "operator", "to": "mctpd", "kind": "process", "status": "ok",
                                          "title_plain": f"The BMC stopped half way when setting up lane {l}: the bench asks again", "result": f"try {_try + 1}",
