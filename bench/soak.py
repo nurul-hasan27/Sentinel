@@ -54,6 +54,8 @@ def main():
         seg_n += 1; n = a.cycles - done; name = f"soak-segment-{seg_n}"
         path = ROOT / "stories" / f"{name}.yaml"; path.write_text(yaml.safe_dump(segment(name, a.image, done + 1, n, a.idle_s, a.bad_every, a.interval_s), sort_keys=False))
         if a.dry_run: note(f"dry run: wrote {path} ({n} cycles)"); return 0
+        for pat in ("qemu-system-arm", "spdm_responder_emu"): subprocess.run(["pkill", "-f", pat], capture_output=True)      # a failed segment can leave its emulators running; the next one needs the ports and sockets
+        time.sleep(3)
         t0 = time.time(); note(f"segment {seg_n}: cycles {done + 1}..{done + n}")
         r = subprocess.run([str(ROOT / ".venv/bin/sentinel"), "run", str(path)], env={**os.environ, "SENTINEL_IMAGE_DEFAULT": a.image}, capture_output=True, text=True)
         (out / f"segment-{seg_n}.out").write_text(r.stdout[-200000:] + r.stderr[-20000:])
