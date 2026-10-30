@@ -65,6 +65,15 @@ case "$GROUP" in
   series)   # 10 runs of the three-lane story with the bench's lane retries OFF, counting stalls (the stall hunt, timeboxed to 3 attempts)
     bench/run-lane-stall-series.sh "$IMG" "${RUNS:-10}" 0 | tee -a evidence/P09/lane-stall-series.txt
     ;;
+  regress-all)   # every other default-image story once; skipped: hardened variants, soak segments, E39b (needs two images) and the stories already run on this image in Stage A, regress-a and the flagship group
+    export PHASE=P09-regression
+    skip=" e39b-standby-first-update e31e-staged-update-survives-bmc-reboot e42-tpm-ledger-key e32b-hold-release-redfish e40b-metrics-vs-redfish e41b-lane-reset-rediscovery e24b-satellite-restart-and-holds bad-night-in-the-rack flagship-update-under-fire flagship-rack-day e20b-update-one-pass e12-leak-tray e32-hold-release e33-ledger-witness e05d-hold-survives-restart e24-rack-aggregation e25-bmc-failover e26-surge-capping e40-metrics-and-carbon e41-lane-recovery three-lane-failover "
+    for f in stories/*.yaml; do st=$(basename $f .yaml); case "$st" in *hardened*|soak-segment*) continue;; esac; case "$skip" in *" $st "*) continue;; esac; one $f "" || true; done
+    ;;
+  regress-all-hardened)   # the older hardened stories on the hardened image (the Stage A hardened variants ran before)
+    export PHASE=P09-regression
+    for f in stories/*hardened*.yaml; do st=$(basename $f .yaml); case "$st" in e31e*|e42*|e32b*|e40b*|e41b*) continue;; esac; one $f "" || true; done
+    ;;
   regress-a)
     export PHASE=P09-regression
     for st in e20b-update-one-pass e12-leak-tray e32-hold-release e33-ledger-witness e05d-hold-survives-restart e24-rack-aggregation e25-bmc-failover e26-surge-capping e40-metrics-and-carbon e41-lane-recovery three-lane-failover; do one stories/$st.yaml "" || true; done
