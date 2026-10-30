@@ -12,10 +12,12 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def cycle_steps(i: int, bad: bool, idle_s: int) -> list[dict]:
-    s = [{"pause": f"Cycle {i}: {'a bad firmware that must be rolled back' if bad else 'a good firmware update'}."},
-         {"use": "trust/attach-device", "with": {"identity": "genuine", "firmware": "1.0.0", "firmware_xfer": 128}},
-         {"use": "trust/attestation-verdict", "with": {"expect_verdict": "trusted"}}]
+def cycle_steps(i: int, bad: bool, idle_s: int, fresh: bool = False) -> list[dict]:
+    s = [{"pause": f"Cycle {i}: {'a bad firmware that must be rolled back' if bad else 'a good firmware update'}."}]
+    if not fresh:      # the BMC keeps what it learned about a lane until it restarts, so a new device needs an unplug and a graceful BMC restart first (as in bad-night-in-the-rack)
+        s += [{"use": "fault/unplug-accelerator"}, {"use": "system/bmc-reboot", "with": {"mode": "graceful"}}]
+    s += [         {"use": "trust/attach-device", "with": {"identity": "genuine", "firmware": "1.0.0", "firmware_xfer": 128}},
+          {"use": "trust/attestation-verdict", "with": {"expect_verdict": "trusted"}}]
     if not bad:
         s += [{"use": "lifecycle/stage-update", "with": {"version": "1.1.0", "wait_s": 240, "expect_outcome": "activated"}},
               {"use": "lifecycle/post-update-attest", "with": {"expect": "trusted", "expect_version": "1.1.0"}},
@@ -35,7 +37,7 @@ def segment(name: str, image: str, first: int, n: int, idle_s: int, bad_every: i
              {"use": "trust/provision-anchors", "with": {"expect": "provisioned"}},
              {"use": "observe/soak-record", "with": {"action": "start", "interval_s": interval_s}}]
     for i in range(first, first + n):
-        steps += cycle_steps(i, bool(bad_every) and i % bad_every == 0, idle_s)
+        steps += cycle_steps(i, bool(bad_every) and i % bad_every == 0, idle_s, fresh=(i == first))
     steps += [{"use": "observe/soak-record", "with": {"action": "stop"}}, {"use": "core/ledger-verify", "with": {"expect": "ok"}}]
     return {"story": name, "title": f"Soak segment ({n} update and rollback cycles)", "audience_note": "One emulated BMC is kept busy with firmware updates and bad updates that must be rolled back, while a recorder measures its programs. EMULATED BMC (QEMU), emulated timing: not real hardware.", "steps": steps}
 
@@ -55,8 +57,9 @@ def main():
         t0 = time.time(); note(f"segment {seg_n}: cycles {done + 1}..{done + n}")
         r = subprocess.run([str(ROOT / ".venv/bin/sentinel"), "run", str(path)], env={**os.environ, "SENTINEL_IMAGE_DEFAULT": a.image}, capture_output=True, text=True)
         (out / f"segment-{seg_n}.out").write_text(r.stdout[-200000:] + r.stderr[-20000:])
-        runs = sorted((ROOT / "runs").glob(f"*-{name}"))
+        runs = sorted(r for r in (ROOT / "runs").glob(f"*-{name}") if r.stat().st_mtime >= t0)      # only a bundle this segment made: never read an old one
         rd = runs[-1] if runs else None
+        if rd is None: note("segment made no run bundle: " + (r.stderr.strip().splitlines() or ["?"])[-1][:300])
         res = json.loads((rd / "result.json").read_text()) if rd and (rd / "result.json").exists() else {"ok": False, "steps": []}
         if rd:
             for f in ("soak.jsonl", "soak-summary.json", "result.json", "env.json", "trace.jsonl"):
