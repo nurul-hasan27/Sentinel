@@ -40,6 +40,11 @@ case "$GROUP" in
   e39b-redo)   # env.json of the first three E39b bundles named only the old image; the block now lists every image it booted (old bundles kept in evidence/P09/superseded/)
     for n in 1 2 3; do one stories/e39b-standby-first-update.yaml "-run$n" --set image_old=$IMG_OLD --set image_new=$IMG --set expect_change=true || true; done
     ;;
+  flagship)   # the three flagship stories, three runs each, default image
+    for n in 1 2 3; do one stories/bad-night-in-the-rack.yaml "-run$n" || true; done
+    for n in 1 2 3; do one stories/flagship-update-under-fire.yaml "-run$n" || true; done
+    for n in 1 2 3; do one stories/flagship-rack-day.yaml "-run$n" || true; done
+    ;;
   redo-b)   # E24b (restart time was counted from after the boot) and E39b (version check could not fail) changed after the verifier review; old bundles in evidence/P09/superseded/
     for n in 1 2 3; do one stories/e24b-satellite-restart-and-holds.yaml "-run$n" || true; done
     for n in 1 2 3; do one stories/e39b-standby-first-update.yaml "-run$n" --set image_old=$IMG_OLD --set image_new=$IMG --set expect_change=true || true; done
