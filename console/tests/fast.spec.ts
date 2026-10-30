@@ -2,11 +2,11 @@ import { expect, test } from "@playwright/test";
 const B = "http://127.0.0.1:8798/";
 
 test("banner and nav on every screen; planned screens are labelled", async ({ page }) => {
-  for (const h of ["#/", "#/composer", "#/evidence", "#/planned/impact", "#/run/replay/hello-fixture"]) {
+  for (const h of ["#/", "#/composer", "#/evidence", "#/impact", "#/peer", "#/soak", "#/present", "#/run/replay/hello-fixture"]) {
     await page.goto(B + h);
     await expect(page.getByTestId("emulated-banner")).toContainText("NOT REAL HARDWARE");
   }
-  await page.goto(B + "#/planned/impact");
+  await page.goto(B + "#/planned/anything");
   await expect(page.getByTestId("planned-screen")).toContainText("PLANNED");
 });
 
@@ -201,4 +201,61 @@ test("rack screen: a missing run is said plainly, not faked", async ({ page }) =
   await page.goto(B + "#/rack/no-such-run/no-such-run");
   await expect(page.getByTestId("rack-failover-missing")).toBeVisible();
   await expect(page.getByTestId("rack-power-missing")).toBeVisible();
+});
+
+test("Stage A screens replay saved runs and say what they are", async ({ page }) => {
+  for (const [h, id] of [["#/peer", "peer-run"], ["#/tpm", "tpm-run"], ["#/release", "release-run"]]) {
+    await page.goto(B + h);
+    await expect(page.getByTestId(id)).toContainText("replay of a saved run");
+    await expect(page.getByTestId(id)).toContainText("PASSED");
+  }
+  await page.goto(B + "#/rack");
+  await expect(page.getByTestId("rack-restart")).toContainText("e24b");
+  await page.goto(B + "#/blind");
+  await expect(page.getByTestId("blind-resume")).toContainText("e31e");
+});
+
+test("soak and footprint say 'not measured yet' until a real run exists", async ({ page }) => {
+  await page.goto(B + "#/soak");
+  await expect(page.getByTestId("soak-box-empty")).toContainText("Not measured yet");
+  await expect(page.getByTestId("footprint-box-empty")).toContainText("Not measured yet");
+});
+
+test("what it took counts files; impact is arithmetic on typed numbers", async ({ page }) => {
+  await page.goto(B + "#/what-it-took");
+  await expect(page.getByTestId("fact-blocks")).not.toHaveText("–");
+  await page.goto(B + "#/impact");
+  await page.getByTestId("imp-racks").fill("10");
+  await page.getByTestId("imp-incidents").fill("2");
+  await page.getByTestId("imp-hours").fill("5");
+  await page.getByTestId("imp-share").fill("50");
+  await expect(page.getByTestId("imp-result")).toContainText("50 downtime hours");
+});
+
+test("break-it lists real saved runs; data contract flags a broken event", async ({ page }) => {
+  await page.goto(B + "#/break-it");
+  await page.getByTestId("breakit-story").selectOption("e39b-standby-first-update");
+  await expect(page.getByTestId("breakit-runs")).toContainText("passed");
+  await page.goto(B + "#/data");
+  await page.getByTestId("dc-text").fill('{"seq":1}');
+  await expect(page.getByTestId("dc-result")).toContainText("problem");
+  await page.getByTestId("dc-load").click();
+  await expect(page.getByTestId("dc-result")).toContainText("Ready to play");
+});
+
+test("presenter mode steps with the keyboard and says it is a replay", async ({ page }) => {
+  await page.goto(B + "#/present/hello-fixture");
+  await expect(page.getByTestId("present")).toContainText("REPLAY OF A SAVED RUN");
+  const first = await page.getByTestId("present-title").textContent();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByTestId("present")).toContainText("step 2 of");
+  expect(first).toBeTruthy();
+});
+
+test("composer palette search narrows the block list", async ({ page }) => {
+  await page.goto(B + "#/composer");
+  const all = await page.locator("[data-testid^=add-]").count();
+  await page.getByTestId("palette-search").fill("tpm");
+  const some = await page.locator("[data-testid^=add-]").count();
+  expect(some).toBeGreaterThan(0); expect(some).toBeLessThan(all);
 });

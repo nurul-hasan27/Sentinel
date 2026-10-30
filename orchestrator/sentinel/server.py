@@ -126,6 +126,25 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
             out.append({"run_id": r["run_id"], "story": r["story"], "ok": r["ok"], "date": datetime.fromtimestamp(d.stat().st_mtime, timezone.utc).isoformat()})
         return out
 
+    @app.get("/api/facts")
+    def facts():
+        """Counts of what exists right now, read from the files (What it took screen). Nothing typed in by hand."""
+        adr = ROOT / "docs" / "adr"
+        evid = ROOT / "evidence"
+        return {"blocks": len(load_all()), "stories": len(list(stories_dir.glob("*.yaml"))), "saved_runs": len(list(runs_dir.glob("*/result.json"))),
+                "adrs": len([f for f in adr.glob("0*.md")]) if adr.exists() else 0,
+                "evidence_bundles": len(list(evid.glob("**/result.json"))) if evid.exists() else 0,
+                "phases_closed": len(list((ROOT / "docs" / "phases").glob("*/REPORT.md"))) if (ROOT / "docs" / "phases").exists() else 0}
+
+    @app.get("/api/soak")
+    def soak():
+        """The soak and footprint summaries once they exist (evidence/P09/soak/summary.json, footprint.json); otherwise says so. Never invented."""
+        out = {}
+        for k, f in (("soak", "soak/summary.json"), ("footprint", "footprint/footprint.json"), ("vex", "vex/summary.json")):
+            p = ROOT / "evidence" / "P09" / f
+            out[k] = json.loads(p.read_text()) if p.exists() else None
+        return out
+
     @app.get("/api/runs/{run_id}/trace")
     def trace(run_id: str):
         p = runs_dir / safe(run_id)

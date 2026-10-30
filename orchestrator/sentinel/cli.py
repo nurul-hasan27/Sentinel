@@ -52,6 +52,8 @@ def cmd_run(a):
     from .render import print_event
 
     async def step_hook(i, step):
+        if a.speed and not a.step:      # presenter pacing: a pause before each step, so a fast story can be followed; 1 = 2 s, 2 = 1 s. The pause is before the step, so no timer inside a block is stretched
+            await asyncio.sleep(2.0 / a.speed)
         if a.step:
             label = step.get("use") or ("pause: " + step["pause"])
             await asyncio.get_running_loop().run_in_executor(None, input, f"\n-- next: step {i} ({label}) — press Enter --")
@@ -109,6 +111,7 @@ def main(argv=None):
     vr = sub.add_parser("validate-run"); vr.add_argument("run"); vr.add_argument("--replay", action="store_true"); vr.set_defaults(fn=cmd_validate_run)
     r = sub.add_parser("run"); r.add_argument("story"); r.add_argument("--set", action="append")
     r.add_argument("--step", action="store_true")
+    r.add_argument("--speed", type=float, default=0, help="presenter pacing: wait 2/SPEED seconds before each step (0 = no waiting)")
     r.add_argument("--eng", action="store_true", help="show engineering lines"); r.set_defaults(fn=cmd_run)
     rp = sub.add_parser("replay"); rp.add_argument("run"); rp.add_argument("--eng", action="store_true"); rp.add_argument("--speed", type=float, default=0, help="0 = instant; 1 = about 10 events/s"); rp.set_defaults(fn=cmd_replay)
     t = sub.add_parser("tui"); t.add_argument("target", help="story.yaml (live) or run dir (with --replay)")

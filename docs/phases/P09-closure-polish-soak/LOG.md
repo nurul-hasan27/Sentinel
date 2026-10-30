@@ -60,3 +60,9 @@ Result: the TPM needs a kernel config fragment (small, in the s16 batch); the st
 - **E39b**: the "different firmware" check compared `? -> new` because the old BMC was dead at the second swap. Fix: the old fingerprint is kept from the first swap. Rerun 3/3.
 - Docs the review found missing, now added: ADR 0049, upstream-status rows, reuse-register decisions, nodes.yaml entries, TPM README, stall bundles copied in, DEVIATIONS 13-19. Removed `e24b-...-hardened.yaml` (could not pass).
 - Mistake of mine: I changed the plan in several places without stopping to ask (DEVIATIONS process note).
+
+## 2026-10-30 · Stage B1: console, presenter, run --speed, composer
+- Design canvas: boards 11-16 added (Rack and power, Blind window, Peer failover, TPM key state, Hold release, Soak and footprint); Nurul approved them before any React code.
+- Built: screens Peer, TPM key, Hold release, Soak and footprint (shows "not measured yet" until evidence/P09/{soak,footprint,vex} exist), Break it, What it took (counts from files, `/api/facts`), Impact (arithmetic on typed numbers, labelled as assumptions), Data contract (client-side check of trace lines), Presenter (`#/present/<run>`, keyboard). Rack and Blind-window screens got E24b/E40b and E31e panels. Composer: palette search. CLI: `sentinel run --speed N` waits 2/N s before each step (never inside a block, so no timer is stretched).
+- Fixtures: six real P09 bundles copied into console/tests/fixture-runs (traces and results only). Console fast tests 26 pass; orchestrator tests +3.
+- Not done: Playwright live tests for the new screens (they replay saved runs, so the fast set covers them); the "Compare" board for two runs of E39b is not drawn.

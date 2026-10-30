@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { PowerDoc, TraceEvent } from "../types";
 import PowerChart from "./PowerChart";
+import StoryRun from "./StoryRun";
 
 /** "Rack": the backup-BMC failover (what happened, step by step, from the recorded run) and the power surge (the model's own curve). EMULATED BMCs, MODEL power. */
 type Load<T> = T | "none" | null;
@@ -38,6 +39,10 @@ export default function Rack({ failoverRun, powerRun }: { failoverRun?: string; 
           <h2>Power surge and cap</h2>
           {pw === null ? <p>Loading…</p> : pw === "none" ? <p data-testid="rack-power-missing">No recorded power run yet.</p> : (<><p className="mono">{pw.runId}</p><PowerChart doc={pw.v} /></>)}
         </section>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 16 }}>
+        <StoryRun story="e24b-satellite-restart-and-holds" title="A rack BMC restarts and its holds are read (E24b)" testid="rack-restart" />
+        <StoryRun story="e40b-metrics-vs-redfish" title="Power: monitoring page equals Redfish (E40b)" testid="rack-metrics" />
       </div>
     </>
   );

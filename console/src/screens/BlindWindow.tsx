@@ -1,3 +1,4 @@
+import StoryRun from "./StoryRun";
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { ThermalDoc, TraceEvent } from "../types";
@@ -49,6 +50,7 @@ export default function BlindWindow({ classicRun, preparedRun }: { classicRun?: 
         <Column title="Classic restart" col={a} note="No preparation." />
         <Column title="Prepared restart" col={b} note="Coordinator prepares, then catches up." />
       </div>
+      <div style={{ marginTop: 16 }}><StoryRun story="e31e-staged-update-survives-bmc-reboot" title="A half-done update survives a BMC reboot (E31e)" testid="blind-resume" /></div>
     </>
   );
 }
