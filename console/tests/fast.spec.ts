@@ -254,8 +254,10 @@ test("presenter mode steps with the keyboard and says it is a replay", async ({ 
 
 test("composer palette search narrows the block list", async ({ page }) => {
   await page.goto(B + "#/composer");
+  await expect(page.locator("[data-testid^=add-]").first()).toBeVisible();
   const all = await page.locator("[data-testid^=add-]").count();
   await page.getByTestId("palette-search").fill("tpm");
+  await expect(page.getByTestId("add-trust/tpm-key-check")).toBeVisible();
   const some = await page.locator("[data-testid^=add-]").count();
   expect(some).toBeGreaterThan(0); expect(some).toBeLessThan(all);
 });
