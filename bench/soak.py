@@ -12,32 +12,41 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def cycle_steps(i: int, bad: bool, idle_s: int, fresh: bool = False) -> list[dict]:
-    s = [{"pause": f"Cycle {i}: {'a bad firmware that must be rolled back' if bad else 'a good firmware update'}."}]
+VERSIONS = ("1.0.0", "1.1.0")      # the two firmware versions the emulated accelerator has signed known-good values for; good cycles alternate between them (a downgrade is forced), because the BMC remembers the version it last saw on the device
+
+
+def cycle_steps(i: int, bad: bool, idle_s: int, cur: str, fresh: bool = False) -> tuple[list[dict], str]:
+    """Steps of one cycle starting with the device at version `cur`; returns the steps and the version the device ends on."""
+    other = VERSIONS[1] if cur == VERSIONS[0] else VERSIONS[0]; down = other < cur
+    s = [{"pause": f"Cycle {i}: {'a bad firmware that must be rolled back' if bad else 'a good firmware ' + ('downgrade' if down else 'update')} ({cur} -> {other})."}]
     if not fresh:      # the BMC keeps what it learned about a lane until it restarts, so a new device needs an unplug and a graceful BMC restart first (as in bad-night-in-the-rack)
         s += [{"use": "fault/unplug-accelerator"}, {"use": "system/bmc-reboot", "with": {"mode": "graceful"}}]
-    s += [         {"use": "trust/attach-device", "with": {"identity": "genuine", "firmware": "1.0.0", "firmware_xfer": 128}},
+    s += [{"use": "trust/attach-device", "with": {"identity": "genuine", "firmware": cur, "firmware_xfer": 128}},
           {"use": "trust/attestation-verdict", "with": {"expect_verdict": "trusted"}}]
     if not bad:
-        s += [{"use": "lifecycle/stage-update", "with": {"version": "1.1.0", "wait_s": 240, "expect_outcome": "activated"}},
-              {"use": "lifecycle/post-update-attest", "with": {"expect": "trusted", "expect_version": "1.1.0"}},
-              {"use": "lifecycle/rollback-check", "with": {"expect": "confirmed", "expect_version": "1.1.0"}}]
+        s += [{"use": "lifecycle/stage-update", "with": {"version": other, "force": down, "wait_s": 240, "expect_outcome": "activated"}},
+              {"use": "lifecycle/post-update-attest", "with": {"expect": "trusted", "expect_version": other}},
+              {"use": "lifecycle/rollback-check", "with": {"expect": "confirmed", "expect_version": other}}]
+        end = other
     else:
-        s += [{"use": "lifecycle/stage-update", "with": {"version": "1.1.0", "form": "bad-firmware", "wait_s": 240, "expect_outcome": "failed"}},
+        s += [{"use": "lifecycle/stage-update", "with": {"version": other, "force": down, "form": "bad-firmware", "wait_s": 240, "expect_outcome": "failed"}},
               {"use": "lifecycle/post-update-attest", "with": {"expect": "quarantine"}},
-              {"use": "lifecycle/rollback-check", "with": {"expect": "rolled_back", "expect_version": "1.0.0", "expect_hold": "update-rolled-back", "wait_s": 400}},
+              {"use": "lifecycle/rollback-check", "with": {"expect": "rolled_back", "expect_version": cur, "expect_hold": "update-rolled-back", "wait_s": 400}},
               {"use": "core/coordinator-decision", "with": {"release_hold": "update-rolled-back", "released_by": "operator", "expect_closed": "update-rolled-back"}},
               {"use": "core/coordinator-decision", "with": {"release_hold": "device-untrusted:1_9", "released_by": "operator", "expect_closed": "device-untrusted:1_9"}}]
+        end = cur
     if idle_s: s.append({"use": "observe/soak-record", "with": {"action": "wait", "idle_s": idle_s}})
-    return s
+    return s, end
 
 
 def segment(name: str, image: str, first: int, n: int, idle_s: int, bad_every: int, interval_s: int) -> dict:
     steps = [{"use": "system/bmc-boot", "with": {"lanes": "serial", "image": image}},
              {"use": "trust/provision-anchors", "with": {"expect": "provisioned"}},
              {"use": "observe/soak-record", "with": {"action": "start", "interval_s": interval_s}}]
+    cur = VERSIONS[0]
     for i in range(first, first + n):
-        steps += cycle_steps(i, bool(bad_every) and i % bad_every == 0, idle_s, fresh=(i == first))
+        st, cur = cycle_steps(i, bool(bad_every) and i % bad_every == 0, idle_s, cur, fresh=(i == first))
+        steps += st
     steps += [{"use": "observe/soak-record", "with": {"action": "stop"}}, {"use": "core/ledger-verify", "with": {"expect": "ok"}}]
     return {"story": name, "title": f"Soak segment ({n} update and rollback cycles)", "audience_note": "One emulated BMC is kept busy with firmware updates and bad updates that must be rolled back, while a recorder measures its programs. EMULATED BMC (QEMU), emulated timing: not real hardware.", "steps": steps}
 
