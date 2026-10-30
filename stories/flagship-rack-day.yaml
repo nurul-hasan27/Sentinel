@@ -1,0 +1,32 @@
+story: flagship-rack-day
+title: "Rack day: a power surge, a leak, and the BMC in charge dies"
+audience_note: "One BMC watches a rack whose power surges past its budget and caps it; its monitoring page and a carbon line are read. Then two emulated BMCs work as a pair: water is reported to the one in charge, it is killed, and its partner takes over within 20 s with the safety hold kept and answers a second leak. EMULATED BMCs, MODEL rack power, not real hardware. (Three BMCs in one view is shown in E24b; here the pair is the second part.)"
+vars:
+  image: default
+  region: GB-2024
+steps:
+  - use: system/bmc-boot
+    with: {lanes: "off", image: "${image}"}
+  - use: facility/cdu
+  - use: facility/power-model
+    with: {budget_w: 1000, load_pct: 60}
+  - pause: "The rack draws 600 W of its 1000 W budget. Now the load surges to 130 %. The BMC must cap it."
+  - use: facility/power-surge
+    with: {load_pct: 130, ramp_s: 2, observe_s: 30, release: false}
+  - pause: "A monitoring tool reads the BMC's page of numbers, and a carbon line is worked out from the power."
+  - use: observe/metrics-check
+  - use: observe/carbon-report
+    with: {region: "${region}"}
+  - pause: "Now the pair. Water is reported to the BMC in charge. It sets a hold and the waiting BMC copies the ledger."
+  - use: scale/peer-pair
+    with: {active: 1, passive: 2, image: "${image}"}
+  - use: scale/peer-leak
+    with: {instance: 1, name: rack-a}
+  - pause: "The BMC in charge is killed."
+  - use: fault/kill-bmc
+    with: {instance: 1, mode: kill}
+  - use: scale/failover-check
+    with: {max_takeover_s: 20, expect_holds: ["leak-critical"]}
+  - pause: "More water, reported to the new BMC in charge."
+  - use: scale/peer-leak
+    with: {instance: 2, name: rack-b, max_answer_s: 10, wait_copied: false}
