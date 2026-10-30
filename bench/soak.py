@@ -39,7 +39,7 @@ def cycle_steps(i: int, bad: bool, idle_s: int, cur: str, fresh: bool = False) -
     return s, end
 
 
-def segment(name: str, image: str, first: int, n: int, idle_s: int, bad_every: int, interval_s: int) -> dict:
+def segment(name: str, image: str, first: int, n: int, idle_s: int, bad_every: int, interval_s: int, tail_s: int = 0) -> dict:
     steps = [{"use": "system/bmc-boot", "with": {"lanes": "serial", "image": image}},
              {"use": "trust/provision-anchors", "with": {"expect": "provisioned"}},
              {"use": "observe/soak-record", "with": {"action": "start", "interval_s": interval_s}}]
@@ -47,13 +47,14 @@ def segment(name: str, image: str, first: int, n: int, idle_s: int, bad_every: i
     for i in range(first, first + n):
         st, cur = cycle_steps(i, bool(bad_every) and i % bad_every == 0, idle_s, cur, fresh=(i == first))
         steps += st
+    if tail_s: steps += [{"pause": "The last cycle is done. The BMC now idles on one boot while the recorder keeps measuring (the long-boot growth check)."}, {"use": "observe/soak-record", "with": {"action": "wait", "idle_s": tail_s}}]
     steps += [{"use": "observe/soak-record", "with": {"action": "stop"}}, {"use": "core/ledger-verify", "with": {"expect": "ok"}}]
     return {"story": name, "title": f"Soak segment ({n} update and rollback cycles)", "audience_note": "One emulated BMC is kept busy with firmware updates and bad updates that must be rolled back, while a recorder measures its programs. EMULATED BMC (QEMU), emulated timing: not real hardware.", "steps": steps}
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("image"); ap.add_argument("--cycles", type=int, required=True); ap.add_argument("--idle-s", type=int, default=300)
-    ap.add_argument("--bad-every", type=int, default=4); ap.add_argument("--interval-s", type=int, default=60); ap.add_argument("--out", default=str(ROOT / "evidence/P09/soak"))
+    ap.add_argument("--bad-every", type=int, default=4); ap.add_argument("--interval-s", type=int, default=60); ap.add_argument("--tail-h", type=float, default=0.0); ap.add_argument("--out", default=str(ROOT / "evidence/P09/soak"))
     ap.add_argument("--max-segment-failures", type=int, default=3); ap.add_argument("--dry-run", action="store_true"); a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True); done = 0; seg_n = 0; fails = 0; log = out / "soak-log.txt"
     def note(m):
@@ -61,7 +62,7 @@ def main():
         print(m, flush=True)
     while done < a.cycles and fails < a.max_segment_failures:
         seg_n += 1; n = a.cycles - done; name = f"soak-segment-{seg_n}"
-        path = ROOT / "stories" / f"{name}.yaml"; path.write_text(yaml.safe_dump(segment(name, a.image, done + 1, n, a.idle_s, a.bad_every, a.interval_s), sort_keys=False))
+        path = ROOT / "stories" / f"{name}.yaml"; path.write_text(yaml.safe_dump(segment(name, a.image, done + 1, n, a.idle_s, a.bad_every, a.interval_s, int(a.tail_h * 3600) if done + n >= a.cycles else 0), sort_keys=False))
         if a.dry_run: note(f"dry run: wrote {path} ({n} cycles)"); return 0
         for pat in ("qemu-system-arm", "spdm_responder_emu"): subprocess.run(["pkill", "-f", pat], capture_output=True)      # a failed segment can leave its emulators running; the next one needs the ports and sockets
         time.sleep(3)

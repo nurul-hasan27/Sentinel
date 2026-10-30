@@ -20,7 +20,7 @@ def parse_show(text: str) -> dict:
 
 
 def journal_bytes(line: str) -> int | None:
-    m = re.search(r"take[s]? ([\d.]+)\s*([KMGT]?)", line)
+    m = re.search(r"take[s]?(?: up)? ([\d.]+)\s*([KMGT]?)", line)
     if not m: return None
     return int(float(m.group(1)) * {"": 1, "K": 1024, "M": 1024 ** 2, "G": 1024 ** 3, "T": 1024 ** 4}[m.group(2)])
 
@@ -40,26 +40,45 @@ def parse_sample(show_text: str, extra_text: str, t: float) -> dict:
     return s
 
 
+def _growth(series: list[float]) -> float:
+    k = max(3, len(series) // 10)
+    first = statistics.median(series[:k]); last = statistics.median(series[-k:])
+    return (last - first) / first * 100.0 if first else 0.0
+
+
 def summarise(samples: list[dict], max_growth_pct=5.0, min_hours=4.0, allow_restarts: set | None = None) -> dict:
-    """Per-service numbers and the verdicts. Growth is judged only if the run was at least min_hours long."""
+    """Per-service numbers and the verdicts. A BMC restart starts a new memory history, so growth is judged inside one boot (only boots that lasted at least min_hours),
+    and, when there were 3 or more boots, also from the first boot's start to the last boot's start (what builds up across restarts). Short-lived per-connection units (dropbear@...) are left out."""
     allow_restarts = allow_restarts or set()
     if not samples: return {"samples": 0, "hours": 0, "units": {}, "restarts": {}, "oom_lines": 0, "journal_bytes": None, "worst_growth_pct": 0.0, "growth_judged": False, "boot_changes": 0}
     hours = (samples[-1]["t"] - samples[0]["t"]) / 3600.0
-    k = max(3, len(samples) // 10); judged = hours >= min_hours and len(samples) >= 2 * k
-    units, restarts, worst = {}, {}, 0.0
-    names = sorted({u for s in samples for u in s["units"]})
+    boots: list[list[dict]] = []
+    for smp in samples:
+        if not boots or (smp["boot_id"] and boots[-1][-1]["boot_id"] and smp["boot_id"] != boots[-1][-1]["boot_id"]): boots.append([])
+        boots[-1].append(smp)
+    long_boots = [g for g in boots if (g[-1]["t"] - g[0]["t"]) / 3600.0 >= min_hours and len(g) >= 6]
+    judged = bool(long_boots); across = len(boots) >= 3
+    units, restarts, worst, worst_across = {}, {}, 0.0, 0.0
+    names = sorted({u for s in samples for u in s["units"] if not u.startswith("dropbear@")})
     for u in names:
         series = [s["units"][u]["pss_kb"] for s in samples if u in s["units"]]
-        rs = [s["units"][u]["restarts"] for s in samples if u in s["units"]]
-        first = statistics.median(series[:k]); last = statistics.median(series[-k:])
-        g = (last - first) / first * 100.0 if first else 0.0
-        units[u] = {"first_median_kb": first, "last_median_kb": last, "growth_pct": round(g, 2), "samples": len(series), "max_fds": max(s["units"][u]["fds"] for s in samples if u in s["units"])}
-        if judged: worst = max(worst, g)
-        if max(rs) > rs[0] and u not in allow_restarts: restarts[u] = max(rs) - rs[0]
+        g = _growth(series) if len(series) >= 6 else 0.0
+        e = {"first_median_kb": statistics.median(series[:max(3, len(series) // 10)]), "last_median_kb": statistics.median(series[-max(3, len(series) // 10):]), "growth_pct": round(g, 2), "samples": len(series),
+             "max_fds": max(s["units"][u]["fds"] for s in samples if u in s["units"])}
+        per_boot = [_growth([s["units"][u]["pss_kb"] for s in g if u in s["units"]]) for g in long_boots if sum(u in s["units"] for s in g) >= 6]
+        if per_boot: e["worst_in_boot_growth_pct"] = round(max(per_boot), 2); worst = max(worst, max(per_boot))
+        starts = [g[0]["units"][u]["pss_kb"] for g in boots if u in g[0]["units"]]
+        if across and len(starts) >= 3:
+            e["boot_start_first_kb"], e["boot_start_last_kb"] = starts[0], starts[-1]; e["across_boots_growth_pct"] = round((starts[-1] - starts[0]) / starts[0] * 100.0, 2) if starts[0] else 0.0
+            worst_across = max(worst_across, e["across_boots_growth_pct"])
+        units[u] = e
+        # restarts: the counter starts again at 0 in each boot, so count the rise inside each boot
+        rise = sum(max(r) - r[0] for r in ([s["units"][u]["restarts"] for s in g if u in s["units"]] for g in boots) if r)
+        if rise and u not in allow_restarts: restarts[u] = rise
     return {"samples": len(samples), "hours": round(hours, 2), "units": units, "restarts": restarts, "oom_lines": max(s["oom"] for s in samples),
             "journal_bytes": samples[-1]["journal_bytes"], "journal_bytes_max": max([s["journal_bytes"] or 0 for s in samples]),
-            "worst_growth_pct": round(worst, 2), "growth_judged": judged, "max_growth_pct": max_growth_pct,
-            "boot_changes": len({s["boot_id"] for s in samples if s["boot_id"]}) - 1}
+            "worst_growth_pct": round(worst, 2), "growth_judged": judged, "max_growth_pct": max_growth_pct, "boots": len(boots), "across_boots_judged": across,
+            "worst_across_boots_growth_pct": round(worst_across, 2), "boot_changes": len({s["boot_id"] for s in samples if s["boot_id"]}) - 1}
 
 
 async def take(b, t0: float) -> dict:
@@ -111,5 +130,6 @@ class Impl(Block):
         a = [Assertion("no program restarted that was not expected", o["restarts"] == 0, f"restarts {sm.get('restarts')}"),
              Assertion("no out-of-memory line in the kernel log", o["oom_lines"] == 0, f"{o['oom_lines']} lines")]
         if o["growth_judged"]: a.append(Assertion(f"no program's memory grew more than {p['max_growth_pct']} %", o["worst_growth_pct"] <= p["max_growth_pct"], f"worst {o['worst_growth_pct']} %"))
-        else: a.append(Assertion("growth not judged: the run was shorter than the minimum", True, f"{o['hours']} h of {p['min_hours_for_growth']} h"))
+        else: a.append(Assertion("growth inside one boot not judged: no boot lasted the minimum", True, f"{o['hours']} h in all; minimum {p['min_hours_for_growth']} h in one boot"))
+        if sm.get("across_boots_judged"): a.append(Assertion(f"no program's memory at boot grew more than {p['max_growth_pct']} % from the first boot to the last", sm["worst_across_boots_growth_pct"] <= p["max_growth_pct"], f"worst {sm['worst_across_boots_growth_pct']} % over {sm['boots']} boots"))
         return a

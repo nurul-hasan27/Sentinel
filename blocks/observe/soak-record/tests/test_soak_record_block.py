@@ -10,6 +10,7 @@ def test_show_parsing_skips_units_without_a_process():
 
 def test_journal_size_units():
     assert m.journal_bytes("Archived and active journals take 8.0M in the file system.") == 8 * 1024 * 1024
+    assert m.journal_bytes("Archived and active journals take up 8M in the file system.") == 8 * 1024 * 1024      # the wording on the BMC image
     assert m.journal_bytes("nothing") is None
 
 
@@ -38,3 +39,24 @@ def test_long_run_flags_growth_and_restarts():
 
 def test_oom_counted():
     assert m.summarise([sample(i, 1000, oom=1 if i == 3 else 0) for i in range(5)])["oom_lines"] == 1
+
+
+def boot_sample(t, boot, pss, restarts=0):
+    show = f"Id=a.service\nMainPID=10\nNRestarts={restarts}\n\nId=dropbear@1.service\nMainPID=12\nNRestarts=0\n"
+    return m.parse_sample(show, f"PSS 10 {pss} 7\nPSS 12 600 3\nMEM 1000 2000\nOOM 0\nBOOT {boot}", t)
+
+
+def test_restart_counter_reset_by_a_bmc_restart_is_not_a_service_restart_and_growth_across_boots_is_seen():
+    ss = []
+    for b in range(4):
+        ss += [boot_sample(b * 300 + i * 20, f"boot{b}", 1000 + b * 100, restarts=0) for i in range(8)]
+    r = m.summarise(ss, 5.0, 4.0)
+    assert r["boots"] == 4 and r["restarts"] == {} and "dropbear@1.service" not in r["units"]
+    assert r["across_boots_judged"] and r["units"]["a.service"]["across_boots_growth_pct"] == 30.0 and r["worst_across_boots_growth_pct"] == 30.0
+    assert r["growth_judged"] is False      # no single boot lasted min_hours
+
+
+def test_a_long_last_boot_is_judged_inside_that_boot():
+    ss = [boot_sample(i * 20, "b0", 1000) for i in range(8)] + [boot_sample(1000 + i * 600, "b1", 1000 if i < 3 else 1200) for i in range(40)]
+    r = m.summarise(ss, 5.0, 4.0)
+    assert r["growth_judged"] and r["units"]["a.service"]["worst_in_boot_growth_pct"] == 20.0
