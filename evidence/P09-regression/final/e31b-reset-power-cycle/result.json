@@ -1,0 +1,376 @@
+{
+  "run_id": "20261030T031004-e31b-reset-power-cycle",
+  "story": "e31b-reset-power-cycle",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 70.9,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "5e8489e696e12983"
+      }
+    },
+    {
+      "step": 3,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "genuine",
+            "lane": "serial-a"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 10
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        },
+        "firmware": "1.0.0"
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "1 verdict(s) arrived",
+          "ok": true,
+          "detail": "got 1"
+        },
+        {
+          "name": "verdict is trusted",
+          "ok": true,
+          "detail": "verdicts: ['trusted']"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
+            "identity": "success",
+            "measurements": "match"
+          }
+        ],
+        "failed_step": "",
+        "mismatched_blocks": [],
+        "hold": null,
+        "rule": "attest-trusted",
+        "ledger_index": 6,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 6,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is staged",
+          "ok": true,
+          "detail": "got 'staged'; ledger entries [8, 9]; device events ['update-start', 'staged', 'waiting-for-reset']"
+        },
+        {
+          "name": "the device received and verified the image",
+          "ok": true,
+          "detail": "device events: ['update-start', 'staged', 'waiting-for-reset']"
+        }
+      ],
+      "outputs": {
+        "outcome": "staged",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "f621252be358b6b204ada101d7846a1726e9773549fe6e38a1151e402cabe418",
+          "staged": true
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "OnReset",
+        "transfer_s": 34.8,
+        "device_events": [
+          "update-start",
+          "staged",
+          "waiting-for-reset"
+        ],
+        "ledger_indexes": [
+          8,
+          9
+        ],
+        "wall_s": 41.3
+      }
+    },
+    {
+      "step": 7,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': '1.1.0'}"
+        },
+        {
+          "name": "what waits in the spare bank",
+          "ok": true,
+          "detail": "pending '1.1.0'"
+        },
+        {
+          "name": "the BMC reads 1.0.0 from the device",
+          "ok": true,
+          "detail": "BMC reads '1.0.0'"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "1.1.0"
+        },
+        "pending": "1.1.0",
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 9,
+      "block": "lifecycle/reset-path",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device restarted",
+          "ok": true,
+          "detail": "device events ['permit-missing', 'reboot', 'ready']"
+        },
+        {
+          "name": "the stored firmware did NOT start",
+          "ok": true,
+          "detail": "1.0.0 -> 1.0.0"
+        },
+        {
+          "name": "the stored image is still waiting",
+          "ok": true,
+          "detail": "pending B -> B"
+        },
+        {
+          "name": "the device said it had no permit",
+          "ok": true,
+          "detail": "device events ['permit-missing', 'reboot', 'ready']"
+        }
+      ],
+      "outputs": {
+        "path": "power-cycle",
+        "version_before": "1.0.0",
+        "version_after": "1.0.0",
+        "pending_before": "B",
+        "pending_after": "B",
+        "device_events": [
+          "permit-missing",
+          "reboot",
+          "ready"
+        ],
+        "recovery": false
+      }
+    },
+    {
+      "step": 10,
+      "block": "lifecycle/device-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the device runs 1.0.0",
+          "ok": true,
+          "detail": "runs 1.0.0 from bank A {'A': '1.0.0', 'B': '1.1.0'}"
+        },
+        {
+          "name": "what waits in the spare bank",
+          "ok": true,
+          "detail": "pending '1.1.0'"
+        },
+        {
+          "name": "the device answers the BMC",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "version": "1.0.0",
+        "active_bank": "A",
+        "banks": {
+          "A": "1.0.0",
+          "B": "1.1.0"
+        },
+        "pending": "1.1.0",
+        "bmc_alive": true,
+        "bmc_version": "1.0.0",
+        "record_seen": false
+      }
+    },
+    {
+      "step": 12,
+      "block": "lifecycle/activate",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC reset the device",
+          "ok": true,
+          "detail": "exit code 0, device events ['permit-received', 'permit-used', 'reboot', 'ready']"
+        },
+        {
+          "name": "the device runs a different firmware now",
+          "ok": true,
+          "detail": "1.0.0 -> 1.1.0"
+        }
+      ],
+      "outputs": {
+        "exit_code": 0,
+        "reset": true,
+        "version_before": "1.0.0",
+        "version_after": "1.1.0",
+        "dark_s": 3.002,
+        "device_events": [
+          "permit-received",
+          "permit-used",
+          "reboot",
+          "ready"
+        ],
+        "rebooted_to": "1.1.0"
+      }
+    },
+    {
+      "step": 13,
+      "block": "lifecycle/post-update-attest",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the new firmware was judged trusted",
+          "ok": true,
+          "detail": "verdict 'trusted', measurements 'match'"
+        },
+        {
+          "name": "its measurements match the known-good values of version 1.1.0",
+          "ok": true,
+          "detail": "matched '1.1.0'"
+        }
+      ],
+      "outputs": {
+        "verdict": "trusted",
+        "measurements": "match",
+        "matched_version": "1.1.0",
+        "mismatched_blocks": [],
+        "ledger_indexes": [
+          13,
+          14
+        ]
+      }
+    },
+    {
+      "step": 14,
+      "block": "lifecycle/rollback-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the update was confirmed",
+          "ok": true,
+          "detail": "outcome 'confirmed'; update records [12, 15]"
+        },
+        {
+          "name": "the device runs 1.1.0",
+          "ok": true,
+          "detail": "device runs 1.1.0 from bank B"
+        }
+      ],
+      "outputs": {
+        "outcome": "confirmed",
+        "version": "1.1.0",
+        "active_bank": "B",
+        "window_s": 30,
+        "time_to_settle_s": 35.5,
+        "holds": [],
+        "ledger_indexes": [
+          12,
+          15
+        ]
+      }
+    },
+    {
+      "step": 15,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 17,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "73dda9289afd254a400db38eb604b11a7a68e379ce32ee1d16c503feb7d862c3"
+      }
+    }
+  ]
+}

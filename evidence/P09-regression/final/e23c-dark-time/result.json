@@ -1,0 +1,89 @@
+{
+  "run_id": "20261030T024409-e23c-dark-time",
+  "story": "e23c-dark-time",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 71.8,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "lifecycle/dark-time",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC came back after every run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "target": "bmc",
+        "kind": null,
+        "transfer_s": null,
+        "window_s": null,
+        "device_dark_s": null,
+        "method": "reboot",
+        "runs": 3,
+        "redfish_dark_s": [
+          100.7,
+          92.4,
+          100.8
+        ],
+        "ssh_dark_s": [
+          97.2,
+          90.7,
+          98.7
+        ],
+        "median_redfish_dark_s": 100.7,
+        "note": "soft-reboot cannot apply a kernel or bootloader update; no kernel live-patching exists for the 32-bit ARM AST2600"
+      }
+    },
+    {
+      "step": 3,
+      "block": "lifecycle/dark-time",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC came back after every run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "target": "bmc",
+        "kind": null,
+        "transfer_s": null,
+        "window_s": null,
+        "device_dark_s": null,
+        "method": "soft-reboot",
+        "runs": 3,
+        "redfish_dark_s": [
+          62.3,
+          59.8,
+          57.4
+        ],
+        "ssh_dark_s": [
+          63.2,
+          57.3,
+          49.3
+        ],
+        "median_redfish_dark_s": 59.8,
+        "note": "soft-reboot cannot apply a kernel or bootloader update; no kernel live-patching exists for the 32-bit ARM AST2600"
+      }
+    }
+  ]
+}

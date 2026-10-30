@@ -1,0 +1,58 @@
+{
+  "run_id": "20261030T031815-e34-bmc-recover",
+  "story": "e34-bmc-recover",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "lifecycle/bmc-recover",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC answers in the end",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the fallback was used exactly when image A was damaged",
+          "ok": true,
+          "detail": "used_fallback=True, image A zero-boot"
+        },
+        {
+          "name": "recovered within 600 s of power-on",
+          "ok": true,
+          "detail": "382.4 s"
+        },
+        {
+          "name": "the watchdog waited the full 300 s before it gave up on A",
+          "ok": true,
+          "detail": "waited 306.5 s"
+        }
+      ],
+      "outputs": {
+        "corrupt": "zero-boot",
+        "used_fallback": true,
+        "primary_wait_s": 306.5,
+        "total_s": 382.4,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "observe/redfish-get",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "http 2xx",
+          "ok": true,
+          "detail": "got 200"
+        }
+      ],
+      "outputs": {
+        "http_status": 200,
+        "latency_ms": 1672,
+        "name": "Root Service"
+      }
+    }
+  ]
+}

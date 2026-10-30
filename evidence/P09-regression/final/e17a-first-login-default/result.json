@@ -1,0 +1,47 @@
+{
+  "run_id": "20261030T020307-e17a-first-login-default",
+  "story": "e17a-first-login-default",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 68.6,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "shield/first-login",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "password change requirement matches",
+          "ok": true,
+          "detail": "PasswordChangeRequired=False, expected False"
+        },
+        {
+          "name": "normal pages work with the factory password (this is the finding)",
+          "ok": true,
+          "detail": "HTTP 200"
+        }
+      ],
+      "outputs": {
+        "password_change_required": false,
+        "page_status_before": 200,
+        "message_id": "",
+        "page_status_after": null,
+        "ssh_ok": null
+      }
+    }
+  ]
+}
