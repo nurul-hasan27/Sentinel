@@ -67,3 +67,13 @@ bmc3:               {label: "Emulated BMC 3 (satellite)", plane: scale, where: b
 power-model:        {label: "Power model (emulated rack power)", plane: facility, where: bench, icon: zap}
 exporter:           {label: "Metrics exporter (OpenMetrics)", plane: observe, where: bmc, icon: gauge}
 peer:               {label: "Peer service (failover)", plane: scale, where: bmc, icon: git-compare}
+
+# P09 (Stage A): nodes the new blocks and traces use
+tpm:              {label: "TPM (emulated swtpm on I2C)", plane: trust, where: bmc, icon: lock}
+coordinator:      {label: "Safety Coordinator (D-Bus service)", plane: core, where: bmc, icon: shield-check}
+power-sensors:    {label: "Power sensors on D-Bus", plane: observe, where: bmc, icon: zap}
+lane-active:      {label: "Lane watch (sentinel-lane-watch)", plane: signal, where: bmc, icon: activity}
+pending-marker:   {label: "Pending-activation marker", plane: lifecycle, where: bmc, icon: file-check}
+redfish-identity: {label: "Redfish login identity (bmcweb)", plane: core, where: bmc, icon: user-check}
+bmc:              {label: "BMC (events from the bench about the main BMC)", plane: system, where: bmc, icon: server}
+i2c:              {label: "I2C bus (wire)", plane: signal, where: bmc, icon: git-commit}

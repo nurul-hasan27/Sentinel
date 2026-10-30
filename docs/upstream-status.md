@@ -45,3 +45,7 @@
 | Power cap via PLDM numeric effecters; Controls schema in bmcweb | openbmc/pldm, bmcweb | 85852, 86196 | watched for P08 F6, **not carried**; nothing posted |
 | mctpd: periodic I2C discovery and recovery | CodeConstruct/mctp | issues #177, #174, #165; release 2.7 (2026-09-18) | watched for P08 carried lane work; nothing posted |
 | bmcweb aggregator: use-after-free when forwarding a single resource (url_view) | openbmc/bmcweb | local patch 0007 (patches/bmcweb/) | found by core dump in P08 A1; **not posted**; details wait for the OpenBMC security-process decision (D-014) |
+| bmcweb OEM action `Sentinel.ReleaseHold` (hold release with the logged-in user and role) | openbmc/bmcweb | patches/bmcweb/0008 (local) | P09 Stage A; local only, **not posted**; related open 88948 |
+| pending activation across a BMC reboot (marker + boot unit) | openbmc/pldm, bmcweb | pldm 93800, bmcweb 95483 (open; no reboot persistence) | our unit `sentinel-update-resume` is local (ADR 0045); nothing posted |
+| mctp-i2c: BMC stops after Set Endpoint ID in the three-lane case (about 20 % without the bench repeat) | CodeConstruct/mctp | related #177, #174, #165 | cause **not found** (P09 LOG, 3 attempts); wire captures in evidence/P09/stall-bundles; nothing posted; a report waits for the D-014 decision and Nurul |
+| lane watch: `sentinel-lane-watch` sets a silent I2C lane up again | local | meta-sentinel recipe (ADR 0048) | local only |

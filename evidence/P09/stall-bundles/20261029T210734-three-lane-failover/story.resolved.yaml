@@ -1,0 +1,70 @@
+story: three-lane-failover
+title: Three cables, two cuts mid-stream, nothing lost
+audience_note: "The accelerator has three independent lanes to the BMC: serial, I\xB2\
+  C and USB. While reports are streaming we cut the serial lane, then the I\xB2C lane;\
+  \ the reports move down the chain and every one is stored. Emulated, not real hardware."
+steps:
+- use: system/bmc-boot
+  with:
+    timeout_s: 300
+    execute_in_place: 'off'
+    image: current
+    ssh: true
+    lanes: all
+    tpm: false
+    settle_s: 0
+- use: signal/accelerator
+  with:
+    vendor: amd
+    primary_lane: serial-a
+    second_lane: i2c
+    third_lane: usb
+    retries: 1
+    ack_timeout_s: 4.0
+    require_discovery: true
+    discovery_timeout_s: 90
+- pause: "Three different cables connect the accelerator to the BMC: serial, I\xB2\
+    C and USB. Reports start on the serial cable; a second later we cut it, in the\
+    \ middle of the stream."
+- parallel:
+  - use: signal/cper-replay
+    with:
+      record: hbm_uncorrectable
+      count: 30
+      rate_hz: 20
+    expect:
+    - key: switched
+      equals: true
+    - key: active_lane
+      equals: i2c
+  - use: fault/cut-lane
+    with:
+      lane: serial-a
+    after_s: 1.0
+- pause: "Serial is cut; the reports moved to I\xB2C. Now, mid-stream again, we cut\
+    \ I\xB2C too."
+- parallel:
+  - use: signal/cper-replay
+    with:
+      record: hbm_uncorrectable
+      count: 30
+      rate_hz: 20
+    expect:
+    - key: switched
+      equals: true
+    - key: active_lane
+      equals: usb
+  - use: fault/cut-lane
+    with:
+      lane: i2c
+    after_s: 1.0
+- use: signal/cper-stored
+  expect:
+  - key: missing
+    equals: 0
+  with:
+    within_s: 15
+    allow_duplicates: true
+- pause: 'Sixty reports, two cut cables, none missing: the last cable carried the
+    rest.'
+vars: {}

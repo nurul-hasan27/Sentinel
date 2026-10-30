@@ -1,0 +1,1 @@
+{"probe": "qmp", "ref": "qmp:query-status", "text": "query-status {'status': 'running', 'running': True}", "raw": {"status": "running", "running": true}}
