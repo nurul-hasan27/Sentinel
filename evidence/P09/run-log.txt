@@ -58,3 +58,7 @@
 2026-10-29T23:54:58Z [evb-ast2600-p09-s17] PASS stories/e39b-standby-first-update.yaml-run2 attempt 1
 2026-10-30T00:00:15Z [evb-ast2600-p09-s17] PASS stories/e39b-standby-first-update.yaml-run3 attempt 1
 2026-10-30T00:00:15Z [evb-ast2600-p09-s17] GROUP-DONE redo-b
+2026-10-30T00:34:13Z [evb-ast2600-p09-s17] PASS stories/bad-night-in-the-rack.yaml-run1 attempt 1
+2026-10-30T00:38:20Z [evb-ast2600-p09-s17] PASS stories/bad-night-in-the-rack.yaml-run2 attempt 1
+2026-10-30T00:42:38Z [evb-ast2600-p09-s17] PASS stories/bad-night-in-the-rack.yaml-run3 attempt 1
+2026-10-30T00:46:30Z [evb-ast2600-p09-s17] NOTE flagship group stopped by hand after the bad-night runs: the work tree was changed while update-under-fire run 1 was running (that run is discarded); remaining flagship runs redone as group flagship2

@@ -45,6 +45,10 @@ case "$GROUP" in
     for n in 1 2 3; do one stories/flagship-update-under-fire.yaml "-run$n" || true; done
     for n in 1 2 3; do one stories/flagship-rack-day.yaml "-run$n" || true; done
     ;;
+  flagship2)   # update-under-fire and rack-day: the first attempt was stopped because the tree was changed during run 1
+    for n in 1 2 3; do one stories/flagship-update-under-fire.yaml "-run$n" || true; done
+    for n in 1 2 3; do one stories/flagship-rack-day.yaml "-run$n" || true; done
+    ;;
   redo-b)   # E24b (restart time was counted from after the boot) and E39b (version check could not fail) changed after the verifier review; old bundles in evidence/P09/superseded/
     for n in 1 2 3; do one stories/e24b-satellite-restart-and-holds.yaml "-run$n" || true; done
     for n in 1 2 3; do one stories/e39b-standby-first-update.yaml "-run$n" --set image_old=$IMG_OLD --set image_new=$IMG --set expect_change=true || true; done

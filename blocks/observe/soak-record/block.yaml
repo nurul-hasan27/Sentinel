@@ -1,0 +1,23 @@
+id: observe/soak-record
+version: 1
+plane: observe
+kind: observe
+status: prototype
+features: [B4]
+title_plain: "Keep a long record of how the BMC's programs behave (memory, restarts, journal)"
+summary_plain: "Starts (or stops) a recorder that, every minute, asks the running emulated BMC how much memory each program uses, whether any program restarted, whether the system ran out of memory and how big the log is. At the end it writes a summary and says what grew, what restarted and what it could not judge."
+analogy: "Like a flight data recorder for the BMC's programs: boring until something goes wrong, and then the only thing that tells you when."
+summary_eng: "action start: one sample at once, then a background task every interval_s over the bench's SSH: `systemctl show -p Id -p MainPID -p NRestarts` for every running service, /proc/<pid>/smaps_rollup Pss and fd count, /proc/meminfo, dmesg OOM lines, `journalctl --disk-usage`. Samples go to soak.jsonl in the run folder. action wait: sleeps idle_s seconds while the recorder keeps sampling (the BMC idles). action stop: final sample, summary in soak-summary.json (per service: first/last median PSS, growth, restarts above the first sample; OOM count; journal size). Growth is judged only when the run lasted at least min_hours_for_growth hours (first 10 % of samples against last 10 %). EMULATED BMC (QEMU), emulated timing."
+params:
+  action: {type: string, enum: [start, stop, wait], default: start}
+  idle_s: {type: integer, minimum: 1, default: 300}
+  interval_s: {type: integer, minimum: 10, default: 60}
+  max_growth_pct: {type: number, minimum: 0, default: 5}
+  min_hours_for_growth: {type: number, minimum: 0, default: 4}
+  allow_restarts: {type: string, default: ""}
+outputs: [samples, hours, restarts, oom_lines, journal_bytes, worst_growth_pct, growth_judged]
+requires: [bmc.running]
+provides: [soak.recorded]
+nodes: [operator, bmc-systemd]
+probes: [ssh]
+reuse: [systemd show properties, /proc smaps_rollup, journalctl --disk-usage]
