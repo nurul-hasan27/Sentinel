@@ -1,0 +1,13 @@
+{
+ "what": "Footprint of the Sentinel packages in the s17 image (default variant packages; hardened adds a signature check and settings, same packages)",
+ "emulated": true,
+ "source": "VM build output /srv/sentinel/build/evb-ast2600/tmp/deploy (ipk sizes, rootfs squashfs, image manifest), read 2026-10-30",
+ "rootfs_squashfs_xz_bytes": 30175232,
+ "flash_image_bytes": 67108864,
+ "packages_in_image_manifest": 240,
+ "sentinel_packages_in_image_manifest": 6,
+ "sentinel_package_ipk_bytes": {"sentinel-daemons": 808746, "sentinel-facility": 1904, "sentinel-keystore": 3268, "sentinel-lifecycle": 15478, "sentinel-mctp-lanes": 5038, "sentinel-trust": 3156},
+ "sentinel_ipk_total_bytes": 837590,
+ "sentinel_share_of_rootfs_percent_compressed_ipk_vs_squashfs": 2.78,
+ "limits": "ipk files are compressed package archives, the squashfs is the compressed root file system: the percentage compares two compressed sizes, it is a rough share, not a measured delta against a stock OpenBMC image (no stock build was made). Idle RAM and CPU come from the soak recorder, not from here."
+}
