@@ -1,0 +1,249 @@
+{
+  "run_id": "20261029T234004-e24b-satellite-restart-and-holds",
+  "story": "e24b-satellite-restart-and-holds",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 68.8,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "scale/satellite",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the satellite answers on Redfish",
+          "ok": true,
+          "detail": "after 82 s"
+        },
+        {
+          "name": "the main BMC lists the satellite under a prefix",
+          "ok": true,
+          "detail": "prefix 7gUytHtn, source 7gUytHtn"
+        },
+        {
+          "name": "the main BMC's manager list grew",
+          "ok": true,
+          "detail": "1 -> 2"
+        },
+        {
+          "name": "listed within 60 s of the registration",
+          "ok": true,
+          "detail": "listed after 1.0 s"
+        }
+      ],
+      "outputs": {
+        "n": 1,
+        "listed_s": 1.0,
+        "total_s": 86.5,
+        "https_port": 2453,
+        "ssh_port": 2232,
+        "redfish_s": 82,
+        "registered": true,
+        "source_id": "7gUytHtn",
+        "prefix": "7gUytHtn",
+        "members_before": 1,
+        "members_after": 2
+      }
+    },
+    {
+      "step": 3,
+      "block": "scale/rack-view",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the rack has 1 satellites registered",
+          "ok": true,
+          "detail": "1 satellites, manager list ['7gUytHtn_bmc', 'bmc']"
+        },
+        {
+          "name": "every healthy satellite answers through the main BMC",
+          "ok": true,
+          "detail": "{\"1\": 200}"
+        },
+        {
+          "name": "what the main BMC says equals what the satellite says (apart from the prefix)",
+          "ok": true,
+          "detail": "{}"
+        }
+      ],
+      "outputs": {
+        "members": [
+          "7gUytHtn_bmc",
+          "bmc"
+        ],
+        "satellites": {
+          "1": {
+            "prefix": "7gUytHtn",
+            "via_status": 200,
+            "via_ms": 1046,
+            "direct_status": 200,
+            "equal": true,
+            "differing": [],
+            "expected_down": false,
+            "attempts": 1,
+            "diff_detail": {}
+          }
+        },
+        "all_equal": true,
+        "unreachable_ok": true,
+        "local_ms": null,
+        "local_ok": true
+      }
+    },
+    {
+      "step": 5,
+      "block": "scale/rack-holds",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the main BMC shows the satellite's 'LeakDetectedCritical' event",
+          "ok": true,
+          "detail": "1 found through the main BMC after 0.6 s"
+        },
+        {
+          "name": "the satellite itself shows it too",
+          "ok": true,
+          "detail": "1 found directly"
+        },
+        {
+          "name": "the satellite holds the hold",
+          "ok": true,
+          "detail": "holds ['leak-critical']"
+        }
+      ],
+      "outputs": {
+        "n": 1,
+        "prefix": "7gUytHtn",
+        "via_found": 1,
+        "direct_found": 1,
+        "via_s": 0.6,
+        "holds_on_satellite": [
+          "leak-critical"
+        ],
+        "via_entries": 3,
+        "direct_entries": 3
+      }
+    },
+    {
+      "step": 7,
+      "block": "fault/kill-bmc",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC is now killed",
+          "ok": true,
+          "detail": "state killed"
+        }
+      ],
+      "outputs": {
+        "instance": 1,
+        "mode": "kill",
+        "state": "killed"
+      }
+    },
+    {
+      "step": 8,
+      "block": "scale/satellite",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the satellite answers on Redfish",
+          "ok": true,
+          "detail": "after 83 s"
+        },
+        {
+          "name": "the main BMC lists the satellite under a prefix",
+          "ok": true,
+          "detail": "prefix upe18rJj, source upe18rJj"
+        },
+        {
+          "name": "the main BMC's manager list grew",
+          "ok": true,
+          "detail": "1 -> 2"
+        },
+        {
+          "name": "listed within 60 s of the registration",
+          "ok": true,
+          "detail": "listed after 6.7 s"
+        },
+        {
+          "name": "back within 120 s of switching the satellite on",
+          "ok": true,
+          "detail": "total 92.9 s (boot 83 s + listing 6.7 s)"
+        }
+      ],
+      "outputs": {
+        "n": 1,
+        "listed_s": 6.7,
+        "total_s": 92.9,
+        "https_port": 2453,
+        "ssh_port": 2232,
+        "redfish_s": 83,
+        "registered": true,
+        "source_id": "upe18rJj",
+        "prefix": "upe18rJj",
+        "members_before": 1,
+        "members_after": 2
+      }
+    },
+    {
+      "step": 9,
+      "block": "scale/rack-view",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the rack has 1 satellites registered",
+          "ok": true,
+          "detail": "1 satellites, manager list ['bmc', 'upe18rJj_bmc']"
+        },
+        {
+          "name": "every healthy satellite answers through the main BMC",
+          "ok": true,
+          "detail": "{\"1\": 200}"
+        },
+        {
+          "name": "what the main BMC says equals what the satellite says (apart from the prefix)",
+          "ok": true,
+          "detail": "{}"
+        }
+      ],
+      "outputs": {
+        "members": [
+          "bmc",
+          "upe18rJj_bmc"
+        ],
+        "satellites": {
+          "1": {
+            "prefix": "upe18rJj",
+            "via_status": 200,
+            "via_ms": 884,
+            "direct_status": 200,
+            "equal": true,
+            "differing": [],
+            "expected_down": false,
+            "attempts": 1,
+            "diff_detail": {}
+          }
+        },
+        "all_equal": true,
+        "unreachable_ok": true,
+        "local_ms": null,
+        "local_ok": true
+      }
+    }
+  ]
+}

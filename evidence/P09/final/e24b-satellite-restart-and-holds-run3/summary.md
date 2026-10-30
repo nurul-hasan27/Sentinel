@@ -1,0 +1,47 @@
+# Run 20261029T234004-e24b-satellite-restart-and-holds — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [160 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [161 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [68171 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [68962 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [68965 ms] **Start another emulated BMC and let the main BMC take it into its rack view** (orchestrator): step 2 started
+- [68968 ms] **Another emulated BMC (number 1) is switched on next to the main one** (orchestrator): ports ssh 2232, https 2453
+- [69021 ms] **Emulated BMC 1 switched on** (ssh): ports ssh 2232, https 2453
+- [70456 ms] **The log entry now exists** (dbus): entry 2
+- [70513 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-29T23:41:14+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [71036 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [71040 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [71099 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [71123 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [71162 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [71170 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [151987 ms] **BMC 1 answers on Redfish** (ssh): 82 s after the wait began
+- [154162 ms] **The main BMC is told to trust satellite 1's certificate** (ssh): ac37a255.0
+- [155478 ms] **The main BMC lists satellite 1 under the prefix 7gUytHtn** (orchestrator): source 7gUytHtn
+- [155478 ms] **Start another emulated BMC and let the main BMC take it into its rack view** (orchestrator): passed
+- [155482 ms] **Look at the whole rack through the main BMC and check it tells the truth** (orchestrator): step 3 started
+- [156187 ms] **The main BMC's manager list has 2 entries** (orchestrator): 7gUytHtn_bmc, bmc
+- [157718 ms] **Satellite 1 through the main BMC: answer 200 in 1046 ms, identical to its own answer** (orchestrator): 200
+- [157718 ms] **Look at the whole rack through the main BMC and check it tells the truth** (orchestrator): passed
+- [157719 ms] **Presenter pause** (orchestrator): Water is reported to the satellite. It sets its own hold. Can the main BMC show it?
+- [157721 ms] **Can the main BMC show what a satellite's leak response did?** (orchestrator): step 5 started
+- [159164 ms] **Through the main BMC: the satellite's log shows 1 'LeakDetectedCritical' entry after 0.6 s** (orchestrator): the satellite itself shows 1; its open holds: leak-critical
+- [159165 ms] **Can the main BMC show what a satellite's leak response did?** (orchestrator): passed
+- [159165 ms] **Presenter pause** (orchestrator): The satellite is switched off completely, then switched on again and registered again.
+- [159167 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): step 7 started
+- [159167 ms] **BMC 1: kill** (orchestrator): kill
+- [159273 ms] **BMC 1 killed** (ssh): process ended
+- [159274 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): passed
+- [159280 ms] **Start another emulated BMC and let the main BMC take it into its rack view** (orchestrator): step 8 started
+- [159280 ms] **Another emulated BMC (number 1) is switched on next to the main one** (orchestrator): ports ssh 2232, https 2453
+- [159341 ms] **Emulated BMC 1 switched on** (ssh): ports ssh 2232, https 2453
+- [242863 ms] **BMC 1 answers on Redfish** (ssh): 83 s after the wait began
+- [245179 ms] **The main BMC is told to trust satellite 1's certificate** (ssh): ac37a255.1
+- [252185 ms] **The main BMC lists satellite 1 under the prefix upe18rJj** (orchestrator): source upe18rJj
+- [252185 ms] **Start another emulated BMC and let the main BMC take it into its rack view** (orchestrator): passed
+- [252189 ms] **Look at the whole rack through the main BMC and check it tells the truth** (orchestrator): step 9 started
+- [253152 ms] **The main BMC's manager list has 2 entries** (orchestrator): bmc, upe18rJj_bmc
+- [254453 ms] **Satellite 1 through the main BMC: answer 200 in 884 ms, identical to its own answer** (orchestrator): 200
+- [254454 ms] **Look at the whole rack through the main BMC and check it tells the truth** (orchestrator): passed
