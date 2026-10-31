@@ -83,3 +83,8 @@ Result: the TPM needs a kernel config fragment (small, in the s16 batch); the st
 - Verifier found in my kit: soak timestamps wrong (took elapsed time where start time was wanted, so growth was never judged), soak and power-cycle could PASS without cause, mixed dry-run/real folders could carry a claim, evidence missing for the device-tree statement. All fixed and the dry run repeated.
 - Nurul's decisions are in DECISIONS-2026-10-31.md (his words summarised, not quoted verbatim).
 - The ledger-rotation branch adds `docs/adr/0052-ledger-memory-bound.md`, a number already used by the hardware-kit ADR: renumber to 0053 before any merge.
+
+## 2026-10-31 · Amendment 1: images s18 / s18-hardened built (VM)
+- Built from branch `p09-f1-ledger-rotation` (exported with git archive; no branch switch). Default s18 sha256 87c38df37d66, hardened s18 ff920ca0d2bc, in bench/.cache/evb-ast2600-p09-s18*.static.mtd. Builds took ~4 min and ~2 min (sstate warm), 0 ERROR lines.
+- Error: first build used main's working tree after the ledger commit had been reverted there; s18 came out byte-identical to s17 (714deda597c4). Detected by the checksum. Also my progress script printed rc of `date`, not of bitbake (fixed). ~10 min lost.
+- Not yet done: boot s18, regression, 10-minute pre-check (2,000 test entries), 60-cycle soak at the unchanged 5 % limit. Note: main holds the old ledger code; the images contain the branch code.
