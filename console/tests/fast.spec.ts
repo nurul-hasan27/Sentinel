@@ -215,10 +215,14 @@ test("Stage A screens replay saved runs and say what they are", async ({ page })
   await expect(page.getByTestId("blind-resume")).toContainText("e31e");
 });
 
-test("soak and footprint say 'not measured yet' until a real run exists", async ({ page }) => {
+test("soak, footprint and CVE boxes show the saved evidence, failures included, or say 'not measured yet'", async ({ page }) => {
   await page.goto(B + "#/soak");
-  await expect(page.getByTestId("soak-box-empty")).toContainText("Not measured yet");
-  await expect(page.getByTestId("footprint-box-empty")).toContainText("Not measured yet");
+  const api = await (await page.request.get(B + "api/soak")).json();
+  for (const [k, id] of [["soak", "soak-box"], ["footprint", "footprint-box"], ["vex", "vex-box"]] as const) {
+    if (api[k]) await expect(page.getByTestId(id + "-empty")).toHaveCount(0);
+    else await expect(page.getByTestId(id + "-empty")).toContainText("Not measured yet");
+  }
+  if (api.soak) await expect(page.getByTestId("soak-box")).toContainText("FAILED");   // the recorded 24 h result says its growth check failed; the screen must not hide that
 });
 
 test("what it took counts files; impact is arithmetic on typed numbers", async ({ page }) => {

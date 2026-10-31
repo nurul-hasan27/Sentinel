@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 
-/** Soak, footprint and CVE triage. Empty until the real runs exist: the screen says "not measured yet" and shows nothing invented. Design: canvas board 16. */
+/** Soak, footprint and CVE triage. Empty ("not measured yet") until the real runs exist; once evidence/P09 has them, shows them as saved, failures included: the screen says "not measured yet" and shows nothing invented. Design: canvas board 16. */
 type Doc = Record<string, unknown> | null;
 export default function Soak() {
   const [d, setD] = useState<{ soak: Doc; footprint: Doc; vex: Doc } | null>(null);
@@ -13,7 +13,7 @@ export default function Soak() {
         <table><tbody>{Object.entries(doc).map(([k, v]) => <tr key={k}><td className="mono">{k}</td><td>{typeof v === "object" ? JSON.stringify(v) : String(v)}</td></tr>)}</tbody></table>}
     </section>);
   return (<>
-    <h1>Soak and footprint <span className="badge">PLANNED</span></h1>
+    <h1>Soak and footprint <span className="badge" data-testid="soak-badge">{d && (d.soak || d.footprint || d.vex) ? "MEASURED · EMULATED" : "PLANNED"}</span></h1>
     <p>What it costs and whether it stays up. Emulated BMC; the numbers come from run bundles, never typed in.</p>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16 }}>
       {box("24 h soak", d?.soak, "soak-box")}{box("Image footprint", d?.footprint, "footprint-box")}{box("CVE triage (VEX)", d?.vex, "vex-box")}
