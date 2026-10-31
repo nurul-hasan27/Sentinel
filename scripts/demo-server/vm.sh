@@ -19,12 +19,14 @@ case "${1:?up|down|status}" in
     [ "${DEMO_CONFIRM:-}" = yes ] || { echo "[dry run] then: build console, rsync repo + users file to the VM, run install.sh, print the access line"; exit 0; }
     echo "VM IP is now $(ip) (it changes at every start). The firewall rule for the viewer's address must already exist (docs/DEMO-LIVE-SERVER.md, step 3)."
     [ -f console/dist/index.html ] || make console-build
+    .venv/bin/python -W ignore scripts/build_demo_static.py --runs build/demo-runs     # the curated saved runs (demo/bundles.txt) become the hosted runs/
     ssh_ 'sudo mkdir -p /srv/sentinel-demo/repo && sudo chown -R "$USER" /srv/sentinel-demo'
     rsync -az --delete -e "ssh -i $KEY -o StrictHostKeyChecking=accept-new" \
       --exclude .git --exclude runs --exclude build --exclude node_modules --exclude '.venv' --exclude 'bench/.cache' --exclude '*.mtd' --exclude 'evidence/*/stall-bundles' \
       ./ "$USER_@$(ip):/srv/sentinel-demo/repo/"
+    rsync -az --delete -e "ssh -i $KEY" build/demo-runs/ "$USER_@$(ip):/srv/sentinel-demo/repo/runs/"
     [ -f build/demo-users ] && scp -i "$KEY" build/demo-users "$USER_@$(ip):/tmp/demo-users" && ssh_ 'sudo mkdir -p /etc/sentinel-demo && sudo mv /tmp/demo-users /etc/sentinel-demo/users'
-    ssh_ "bash /srv/sentinel-demo/repo/scripts/demo-server/install.sh ${DEMO_CADDY:+--with-caddy}"
+    ssh_ "DEMO_HOST='${DEMO_HOST:-}' bash /srv/sentinel-demo/repo/scripts/demo-server/install.sh ${DEMO_CADDY:+--with-caddy}"
     echo "Open it through an SSH tunnel:  ssh -i $KEY -L 8443:127.0.0.1:8765 $USER_@$(ip)   then  http://localhost:8443"
     echo "Flash images (large) are copied separately for live runs: scripts/demo-server/vm.sh push-images" ;;
   push-images)

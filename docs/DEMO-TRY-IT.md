@@ -50,7 +50,7 @@ Nothing is published for you. The folder is plain files, so:
 2. **Send to your manager:** send `build/sentinel-demo-static.zip`. They unzip it and run the same one-line command above (a Mac already has Python 3).
 3. **A link, no install:** upload the unzipped folder to any static host (GitHub Pages, Netlify, Cloudflare Pages, Azure Static Web Apps, an S3 bucket, an nginx folder).
    Links inside are relative, so a sub-folder address works. Put a password in front of it (the host's access control) if it should not be public.
-   Think before making it public: it shows the project's design and the run evidence, but no secrets, no passwords and no exploit details.
+   Think before making it public: it shows the project's design and the run evidence, but no accounts, no secrets and no exploit details. (One block description in the palette names the public upstream default string `0penBmc`, as part of describing a hardening check.)
 
 For a version where the manager can press **Run** on a live emulator, see [DEMO-LIVE-SERVER.md](DEMO-LIVE-SERVER.md).
 

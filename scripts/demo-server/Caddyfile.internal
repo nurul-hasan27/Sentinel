@@ -1,0 +1,8 @@
+# TLS front door, no domain name: Caddy makes its own certificate, so the browser warns once. Used when DEMO_HOST is not set.
+# The console listens on 127.0.0.1 only and does the login. Caddy adds X-Forwarded-For, which the login's lockout uses.
+:443 {
+	tls internal
+	header Strict-Transport-Security "max-age=31536000"
+	header X-Content-Type-Options nosniff
+	reverse_proxy 127.0.0.1:8765
+}

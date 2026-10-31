@@ -15,7 +15,7 @@ The normal console (`sentinel serve`) on the cloud VM `sentinel-vm`, behind a lo
 | **operator** (Nurul) | everything, including **Run live**. |
 
 The console listens only on the VM's own loopback address (`127.0.0.1:8765`). Passwords are hashed (scrypt) in
-`/etc/sentinel-demo/users`; a wrong password five times locks that address out for a minute. The emulated BMC's own
+`/etc/sentinel-demo/users`; five wrong passwords for one user name from one address lock that pair out for a minute (behind Caddy the address is taken from its `X-Forwarded-For`; through an SSH tunnel everyone shares one address, so only the user name separates them). The emulated BMC's own
 default account (`bench/dev-credentials.yaml`) is never sent to the browser: it stays inside the VM, and the only
 API that could echo a raw probe record is closed to viewers. The read-only rules are tested (`orchestrator/tests/test_demo_auth.py`, `make demo-server-local`).
 
@@ -24,7 +24,7 @@ API that could echo a raw probe record is closed to viewers. The read-only rules
 - `orchestrator/sentinel/demo_auth.py`: login + roles (off unless `SENTINEL_DEMO_USERS` is set; `sentinel serve --host` other than localhost refuses to start without it).
 - `scripts/demo-server/make-user.py`: writes a login and prints a random password once.
 - `scripts/demo-server/vm.sh`: `up`, `down`, `status`, `push-images` (behind `make demo-server-up` / `demo-server-down`). Does nothing to the cloud unless `DEMO_CONFIRM=yes`.
-- `scripts/demo-server/install.sh`, `sentinel-demo.service`, `Caddyfile`: what runs on the VM (systemd unit; optional Caddy for HTTPS).
+- `scripts/demo-server/install.sh`, `sentinel-demo.service`, `Caddyfile.internal` (no domain) and `Caddyfile.domain` (real certificate): what runs on the VM (systemd unit; optional Caddy for HTTPS).
 - `scripts/demo-server/local-dry-run.sh` (`make demo-server-local`): the same login on the Mac.
 
 ## Try it on the Mac first (free)
@@ -46,13 +46,13 @@ Prints ok/FAIL for 11 login checks and 3 WebSocket checks, then `DRY RUN PASSED`
 3. **Decide how the manager reaches it**, and open that door yourself (the VM's firewall rule `allow-ssh-mac-build` only allows your own IP today):
    - **A. SSH tunnel (recommended, nothing public).** Add the manager's public IP to a *new* SSH-only rule, and give them a key. They run
      `ssh -i <key> -L 8443:127.0.0.1:8765 nurul@<VM-IP>` and open <http://localhost:8443>. Traffic is encrypted by SSH.
-   - **B. HTTPS with Caddy.** Open port 443 only to the manager's IP in the NSG, start with `DEMO_CADDY=1`. Without a domain Caddy makes its own certificate (the browser warns once); with a domain, set `DEMO_HOST=demo.example.com` and Caddy gets a real one.
+   - **B. HTTPS with Caddy.** Open port 443 only to the manager's IP in the NSG, start with `DEMO_CADDY=1`. Without a domain Caddy makes its own certificate (the browser warns once); with a domain, start with `DEMO_HOST=demo.example.com` too (`install.sh` then uses `Caddyfile.domain`, the name must point at the VM and ports 80/443 be open to the viewer) and Caddy gets a real one.
    Never open 8765 (no TLS).
 4. **Start** (the VM IP changes at each start; the script prints it):
    ```bash
    DEMO_CONFIRM=yes make demo-server-up
    ```
-   Without `DEMO_CONFIRM=yes` it only prints what it would do. It starts the VM, builds the console if needed, copies the project, installs the service and checks `/api/health`.
+   Without `DEMO_CONFIRM=yes` it only prints what it would do. It starts the VM, builds the console if needed, copies the project and the 14 curated saved runs of `demo/bundles.txt` (into the VM's `runs/`, so the viewer has something to replay; your own `runs/` folder is never copied), installs the service and checks `/api/health`.
 5. **Tell the manager** the address and the viewer login. Check the page shows the `EMULATED · NOT REAL HARDWARE` banner.
 
 ## Stop checklist (the VM bills by the hour until it is *deallocated*)

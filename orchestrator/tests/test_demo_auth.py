@@ -14,7 +14,7 @@ def client(tmp_path):
     f = tmp_path / "users"
     f.write_text(f"# comment\nv:viewer:{hash_password('vv')}\no:operator:{hash_password('oo')}\n")
     runs = tmp_path / "runs"; runs.mkdir(); (tmp_path / "stories").mkdir()
-    return TestClient(DemoAuth(create_app(runs_dir=runs, stories_dir=tmp_path / "stories"), load_users(f), max_fail=3), raise_server_exceptions=False)
+    return TestClient(DemoAuth(create_app(runs_dir=runs, stories_dir=tmp_path / "stories"), load_users(f), max_fail=3), raise_server_exceptions=False, client=("127.0.0.1", 5000))
 
 
 def test_hash_roundtrip():
@@ -35,6 +35,11 @@ def test_lockout_after_wrong_passwords(client):
     for _ in range(3): assert client.get("/api/stories", headers=hdr("v", "bad")).status_code == 401
     assert client.get("/api/stories", headers=hdr("v", "vv")).status_code == 429
 
+
+def test_lockout_is_per_user_and_per_forwarded_address(client):
+    for _ in range(3): client.get("/api/stories", headers=hdr("v", "bad"))
+    assert client.get("/api/stories", headers=hdr("o", "oo")).status_code == 200            # other user, same address: not locked
+    assert client.get("/api/stories", headers={**hdr("v", "vv"), "X-Forwarded-For": "9.9.9.9"}).status_code == 200  # same user, other real address
 
 def test_websocket_roles(client):
     for who, path, ok in (("v", "/ws/run/x", False), ("v", "/ws/replay/x", True), ("o", "/ws/run/x", True)):

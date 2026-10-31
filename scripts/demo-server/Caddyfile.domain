@@ -1,0 +1,7 @@
+# TLS front door with a domain name: Caddy gets a real certificate itself (the name must point at the VM and ports 80/443 must be reachable).
+# install.sh copies this to /etc/caddy/Caddyfile and replaces DEMO_HOST_PLACEHOLDER with $DEMO_HOST.
+DEMO_HOST_PLACEHOLDER {
+	header Strict-Transport-Security "max-age=31536000"
+	header X-Content-Type-Options nosniff
+	reverse_proxy 127.0.0.1:8765
+}

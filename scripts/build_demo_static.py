@@ -28,6 +28,19 @@ def bundles() -> list[Path]:
     return out
 
 
+def copy_runs(dest: Path) -> set[str]:
+    """Copies the curated bundles (trace/result/ledger files only) into dest/<run_id>/; returns the story names."""
+    names = set()
+    for b in bundles():
+        res = json.loads((b / "result.json").read_text())
+        d = dest / res["run_id"]; d.mkdir(parents=True)
+        for f in KEEP:
+            if (b / f).exists():
+                shutil.copy2(b / f, d / f)
+        names.add(res["story"])
+    return names
+
+
 def main(data: Path) -> None:
     if data.exists():
         shutil.rmtree(data)
@@ -35,14 +48,7 @@ def main(data: Path) -> None:
     with tempfile.TemporaryDirectory() as td:
         runs, stories = Path(td) / "runs", Path(td) / "stories"
         runs.mkdir(); stories.mkdir()
-        names = set()
-        for b in bundles():
-            res = json.loads((b / "result.json").read_text())
-            d = runs / res["run_id"]; d.mkdir()
-            for f in KEEP:
-                if (b / f).exists():
-                    shutil.copy2(b / f, d / f)
-            names.add(res["story"])
+        names = copy_runs(runs)
         for s in (ROOT / "stories").glob("*.yaml"):
             import yaml
             if (yaml.safe_load(s.read_text()) or {}).get("story") in names:
@@ -85,4 +91,9 @@ def main(data: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    if sys.argv[1] == "--runs":                       # only the runs folder, for the hosted live demo (scripts/demo-server/vm.sh)
+        out = Path(sys.argv[2])
+        if out.exists(): shutil.rmtree(out)
+        out.mkdir(parents=True); print(f"{len(copy_runs(out))} stories' runs -> {out}")
+    else:
+        main(Path(sys.argv[1]))

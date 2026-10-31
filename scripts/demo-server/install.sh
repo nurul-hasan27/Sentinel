@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # install.sh — runs ON the VM: python env, console build output, systemd unit, optional Caddy. Safe to re-run.
 # Plain English: sets up the demo server once. It never opens a firewall port and never creates a login by itself.
-# Usage (on the VM): scripts/demo-server/install.sh [--with-caddy]   Links: docs/DEMO-LIVE-SERVER.md
+# Usage (on the VM): scripts/demo-server/install.sh [--with-caddy]   (DEMO_HOST=name in the environment = real certificate)   Links: docs/DEMO-LIVE-SERVER.md
 set -euo pipefail
 REPO=/srv/sentinel-demo/repo
 cd "$REPO"
@@ -17,7 +17,8 @@ sudo cp scripts/demo-server/sentinel-demo.service /etc/systemd/system/
 sudo systemctl daemon-reload
 if [ "${1:-}" = "--with-caddy" ]; then
   command -v caddy >/dev/null || sudo apt-get install -y -qq caddy
-  sudo cp scripts/demo-server/Caddyfile /etc/caddy/Caddyfile
+  if [ -n "${DEMO_HOST:-}" ]; then sed "s/DEMO_HOST_PLACEHOLDER/$DEMO_HOST/" scripts/demo-server/Caddyfile.domain | sudo tee /etc/caddy/Caddyfile >/dev/null
+  else sudo cp scripts/demo-server/Caddyfile.internal /etc/caddy/Caddyfile; fi
   sudo systemctl restart caddy
 fi
 sudo systemctl enable --now sentinel-demo
