@@ -3,8 +3,8 @@
  "by_status": {
   "affected": 41,
   "fixed": 12,
-  "not_affected": 17,
-  "under_investigation": 1
+  "not_affected": 16,
+  "under_investigation": 2
  },
  "all_findings": 175,
  "note": "SBOM is from the VM's last build; default-vs-hardened image not confirmed. Image is emulated, not real hardware.",

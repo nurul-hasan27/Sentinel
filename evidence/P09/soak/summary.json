@@ -1,10 +1,10 @@
 {
- "result": "Completed all 120 cycles; the memory-growth check FAILED (see growth_findings). Emulated BMC (QEMU), emulated timing, not real hardware.",
+ "result": "Completed 120 cycles in 21.93 h (planned 24 h); the memory-growth check FAILED (see growth_findings). Emulated BMC (QEMU), emulated timing, not real hardware.",
  "cycles": "120 (90 good updates and downgrades, 30 bad firmware rolled back); all 120 passed",
  "steps_passed": "1022 of 1023 (the one failing step is the recorder's growth check)",
  "wall_clock_h": 21.93,
  "idle_tail_h": 5.11,
- "bmc_boots": 128,
+ "bmc_boots": 120,
  "samples": 854,
  "sample_gaps_during_restarts": 214,
  "service_restarts": "0",
@@ -22,7 +22,10 @@
   "sentinel-coordinator_start_size_kb_first_boot_to_last_boot": "1949 -> 4957 (+154 %), linear in boots; idle boot flat. Cause (from code, not yet proven by ledger counts): the Coordinator keeps the whole evidence ledger in memory (daemons/sentinel-coordinator/src/ledger.hpp entries_) and the ledger persists across restarts, so start size follows ledger length. No ledger rotation exists.",
   "spdmd_start_kb": "2658 -> 3637 (+37 %), idle boot flat; cause not investigated",
   "logging_service_start_kb": "1105 -> 1601 (+45 %), idle boot flat; the persistent event log grows with each cycle (not verified)",
-  "journald": "2.3 -> 7-8 MB inside the 5 h idle boot, journal on the BMC 8 -> 20 MB (RAM-backed); the recorder's own SSH logins write to it every minute (not separated from other causes)"
+  "journald": "2.3 -> 7-8 MB inside the 5 h idle boot, journal on the BMC 8 -> 20 MB (RAM-backed); the recorder's own SSH logins write to it every minute (not separated from other causes)",
+  "recorder_failing_assertion_idle_boot_first_vs_last_10pct": "journald +145.95 % (2311 -> 7034 kB), rsyslog +53.8 %"
  },
- "limit": "5 % growth inside one boot / across boots was the criterion set before the run; it is not changed after the fact."
+ "limit": "5 % growth inside one boot / across boots was the criterion set before the run; it is not changed after the fact.",
+ "bmc_boots_note": "corrected from 128 (which counted empty boot ids during restarts) after the verifier review",
+ "wall_clock_note": "planned 24 h, ran 21.93 h; soak-log.txt says 'cycles completed 119' (driver count), segment-1-result.json shows 120 update and 120 rollback-check steps passing: difference not explained"
 }

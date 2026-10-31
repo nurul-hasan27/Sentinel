@@ -112,7 +112,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -149,7 +149,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -167,7 +167,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -185,7 +185,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -203,7 +203,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -221,7 +221,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -239,7 +239,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -257,7 +257,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -313,7 +313,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -331,7 +331,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -349,7 +349,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -367,7 +367,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -404,7 +404,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -422,7 +422,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -440,7 +440,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -458,7 +458,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report only, not by a network service"
+   "status_notes": "version 8.22.0 is inside the advisory's range (8.22.0..<=8.22.0; 8.21.0..<=8.21.0; 8.20.0..<=8.20.0). libcurl is linked by tpm2-tools and systemd-report (the probe list is cut at 40 entries, so this is not a full list)"
   },
   {
    "vulnerability": {
@@ -476,7 +476,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 2.8.4 is inside the advisory's range (2.7.2..<=2.8.5). libexpat is linked by avahi-daemon and dbus-broker-launch"
+   "status_notes": "version 2.8.4 is inside the advisory's range (2.7.2..<=2.8.5). libexpat is linked by avahi-daemon and dbus-broker-launch (full list in probe)"
   },
   {
    "vulnerability": {
@@ -494,7 +494,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 2.8.4 is inside the advisory's range (2.7.2..<=2.9.0). libexpat is linked by avahi-daemon and dbus-broker-launch"
+   "status_notes": "version 2.8.4 is inside the advisory's range (2.7.2..<=2.9.0). libexpat is linked by avahi-daemon and dbus-broker-launch (full list in probe)"
   },
   {
    "vulnerability": {
@@ -512,7 +512,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 2.8.4 is inside the advisory's range (0..<=2.9.0). libexpat is linked by avahi-daemon and dbus-broker-launch"
+   "status_notes": "version 2.8.4 is inside the advisory's range (0..<=2.9.0). libexpat is linked by avahi-daemon and dbus-broker-launch (full list in probe)"
   },
   {
    "vulnerability": {
@@ -530,7 +530,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 2.8.4 is inside the advisory's range (0..<=2.9.0). libexpat is linked by avahi-daemon and dbus-broker-launch"
+   "status_notes": "version 2.8.4 is inside the advisory's range (0..<=2.9.0). libexpat is linked by avahi-daemon and dbus-broker-launch (full list in probe)"
   },
   {
    "vulnerability": {
@@ -548,7 +548,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 2.8.4 is inside the advisory's range (0..<=2.9.0). libexpat is linked by avahi-daemon and dbus-broker-launch"
+   "status_notes": "version 2.8.4 is inside the advisory's range (0..<=2.9.0). libexpat is linked by avahi-daemon and dbus-broker-launch (full list in probe)"
   },
   {
    "vulnerability": {
@@ -566,7 +566,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 2.8.4 is inside the advisory's range (0..<=2.8.5; 13c5f63a7f1c52c2feee3b16a1134d4fb68e9ea0). libexpat is linked by avahi-daemon and dbus-broker-launch"
+   "status_notes": "version 2.8.4 is inside the advisory's range (0..<=2.8.5; 13c5f63a7f1c52c2feee3b16a1134d4fb68e9ea0). libexpat is linked by avahi-daemon and dbus-broker-launch (full list in probe)"
   },
   {
    "vulnerability": {
@@ -584,7 +584,7 @@
    ],
    "status": "affected",
    "action_statement": "Not fixed in s17. Take the vendor fix when the recipe is next refreshed; reachability from the BMC's network services was not tested.",
-   "status_notes": "version 2.8.4 is inside the advisory's range (0..<2.8.5; 2.8.5). libexpat is linked by avahi-daemon and dbus-broker-launch"
+   "status_notes": "version 2.8.4 is inside the advisory's range (0..<2.8.5; 2.8.5). libexpat is linked by avahi-daemon and dbus-broker-launch (full list in probe)"
   },
   {
    "vulnerability": {
@@ -1010,8 +1010,8 @@
    ],
    "status": "not_affected",
    "justification": "component_not_present",
-   "impact_statement": "no python interpreter or library is in the image (/usr/bin/python3* and /usr/lib/python* absent)",
-   "status_notes": "no python interpreter or library is in the image (/usr/bin/python3* and /usr/lib/python* absent)"
+   "impact_statement": "no python interpreter or library is in the image (/usr/bin/python3* absent; no python name in /usr/lib). The SBOM lists python3 3.14.7 as a build-time package; it is not installed in the image",
+   "status_notes": "no python interpreter or library is in the image (/usr/bin/python3* absent; no python name in /usr/lib). The SBOM lists python3 3.14.7 as a build-time package; it is not installed in the image"
   },
   {
    "vulnerability": {
@@ -1029,8 +1029,8 @@
    ],
    "status": "not_affected",
    "justification": "component_not_present",
-   "impact_statement": "no python interpreter or library is in the image (/usr/bin/python3* and /usr/lib/python* absent)",
-   "status_notes": "no python interpreter or library is in the image (/usr/bin/python3* and /usr/lib/python* absent)"
+   "impact_statement": "no python interpreter or library is in the image (/usr/bin/python3* absent; no python name in /usr/lib). The SBOM lists python3 3.14.7 as a build-time package; it is not installed in the image",
+   "status_notes": "no python interpreter or library is in the image (/usr/bin/python3* absent; no python name in /usr/lib). The SBOM lists python3 3.14.7 as a build-time package; it is not installed in the image"
   },
   {
    "vulnerability": {
@@ -1048,8 +1048,8 @@
    ],
    "status": "not_affected",
    "justification": "component_not_present",
-   "impact_statement": "no python interpreter or library is in the image (/usr/bin/python3* and /usr/lib/python* absent)",
-   "status_notes": "no python interpreter or library is in the image (/usr/bin/python3* and /usr/lib/python* absent)"
+   "impact_statement": "no python interpreter or library is in the image (/usr/bin/python3* absent; no python name in /usr/lib). The SBOM lists python3 3.14.7 as a build-time package; it is not installed in the image",
+   "status_notes": "no python interpreter or library is in the image (/usr/bin/python3* absent; no python name in /usr/lib). The SBOM lists python3 3.14.7 as a build-time package; it is not installed in the image"
   },
   {
    "vulnerability": {
@@ -1067,8 +1067,8 @@
    ],
    "status": "not_affected",
    "justification": "component_not_present",
-   "impact_statement": "no python interpreter or library is in the image (/usr/bin/python3* and /usr/lib/python* absent)",
-   "status_notes": "no python interpreter or library is in the image (/usr/bin/python3* and /usr/lib/python* absent)"
+   "impact_statement": "no python interpreter or library is in the image (/usr/bin/python3* absent; no python name in /usr/lib). The SBOM lists python3 3.14.7 as a build-time package; it is not installed in the image",
+   "status_notes": "no python interpreter or library is in the image (/usr/bin/python3* absent; no python name in /usr/lib). The SBOM lists python3 3.14.7 as a build-time package; it is not installed in the image"
   },
   {
    "vulnerability": {
@@ -1084,10 +1084,8 @@
      ]
     }
    ],
-   "status": "not_affected",
-   "justification": "vulnerable_code_not_in_execute_path",
-   "impact_statement": "needs an omfile dynaFile rule; no dynaFile appears in /etc/rsyslog.conf or /etc/rsyslog.d",
-   "status_notes": "needs an omfile dynaFile rule; no dynaFile appears in /etc/rsyslog.conf or /etc/rsyslog.d"
+   "status": "under_investigation",
+   "status_notes": "needs an omfile dynaFile rule; the grep for dynaFile found nothing, but its error output was discarded so it cannot show the config files were read; to be re-checked"
   },
   {
    "vulnerability": {

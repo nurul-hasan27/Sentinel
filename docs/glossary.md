@@ -71,3 +71,5 @@
 - **Surge capping**: when model rack power goes over its budget the Coordinator sets a power cap (95 % of budget), reads it back, and removes it after demand stays under 85 % for 20 s.
 - **OpenMetrics**: the text format monitoring systems such as Prometheus read; the exporter publishes it on the BMC's loopback address.
 - **Carbon estimate**: energy (kWh) times the grid's carbon intensity (g CO2e per kWh) from a small attributed table. An estimate with a stated year and region, not a measurement.
+- **Soak**: a long run that repeats the same actions many times to see whether memory, files or logs keep growing.
+- **VEX (OpenVEX)**: a list that says, for each public bug report, whether a product is affected, fixed or not affected, and why.

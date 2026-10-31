@@ -35,9 +35,9 @@ Images: default s17 (sha256 714deda597c4…), hardened s17-hardened (e2dd866a3bf
 |---|---|---|---|
 | Flagships | 3 stories x 3 runs | 9/9 pass, clean tree | evidence/P09/final/flagship-*, bad-night-in-the-rack-* |
 | Footprint | footprint.json | package sizes + idle RAM (default only); hardened RAM and CPU not measured | evidence/P09/footprint/footprint.json |
-| CVE triage | bench/vex-build.py | all 71 CVSS>=7 have a status: 41 affected, 12 fixed, 17 not_affected (reason), 1 under_investigation | evidence/P09/vex/, ADR 0051 |
-| Soak | bench/soak.py --hours 24 | **120/120 cycles pass; growth criterion FAILED** (see DEVIATIONS 20) | evidence/P09/soak/summary.json |
-| Regression | bench/run-p09-evidence.sh | 115 pass on s17 and s17-hardened; e10u cannot pass on a fixed image (explained) | evidence/P09-regression/final/, evidence/P09/run-log.txt |
+| CVE triage | bench/vex-build.py | all 71 CVSS>=7 have a status: 41 affected, 12 fixed, 16 not_affected (reason), 2 under_investigation (after review) | evidence/P09/vex/, ADR 0051 |
+| Soak | bench/soak.py --hours 24 | **120/120 cycles pass; growth criterion FAILED** (see DEVIATIONS 20; planned 24 h, ran 21.93 h) | evidence/P09/soak/summary.json |
+| Regression | bench/run-p09-evidence.sh | 81 regression bundles pass (73 on s17, 8 on s17-hardened; e10u not counted) and all 39 Stage A and flagship bundles pass; e10u cannot pass on a fixed image (explained) | evidence/P09-regression/final/, evidence/P09/run-log.txt |
 | Wire cross-check | bench/crosscheck-pcaps.py | final regression: 99,623 packets, 0 disagree; evidence/P09: 9,136 of 9,138, the 2 are empty USB captures in failed stall bundles | below |
 | Tests | make test / cpp-sanitize / shield / console | 646 passed, 2 skipped / 156 passed / 7 passed / 27 passed | below |
 | Report | bench/check-report-links.py | 0 missing paths | below |

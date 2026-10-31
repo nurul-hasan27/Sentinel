@@ -9,6 +9,6 @@ Setup: `make console`, open the console; default image `s17`. Use presenter mode
 | 5 | The BMC reboots mid-update | "The update waits and resumes. Nothing is lost." | `stories/e31e-staged-update-survives-bmc-reboot.yaml` |
 | 6 | Rack day | "A second BMC takes over with the hold still open." | `stories/flagship-rack-day.yaml` |
 | 7 | Break it | "Pick a story, change an input, watch it fail on purpose." | `#/break-it` |
-| 8 | Soak and CVE boxes | "24 hours, 120 cycles, all pass. The memory check failed, and the screen says so." | `#/soak` |
+| 8 | Soak and CVE boxes | "About 22 hours, 120 cycles, all pass. The memory check failed, and the screen says so." | `#/soak` |
 | 9 | Replay | "Every run is saved. Replay shows the same journey." | `#/run/replay/<run-id>` |
 Close: "Emulator only. Next: real hardware, then OpenBMC's security process." Do not show: any unlabelled number.

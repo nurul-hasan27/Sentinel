@@ -1,4 +1,4 @@
-# ADR 0050 · How the 24 h soak runs and is judged
+# ADR 0050 · How the soak (planned 24 h, ran 21.9 h) runs and is judged
 Date: 2026-10-31 · Phase: P09 · Status: accepted (prototype, emulated)
 
 ## Context
