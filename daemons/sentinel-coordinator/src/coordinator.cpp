@@ -12,7 +12,7 @@ void Coordinator::restore()
 {
     const int64_t horizon = static_cast<int64_t>(rules_.maxWindowSeconds());
     int64_t nowT = now_();
-    for (const auto& e : ledger_.entries())
+    ledger_.forEach([&](const LedgerEntry& e)
     {
         if (e.type == "hold_set" || e.type == "hold_inherited")
         {
@@ -41,7 +41,7 @@ void Coordinator::restore()
                 }
             }
         }
-    }
+    });
 }
 
 size_t Coordinator::inheritHolds(const json& peerHolds, const json& meta)

@@ -1,5 +1,6 @@
 // blindwindow_test.cpp — unit tests for the blind-window preparation and catch-up (P07a, H1). Fake HTTP, no network.
 #include <gtest/gtest.h>
+#include "ledger_helper.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -46,7 +47,7 @@ struct BwFixture : ::testing::Test
             return HttpResponse{404, "", ""};
         };
     }
-    bool hasType(const std::string& t) { for (auto& e : ledger->entries()) if (e.type == t) return true; return false; }
+    bool hasType(const std::string& t) { for (auto& e : allEntries(*ledger)) if (e.type == t) return true; return false; }
     std::string readCursorFile() { std::ifstream f(cursorFile); std::string s; std::getline(f, s); return s; }
 };
 
