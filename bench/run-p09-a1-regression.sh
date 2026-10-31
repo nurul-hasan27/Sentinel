@@ -12,6 +12,9 @@ mkdir -p evidence/P09-A1
 note() { echo "[run] $*"; echo "$(date -u +%FT%TZ) [$IMG] $*" >> evidence/P09-A1/run-log.txt; }   # the runner log is kept in the repository evidence (retries and flakes are part of the record)
 one() { # story suffix sets...
   story="$1"; suffix="$2"; shift 2
+  # A1 additions: skip a story that already has a PASS line in this log (resume after an interruption), and wait (up to 60 min) while someone else has uncommitted changes outside evidence/, because the evidence wrapper refuses a dirty tree
+  grep -q "\] PASS $story$suffix attempt" evidence/P09-A1/run-log.txt 2>/dev/null && { echo "[run] already passed: $story$suffix"; return 0; }
+  for _w in $(seq 1 60); do [[ -z "$(git status --porcelain -- . ':!evidence')" ]] && break; echo "[run] waiting: working tree not clean"; sleep 60; done
   for attempt in 1 2 3; do
     pkill -f qemu-system-arm 2>/dev/null; sleep 3
     # stories without an "image" variable boot the image that bench/.cache/current.mtd points to: point it at $IMG first
