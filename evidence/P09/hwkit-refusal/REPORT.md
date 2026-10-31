@@ -1,6 +1,6 @@
 # Sentinel hardware kit result
 
-**NOT A HARDWARE RESULT: no board name, operator and serial were given (or the target looks like an emulator).**
+**NOT A HARDWARE RESULT (no hardware claim: loopback target).**
 
 | Step | Result | Detail |
 |---|---|---|

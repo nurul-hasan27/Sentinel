@@ -50,7 +50,8 @@ class Target:
 
 
 def stamp(r, a):
-    """Every result says what kind of evidence it is."""
+    """Every result says what kind of evidence it is, and which target and flags produced it (never the password)."""
+    r["run_args"] = {k: v for k, v in vars(a).items() if k not in ("password_file",)}
     r["kind"] = "emulator-dry-run" if a.dry_run else "unverified-target"
     r["banner"] = BANNER_EMU if a.dry_run else BANNER_UNVERIFIED
     r["time"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -76,6 +77,7 @@ async def cmd_preflight(a, t, out):
     else: add("Coordinator program present", md5 is not None, f"md5 {md5}; no --expect-md5 given, so the build is not checked")
     code, dm = await t.ssh("dmesg 2>/dev/null | head -n 400; cat /proc/cpuinfo 2>/dev/null | head -n 30")
     low = (osr + dm).lower()
+    r["device_tree"] = {"model": (osr.split("\n")[-3:-2] or [""])[0][:80], "compatible_and_model_lines": osr.strip().splitlines()[-2:], "qemu_count_in_boot_log_and_cpuinfo": low.count("qemu"), "os_release_first_line": osr.splitlines()[0] if osr else ""}
     signs = sorted({w for w in EMU_SIGNS if w in low})
     r["emulator_signs_seen"] = signs
     add("no 'qemu' in the boot log or device tree (weak: see note)", not signs, "saw: " + (", ".join(signs) or "none"))
@@ -148,7 +150,7 @@ async def cmd_soak(a, t, out):
     m = load_soak_module()
     samples = []; t0 = time.monotonic(); b = _Bench(t)
     while time.monotonic() - t0 < a.minutes * 60:
-        try: samples.append(await m.take(b, time.monotonic() - t0))
+        try: samples.append(await m.take(b, t0))        # take() wants the START time and computes the elapsed time itself
         except Exception as e: samples.append({"t": time.monotonic() - t0, "error": str(e)[:150]})
         await asyncio.sleep(a.interval_s)
     good = [s for s in samples if "error" not in s]
@@ -156,11 +158,15 @@ async def cmd_soak(a, t, out):
     r = {"step": "soak", "minutes": a.minutes, "samples": len(samples), "samples_ok": len(good)}
     if len(good) >= 2:
         s = m.summarise(good, max_growth_pct=5.0, min_hours=4.0)
-        r["summary"] = {k: s[k] for k in s if k in ("restarts", "oom_lines", "boots", "growth_judged", "worst_growth_pct", "assertions", "failures") or k.startswith("worst")}
-        r["summary_full_keys"] = sorted(s.keys())
-    r["growth_judged"] = a.minutes >= 240
-    r["ok"] = len(good) >= 2 and not any("OOM" in json.dumps(s) for s in good[-1:])
-    r["note"] = "growth is NOT judged below 4 h (a short run only shows the recorder works)" if not r["growth_judged"] else "growth judged per boot as in the 24 h soak"
+        r["summary"] = {k: s[k] for k in s if k in ("restarts", "oom_lines", "boots", "growth_judged", "worst_growth_pct", "worst_across_boots_growth_pct", "hours", "journal_bytes_max")}
+        r["growth_judged"] = bool(s.get("growth_judged"))
+        no_restarts = not any(v for v in (s.get("restarts") or {}).values())
+        growth_ok = (not r["growth_judged"]) or (s.get("worst_growth_pct", 0) <= 5.0 and s.get("worst_across_boots_growth_pct", 0) <= 5.0)
+        r["ok"] = s.get("oom_lines", 0) == 0 and no_restarts and growth_ok
+        r["ok_means"] = "no out-of-memory lines, no service restarts" + (", growth within 5 %" if r["growth_judged"] else "; growth NOT judged (the recorder judges growth only in boots of 4 h or more)")
+    else:
+        r["growth_judged"] = False; r["ok"] = False; r["status"] = "ERROR"; r["error"] = "fewer than 2 good samples"
+    r["note"] = "short run: a pass here means only that no OOM line and no restart was seen; it says nothing about memory growth" if not r["growth_judged"] else "growth judged per boot and across boots, same rules as the 24 h soak"
     return r
 
 
@@ -186,20 +192,27 @@ async def cmd_power_cycle(a, t, out):
     try: ledger_before = int(lc0.strip())
     except ValueError: ledger_before = 0
     r["ledger_lines_before"] = ledger_before
+    r["commands"] = {"off": a.off_cmd, "on": a.on_cmd}
+    if a.cycles < 1: r.update(status="NOT RUN", ok=False, reason="--cycles must be at least 1"); return r
     for i in range(a.cycles):
         c = {"n": i + 1}
-        subprocess.run(a.off_cmd, shell=True, check=False, capture_output=True, timeout=120); await t.close(); time.sleep(a.off_s)
-        subprocess.run(a.on_cmd, shell=True, check=False, capture_output=True, timeout=120)
+        code, bid0 = await t.ssh("cat /proc/sys/kernel/random/boot_id")
+        c["boot_id_before"] = bid0.strip()
+        p1 = subprocess.run(a.off_cmd, shell=True, check=False, capture_output=True, text=True, timeout=120); await t.close(); time.sleep(a.off_s)
+        p2 = subprocess.run(a.on_cmd, shell=True, check=False, capture_output=True, text=True, timeout=120)
+        c["off_exit"], c["on_exit"] = p1.returncode, p2.returncode
         c["up_after_s"] = await wait_up(t, a.boot_timeout_s)
         if c["up_after_s"] is not None:
+            code, bid1 = await t.ssh("cat /proc/sys/kernel/random/boot_id")
+            c["boot_id_after"] = bid1.strip(); c["rebooted"] = bool(bid1.strip()) and bid1.strip() != c["boot_id_before"]
             code, f = await t.ssh("systemctl --failed --no-legend 2>&1 | head -n 10")
             c["failed_units"] = f.strip()
             code, lc = await t.ssh("wc -l < /var/lib/sentinel/ledger.jsonl 2>/dev/null || echo none")
             c["ledger_lines"] = lc.strip()
             try: c["ledger_kept"] = int(c["ledger_lines"]) >= ledger_before
-            except ValueError: c["ledger_kept"] = None
+            except ValueError: c["ledger_kept"] = (ledger_before == 0)      # a missing ledger is only fine if there never was one
         r["cycles"].append(c)
-    ok = all(c.get("up_after_s") is not None and not c.get("failed_units") and c.get("ledger_kept") is not False for c in r["cycles"])
+    ok = all(c.get("up_after_s") is not None and c.get("rebooted") and c.get("off_exit") == 0 and c.get("on_exit") == 0 and not c.get("failed_units") and c.get("ledger_kept") is True for c in r["cycles"])
     r.update(ok=ok, status="RAN")
     return r
 
@@ -207,8 +220,13 @@ async def cmd_power_cycle(a, t, out):
 def write_report(out, a):
     res = {p.stem: json.loads(p.read_text()) for p in sorted(out.glob("step-*.json"))}
     pre = res.get("step-preflight", {})
-    claim = pre.get("hardware_claim")
-    lines = ["# Sentinel hardware kit result", "", "**" + (BANNER_EMU if a.dry_run else (claim["wording"] if claim else BANNER_UNVERIFIED)) + "**", ""]
+    kinds = {v.get("kind") for v in res.values()}
+    mixed = len(kinds) > 1
+    claim = None if mixed else pre.get("hardware_claim")
+    why = pre.get("hardware_claim_refused_because")
+    only_dry = kinds == {"emulator-dry-run"}
+    head = "MIXED STEPS (some dry-run, some not): NO HARDWARE CLAIM" if mixed else (BANNER_EMU if only_dry else (claim["wording"] if claim else f"NOT A HARDWARE RESULT (no hardware claim: {why or 'no preflight result'})."))
+    lines = ["# Sentinel hardware kit result", "", "**" + head + "**", ""]
     if claim: lines += [f"Board: {claim['board']} · operator: {claim['operator']} · serial: {claim['serial']}", ""]
     lines += ["| Step | Result | Detail |", "|---|---|---|"]
     for k, v in res.items():
@@ -218,7 +236,7 @@ def write_report(out, a):
     lines += ["", "Manual items (flash and restore, photos of the board, serial number, wiring) are in docs/hardware-kit/CHECKLIST.md and are NOT checked by this script.", ""]
     lines += ["Rule: a step that was skipped, not run or not available is shown as such and never as PASS."]
     (out / "REPORT.md").write_text("\n".join(lines))
-    allres = {"kind": "emulator-dry-run" if a.dry_run else ("hardware-claimed" if claim else "unverified-target"), "hardware_claim": claim, "steps": {k: {x: v.get(x) for x in ("step", "ok", "status")} for k, v in res.items()}}
+    allres = {"kind": "mixed" if mixed else ("emulator-dry-run" if only_dry else ("hardware-claimed" if claim else "unverified-target")), "targets": sorted({str((v.get("run_args") or {}).get("target")) for v in res.values()}), "hardware_claim": claim, "steps": {k: {x: v.get(x) for x in ("step", "ok", "status")} for k, v in res.items()}}
     (out / "result.json").write_text(json.dumps(allres, indent=1))
     return allres
 

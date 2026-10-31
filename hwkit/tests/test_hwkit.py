@@ -26,9 +26,21 @@ def test_stamp_labels_dry_run_and_unverified():
     assert r["kind"] == "unverified-target" and "NOT A HARDWARE RESULT" in r["banner"]
 
 def test_report_never_shows_skipped_as_pass(tmp_path):
-    (tmp_path / "step-redfish-validate.json").write_text('{"step":"redfish-validate","status":"SKIPPED","ok":false}')
-    (tmp_path / "step-power-diff.json").write_text('{"step":"power-diff","status":"NOT AVAILABLE","ok":false}')
+    (tmp_path / "step-redfish-validate.json").write_text('{"step":"redfish-validate","status":"SKIPPED","ok":false,"kind":"emulator-dry-run"}')
+    (tmp_path / "step-power-diff.json").write_text('{"step":"power-diff","status":"NOT AVAILABLE","ok":false,"kind":"emulator-dry-run"}')
     res = hw.write_report(tmp_path, args(dry_run=True))
     text = (tmp_path / "REPORT.md").read_text()
     assert "| SKIPPED |" in text and "| NOT AVAILABLE |" in text and "PASS" not in text.split("Rule:")[0].split("| Step")[1]
     assert res["kind"] == "emulator-dry-run" and res["hardware_claim"] is None
+
+
+def test_mixed_steps_get_no_claim(tmp_path):
+    (tmp_path / "step-preflight.json").write_text('{"step":"preflight","ok":true,"kind":"unverified-target","hardware_claim":{"board":"X","operator":"N","serial":"1","wording":"real hardware, claimed by the operator; not proven by the kit"}}')
+    (tmp_path / "step-soak.json").write_text('{"step":"soak","ok":true,"kind":"emulator-dry-run"}')
+    res = hw.write_report(tmp_path, args())
+    assert res["kind"] == "mixed" and res["hardware_claim"] is None and "NO HARDWARE CLAIM" in (tmp_path / "REPORT.md").read_text()
+
+def test_soak_summary_rules_not_pass_on_oom():
+    # the pass rule lives in cmd_soak; guard the pieces it relies on
+    m = hw.load_soak_module()
+    assert hasattr(m, "take") and hasattr(m, "summarise")

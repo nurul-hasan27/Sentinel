@@ -6,7 +6,35 @@
  "status": "NOT AVAILABLE",
  "ok": false,
  "reason": "no power reading on one side. On real hardware this needs real power sensors on D-Bus; the emulator uses a MODEL, so a pass here says nothing about real power.",
+ "run_args": {
+  "command": "all",
+  "target": "127.0.0.1",
+  "ssh_port": 2222,
+  "https_port": 2443,
+  "user": "root",
+  "out": "evidence/P09/hwkit-dryrun",
+  "dry_run": true,
+  "board": null,
+  "operator": null,
+  "serial": null,
+  "expect_md5": null,
+  "chassis": [
+   "chassis",
+   "AI_Tray",
+   "Tray",
+   "1"
+  ],
+  "tolerance_pct": 5.0,
+  "validator": null,
+  "minutes": 2.0,
+  "interval_s": 20.0,
+  "cycles": 2,
+  "off_cmd": "bench/qemu-local.sh down",
+  "on_cmd": "bench/qemu-local.sh up",
+  "off_s": 5.0,
+  "boot_timeout_s": 420.0
+ },
  "kind": "emulator-dry-run",
  "banner": "EMULATOR DRY RUN. NOT A HARDWARE RESULT. Nothing here shows the image works on a real board.",
- "time": "2026-10-31T16:30:18Z"
+ "time": "2026-10-31T16:49:37Z"
 }

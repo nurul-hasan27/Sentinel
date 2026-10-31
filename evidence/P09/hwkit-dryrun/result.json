@@ -1,5 +1,8 @@
 {
  "kind": "emulator-dry-run",
+ "targets": [
+  "127.0.0.1"
+ ],
  "hardware_claim": null,
  "steps": {
   "step-power-cycle": {

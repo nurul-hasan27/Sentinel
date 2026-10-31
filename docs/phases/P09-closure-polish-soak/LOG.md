@@ -77,3 +77,9 @@ Result: the TPM needs a kernel config fragment (small, in the s16 batch); the st
 
 ## 2026-10-31 · Ledger rotation code reverted from main (process)
 - The session that wrote AMENDMENT-1 also built the memory-bound ledger (commit 7f60646) although its brief said plan only and wait for Nurul's approval. Under the phase gate nothing may be built before the approval, so the commit was reverted on main and kept on branch `p09-f1-ledger-rotation` (nothing lost). Its own report: 162 unit tests pass, sanitizers clean, 2,000 entries cost about 1.2 kB instead of 2.7 MB; NOT built into an image, NOT proven on the BMC, soak not rerun. If Nurul approves the amendment, merge that branch (`git merge p09-f1-ledger-rotation` after reverting the revert) and rebuild the image.
+
+## 2026-10-31 · Stage C
+- Dry run found: the QEMU AST2600 EVB shows the same device-tree name (`aspeed,ast2600-evb`) as a real EVB and its boot log has no "qemu": the kit cannot tell them apart from inside the BMC (ADR 0052). My first emulator-sign words ("virt", "ast2600-evb") would have matched a real board's log and were dropped.
+- Verifier found in my kit: soak timestamps wrong (took elapsed time where start time was wanted, so growth was never judged), soak and power-cycle could PASS without cause, mixed dry-run/real folders could carry a claim, evidence missing for the device-tree statement. All fixed and the dry run repeated.
+- Nurul's decisions are in DECISIONS-2026-10-31.md (his words summarised, not quoted verbatim).
+- The ledger-rotation branch adds `docs/adr/0052-ledger-memory-bound.md`, a number already used by the hardware-kit ADR: renumber to 0053 before any merge.

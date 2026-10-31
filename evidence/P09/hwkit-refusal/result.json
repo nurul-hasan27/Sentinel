@@ -1,5 +1,8 @@
 {
  "kind": "unverified-target",
+ "targets": [
+  "127.0.0.1"
+ ],
  "hardware_claim": null,
  "steps": {
   "step-preflight": {

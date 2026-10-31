@@ -6,16 +6,19 @@ The kit is ready for a person with a real board: a checklist, a flash-and-restor
 ## What was run (emulator, default s17 image)
 | Step | Result | Evidence |
 |---|---|---|
-| preflight | PASS (login, Coordinator present, Redfish 1.17.0, no failed units, clock skew 4 s) | `evidence/P09/hwkit-dryrun/step-preflight.json` |
+| preflight | PASS (login, Coordinator present, Redfish 1.17.0, no failed units, clock skew 2 s). The device tree says `aspeed,ast2600-evb` and the boot log has no "qemu": saved in the step file | `evidence/P09/hwkit-dryrun/step-preflight.json` |
 | redfish-validate | SKIPPED (DMTF validator not installed here; a skip is not a pass) | `evidence/P09/hwkit-dryrun/step-redfish-validate.json` |
 | power-diff | NOT AVAILABLE (no power model running; the emulator's power is a model anyway) | `evidence/P09/hwkit-dryrun/step-power-diff.json` |
-| soak (2 min) | PASS as a recorder check only; growth not judged below 4 h | `evidence/P09/hwkit-dryrun/step-soak.json` |
-| power-cycle x2 (emulator restarts, not real power) | both cycles came back (about 100 s), no failed units, ledger kept its lines | `evidence/P09/hwkit-dryrun/step-power-cycle.json` |
-| refusal check: board, operator and serial given, target 127.0.0.1 | claim refused (reason: loopback target) | `evidence/P09/hwkit-refusal/step-preflight.json` |
-| unit tests of the refusal rules | 5 passed | `hwkit/tests/test_hwkit.py` |
+| soak (2 min) | PASS means only: no out-of-memory line, no service restart in 4 samples over 2 min. Growth NOT judged (needs boots of 4 h or more). An earlier version of the kit had a timestamp bug here, found by the review and fixed | `evidence/P09/hwkit-dryrun/step-soak.json` |
+| power-cycle x2 (the commands are `bench/qemu-local.sh down` and `up`: emulator restarts, not real power) | exit codes 0, the boot id changed both times, back in 76 s and 75 s, no failed units, ledger kept its 5 lines | `evidence/P09/hwkit-dryrun/step-power-cycle.json` |
+| refusal check: `--board "Fake Board" --operator Nurul --serial 123`, target 127.0.0.1, no `--dry-run` | claim refused (reason: loopback target); the arguments are saved in the step file | `evidence/P09/hwkit-refusal/step-preflight.json` |
+| unit tests of the refusal rules | 7 passed (run `pytest hwkit/tests`; also part of `make test`) | `hwkit/tests/test_hwkit.py` |
 
 ## Documents
 `docs/hardware-kit/README.md`, `CHECKLIST.md`, `FLASH-RESTORE.md`; ADR `docs/adr/0052-hardware-kit.md`; decisions `DECISIONS-2026-10-31.md`; DEVIATIONS 34-36.
 
 ## Not shown
 Any real hardware; the flash and restore procedure (paper only); Redfish validator run; real power readings; the I²C stall cause; CVE exploitability; the `lrzsz` removal (recipe line only, not built).
+
+## Review fixes (independent verifier, 2026-10-31)
+Soak timestamps and pass rule, power-cycle checks (command exit codes, boot id change, at least one cycle), mixed dry-run/real steps now give no claim, step files record target and flags, device-tree evidence saved. Not fixed: the power-diff comparison was never exercised (DEVIATIONS 37).

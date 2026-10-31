@@ -3,23 +3,65 @@
  "cycles": [
   {
    "n": 1,
-   "up_after_s": 106.7,
+   "boot_id_before": "891c3ae9-5442-44f6-bbd1-2d5642a0a8d8",
+   "off_exit": 0,
+   "on_exit": 0,
+   "up_after_s": 76.1,
+   "boot_id_after": "5b716f18-f599-444f-aaaf-36d0979a8aa4",
+   "rebooted": true,
    "failed_units": "",
    "ledger_lines": "5",
    "ledger_kept": true
   },
   {
    "n": 2,
-   "up_after_s": 100.5,
+   "boot_id_before": "5b716f18-f599-444f-aaaf-36d0979a8aa4",
+   "off_exit": 0,
+   "on_exit": 0,
+   "up_after_s": 74.8,
+   "boot_id_after": "fd1f3663-1a4d-4362-b1b0-efd7340a2c0d",
+   "rebooted": true,
    "failed_units": "",
    "ledger_lines": "5",
    "ledger_kept": true
   }
  ],
  "ledger_lines_before": 5,
+ "commands": {
+  "off": "bench/qemu-local.sh down",
+  "on": "bench/qemu-local.sh up"
+ },
  "ok": true,
  "status": "RAN",
+ "run_args": {
+  "command": "all",
+  "target": "127.0.0.1",
+  "ssh_port": 2222,
+  "https_port": 2443,
+  "user": "root",
+  "out": "evidence/P09/hwkit-dryrun",
+  "dry_run": true,
+  "board": null,
+  "operator": null,
+  "serial": null,
+  "expect_md5": null,
+  "chassis": [
+   "chassis",
+   "AI_Tray",
+   "Tray",
+   "1"
+  ],
+  "tolerance_pct": 5.0,
+  "validator": null,
+  "minutes": 2.0,
+  "interval_s": 20.0,
+  "cycles": 2,
+  "off_cmd": "bench/qemu-local.sh down",
+  "on_cmd": "bench/qemu-local.sh up",
+  "off_s": 5.0,
+  "boot_timeout_s": 420.0
+ },
  "kind": "emulator-dry-run",
  "banner": "EMULATOR DRY RUN. NOT A HARDWARE RESULT. Nothing here shows the image works on a real board.",
- "time": "2026-10-31T16:36:13Z"
+ "time": "2026-10-31T16:54:49Z"
 }

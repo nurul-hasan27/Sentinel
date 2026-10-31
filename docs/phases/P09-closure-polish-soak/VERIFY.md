@@ -53,3 +53,17 @@ $ crosscheck (evidence/P09)     -> TOTAL 9138 packets from 23 captures: agree 91
 $ check-report-links   -> 32 paths checked, 0 missing (final report)
 ```
 Not run in Stage B: E24b and E39b on hardened; CPU at idle; Stage C.
+
+
+---
+# P09 · VERIFY (Stage C, kit dry run), 2026-10-31
+Emulator only. No hardware result exists.
+| Check | Command | Result | Evidence |
+|---|---|---|---|
+| Kit dry run | `hwkit/sentinel_hwkit.py all --dry-run ...` (README) | preflight PASS, redfish-validate SKIPPED, power-diff NOT AVAILABLE, soak PASS (OOM/restarts only), power-cycle x2 PASS | evidence/P09/hwkit-dryrun/ |
+| Refusal | preflight with board/operator/serial, target 127.0.0.1 | claim refused (loopback) | evidence/P09/hwkit-refusal/ |
+| Kit unit tests | `pytest hwkit/tests` | 7 passed | below |
+| Tests | `make test` | 655 passed, 2 skipped (before the last 2 kit tests; they pass above) | below |
+| Sanitizers | `make cpp-sanitize` | 156 passed | below |
+| Console | `npx playwright test` | 27 passed | below |
+Independent review: verifier subagent, 2026-10-31: kit soak/power-cycle/report issues fixed; demo Level 3 issues sent back to the demo session; see LOG.
