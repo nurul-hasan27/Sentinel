@@ -88,7 +88,8 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
         for p in sorted(stories_dir.glob("*.yaml")):
             d = yaml.safe_load(p.read_text()) or {}
             out.append({"file": p.name, "story": d.get("story"), "title": d.get("title"), "audience_note": d.get("audience_note"),
-                        "vars": d.get("vars", {}), "steps": len(d.get("steps", []))})
+                        "vars": d.get("vars", {}), "steps": len(d.get("steps", [])),
+                        "uses": [s["use"] for s in d.get("steps", []) if isinstance(s, dict) and "use" in s]})
         return out
 
     @app.get("/api/stories/{name}")
@@ -145,6 +146,22 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
             out[k] = json.loads(p.read_text()) if p.exists() else None
         return out
 
+    @app.get("/api/proof")
+    def proof():
+        """Saved hardware-kit results (P09 Stage C dry run and refusal) and the CVE triage rows, read from evidence/P09. Never invented."""
+        import csv
+        base = ROOT / "evidence" / "P09"
+        out: dict = {"hwkit": {}, "vex_rows": None}
+        for name in ("hwkit-dryrun", "hwkit-refusal"):
+            d = base / name
+            if (d / "result.json").exists():
+                out["hwkit"][name] = {"result": json.loads((d / "result.json").read_text()),
+                                      "steps": {f.stem: json.loads(f.read_text()) for f in sorted(d.glob("step-*.json"))}}
+        t = base / "vex" / "triage.csv"
+        if t.exists():
+            out["vex_rows"] = list(csv.DictReader(t.read_text().splitlines()))
+        return out
+
     @app.get("/api/runs/{run_id}/trace")
     def trace(run_id: str):
         p = runs_dir / safe(run_id)
@@ -158,7 +175,11 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
         if not (p / "ledger.jsonl").exists() or not (p / "ledger.pub").exists(): raise HTTPException(404)
         lines = [l for l in (p / "ledger.jsonl").read_text().splitlines() if l.strip()]
         w = p / "ledger.witness.json"
-        r = LV.verify(lines, (p / "ledger.pub").read_text().strip(), json.loads(w.read_text()) if w.exists() else None)
+        pub = (p / "ledger.pub").read_text().strip()
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", pub):
+            # some P07a bundles saved a broken public key (e.g. "a"): say so instead of failing with a 500
+            raise HTTPException(422, f"this run's saved ledger.pub is not a valid Ed25519 public key ({len(pub)} characters), so its ledger cannot be checked")
+        r = LV.verify(lines, pub, json.loads(w.read_text()) if w.exists() else None)
         entries = []
         for l in lines:
             try: e = json.loads(l)

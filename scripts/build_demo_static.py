@@ -48,11 +48,10 @@ def main(data: Path) -> None:
     with tempfile.TemporaryDirectory() as td:
         runs, stories = Path(td) / "runs", Path(td) / "stories"
         runs.mkdir(); stories.mkdir()
-        names = copy_runs(runs)
+        copy_runs(runs)
+        # every story file (the library lists them all); only the curated ones have a saved run to replay
         for s in (ROOT / "stories").glob("*.yaml"):
-            import yaml
-            if (yaml.safe_load(s.read_text()) or {}).get("story") in names:
-                shutil.copy2(s, stories / s.name)
+            shutil.copy2(s, stories / s.name)
         c = TestClient(create_app(runs_dir=runs, stories_dir=stories), raise_server_exceptions=False)
 
         def dump(url: str, dest: str, optional: bool = False, patch=None) -> None:
@@ -68,7 +67,7 @@ def main(data: Path) -> None:
             f = data / (dest + ".json"); f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(json.dumps(body, separators=(",", ":")))
 
-        for k in ("blocks", "nodes", "stories", "soak", "facts"):
+        for k in ("blocks", "nodes", "stories", "soak", "facts", "proof"):
             dump(f"/api/{k}", k)
         st = c.get("/api/stories").json()
         for s in st:

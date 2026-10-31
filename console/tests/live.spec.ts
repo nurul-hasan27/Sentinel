@@ -6,7 +6,7 @@ const B = "http://127.0.0.1:8799/";
 
 // Runs the REAL emulated BMC (QEMU on this Mac), then replays the saved run and compares what the console shows.
 test("hello-bmc live, then replay: same journey on screen", async ({ page }, testInfo) => {
-  await page.goto(B);
+  await page.goto(B + "#/stories");
   await page.getByTestId("run-hello-bmc").click();
   await expect(page.getByTestId("mode-badge")).toHaveText("LIVE");
   const runId = (await page.getByTestId("run-id").textContent())!.trim();

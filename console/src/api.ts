@@ -1,4 +1,4 @@
-import type { PowerDoc, ThermalDoc, LedgerInfo, BlockInfo, Mode, NodeInfo, RunInfo, StoryInfo, TraceEvent } from "./types";
+import type { PowerDoc, ProofDoc, ThermalDoc, LedgerInfo, BlockInfo, Mode, NodeInfo, RunInfo, StoryInfo, TraceEvent } from "./types";
 
 /** Replay-only build (make demo-static): same screens, but every answer is a saved JSON file next to the page. No server, no runs. */
 export const STATIC = import.meta.env.VITE_STATIC === "1";
@@ -18,6 +18,7 @@ const liveApi = {
   storyText: (f: string) => j<{ yaml_text: string }>(`/api/stories/${f}`),
   soak: () => j<{ soak: Record<string, unknown> | null; footprint: Record<string, unknown> | null; vex: Record<string, unknown> | null }>("/api/soak"),
   facts: () => j<Record<string, number>>("/api/facts"),
+  proof: () => j<ProofDoc>("/api/proof"),
   runs: () => j<RunInfo[]>("/api/runs"),
   trace: (id: string) => j<{ events: TraceEvent[] }>(`/api/runs/${id}/trace`),
   thermal: (id: string) => j<ThermalDoc>(`/api/runs/${id}/thermal`),
@@ -37,6 +38,7 @@ const staticApi: typeof liveApi = {
   storyText: (f) => sj(`stories/${f}`),
   soak: () => sj("soak"),
   facts: () => sj("facts"),
+  proof: () => sj("proof"),
   runs: () => sj("runs"),
   trace: (id) => sj(`runs/${id}/trace`),
   thermal: (id) => sj(`runs/${id}/thermal`),

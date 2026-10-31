@@ -1,67 +1,62 @@
-import { useEffect, useState } from "react";
-import Picker from "./screens/Picker";
-import Journey from "./screens/Journey";
-import Evidence from "./screens/Evidence";
-import Composer from "./screens/Composer";
-import Planned from "./screens/Planned";
-import Compare from "./screens/Compare";
-import BlindWindow from "./screens/BlindWindow";
-import Rack from "./screens/Rack";
-import BreakIt from "./screens/BreakIt";
-import WhatItTook from "./screens/WhatItTook";
-import Impact from "./screens/Impact";
-import DataContract from "./screens/DataContract";
-import Present from "./screens/Present";
-import Soak from "./screens/Soak";
-import { Peer, Tpm, Release } from "./screens/StageA";
-import { STATIC, STATIC_NOTE } from "./api";
+import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
+import Shell from "./shell/Shell";
+import { screen, TITLES } from "./shell/routes";
+import { ErrorBox, PageSkeleton } from "./ui/kit";
 import type { Mode } from "./types";
-
-const PLANNED: string[] = [];
-const LABELS: Record<string, string> = { "bug-vs-fix": "Bug vs fix", "break-it": "Break it", "what-it-took": "What it took", impact: "Impact", "data-contract": "Data", presenter: "Present", peer: "Peer failover", tpm: "TPM key", release: "Hold release", soak: "Soak" };
 
 function useHash() {
   const [h, setH] = useState(location.hash || "#/");
   useEffect(() => { const f = () => setH(location.hash || "#/"); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
-  return h.replace(/^#\/?/, "").split("/");
+  return h.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
 }
 
+/** Maps a hash route to [page key, props]. Older links (#/run/..., #/evidence/<id>, ...) keep working. */
+function route([a, b, c]: string[]): [string, Record<string, unknown>] {
+  if (a === "run" && (b === "live" || b === "replay") && c) return ["journey", { mode: b as Mode, runId: c }];
+  switch (a) {
+    case "": case undefined: return ["overview", {}];
+    case "stories": return ["stories", {}];
+    case "journey": return ["journeyPick", {}];
+    case "evidence": return ["evidence", { runId: b }];
+    case "compare": return ["compare", { fixedRun: b, unfixedRun: c }];
+    case "blind": return ["blind", { classicRun: b, preparedRun: c }];
+    case "rack": return ["rack", { failoverRun: b, powerRun: c }];
+    case "present": return ["present", { runId: b }];
+    case "peer": return ["peer", { run: b }];
+    case "tpm": return ["tpm", { clearRun: b, removedRun: c }];
+    case "release": return ["release", { run: b }];
+    case "planned": return ["planned", { name: b }];
+    case "break-it": case "composer": case "soak": case "security": case "hwkit": case "what-it-took": case "impact": case "data": case "next": return [a, {}];
+    default: return ["overview", {}];
+  }
+}
+const navKey = (k: string) => (k === "journeyPick" ? "journey" : k);
+
+class Boundary extends Component<{ children: ReactNode; k: string }, { err: unknown }> {
+  state = { err: undefined as unknown };
+  static getDerivedStateFromError(err: unknown) { return { err }; }
+  componentDidUpdate(p: { k: string }) { if (p.k !== this.props.k && this.state.err) this.setState({ err: undefined }); }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return <div className="page"><ErrorBox error={this.state.err} /><p className="small muted" style={{ marginTop: 12 }}>This page failed to load. <a href="" onClick={() => location.reload()}>Reload</a></p></div>;
+  }
+}
+
+function Fallback() { return <><div className="route-bar" aria-hidden="true"><i /></div><PageSkeleton /></>; }
+
 export default function App() {
-  const [a, b, c] = useHash();
-  let screen;
-  if (a === "run" && (b === "live" || b === "replay") && c) screen = <Journey key={b + c} mode={b as Mode} runId={c} />;
-  else if (a === "evidence") screen = <Evidence runId={b} />;
-  else if (a === "compare") screen = <Compare fixedRun={b} unfixedRun={c} />;
-  else if (a === "blind") screen = <BlindWindow classicRun={b} preparedRun={c} />;
-  else if (a === "rack") screen = <Rack failoverRun={b} powerRun={c} />;
-  else if (a === "break-it") screen = <BreakIt />;
-  else if (a === "what-it-took") screen = <WhatItTook />;
-  else if (a === "impact") screen = <Impact />;
-  else if (a === "data") screen = <DataContract />;
-  else if (a === "present") screen = <Present runId={b} />;
-  else if (a === "peer") screen = <Peer run={b} />;
-  else if (a === "tpm") screen = <Tpm clearRun={b} removedRun={c} />;
-  else if (a === "release") screen = <Release run={b} />;
-  else if (a === "soak") screen = <Soak />;
-  else if (a === "composer") screen = <Composer />;
-  else if (a === "planned") screen = <Planned name={LABELS[b] ?? b} />;
-  else screen = <Picker />;
-  const active = a || "scenarios";
+  const parts = useHash();
+  const [key, props] = route(parts);
+  const Screen = screen(key);
+  const rk = parts.join("/");
+  useEffect(() => { document.title = `${TITLES[navKey(key)] ?? "Sentinel"} · Sentinel Console`; }, [key]);
   return (
-    <>
-      <div className="banner" data-testid="emulated-banner">EMULATED · NOT REAL HARDWARE{STATIC && <span data-testid="static-banner"> · {STATIC_NOTE.toUpperCase()}</span>}</div>
-      <nav>
-        <span className="brand">Sentinel</span>
-        <a href="#/" className={active === "scenarios" ? "active" : ""}>Scenarios</a>
-        <a href="#/composer" className={active === "composer" ? "active" : ""}>Composer</a>
-        <a href="#/evidence" className={active === "evidence" ? "active" : ""}>Evidence</a>
-        <a href="#/compare" className={active === "compare" ? "active" : ""}>Bug vs fix</a>
-        <a href="#/blind" className={active === "blind" ? "active" : ""}>Blind window</a>
-        <a href="#/rack" className={active === "rack" ? "active" : ""}>Rack</a>
-        {([["break-it", "Break it"], ["peer", "Peer"], ["tpm", "TPM key"], ["release", "Hold release"], ["soak", "Soak"], ["what-it-took", "What it took"], ["impact", "Impact"], ["data", "Data"], ["present", "Present"]] as const).map(([h, l]) => <a key={h} href={`#/${h}`} className={active === h ? "active" : ""}>{l}</a>)}
-        {PLANNED.map((p) => <a key={p} href={`#/planned/${p}`} className="planned">{LABELS[p]}</a>)}
-      </nav>
-      <main>{screen}</main>
-    </>
+    <Shell pageKey={navKey(key)}>
+      <Boundary k={rk}>
+        <Suspense fallback={<Fallback />}>
+          <div key={rk} className="fade"><Screen {...props} /></div>
+        </Suspense>
+      </Boundary>
+    </Shell>
   );
 }

@@ -20,7 +20,7 @@ test("banner on every screen, including the replay-only note", async ({ page }) 
 
 test("scenarios: only curated stories, every run button disabled with the note", async ({ page }) => {
   const bad = watch(page);
-  await page.goto(B);
+  await page.goto(B + "#/stories");
   const list = page.getByTestId("story-list");
   for (const t of ["bad-night-in-the-rack", "flagship-update-under-fire", "flagship-rack-day", "e31e-staged-update-survives-bmc-reboot", "e32b-hold-release-redfish", "e39b-standby-first-update", "e42-tpm-ledger-key"]) {
     await expect(page.getByTestId(`run-${t}`)).toBeDisabled();
@@ -30,14 +30,14 @@ test("scenarios: only curated stories, every run button disabled with the note",
   await expect(page.getByTestId("step-mode")).toBeDisabled();
   // Clicking a disabled button (forced) must do nothing at all.
   await page.getByTestId("run-flagship-rack-day").click({ force: true });
-  await expect(page).toHaveURL(B);
+  await expect(page).toHaveURL(B + "#/stories");
   expect(bad).toEqual([]);
 });
 
 for (const story of ["bad-night-in-the-rack", "flagship-update-under-fire", "e39b-standby-first-update", "e32b-hold-release-redfish"]) {
   test(`replay plays the saved run: ${story}`, async ({ page }) => {
     const bad = watch(page);
-    await page.goto(B);
+    await page.goto(B + "#/stories");
     await page.getByTestId(`replay-${story}`).click();
     await expect(page.getByTestId("mode-badge")).toHaveText("REPLAY");
     await expect(page.getByTestId("stream-state")).toHaveText("finished", { timeout: 40_000 });

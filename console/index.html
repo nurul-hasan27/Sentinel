@@ -2,10 +2,40 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Sentinel Platform console: replays of an emulated OpenBMC protecting a rack, step by step, with evidence." />
+    <meta name="color-scheme" content="light dark" />
     <title>Sentinel Console</title>
+    <script>
+      /* Theme before first paint: saved choice, else the system setting. */
+      (function () { var t; try { t = localStorage.getItem("sentinel-theme"); } catch (e) {}
+        if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t; })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,wght@1,400&display=swap" rel="stylesheet" />
+    <style>
+      /* First-paint loader, replaced as soon as the app mounts. */
+      html { background: #f6f5f4; } html[data-theme="dark"] { background: #161616; }
+      #boot { position: fixed; inset: 0; display: grid; place-items: center; font-family: Inter, system-ui, sans-serif; color: #5f5a55; }
+      html[data-theme="dark"] #boot { color: #bab4ad; }
+      #boot .m { display: flex; flex-direction: column; align-items: center; gap: 14px; animation: bootin .4s ease both; }
+      #boot svg { animation: bootpulse 1.4s ease-in-out infinite; }
+      #boot .t { font-size: 13px; letter-spacing: .04em; }
+      #boot .b { width: 120px; height: 3px; border-radius: 99px; background: rgba(127,127,127,.2); overflow: hidden; }
+      #boot .b i { display: block; width: 40%; height: 100%; border-radius: 99px; background: #0075de; animation: bootbar 1s ease-in-out infinite; }
+      @keyframes bootpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+      @keyframes bootbar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @keyframes bootin { from { opacity: 0; } to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { #boot * { animation: none !important; } }
+    </style>
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+  <body>
+    <div id="root"><div id="boot" role="status" aria-label="Loading the Sentinel console"><div class="m">
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M24 4l16 6v12c0 10-7 17-16 22C15 39 8 32 8 22V10z" fill="#02093a"/><path d="M24 4l16 6v12c0 10-7 17-16 22z" fill="#1b2560"/><circle cx="24" cy="22" r="7" fill="#ffb110"/><circle cx="24" cy="22" r="3" fill="#02093a"/></svg>
+      <div class="t">SENTINEL · EMULATED, NOT REAL HARDWARE</div><div class="b"><i></i></div>
+    </div></div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

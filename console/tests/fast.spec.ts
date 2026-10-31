@@ -11,7 +11,7 @@ test("banner and nav on every screen; planned screens are labelled", async ({ pa
 });
 
 test("picker lists stories and recorded runs", async ({ page }) => {
-  await page.goto(B);
+  await page.goto(B + "#/stories");
   await expect(page.getByTestId("story-list")).toContainText("Hello, BMC");
   await expect(page.getByTestId("run-list")).toContainText("hello-fixture");
 });
@@ -55,7 +55,7 @@ test("evidence screen shows probe mix of a recorded run", async ({ page }) => {
 });
 
 test("picker: run button exists per story; composer saves nothing when invalid", async ({ page }) => {
-  await page.goto(B);
+  await page.goto(B + "#/stories");
   await expect(page.getByTestId("run-hello-bmc")).toBeEnabled();
   await page.goto(B + "#/composer");
   await page.getByTestId("story-yaml").fill("story: x\ntitle: X\nsteps:\n  - use: observe/redfish-get\n");

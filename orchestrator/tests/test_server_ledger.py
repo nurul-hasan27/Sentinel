@@ -43,3 +43,13 @@ def test_verify_button_endpoint_rechecks_and_reports_time_and_file_hash(tmp_path
     r = c.post("/api/runs/e27-ledger-tamper/ledger/verify").json()
     assert not r["ok"] and r["first_bad_index"] == 1 and r["checked_at"].endswith("Z") and len(r["file_sha256"]) == 64
     assert c.post("/api/runs/e05-fatal-drain/ledger/verify").json()["ok"]
+
+
+def test_broken_public_key_is_a_clear_422_not_a_500(tmp_path):
+    """The P07a E37/E38 bundles saved ledger.pub as 'a'; the API must say so plainly."""
+    run = Path(__file__).resolve().parents[2] / "evidence/P07a/final/e38-bmc-restart-prepared-run1"
+    if not (run / "ledger.pub").exists():
+        pytest.skip("P07a evidence not present")
+    (tmp_path / "e38").symlink_to(run)
+    r = TestClient(create_app(runs_dir=tmp_path, stories_dir=tmp_path)).get("/api/runs/e38/ledger")
+    assert r.status_code == 422 and "not a valid Ed25519 public key" in r.text
