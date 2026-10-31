@@ -1,5 +1,4 @@
 #include <gtest/gtest.h>
-#include "ledger_helper.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -138,9 +137,9 @@ TEST_F(AttFixture, EveryAttestationStepIsInTheLedger)
     in["identity"] = "failed";
     c->onAttestation(in);
     std::vector<std::string> types;
-    for (auto& e : allEntries(*ledger)) types.push_back(e.type);
+    for (auto& e : ledger->entries()) types.push_back(e.type);
     EXPECT_EQ(types, (std::vector<std::string>{"attestation_received", "verdict", "hold_set"}));
-    EXPECT_EQ(allEntries(*ledger)[0].body["refvals_sha256"], c->refValues().bundleSha256);
+    EXPECT_EQ(ledger->entries()[0].body["refvals_sha256"], c->refValues().bundleSha256);
 }
 
 TEST_F(AttFixture, TruncatedMeasurementDataIsRefusedNotGuessed)

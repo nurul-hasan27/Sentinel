@@ -184,11 +184,11 @@ int main(int argc, char** argv)
         {
             ledger.append("ledger_key_unavailable", {{"mode", keyCfg.mode}, {"reason", keyOutcome.problem}});
             bool open = false;
-            ledger.forEach([&](const LedgerEntry& e)
+            for (const auto& e : ledger.entries())
             {
                 if ((e.type == "hold_set" || e.type == "hold_inherited") && e.body.value("hold", "") == "ledger-key-unavailable") open = true;
                 else if (e.type == "hold_released" && e.body.value("hold", "") == "ledger-key-unavailable") open = false;
-            });
+            }
             if (!open)
                 ledger.append("hold_set", {{"hold", "ledger-key-unavailable"}, {"text", "the ledger signing key cannot be opened (" + keyOutcome.problem + "): no update, permit or hold release until a person has looked"}, {"rule", "key-unavailable"}, {"about", ledger.size() - 1}});
         }

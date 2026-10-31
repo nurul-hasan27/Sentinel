@@ -9,7 +9,6 @@
 
 #include "coordinator.hpp"
 #include "ledger.hpp"
-#include "ledger_helper.hpp"
 #include "release.hpp"
 
 using namespace sentinel;
@@ -189,7 +188,7 @@ struct RelCoordFixture : ::testing::Test
         c->setReleasePolicy(list.string(), toHex(rel.publicKey()));
     }
     json ask(const std::string& hash, const std::string& version = "1.1.0") { return {{"device", "acc0"}, {"device_class", "test-accel"}, {"sha256", hash}, {"version", version}, {"running_version", "1.0.0"}}; }
-    size_t count(const std::string& type) { size_t n = 0; for (auto& e : allEntries(*ledger)) if (e.type == type) ++n; return n; }
+    size_t count(const std::string& type) { size_t n = 0; for (auto& e : ledger->entries()) if (e.type == type) ++n; return n; }
 };
 
 TEST_F(RelCoordFixture, AllowedPackageIsRecorded)
@@ -328,7 +327,7 @@ TEST_F(IdFixture, TwoDifferentLoggedInUsersReleaseTheHoldOneDoesNot)
     EXPECT_TRUE(b.released) << b.reason << " " << b.detail;
     EXPECT_TRUE(c->holds().empty());
     bool sawRelease = false, sawApproval = false;
-    for (const auto& e : allEntries(*ledger))
+    for (const auto& e : ledger->entries())
     {
         if (e.type == "hold_released" && e.body.value("via", "") == "redfish-identity") { sawRelease = true; EXPECT_EQ(e.body["approvers"].size(), 2u); EXPECT_EQ(e.body["approvers"][0]["user"], "alice"); }
         if (e.type == "hold_release_approved") sawApproval = true;

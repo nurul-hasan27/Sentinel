@@ -1,6 +1,6 @@
 # P09 Amendment 1 · Ledger memory fix (P09-F1 "ledger rotation")
 
-Status: **APPROVED by Nurul in chat on 2026-10-31: option (a), with the stated defaults for the open questions (60-cycle soak + 1 h idle, peer daemon left out, VM may be woken ~1.5 h, name kept).** The approve script has no amendment mode (it answered "No PLAN.md found for P09-A1"), so this line is the record; no `APPROVED*` file was created by Claude. The plan text below is as proposed.
+Status: **PROPOSED, needs Nurul's approval.** Nothing in this file is built. No code was changed. Nurul creates `APPROVED-A1` himself (`scripts/approve.sh`); I have not and will not.
 Date: 2026-10-31 · Phase: P09 (closure) · Follows: DEVIATIONS 20 (soak growth check failed), accepted as a documented finding.
 Clean room: only our own code and public specs (RFC 9162, C2SP signed-note). No new external source.
 

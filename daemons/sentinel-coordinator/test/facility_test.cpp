@@ -1,5 +1,4 @@
 #include <gtest/gtest.h>
-#include "ledger_helper.hpp"
 
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -43,7 +42,7 @@ struct FacFixture : ::testing::Test
         });
     }
     json leak(const std::string& name, const std::string& level, const std::string& state) { return {{"kind", "leak"}, {"name", name}, {"level", level}, {"state", state}}; }
-    std::vector<std::string> types() { std::vector<std::string> t; for (auto& e : allEntries(*ledger)) t.push_back(e.type); return t; }
+    std::vector<std::string> types() { std::vector<std::string> t; for (auto& e : ledger->entries()) t.push_back(e.type); return t; }
 };
 
 TEST_F(FacFixture, CriticalLeakClosesValveThenHoldsThenRequestsPowerOffInThatOrder)
@@ -259,7 +258,7 @@ TEST_F(FacFixture, InheritedHoldsAreOpenWrittenToTheLedgerAndSurviveARestart)
     EXPECT_EQ(c->holds().size(), 1u);
     EXPECT_EQ(c->inheritHolds(holds, {}), 0u); // a second takeover note does not open it twice
     bool sawTakeover = false, sawInherited = false;
-    for (auto& e : allEntries(*ledger))
+    for (auto& e : ledger->entries())
     {
         if (e.type == "peer_takeover") sawTakeover = true;
         if (e.type == "hold_inherited") { sawInherited = true; EXPECT_EQ(e.body.at("peer_index"), 5); }
@@ -360,7 +359,7 @@ TEST_F(FacFixture, AFailedCapIsRecordedAndEscalated)
     auto r = c->onFacility({{"kind", "power"}, {"name", "rack"}, {"level", "critical"}, {"state", "asserted"}});
     EXPECT_TRUE(r.escalated);
     bool sawEscalation = false;
-    for (auto& e : allEntries(*ledger)) if (e.type == "escalation") sawEscalation = true;
+    for (auto& e : ledger->entries()) if (e.type == "escalation") sawEscalation = true;
     EXPECT_TRUE(sawEscalation);
 }
 
