@@ -6,8 +6,24 @@
  "flash_image_bytes": 67108864,
  "packages_in_image_manifest": 240,
  "sentinel_packages_in_image_manifest": 6,
- "sentinel_package_ipk_bytes": {"sentinel-daemons": 808746, "sentinel-facility": 1904, "sentinel-keystore": 3268, "sentinel-lifecycle": 15478, "sentinel-mctp-lanes": 5038, "sentinel-trust": 3156},
+ "sentinel_package_ipk_bytes": {
+  "sentinel-daemons": 808746,
+  "sentinel-facility": 1904,
+  "sentinel-keystore": 3268,
+  "sentinel-lifecycle": 15478,
+  "sentinel-mctp-lanes": 5038,
+  "sentinel-trust": 3156
+ },
  "sentinel_ipk_total_bytes": 837590,
  "sentinel_share_of_rootfs_percent_compressed_ipk_vs_squashfs": 2.78,
- "limits": "ipk files are compressed package archives, the squashfs is the compressed root file system: the percentage compares two compressed sizes, it is a rough share, not a measured delta against a stock OpenBMC image (no stock build was made). Idle RAM and CPU come from the soak recorder, not from here."
+ "limits": "ipk files are compressed package archives, the squashfs is the compressed root file system: the percentage compares two compressed sizes, it is a rough share, not a measured delta against a stock OpenBMC image (no stock build was made). Idle RAM comes from the soak recorder (default image only); CPU and the hardened image were not measured.",
+ "idle_ram_default_image_after_22h_soak": {
+  "source": "evidence/P09/soak/segment-1-soak.jsonl, last sample",
+  "mem_total_kb": 1008412,
+  "mem_available_kb": 850276,
+  "sum_pss_kb_50_units": 132371,
+  "coordinator_pss_kb": 4978,
+  "bmcweb_pss_kb": 6959,
+  "note": "emulated BMC with 1 GB RAM; includes the recorder's own SSH session; hardened image idle RAM and CPU not measured; CPU at idle not measured (emulator timing is not hardware timing)"
+ }
 }

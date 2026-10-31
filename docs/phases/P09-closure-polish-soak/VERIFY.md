@@ -25,3 +25,31 @@ $ crosscheck-pcaps.py  -> TOTAL 5175 packets from 8 captures: tshark and our dec
 Rule kept: every bundle's `env.json` names the image it ran on (checked for the hardened set; E39b lists both images).
 
 Independent review: `verifier` subagent, 2026-10-30. It confirmed 30 bundles ok with clean tree and right images, and re-ran make test (634), coordinator tests (156), wire check. It found the E24b timing bug, a weak E39b check, and missing docs; all fixed or listed in DEVIATIONS 13-19 (LOG finding 13).
+
+
+---
+# P09 · VERIFY (Stage B), 2026-10-31
+Images: default s17 (sha256 714deda597c4…), hardened s17-hardened (e2dd866a3bf0…). Emulated, not real hardware.
+
+| Criterion (PLAN §7) | Command / story | Result | Evidence |
+|---|---|---|---|
+| Flagships | 3 stories x 3 runs | 9/9 pass, clean tree | evidence/P09/final/flagship-*, bad-night-in-the-rack-* |
+| Footprint | footprint.json | package sizes + idle RAM (default only); hardened RAM and CPU not measured | evidence/P09/footprint/footprint.json |
+| CVE triage | bench/vex-build.py | all 71 CVSS>=7 have a status: 41 affected, 12 fixed, 17 not_affected (reason), 1 under_investigation | evidence/P09/vex/, ADR 0051 |
+| Soak | bench/soak.py --hours 24 | **120/120 cycles pass; growth criterion FAILED** (see DEVIATIONS 20) | evidence/P09/soak/summary.json |
+| Regression | bench/run-p09-evidence.sh | 115 pass on s17 and s17-hardened; e10u cannot pass on a fixed image (explained) | evidence/P09-regression/final/, evidence/P09/run-log.txt |
+| Wire cross-check | bench/crosscheck-pcaps.py | final regression: 99,623 packets, 0 disagree; evidence/P09: 9,136 of 9,138, the 2 are empty USB captures in failed stall bundles | below |
+| Tests | make test / cpp-sanitize / shield / console | 646 passed, 2 skipped / 156 passed / 7 passed / 27 passed | below |
+| Report | bench/check-report-links.py | 0 missing paths | below |
+| Presenter, run --speed, composer, screens | console Playwright | included in the 27; Soak screen shows saved evidence incl. the failed check | console/tests/ |
+
+```
+$ make test            -> 646 passed, 2 skipped, 1 warning in 226.21s
+$ make cpp-sanitize    -> [==========] 156 tests from 29 test suites ran. [  PASSED  ] 156 tests.
+$ make shield          -> 7 passed in 1.27s
+$ npx playwright test  -> 27 tests: 25 passed first run; 2 fixed (outdated 'not measured yet' test; live test needs the default image, current.mtd had been left on hardened); then fast+live 27 passed
+$ crosscheck (final regression) -> TOTAL 99623 packets from 55 captures: agree 99623; disagree 0. PLDM 35222 reassembled: 0 disagree
+$ crosscheck (evidence/P09)     -> TOTAL 9138 packets from 23 captures: agree 9136; disagree 2 (empty usb.pcap in two stall bundles)
+$ check-report-links   -> 32 paths checked, 0 missing (final report)
+```
+Not run in Stage B: E24b and E39b on hardened; CPU at idle; Stage C.
