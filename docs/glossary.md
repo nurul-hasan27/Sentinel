@@ -73,3 +73,4 @@
 - **Carbon estimate**: energy (kWh) times the grid's carbon intensity (g CO2e per kWh) from a small attributed table. An estimate with a stated year and region, not a measurement.
 - **Soak**: a long run that repeats the same actions many times to see whether memory, files or logs keep growing.
 - **VEX (OpenVEX)**: a list that says, for each public bug report, whether a product is affected, fixed or not affected, and why.
+- **Hardware kit**: a checklist and a script for a person with a real BMC board. It cannot prove a board is real; it only refuses to say so without a named board, operator and serial.
