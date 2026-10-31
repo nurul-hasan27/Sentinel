@@ -1,0 +1,850 @@
+[
+{
+"id": "CVE-2026-38752",
+"build": "busybox",
+"ver": "1.38.0",
+"score": 7.5,
+"note": "version-in-range",
+"aff": [
+"1.00..<=1.38.0"
+],
+"desc": "A stack overflow in the evaluate() function (editors/awk.c) of BusyBox commit 371fe9 allows attackers to cause a Denial of Service (DoS) via supplying a crafted AWK script."
+},
+{
+"id": "CVE-2026-38753",
+"build": "busybox",
+"ver": "1.38.0",
+"score": 7.5,
+"note": "version-in-range",
+"aff": [
+"1.00..<=1.38.0"
+],
+"desc": "A use-after-free in the awk_sub() function (editors/awk.c) of Busybox v1.38.0 allows attackers to cause a Denial of Service (DoS) via supplying a crafted AWK script."
+},
+{
+"id": "CVE-2026-38755",
+"build": "busybox",
+"ver": "1.38.0",
+"score": 7.5,
+"note": "version-in-range",
+"aff": [
+"0.52..<=1.38.0"
+],
+"desc": "A heap overflow in the evalcommand() function (shell/ash.c) of Busybox v1.38.0 allows attackers to cause a Denial of Service (DoS) via supplying a crafted input."
+},
+{
+"id": "CVE-2019-5436",
+"build": "curl",
+"ver": "8.22.0",
+"score": 7.8,
+"note": "no-version-ranges",
+"aff": [
+"Fixed in 7.65.0"
+],
+"desc": "A heap buffer overflow in the TFTP receiving code allows for DoS or arbitrary code execution in libcurl versions 7.19.4 through 7.64.1."
+},
+{
+"id": "CVE-2026-107928",
+"build": "curl",
+"ver": "8.22.0",
+"score": 8.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "When curl is built with GnuTLS, a malicious WebSocket server can make curl send memory past its send buffer. This is due to an out of bounds read following when `gnutls_record_send()` returns a number of bytes sent **greater than "
+},
+{
+"id": "CVE-2026-107929",
+"build": "curl",
+"ver": "8.22.0",
+"score": 8.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "When `CURLOPT_INTERFACE` (or the command line tool's `--interface` option) is set with one of the documented prefixes (`if!`, `host!`, `ifhost!`), that binding is not part of the connection reuse key, so a later transfer asking fo"
+},
+{
+"id": "CVE-2026-86410",
+"build": "curl",
+"ver": "8.22.0",
+"score": 8.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "A flaw in the curl command line tool's logic makes it only set SSH host verification options when interacting directly using SFTP or SCP, and not as a result of following a redirect."
+},
+{
+"id": "CVE-2026-86412",
+"build": "curl",
+"ver": "8.22.0",
+"score": 8.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "A remote HTTP server can set a cookie that curl accepts and writes to a Netscape cookie jar but cannot reload. On the next invocation using the same path for `--cookie` and `--cookie-jar`, curl fails before connecting, then the cl"
+},
+{
+"id": "CVE-2026-86413",
+"build": "curl",
+"ver": "8.22.0",
+"score": 9.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0"
+],
+"desc": "When using an *ambient user* in a first transfer doing Negotiate authentication and asked to follow redirects, curl could pass on its credential details to an unrelated second origin when asked to redirect there."
+},
+{
+"id": "CVE-2026-86414",
+"build": "curl",
+"ver": "8.22.0",
+"score": 9.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "An HTTP proxy can trick libcurl into sending the origin's credentials (Basic password, or a Negotiate/Kerberos ticket) to the proxy itself, by answering the `CONNECT` tunnel request with 401 `WWW-Authenticate:` instead of the expe"
+},
+{
+"id": "CVE-2026-86415",
+"build": "curl",
+"ver": "8.22.0",
+"score": 7.5,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0"
+],
+"desc": "libcurl's connection cache match function never considers the automatic client certificate option, so a cached, already authenticated Schannel connection can be handed to a transfer that got redirected to a different origin, even "
+},
+{
+"id": "CVE-2026-87861",
+"build": "curl",
+"ver": "8.22.0",
+"score": 9.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0"
+],
+"desc": "When using ambient user credentials, an HTTP request directed to one origin may be dispatched over a connection previously authenticated via Negotiate for a different origin, leaving the request's intended credentials unused."
+},
+{
+"id": "CVE-2026-87862",
+"build": "curl",
+"ver": "8.22.0",
+"score": 8.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "Importing a `includeSubDomains` parent HSTS entry before a longer-lived child entry, silently drops the child. Consequently, when the parent expires, the child's valid HSTS policy is lost, causing curl to issue unencrypted HTTP re"
+},
+{
+"id": "CVE-2026-87863",
+"build": "curl",
+"ver": "8.22.0",
+"score": 8.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "An authenticated HTTPS origin can supply an HSTS `max-age` value that the parser accepts, but time serialization later fails to process. On 64-bit systems, extreme max-age values compute an absolute expiry within standard time int"
+},
+{
+"id": "CVE-2026-87865",
+"build": "curl",
+"ver": "8.22.0",
+"score": 7.4,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "When libcurl uses libssh2 with a hashed `known_hosts` file, an unrelated initial entry can cause host key validation to report a key *mismatch* as a *missing* key to the `CURLOPT_SSH_KEYFUNCTION` callback."
+},
+{
+"id": "CVE-2026-87866",
+"build": "curl",
+"ver": "8.22.0",
+"score": 9.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "When built with wolfSSL, curl can successfully validate a pinned public key hash against a key the TLS peer does not possess. During the TLS handshake, wolfSSL validates the connection, but curl's subsequent re-parsing of the same"
+},
+{
+"id": "CVE-2026-92386",
+"build": "curl",
+"ver": "8.22.0",
+"score": 8.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "When writing a long cookie name and value to a Netscape cookie jar, a remote HTTP server can make `curl` write a record that exceeds its line-length parsing limit. Consequently, any subsequent `curl` invocation reading from that s"
+},
+{
+"id": "CVE-2026-92387",
+"build": "curl",
+"ver": "8.22.0",
+"score": 8.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "By permanently omitting the final control-response line, a malicious FTP, IMAP, POP3, or SMTP server can exploit libcurl and completely bypass its configured transfer timeout mechanism, indefinitely blocking all concurrent transfe"
+},
+{
+"id": "CVE-2026-92388",
+"build": "curl",
+"ver": "8.22.0",
+"score": 9.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "When an FTP wildcard `LIST` operation fails, libcurl omits the restoration path meant for successful listings, leaving the write callback set to the internal listing parser and the write callback data pointing directly to the easy"
+},
+{
+"id": "CVE-2026-92389",
+"build": "curl",
+"ver": "8.22.0",
+"score": 8.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "libcurl's TFTP state machine fails to validate state transitions against the requested transfer direction, accepting opening server responses for both reads and writes interchangeably. A malicious TFTP server can respond to a down"
+},
+{
+"id": "CVE-2026-92390",
+"build": "curl",
+"ver": "8.22.0",
+"score": 7.5,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "When invoked with `--remote-header-name` (`-J`), curl fails to preserve its documented anti-clobbering protection if an intermediate 103 Early Hints response precedes the final HTTP response, or if an `ETag` header is processed be"
+},
+{
+"id": "CVE-2026-92391",
+"build": "curl",
+"ver": "8.22.0",
+"score": 7.5,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "A deeply nested multipart MIME structure constructed via the public API causes a stack overflow in libcurl during normal cleanup operations. An excessive recursion depth within `curl_mime_free` leads to unbounded stack frame alloc"
+},
+{
+"id": "CVE-2026-92392",
+"build": "curl",
+"ver": "8.22.0",
+"score": 8.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "During an upload, curl mishandles HTTP/2 `RST_STREAM` received from the server (with reason `HTTP_1_1_REQUIRED` or `REFUSED_STREAM`) leading to a use after free of a `struct Curl_easy` object."
+},
+{
+"id": "CVE-2026-94265",
+"build": "curl",
+"ver": "8.22.0",
+"score": 9.1,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0"
+],
+"desc": "When processing an HTTP redirect to a URL containing userinfo (a `username:password` component), curl might erroneously retain and re-transmit the original host's HTTP Negotiate authentication state. Consequently, a malicious serv"
+},
+{
+"id": "CVE-2026-94266",
+"build": "curl",
+"ver": "8.22.0",
+"score": 7.5,
+"note": "version-in-range",
+"aff": [
+"8.22.0..<=8.22.0",
+"8.21.0..<=8.21.0",
+"8.20.0..<=8.20.0"
+],
+"desc": "libcurl could accidentally return a URL for `curl_easy_getinfo()`'s `CURLINFO_EFFECTIVE_URL` option containing credentials, even though neither the URL provided to libcurl nor the redirected URL did."
+},
+{
+"id": "CVE-2026-102633",
+"build": "expat",
+"ver": "2.8.4",
+"score": 8.2,
+"note": "version-in-range",
+"aff": [
+"2.7.2..<=2.8.5"
+],
+"desc": "libexpat versions 2.7.2 through 2.8.5 contain an integer overflow vulnerability in expat_realloc() function on 32-bit platforms when computing allocation sizes. Attackers supplying malicious XML to applications parsing with vulner"
+},
+{
+"id": "CVE-2026-113351",
+"build": "expat",
+"ver": "2.8.4",
+"score": 8.2,
+"note": "version-in-range",
+"aff": [
+"2.7.2..<=2.9.0"
+],
+"desc": "libexpat 2.7.2 through 2.9.0 contains a denial of service vulnerability because XML_ParserReset zeroes the direct byte count but never offsets tracked heap allocations. Attackers can submit a large XML document so later documents "
+},
+{
+"id": "CVE-2026-115506",
+"build": "expat",
+"ver": "2.8.4",
+"score": 8.7,
+"note": "version-in-range",
+"aff": [
+"0..<=2.9.0"
+],
+"desc": "libexpat through 2.9.0 contains a denial of service vulnerability because billion laughs protection in accountingDiffTolerated() in xmlparse.c detects entity amplification too late. Attackers can supply a moderately sized XML docu"
+},
+{
+"id": "CVE-2026-117610",
+"build": "expat",
+"ver": "2.8.4",
+"score": 8.2,
+"note": "version-in-range",
+"aff": [
+"0..<=2.9.0"
+],
+"desc": "libexpat through 2.9.0 contains a NULL pointer dereference vulnerability in externalEntityInitProcessor2() in lib/xmlparse.c that mishandles the XML_TOK_NONE token from empty input. Attackers who control stream chunking can force "
+},
+{
+"id": "CVE-2026-118370",
+"build": "expat",
+"ver": "2.8.4",
+"score": 8.2,
+"note": "version-in-range",
+"aff": [
+"0..<=2.9.0"
+],
+"desc": "libexpat through 2.9.0 contains a signed integer overflow vulnerability in storeAtts() in lib/xmlparse.c that allows attackers to trigger out-of-bounds writes via oversized attribute counts. Attackers can supply a multi-gigabyte d"
+},
+{
+"id": "CVE-2026-77214",
+"build": "expat",
+"ver": "2.8.4",
+"score": 8.3,
+"note": "version-in-range",
+"aff": [
+"0..<=2.8.5",
+"13c5f63a7f1c52c2feee3b16a1134d4fb68e9ea0"
+],
+"desc": "libexpat before commit 13c5f63 contains a heap buffer over-read vulnerability in xmlparse.c. XML_ParseBuffer advances the parse buffer end with parser->m_bufferEnd += len using a caller-supplied length that is not validated agains"
+},
+{
+"id": "CVE-2026-93990",
+"build": "expat",
+"ver": "2.8.4",
+"score": 8.7,
+"note": "version-in-range",
+"aff": [
+"0..<2.8.5",
+"2.8.5"
+],
+"desc": "Expat before 2.8.5 fails to validate that a high surrogate in UTF-16 input is followed by a low surrogate, allowing malformed UTF-16 sequences to be accepted. Attackers can supply UTF-16 encoded XML containing lone high surrogates"
+},
+{
+"id": "CVE-2020-1752",
+"build": "glibc",
+"ver": "2.44",
+"score": 7.0,
+"note": "no-version-ranges",
+"aff": [
+"Affected: versions 2.14 and later",
+"Fixed: version 2.32"
+],
+"desc": "A use-after-free vulnerability introduced in glibc upstream version 2.14 was found in the way the tilde expansion was carried out. Directory paths containing an initial tilde followed by a valid username were affected by this issu"
+},
+{
+"id": "CVE-2026-19499",
+"build": "glibc",
+"ver": "2.44",
+"score": 7.7,
+"note": "version-in-range",
+"aff": [
+"2.38..<=2.44"
+],
+"desc": "Calling strfmon and strfmon_l in the GNU C Library version 2.38 to 2.44 can write past the end of the caller-supplied output buffer when a conversion uses right-justified width padding.  Exploitation requires an application code p"
+},
+{
+"id": "CVE-2026-5435",
+"build": "glibc",
+"ver": "2.44",
+"score": 7.3,
+"note": "version-in-range",
+"aff": [
+"2.2..<=*"
+],
+"desc": "The deprecated functions ns_printrrf, ns_printrr and fp_nquery in the GNU C Library version 2.2 and newer fail to enforce the caller-supplied buffer length, and can result in an out-of-bounds write when printing TSIG records."
+},
+{
+"id": "CVE-2026-5450",
+"build": "glibc",
+"ver": "2.44",
+"score": 9.8,
+"note": "version-in-range",
+"aff": [
+"2.7..<*"
+],
+"desc": "Calling the scanf family of functions with a %mc (malloc'd character match) in the GNU C Library version 2.7 to version 2.43 with a format width specifier with an explicit width greater than 1024 could result in a one byte heap bu"
+},
+{
+"id": "CVE-2026-84243",
+"build": "glibc",
+"ver": "2.44",
+"score": 7.0,
+"note": "version-in-range",
+"aff": [
+"2.0..<*"
+],
+"desc": "The gettext family of functions in the GNU C Library version 2.0 and later accept LANGUAGE environment variable entries that contain '/' or that are equal to \"..\", unless the program is setuid or setgid (AT_SECURE).  An attacker w"
+},
+{
+"id": "CVE-2026-11463",
+"build": "libcereal",
+"ver": "1.3.2",
+"score": 7.5,
+"note": "version-in-range",
+"aff": [
+"1.3.0",
+"1.3.1",
+"1.3.2"
+],
+"desc": "A vulnerability was determined in USCiLab Cereal up to 1.3.2. Affected is an unknown function of the component Shared Pointer Handler. Executing a manipulation can lead to type confusion. The attack can be launched remotely. The e"
+},
+{
+"id": "CVE-2026-103111",
+"build": "libpcre2",
+"ver": "10.48",
+"score": 7.6,
+"note": "version-in-range",
+"aff": [
+"0..<10.49"
+],
+"desc": "PCRE2 before 10.49, when there is an attacker-controlled regular expression and certain JIT API usage, allows an out-of-bounds write with arbitrary data."
+},
+{
+"id": "CVE-2026-44988",
+"build": "libvncserver",
+"ver": "0.9.15",
+"score": 8.8,
+"note": "version-in-range",
+"aff": [
+"<= 0.9.15"
+],
+"desc": "LibVNCClient is a library for easy implementation of a VNC client. In 0.9.15 and earlier, LibVNCClient's Tight encoding decoder uses fixed-size 2048-pixel scratch buffers for the Gradient filter, but it does not reject Tight recta"
+},
+{
+"id": "CVE-2026-50538",
+"build": "libvncserver",
+"ver": "0.9.15",
+"score": 8.8,
+"note": "version-in-range",
+"aff": [
+">= 0.9.12, <= 0.9.15"
+],
+"desc": "LibVNCClient is a library for easy implementation of a VNC client. In versions 0.9.12 through 0.9.15, a malicious (or man-in-the-middle) VNC server can force a connecting `libvncclient` to write attacker-controlled data past the e"
+},
+{
+"id": "CVE-2026-105840",
+"build": "lrzsz",
+"ver": "0.12.20",
+"score": 7.7,
+"note": "version-in-range",
+"aff": [
+"0..<0.13.0"
+],
+"desc": "lrzsz before 0.13.0 contains a path traversal vulnerability in the lrz receive utility's restricted mode that allows malicious ZMODEM senders to write files outside the current directory using absolute pathnames. Because checkpath"
+},
+{
+"id": "CVE-2026-105841",
+"build": "lrzsz",
+"ver": "0.12.20",
+"score": 7.7,
+"note": "version-in-range",
+"aff": [
+"0..<0.13.0"
+],
+"desc": "lrzsz before 0.13.0 contains an OS command injection vulnerability in the lrz receive utility's pipe mode that allows remote senders to execute commands by supplying crafted filenames. When lrz runs under a suffixed name such as l"
+},
+{
+"id": "CVE-2021-23840",
+"build": "openssl",
+"ver": "4.0.2",
+"score": 7.5,
+"note": "no-version-ranges",
+"aff": [
+"Fixed in OpenSSL 1.1.1j (Affected 1.1.1-1.1.1i)",
+"Fixed in OpenSSL 1.0.2y (Affected 1.0.2-1.0.2x)"
+],
+"desc": "Calls to EVP_CipherUpdate, EVP_EncryptUpdate and EVP_DecryptUpdate may overflow the output length argument in some cases where the input length is close to the maximum permissable length for an integer on the platform. In such cas"
+},
+{
+"id": "CVE-2021-3712",
+"build": "openssl",
+"ver": "4.0.2",
+"score": 7.4,
+"note": "no-version-ranges",
+"aff": [
+"Fixed in OpenSSL 1.1.1l (Affected 1.1.1-1.1.1k)",
+"Fixed in OpenSSL 1.0.2za (Affected 1.0.2-1.0.2y)"
+],
+"desc": "ASN.1 strings are represented internally within OpenSSL as an ASN1_STRING structure which contains a buffer holding the string data and a field holding the buffer length. This contrasts with normal C strings which are repesented a"
+},
+{
+"id": "CVE-2022-0778",
+"build": "openssl",
+"ver": "4.0.2",
+"score": 7.5,
+"note": "no-version-ranges",
+"aff": [
+"Fixed in OpenSSL 3.0.2 (Affected 3.0.0,3.0.1)",
+"Fixed in OpenSSL 1.1.1n (Affected 1.1.1-1.1.1m)",
+"Fixed in OpenSSL 1.0.2zd (Affected 1.0.2-1.0.2zc)"
+],
+"desc": "The BN_mod_sqrt() function, which computes a modular square root, contains a bug that can cause it to loop forever for non-prime moduli. Internally this function is used when parsing certificates that contain elliptic curve public"
+},
+{
+"id": "CVE-2022-1292",
+"build": "openssl",
+"ver": "4.0.2",
+"score": 9.8,
+"note": "no-version-ranges",
+"aff": [
+"Fixed in OpenSSL 3.0.3 (Affected 3.0.0,3.0.1,3.0.2)",
+"Fixed in OpenSSL 1.1.1o (Affected 1.1.1-1.1.1n)",
+"Fixed in OpenSSL 1.0.2ze (Affected 1.0.2-1.0.2zd)"
+],
+"desc": "The c_rehash script does not properly sanitise shell metacharacters to prevent command injection. This script is distributed by some operating systems in a manner where it is automatically executed. On such operating systems, an a"
+},
+{
+"id": "CVE-2022-1473",
+"build": "openssl",
+"ver": "4.0.2",
+"score": 7.5,
+"note": "no-version-ranges",
+"aff": [
+"Fixed in OpenSSL 3.0.3 (Affected 3.0.0,3.0.1,3.0.2)"
+],
+"desc": "The OPENSSL_LH_flush() function, which empties a hash table, contains a bug that breaks reuse of the memory occuppied by the removed hash table entries. This function is used when decoding certificates or keys. If a long lived pro"
+},
+{
+"id": "CVE-2022-2068",
+"build": "openssl",
+"ver": "4.0.2",
+"score": 9.8,
+"note": "no-version-ranges",
+"aff": [
+"Fixed in OpenSSL 3.0.4 (Affected 3.0.0,3.0.1,3.0.2,3.0.3)",
+"Fixed in OpenSSL 1.1.1p (Affected 1.1.1-1.1.1o)",
+"Fixed in OpenSSL 1.0.2zf (Affected 1.0.2-1.0.2ze)"
+],
+"desc": "In addition to the c_rehash shell command injection identified in CVE-2022-1292, further circumstances where the c_rehash script does not properly sanitise shell metacharacters to prevent command injection were found by code revie"
+},
+{
+"id": "CVE-2022-3602",
+"build": "openssl",
+"ver": "4.0.2",
+"score": 7.5,
+"note": "no-version-ranges",
+"aff": [
+"Fixed in OpenSSL 3.0.7 (Affected 3.0.0,3.0.1,3.0.2,3.0.3,3.0.4,3.0.5,3.0.6)"
+],
+"desc": "A buffer overrun can be triggered in X.509 certificate verification, specifically in name constraint checking. Note that this occurs after certificate chain signature verification and requires either a CA to have signed the malici"
+},
+{
+"id": "CVE-2026-54873",
+"build": "openssl",
+"ver": "4.0.2",
+"score": 7.5,
+"note": "version-in-range",
+"aff": [
+"4.0.0..<4.0.3",
+"3.6.0..<3.6.5",
+"3.5.0..<3.5.9"
+],
+"desc": "Issue summary: QUIC process may keep memory for QUIC packet buffer for much longer period than necessary.  Impact summary: Remote peer can exploit this vulnerability by sending maliciously crafted packets, making the local QUIC st"
+},
+{
+"id": "CVE-2026-72897",
+"build": "openssl",
+"ver": "4.0.2",
+"score": 7.5,
+"note": "version-in-range",
+"aff": [
+"4.0.0..<4.0.3",
+"3.6.0..<3.6.5",
+"3.5.0..<3.5.9"
+],
+"desc": "Issue summary: A TLS server that calls SSL_set_SSL_CTX() to switch a connection to a different SSL_CTX part way through a handshake may access memory beyond the end of an internal array if the replacement context knows about more "
+},
+{
+"id": "CVE-2026-84782",
+"build": "openssl",
+"ver": "4.0.2",
+"score": 8.2,
+"note": "version-in-range",
+"aff": [
+"4.0.0..<4.0.3",
+"3.6.0..<3.6.5",
+"3.5.0..<3.5.9"
+],
+"desc": "Issue summary: The DTLS retransmission logic does not correctly handle a handshake message write that is suspended part-way through. The retransmitted message can be read past the message buffer and the retransmission overwrites t"
+},
+{
+"id": "CVE-2026-84783",
+"build": "openssl",
+"ver": "4.0.2",
+"score": 7.5,
+"note": "version-in-range",
+"aff": [
+"4.0.0..<4.0.3"
+],
+"desc": "Issue summary: The first concurrent use of the same X.509 certificate by several threads may cause its cached extension data to be freed while another thread is still using it.  Impact summary: A remote, unauthenticated peer could"
+},
+{
+"id": "CVE-2026-84784",
+"build": "openssl",
+"ver": "4.0.2",
+"score": 7.5,
+"note": "version-in-range",
+"aff": [
+"4.0.0..<4.0.3",
+"3.6.0..<3.6.5",
+"3.5.0..<3.5.9"
+],
+"desc": "Issue summary: A malicious remote peer may flood the local QUIC stack with NEW_CONNECTION_ID frames by avoiding a limit check on how many connection IDs the remote QUIC stack can use.  Impact summary: The local QUIC stack sends a "
+},
+{
+"id": "CVE-2019-10160",
+"build": "python3",
+"ver": "3.14.7",
+"score": 9.8,
+"note": "no-version-ranges",
+"aff": [
+"affects 2.7, 3.5, 3.6, 3.7, >= v3.8.0a4 and < v3.8.0b1"
+],
+"desc": "A security regression of CVE-2019-9636 was discovered in python since commit d537ab0ff9767ef024f26246899728f0116b1ec3 affecting versions 2.7, 3.5, 3.6, 3.7 and from v3.8.0a4 through v3.8.0b1, which still allows an attacker to expl"
+},
+{
+"id": "CVE-2026-115557",
+"build": "python3",
+"ver": "3.14.7",
+"score": 9.4,
+"note": "version-in-range",
+"aff": [
+"0..<3.11.18",
+"3.12.0..<3.12.16",
+"3.13.0..<3.13.18"
+],
+"desc": "Python has added a denylist for known compromised certificates to the \"ssl\" module to ensure user safety even without certificate revocation configured. Known compromised certificates will automatically be rejected regardless of t"
+},
+{
+"id": "CVE-2026-19445",
+"build": "python3",
+"ver": "3.14.7",
+"score": 9.2,
+"note": "version-in-range",
+"aff": [
+"0..<3.10.22",
+"3.11.0..<3.11.17",
+"3.12.0..<3.12.15"
+],
+"desc": "A remote, unauthenticated TLS client can make a server crash or call through a freed pointer if its sni_callback assigns a different context to SSLSocket.context (the documented way to select a certificate per server name) and not"
+},
+{
+"id": "CVE-2026-19553",
+"build": "python3",
+"ver": "3.14.7",
+"score": 7.6,
+"note": "version-in-range",
+"aff": [
+"0..<3.10.22",
+"3.11.0..<3.11.17",
+"3.12.0..<3.12.15"
+],
+"desc": "ssl.SSLContext.wrap_bio() didn't require the server_hostname argument to not be None if ssl.SSLContext.check_hostname was set. Due to a missing parameter check in SSLObject, if the server_hostname argument isn't supplied then host"
+},
+{
+"id": "CVE-2026-92709",
+"build": "rsyslog",
+"ver": "8.2606.0",
+"score": 8.1,
+"note": "version-in-range",
+"aff": [
+">= 1.15.0, <= 8.2610.0"
+],
+"desc": "Rsyslog is a rocket-fast system for log processing. From versions 1.15.0 to 8.2610.0, rsyslog's omfile dynaFile facility intentionally allows templates to generate flexible output paths. This supports valid deployments that route "
+},
+{
+"id": "CVE-2026-119373",
+"build": "sqlite3",
+"ver": "3.53.4",
+"score": 8.5,
+"note": "version-in-range",
+"aff": [
+"0..<3.54.0"
+],
+"desc": "SQLite before 3.54.0 built with FTS5 contains a heap buffer overflow in fts5MergeRowidLists() that undersizes the output buffer when merging detail=none prefix doclists. Attackers who can populate a detail=none FTS5 table with neg"
+},
+{
+"id": "CVE-2026-119374",
+"build": "sqlite3",
+"ver": "3.53.4",
+"score": 8.5,
+"note": "version-in-range",
+"aff": [
+"0..<3.54.0"
+],
+"desc": "SQLite before 3.54.0 built with FTS5 contains a heap buffer overflow in fts5DoSecureDelete() that allows attackers to write past the leaf page buffer via crafted footer key offsets. Attackers can supply a database file with a corr"
+},
+{
+"id": "CVE-2026-119379",
+"build": "sqlite3",
+"ver": "3.53.4",
+"score": 8.5,
+"note": "version-in-range",
+"aff": [
+"0..<3.54.0"
+],
+"desc": "SQLite before 3.54.0 built with the session extension contains a heap buffer overflow vulnerability in sqlite3changeset_apply() that allows attackers to corrupt heap memory by supplying crafted changesets. Attackers can repeat a t"
+},
+{
+"id": "CVE-2026-119586",
+"build": "sqlite3",
+"ver": "3.53.4",
+"score": 8.5,
+"note": "version-in-range",
+"aff": [
+"0..<=3.54.1"
+],
+"desc": "SQLite command-line shell through 3.54.1 contains a command injection vulnerability in the .recover command that emits attacker-planted dot-commands stored in sqlite_schema.sql values verbatim. Attackers can craft a database whose"
+},
+{
+"id": "CVE-2018-16864",
+"build": "systemd",
+"ver": "261.2",
+"score": 7.4,
+"note": "no-version-ranges",
+"aff": [
+"through v240"
+],
+"desc": "An allocation of memory without limits, that could result in the stack clashing with another memory region, was discovered in systemd-journald when a program with long command line arguments calls syslog. A local attacker may use "
+},
+{
+"id": "CVE-2018-16865",
+"build": "systemd",
+"ver": "261.2",
+"score": 7.5,
+"note": "no-version-ranges",
+"aff": [
+"through v240"
+],
+"desc": "An allocation of memory without limits, that could result in the stack clashing with another memory region, was discovered in systemd-journald when many entries are sent to the journal socket. A local attacker, or a remote one if "
+},
+{
+"id": "CVE-2024-29039",
+"build": "tpm2-tools",
+"ver": "5.7",
+"score": 9.1,
+"note": "version-in-range",
+"aff": [
+"< 5.7"
+],
+"desc": "tpm2 is the source repository for the Trusted Platform Module (TPM2.0) tools. This vulnerability allows attackers to manipulate tpm2_checkquote outputs by altering the TPML_PCR_SELECTION in the PCR input file.  As a result, digest"
+},
+{
+"id": "CVE-2026-53613",
+"build": "util-linux",
+"ver": "2.42.3",
+"score": 7.0,
+"note": "version-in-range",
+"aff": [
+">= 2.17, <= 2.41.6",
+">= 2.42, <= 2.42.4"
+],
+"desc": "util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate "
+},
+{
+"id": "CVE-2026-53613",
+"build": "util-linux-libuuid",
+"ver": "2.42.3",
+"score": 7.0,
+"note": "version-in-range",
+"aff": [
+">= 2.17, <= 2.41.6",
+">= 2.42, <= 2.42.4"
+],
+"desc": "util-linux is a random collection of Linux utilities. In util-linux 2.17 through 2.41.6 and 2.42 through 2.42.3, and in 2.42.4 when the legacy `mount(2)` path is used without `/proc`, restricted non-root `mount` requests validate "
+},
+{
+"id": "CVE-2026-76844",
+"build": "zlib",
+"ver": "1.3.2",
+"score": 8.3,
+"note": "version-in-range",
+"aff": [
+"1.2.11..<=1.3.2"
+],
+"desc": "zlib 1.2.11 through 1.3.2 contains a heap buffer overflow: after an underlying write() fails, gz_write() returns without resetting strm.next_in, leaving it pointed at the caller's buffer. A later gz* write call then derives a posi"
+},
+{
+"id": "CVE-2026-85091",
+"build": "zlib",
+"ver": "1.3.2",
+"score": 8.3,
+"note": "version-in-range",
+"aff": [
+"1.3.1.2..<=1.3.2"
+],
+"desc": "zlib versions 1.3.1.2 through 1.3.2 contain a heap buffer overflow vulnerability in the gz_vacate() function when processing non-blocking gzwrite() operations with stale external buffer pointers. Attackers can trigger the overflow"
+}
+]

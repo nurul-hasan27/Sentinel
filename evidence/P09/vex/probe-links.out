@@ -1,0 +1,34 @@
+== libcurl: libcurl.so.4 libcurl.so.4.8.0 systemd-report tpm2 tpm2_activatecredential tpm2_certify tpm2_certifyX509certutil tpm2_certifycreation tpm2_changeauth tpm2_changeeps tpm2_changepps tpm2_checkquote tpm2_clear tpm2_clearcontrol tpm2_clockrateadjust tpm2_commit tpm2_create tpm2_createak tpm2_createek tpm2_createpolicy tpm2_createprimary tpm2_dictionarylockout tpm2_duplicate tpm2_ecdhkeygen tpm2_ecdhzgen tpm2_ecephemeral tpm2_encodeobject tpm2_encryptdecrypt tpm2_eventlog tpm2_evictcontrol tpm2_flushcontext tpm2_getcap tpm2_getcommandauditdigest tpm2_geteccparameters tpm2_getekcertificate tpm2_getpolicydigest tpm2_getrandom tpm2_getsessionauditdigest tpm2_gettestresult tpm2_gettime 
+== libssl: bmcweb libcurl.so.4 libcurl.so.4.8.0 libssl.so.4 libvncserver.so.0.9.15 libvncserver.so.1 openssl phosphor-certificate-manager systemd-resolved 
+== libcrypto: bmcweb bootctl depmod depmod.kmod insmod insmod.kmod ipmid kmod libcrypto.so.4 libcryptsetup.so.12 libcryptsetup.so.12.11.0 libcurl.so.4 libcurl.so.4.8.0 libssl.so.4 libtss2-esys.so.0 libtss2-esys.so.0.0.1 libuserlayer.so.0 libuserlayer.so.0.1 libvncserver.so.0.9.15 libvncserver.so.1 lsmod lsmod.kmod modinfo modinfo.kmod modprobe modprobe.kmod netipmid openssl phosphor-certificate-manager pldmd rmmod rmmod.kmod sentinel-coordinator sentinel-ledger-tool sentinel-peer sentinel-refvals-tool sentinel-release-tool sftp-server systemd-cryptsetup systemd-executor 
+== libexpat: avahi-daemon dbus-broker-launch libexpat.so.1 libexpat.so.1.12.4 
+== libsqlite3: 
+== libz.so: dbclient depmod depmod.kmod dropbear dropbearconvert dropbearkey dropbearmulti insmod insmod.kmod kmod libcrack.so.2 libcrack.so.2.9.0 libcurl.so.4 libcurl.so.4.8.0 libssh.so.4 libssh.so.4.10.4 libvncserver.so.0.9.15 libvncserver.so.1 libz.so.1 libz.so.1.3.2 lsmod lsmod.kmod modinfo modinfo.kmod modprobe modprobe.kmod rmmod rmmod.kmod rsync rsyslogd scp ssh 
+== libpcre2: 
+== libvncclient: 
+== libvncserver: libvncserver.so.0.9.15 libvncserver.so.1 obmc-ikvm 
+== libcereal: 
+== libuuid: cryptsetup integritysetup libcryptsetup.so.12 libcryptsetup.so.12.11.0 libfdisk.so.1 libfdisk.so.1.1.0 libuuid.so.1 libuuid.so.1.3.0 mkswap mkswap.util-linux rsyslogd 
+== libblkid: cryptsetup fsck fsck.util-linux integritysetup libblkid.so.1 libblkid.so.1.1.0 libcryptsetup.so.12 libcryptsetup.so.12.11.0 libfdisk.so.1 libfdisk.so.1.1.0 libmount.so.1 libmount.so.1.1.0 mkswap mkswap.util-linux swapoff swapoff.util-linux swapon swapon.util-linux systemd-repart systemd-udevd systemd-validatefs udevadm udevd veritysetup 
+== libmount: fsck fsck.util-linux init libmount.so.1 libmount.so.1.1.0 mount mount.util-linux swapoff swapoff.util-linux swapon swapon.util-linux systemd systemd-creds systemd-cryptsetup systemd-executor systemd-fstab-generator systemd-mount systemd-remount-fs systemd-repart systemd-shutdown systemd-sysroot-fstab-check systemd-udevd systemd-umount udevadm udevd umount umount.util-linux 
+== binaries present:
+ls: /usr/bin/curl: No such file or directory
+ls: /usr/bin/sqlite3: No such file or directory
+ls: /usr/bin/python3*: No such file or directory
+ls: /usr/bin/lrb: No such file or directory
+ls: /usr/bin/c_rehash: No such file or directory
+/bin/ash
+/usr/bin/awk
+/usr/bin/lrz
+/usr/bin/lsz
+/usr/bin/openssl
+/usr/bin/tpm2_checkquote
+/usr/sbin/rsyslogd
+== busybox applets awk/ash:
+ash
+awk
+sh
+== rsyslog dynaFile:
+== listening:
+
+
