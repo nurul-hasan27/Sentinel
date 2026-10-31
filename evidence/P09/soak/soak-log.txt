@@ -1,0 +1,5 @@
+2026-10-30T06:54:35Z segment 1: cycles 1..120
+2026-10-31T04:52:05Z segment 1: FAILED after 21.96 h, cycles completed 119
+2026-10-31T04:52:05Z failure: [["observe/soak-record", ["worst 145.95 %", "worst 154.34 % over 112 boots"]]]
+2026-10-31T04:52:08Z segment 2: cycles 120..120
+2026-10-31T04:53:04Z stopped by the operator session: segment 2 (one cycle plus another 5 h tail) added nothing after segment 1 finished all 120 cycles; segment 1's growth check failed and is analysed from its summary

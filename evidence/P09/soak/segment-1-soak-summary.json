@@ -1,0 +1,694 @@
+{
+ "samples": 854,
+ "hours": 21.93,
+ "units": {
+  "avahi-daemon.service": {
+   "first_median_kb": 1025,
+   "last_median_kb": 1034,
+   "growth_pct": 0.88,
+   "samples": 854,
+   "max_fds": 15,
+   "worst_in_boot_growth_pct": 0.1,
+   "boot_start_first_kb": 1023,
+   "boot_start_last_kb": 1029,
+   "across_boots_growth_pct": 0.59
+  },
+  "bmcweb.service": {
+   "first_median_kb": 7133,
+   "last_median_kb": 6962,
+   "growth_pct": -2.4,
+   "samples": 854,
+   "max_fds": 14,
+   "worst_in_boot_growth_pct": 0.01,
+   "boot_start_first_kb": 7019,
+   "boot_start_last_kb": 6960,
+   "across_boots_growth_pct": -0.84
+  },
+  "dbus-broker.service": {
+   "first_median_kb": 737,
+   "last_median_kb": 737,
+   "growth_pct": 0.0,
+   "samples": 854,
+   "max_fds": 15,
+   "worst_in_boot_growth_pct": 0.14,
+   "boot_start_first_kb": 731,
+   "boot_start_last_kb": 735,
+   "across_boots_growth_pct": 0.55
+  },
+  "mctpd.service": {
+   "first_median_kb": 300,
+   "last_median_kb": 307,
+   "growth_pct": 2.33,
+   "samples": 854,
+   "max_fds": 14,
+   "worst_in_boot_growth_pct": 0.33,
+   "boot_start_first_kb": 297,
+   "boot_start_last_kb": 302,
+   "across_boots_growth_pct": 1.68
+  },
+  "obmc-dump-monitor.service": {
+   "first_median_kb": 366,
+   "last_median_kb": 372,
+   "growth_pct": 1.64,
+   "samples": 854,
+   "max_fds": 7,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 364,
+   "boot_start_last_kb": 371,
+   "across_boots_growth_pct": 1.92
+  },
+  "obmc-ikvm.service": {
+   "first_median_kb": 2946,
+   "last_median_kb": 2946,
+   "growth_pct": 0.0,
+   "samples": 854,
+   "max_fds": 5,
+   "worst_in_boot_growth_pct": 0.03,
+   "boot_start_first_kb": 2932,
+   "boot_start_last_kb": 2943,
+   "across_boots_growth_pct": 0.38
+  },
+  "phosphor-certificate-manager@authority.service": {
+   "first_median_kb": 1049,
+   "last_median_kb": 1059,
+   "growth_pct": 0.95,
+   "samples": 854,
+   "max_fds": 7,
+   "worst_in_boot_growth_pct": 0.09,
+   "boot_start_first_kb": 1048,
+   "boot_start_last_kb": 1058,
+   "across_boots_growth_pct": 0.95
+  },
+  "phosphor-certificate-manager@bmcweb.service": {
+   "first_median_kb": 2024,
+   "last_median_kb": 1986,
+   "growth_pct": -1.88,
+   "samples": 854,
+   "max_fds": 9,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 2179,
+   "boot_start_last_kb": 1985,
+   "across_boots_growth_pct": -8.9
+  },
+  "phosphor-certificate-manager@nslcd.service": {
+   "first_median_kb": 1055,
+   "last_median_kb": 1059,
+   "growth_pct": 0.38,
+   "samples": 854,
+   "max_fds": 9,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 1631,
+   "boot_start_last_kb": 1058,
+   "across_boots_growth_pct": -35.13
+  },
+  "phosphor-health-monitor.service": {
+   "first_median_kb": 1703,
+   "last_median_kb": 1672,
+   "growth_pct": -1.82,
+   "samples": 854,
+   "max_fds": 10,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 1692,
+   "boot_start_last_kb": 1659,
+   "across_boots_growth_pct": -1.95
+  },
+  "phosphor-ipmi-host.service": {
+   "first_median_kb": 4319,
+   "last_median_kb": 4358,
+   "growth_pct": 0.9,
+   "samples": 854,
+   "max_fds": 19,
+   "worst_in_boot_growth_pct": 0.02,
+   "boot_start_first_kb": 4403,
+   "boot_start_last_kb": 4357,
+   "across_boots_growth_pct": -1.04
+  },
+  "phosphor-ipmi-net@eth0.service": {
+   "first_median_kb": 2467,
+   "last_median_kb": 2477,
+   "growth_pct": 0.41,
+   "samples": 854,
+   "max_fds": 13,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 2494,
+   "boot_start_last_kb": 2477,
+   "across_boots_growth_pct": -0.68
+  },
+  "phosphor-ledcontroller.service": {
+   "first_median_kb": 691,
+   "last_median_kb": 695,
+   "growth_pct": 0.58,
+   "samples": 854,
+   "max_fds": 5,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 682,
+   "boot_start_last_kb": 691,
+   "across_boots_growth_pct": 1.32
+  },
+  "phosphor-systemd-target-monitor.service": {
+   "first_median_kb": 1146,
+   "last_median_kb": 1153,
+   "growth_pct": 0.61,
+   "samples": 854,
+   "max_fds": 6,
+   "worst_in_boot_growth_pct": 0.09,
+   "boot_start_first_kb": 1146,
+   "boot_start_last_kb": 1152,
+   "across_boots_growth_pct": 0.52
+  },
+  "pldmd.service": {
+   "first_median_kb": 4404,
+   "last_median_kb": 4314,
+   "growth_pct": -2.04,
+   "samples": 854,
+   "max_fds": 12,
+   "worst_in_boot_growth_pct": 0.02,
+   "boot_start_first_kb": 4021,
+   "boot_start_last_kb": 4189,
+   "across_boots_growth_pct": 4.18
+  },
+  "rsyslog.service": {
+   "first_median_kb": 1843,
+   "last_median_kb": 2392,
+   "growth_pct": 29.79,
+   "samples": 854,
+   "max_fds": 15,
+   "worst_in_boot_growth_pct": 53.83,
+   "boot_start_first_kb": 2171,
+   "boot_start_last_kb": 1802,
+   "across_boots_growth_pct": -17.0
+  },
+  "sensor-monitor.service": {
+   "first_median_kb": 684,
+   "last_median_kb": 695,
+   "growth_pct": 1.61,
+   "samples": 854,
+   "max_fds": 7,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 686,
+   "boot_start_last_kb": 694,
+   "across_boots_growth_pct": 1.17
+  },
+  "sentinel-coordinator.service": {
+   "first_median_kb": 2166,
+   "last_median_kb": 4978,
+   "growth_pct": 129.82,
+   "samples": 854,
+   "max_fds": 9,
+   "worst_in_boot_growth_pct": 0.02,
+   "boot_start_first_kb": 1949,
+   "boot_start_last_kb": 4957,
+   "across_boots_growth_pct": 154.34
+  },
+  "sentinel-exporter.service": {
+   "first_median_kb": 404,
+   "last_median_kb": 406,
+   "growth_pct": 0.5,
+   "samples": 854,
+   "max_fds": 4,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 403,
+   "boot_start_last_kb": 406,
+   "across_boots_growth_pct": 0.74
+  },
+  "sentinel-heal.service": {
+   "first_median_kb": 603,
+   "last_median_kb": 733,
+   "growth_pct": 21.56,
+   "samples": 854,
+   "max_fds": 7,
+   "worst_in_boot_growth_pct": 19.67,
+   "boot_start_first_kb": 577,
+   "boot_start_last_kb": 493,
+   "across_boots_growth_pct": -14.56
+  },
+  "sentinel-mctp-auto.service": {
+   "first_median_kb": 519,
+   "last_median_kb": 510,
+   "growth_pct": -1.73,
+   "samples": 619,
+   "max_fds": 5,
+   "worst_in_boot_growth_pct": 7.58,
+   "boot_start_first_kb": 522,
+   "boot_start_last_kb": 467,
+   "across_boots_growth_pct": -10.54
+  },
+  "sentinel-mctp-serial@ttyS0.service": {
+   "first_median_kb": 101,
+   "last_median_kb": 102,
+   "growth_pct": 0.99,
+   "samples": 853,
+   "max_fds": 5,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 102,
+   "boot_start_last_kb": 101,
+   "across_boots_growth_pct": -0.98
+  },
+  "sentinel-mctp-serial@ttyS1.service": {
+   "first_median_kb": 101,
+   "last_median_kb": 102,
+   "growth_pct": 0.99,
+   "samples": 853,
+   "max_fds": 5,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 101,
+   "boot_start_last_kb": 101,
+   "across_boots_growth_pct": 0.0
+  },
+  "sentinel-update-task-1793350218.service": {
+   "first_median_kb": 475,
+   "last_median_kb": 475,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-task-1793352207.service": {
+   "first_median_kb": 480,
+   "last_median_kb": 480,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-task-1793356625.service": {
+   "first_median_kb": 423,
+   "last_median_kb": 423,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-window-1793346829.service": {
+   "first_median_kb": 483,
+   "last_median_kb": 483,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-window-1793347833.service": {
+   "first_median_kb": 507,
+   "last_median_kb": 507,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-window-1793351720.service": {
+   "first_median_kb": 553,
+   "last_median_kb": 553,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-window-1793353744.service": {
+   "first_median_kb": 486,
+   "last_median_kb": 486,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-window-1793357196.service": {
+   "first_median_kb": 411,
+   "last_median_kb": 411,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 5
+  },
+  "sentinel-update-window-1793359657.service": {
+   "first_median_kb": 521,
+   "last_median_kb": 521,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-window-1793375435.service": {
+   "first_median_kb": 512,
+   "last_median_kb": 512,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 0
+  },
+  "sentinel-update-window-1793378942.service": {
+   "first_median_kb": 535,
+   "last_median_kb": 535,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-window-1793382971.service": {
+   "first_median_kb": 439,
+   "last_median_kb": 439,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-window-1793387022.service": {
+   "first_median_kb": 394,
+   "last_median_kb": 394,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-window-1793389504.service": {
+   "first_median_kb": 485,
+   "last_median_kb": 485,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-window-1793395434.service": {
+   "first_median_kb": 398,
+   "last_median_kb": 398,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 5
+  },
+  "sentinel-update-window-1793397420.service": {
+   "first_median_kb": 493,
+   "last_median_kb": 493,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "sentinel-update-window-1793400952.service": {
+   "first_median_kb": 514,
+   "last_median_kb": 514,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 4
+  },
+  "serial-getty@ttyS4.service": {
+   "first_median_kb": 238,
+   "last_median_kb": 240,
+   "growth_pct": 0.84,
+   "samples": 853,
+   "max_fds": 6,
+   "worst_in_boot_growth_pct": 0.42,
+   "boot_start_first_kb": 241,
+   "boot_start_last_kb": 234,
+   "across_boots_growth_pct": -2.9
+  },
+  "spdmd.service": {
+   "first_median_kb": 3588,
+   "last_median_kb": 3653,
+   "growth_pct": 1.81,
+   "samples": 810,
+   "max_fds": 9,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 2658,
+   "boot_start_last_kb": 3637,
+   "across_boots_growth_pct": 36.83
+  },
+  "srvcfg-manager.service": {
+   "first_median_kb": 627,
+   "last_median_kb": 687,
+   "growth_pct": 9.57,
+   "samples": 853,
+   "max_fds": 10,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 627,
+   "boot_start_last_kb": 686,
+   "across_boots_growth_pct": 9.41
+  },
+  "systemd-journald.service": {
+   "first_median_kb": 2475,
+   "last_median_kb": 7345,
+   "growth_pct": 196.77,
+   "samples": 852,
+   "max_fds": 71,
+   "worst_in_boot_growth_pct": 145.95,
+   "boot_start_first_kb": 2841,
+   "boot_start_last_kb": 2311,
+   "across_boots_growth_pct": -18.66
+  },
+  "systemd-networkd.service": {
+   "first_median_kb": 3278,
+   "last_median_kb": 3344,
+   "growth_pct": 2.01,
+   "samples": 851,
+   "max_fds": 38,
+   "worst_in_boot_growth_pct": -0.09,
+   "boot_start_first_kb": 3247,
+   "boot_start_last_kb": 3343,
+   "across_boots_growth_pct": 2.96
+  },
+  "systemd-resolved.service": {
+   "first_median_kb": 2664,
+   "last_median_kb": 2667,
+   "growth_pct": 0.11,
+   "samples": 851,
+   "max_fds": 20,
+   "worst_in_boot_growth_pct": -0.07,
+   "boot_start_first_kb": 2579,
+   "boot_start_last_kb": 2667,
+   "across_boots_growth_pct": 3.41
+  },
+  "systemd-timedated.service": {
+   "first_median_kb": 913,
+   "last_median_kb": 913,
+   "growth_pct": 0.0,
+   "samples": 1,
+   "max_fds": 10
+  },
+  "systemd-timesyncd.service": {
+   "first_median_kb": 1116,
+   "last_median_kb": 1163,
+   "growth_pct": 4.21,
+   "samples": 851,
+   "max_fds": 18,
+   "worst_in_boot_growth_pct": -0.09,
+   "boot_start_first_kb": 1074,
+   "boot_start_last_kb": 1151,
+   "across_boots_growth_pct": 7.17
+  },
+  "systemd-udevd.service": {
+   "first_median_kb": 3546,
+   "last_median_kb": 3532,
+   "growth_pct": -0.39,
+   "samples": 851,
+   "max_fds": 15,
+   "worst_in_boot_growth_pct": 0.03,
+   "boot_start_first_kb": 3565,
+   "boot_start_last_kb": 3527,
+   "across_boots_growth_pct": -1.07
+  },
+  "xyz.openbmc_project.Dump.Manager.service": {
+   "first_median_kb": 936,
+   "last_median_kb": 870,
+   "growth_pct": -7.05,
+   "samples": 851,
+   "max_fds": 9,
+   "worst_in_boot_growth_pct": 0.12,
+   "boot_start_first_kb": 855,
+   "boot_start_last_kb": 869,
+   "across_boots_growth_pct": 1.64
+  },
+  "xyz.openbmc_project.EntityManager.service": {
+   "first_median_kb": 45876,
+   "last_median_kb": 45877,
+   "growth_pct": 0.0,
+   "samples": 851,
+   "max_fds": 9,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 45920,
+   "boot_start_last_kb": 45870,
+   "across_boots_growth_pct": -0.11
+  },
+  "xyz.openbmc_project.Inventory.Manager.service": {
+   "first_median_kb": 1474,
+   "last_median_kb": 1585,
+   "growth_pct": 7.53,
+   "samples": 851,
+   "max_fds": 5,
+   "worst_in_boot_growth_pct": 0.06,
+   "boot_start_first_kb": 1445,
+   "boot_start_last_kb": 1582,
+   "across_boots_growth_pct": 9.48
+  },
+  "xyz.openbmc_project.Logging.CPER.Processor.service": {
+   "first_median_kb": 1807,
+   "last_median_kb": 1820,
+   "growth_pct": 0.72,
+   "samples": 850,
+   "max_fds": 12,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 1798,
+   "boot_start_last_kb": 1817,
+   "across_boots_growth_pct": 1.06
+  },
+  "xyz.openbmc_project.Logging.service": {
+   "first_median_kb": 1151,
+   "last_median_kb": 1603,
+   "growth_pct": 39.27,
+   "samples": 850,
+   "max_fds": 7,
+   "worst_in_boot_growth_pct": 0.12,
+   "boot_start_first_kb": 1105,
+   "boot_start_last_kb": 1601,
+   "across_boots_growth_pct": 44.89
+  },
+  "xyz.openbmc_project.Network.service": {
+   "first_median_kb": 1378,
+   "last_median_kb": 1375,
+   "growth_pct": -0.22,
+   "samples": 850,
+   "max_fds": 11,
+   "worst_in_boot_growth_pct": 0.07,
+   "boot_start_first_kb": 1381,
+   "boot_start_last_kb": 1373,
+   "across_boots_growth_pct": -0.58
+  },
+  "xyz.openbmc_project.ObjectMapper.service": {
+   "first_median_kb": 1039,
+   "last_median_kb": 1131,
+   "growth_pct": 8.85,
+   "samples": 850,
+   "max_fds": 10,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 1001,
+   "boot_start_last_kb": 1122,
+   "across_boots_growth_pct": 12.09
+  },
+  "xyz.openbmc_project.Settings.service": {
+   "first_median_kb": 1200,
+   "last_median_kb": 1169,
+   "growth_pct": -2.58,
+   "samples": 850,
+   "max_fds": 5,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 1186,
+   "boot_start_last_kb": 1169,
+   "across_boots_growth_pct": -1.43
+  },
+  "xyz.openbmc_project.Software.Download.service": {
+   "first_median_kb": 577,
+   "last_median_kb": 576,
+   "growth_pct": -0.17,
+   "samples": 850,
+   "max_fds": 5,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 596,
+   "boot_start_last_kb": 575,
+   "across_boots_growth_pct": -3.52
+  },
+  "xyz.openbmc_project.Software.Manager.service": {
+   "first_median_kb": 1841,
+   "last_median_kb": 1813,
+   "growth_pct": -1.52,
+   "samples": 850,
+   "max_fds": 8,
+   "worst_in_boot_growth_pct": 0.11,
+   "boot_start_first_kb": 2035,
+   "boot_start_last_kb": 1814,
+   "across_boots_growth_pct": -10.86
+  },
+  "xyz.openbmc_project.State.BMC.service": {
+   "first_median_kb": 810,
+   "last_median_kb": 845,
+   "growth_pct": 4.32,
+   "samples": 850,
+   "max_fds": 6,
+   "worst_in_boot_growth_pct": 0.12,
+   "boot_start_first_kb": 815,
+   "boot_start_last_kb": 843,
+   "across_boots_growth_pct": 3.44
+  },
+  "xyz.openbmc_project.State.Chassis@0.service": {
+   "first_median_kb": 1194,
+   "last_median_kb": 1181,
+   "growth_pct": -1.09,
+   "samples": 850,
+   "max_fds": 8,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 1198,
+   "boot_start_last_kb": 1180,
+   "across_boots_growth_pct": -1.5
+  },
+  "xyz.openbmc_project.State.Host@0.service": {
+   "first_median_kb": 1159,
+   "last_median_kb": 1194,
+   "growth_pct": 3.02,
+   "samples": 850,
+   "max_fds": 6,
+   "worst_in_boot_growth_pct": 0.42,
+   "boot_start_first_kb": 1137,
+   "boot_start_last_kb": 1188,
+   "across_boots_growth_pct": 4.49
+  },
+  "xyz.openbmc_project.Syslog.Config.service": {
+   "first_median_kb": 614.0,
+   "last_median_kb": 618.0,
+   "growth_pct": 0.65,
+   "samples": 849,
+   "max_fds": 5,
+   "worst_in_boot_growth_pct": 0.16,
+   "boot_start_first_kb": 610,
+   "boot_start_last_kb": 618,
+   "across_boots_growth_pct": 1.31
+  },
+  "xyz.openbmc_project.Telemetry.service": {
+   "first_median_kb": 960.0,
+   "last_median_kb": 965.0,
+   "growth_pct": 0.52,
+   "samples": 849,
+   "max_fds": 11,
+   "worst_in_boot_growth_pct": 0.1,
+   "boot_start_first_kb": 950,
+   "boot_start_last_kb": 963,
+   "across_boots_growth_pct": 1.37
+  },
+  "xyz.openbmc_project.Time.Manager.service": {
+   "first_median_kb": 683.0,
+   "last_median_kb": 654.0,
+   "growth_pct": -4.25,
+   "samples": 847,
+   "max_fds": 9,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 662,
+   "boot_start_last_kb": 653,
+   "across_boots_growth_pct": -1.36
+  },
+  "xyz.openbmc_project.User.Manager.service": {
+   "first_median_kb": 1453.0,
+   "last_median_kb": 1446.0,
+   "growth_pct": -0.48,
+   "samples": 847,
+   "max_fds": 6,
+   "worst_in_boot_growth_pct": 0.14,
+   "boot_start_first_kb": 1494,
+   "boot_start_last_kb": 1442,
+   "across_boots_growth_pct": -3.48
+  },
+  "xyz.openbmc_project.leakdetector.service": {
+   "first_median_kb": 2036,
+   "last_median_kb": 2015,
+   "growth_pct": -1.03,
+   "samples": 850,
+   "max_fds": 14,
+   "worst_in_boot_growth_pct": 0.05,
+   "boot_start_first_kb": 2036,
+   "boot_start_last_kb": 2012,
+   "across_boots_growth_pct": -1.18
+  },
+  "xyz.openbmc_project.mctpreactor.service": {
+   "first_median_kb": 2416,
+   "last_median_kb": 2442,
+   "growth_pct": 1.08,
+   "samples": 850,
+   "max_fds": 6,
+   "worst_in_boot_growth_pct": 0.0,
+   "boot_start_first_kb": 2415,
+   "boot_start_last_kb": 2437,
+   "across_boots_growth_pct": 0.91
+  }
+ },
+ "restarts": {},
+ "oom_lines": 0,
+ "journal_bytes": 20552089,
+ "journal_bytes_max": 20552089,
+ "worst_growth_pct": 145.95,
+ "growth_judged": true,
+ "max_growth_pct": 5,
+ "boots": 112,
+ "across_boots_judged": true,
+ "worst_across_boots_growth_pct": 154.34,
+ "boot_changes": 119,
+ "sample_errors": 214
+}

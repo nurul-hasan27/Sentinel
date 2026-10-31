@@ -1,0 +1,28 @@
+{
+ "result": "Completed all 120 cycles; the memory-growth check FAILED (see growth_findings). Emulated BMC (QEMU), emulated timing, not real hardware.",
+ "cycles": "120 (90 good updates and downgrades, 30 bad firmware rolled back); all 120 passed",
+ "steps_passed": "1022 of 1023 (the one failing step is the recorder's growth check)",
+ "wall_clock_h": 21.93,
+ "idle_tail_h": 5.11,
+ "bmc_boots": 128,
+ "samples": 854,
+ "sample_gaps_during_restarts": 214,
+ "service_restarts": "0",
+ "oom_lines": 0,
+ "growth_findings": {
+  "in_last_5h_idle_boot_second_half_vs_first_half_pct": {
+   "sentinel-coordinator.service": 0.0,
+   "spdmd.service": 0.0,
+   "xyz.openbmc_project.Logging.service": 0.0,
+   "bmcweb.service": 0.0,
+   "systemd-journald.service": 20.93,
+   "rsyslog.service": 18.91,
+   "sentinel-heal.service": 0.41
+  },
+  "sentinel-coordinator_start_size_kb_first_boot_to_last_boot": "1949 -> 4957 (+154 %), linear in boots; idle boot flat. Cause (from code, not yet proven by ledger counts): the Coordinator keeps the whole evidence ledger in memory (daemons/sentinel-coordinator/src/ledger.hpp entries_) and the ledger persists across restarts, so start size follows ledger length. No ledger rotation exists.",
+  "spdmd_start_kb": "2658 -> 3637 (+37 %), idle boot flat; cause not investigated",
+  "logging_service_start_kb": "1105 -> 1601 (+45 %), idle boot flat; the persistent event log grows with each cycle (not verified)",
+  "journald": "2.3 -> 7-8 MB inside the 5 h idle boot, journal on the BMC 8 -> 20 MB (RAM-backed); the recorder's own SSH logins write to it every minute (not separated from other causes)"
+ },
+ "limit": "5 % growth inside one boot / across boots was the criterion set before the run; it is not changed after the fact."
+}
