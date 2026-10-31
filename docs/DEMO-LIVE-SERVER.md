@@ -1,0 +1,79 @@
+# Live demo server (Level 3): the manager presses Run on a live emulator
+
+**EMULATED · NOT REAL HARDWARE.** The scripts here are written and dry-run on the Mac (localhost). **They have not been run
+against the cloud VM.** Nothing was started, no firewall port opened, no money spent.
+
+If a recorded replay is enough, use [DEMO-TRY-IT.md](DEMO-TRY-IT.md) instead: free, nothing to switch on.
+
+## What it is
+
+The normal console (`sentinel serve`) on the cloud VM `sentinel-vm`, behind a login. Two kinds of login:
+
+| Role | Can do |
+|---|---|
+| **viewer** (give this to the manager) | look at every screen, replay saved runs, re-run the ledger check. Cannot start a run, save a story, or open the raw probe records. |
+| **operator** (Nurul) | everything, including **Run live**. |
+
+The console listens only on the VM's own loopback address (`127.0.0.1:8765`). Passwords are hashed (scrypt) in
+`/etc/sentinel-demo/users`; a wrong password five times locks that address out for a minute. The emulated BMC's own
+default account (`bench/dev-credentials.yaml`) is never sent to the browser: it stays inside the VM, and the only
+API that could echo a raw probe record is closed to viewers. The read-only rules are tested (`orchestrator/tests/test_demo_auth.py`, `make demo-server-local`).
+
+## Files
+
+- `orchestrator/sentinel/demo_auth.py`: login + roles (off unless `SENTINEL_DEMO_USERS` is set; `sentinel serve --host` other than localhost refuses to start without it).
+- `scripts/demo-server/make-user.py`: writes a login and prints a random password once.
+- `scripts/demo-server/vm.sh`: `up`, `down`, `status`, `push-images` (behind `make demo-server-up` / `demo-server-down`). Does nothing to the cloud unless `DEMO_CONFIRM=yes`.
+- `scripts/demo-server/install.sh`, `sentinel-demo.service`, `Caddyfile`: what runs on the VM (systemd unit; optional Caddy for HTTPS).
+- `scripts/demo-server/local-dry-run.sh` (`make demo-server-local`): the same login on the Mac.
+
+## Try it on the Mac first (free)
+
+```bash
+make demo-server-local
+```
+
+Prints ok/FAIL for 11 login checks and 3 WebSocket checks, then `DRY RUN PASSED`.
+
+## Switch it on (Nurul does these; nothing here does them for you)
+
+1. **Make the logins** (on the Mac), keep the passwords somewhere safe:
+   ```bash
+   .venv/bin/python scripts/demo-server/make-user.py build/demo-users manager viewer
+   .venv/bin/python scripts/demo-server/make-user.py build/demo-users nurul operator
+   ```
+2. **Copy the flash images for live runs** (large, several hundred MB each; the replay screens work without them), only if live runs are wanted: `scripts/demo-server/vm.sh push-images` after step 4.
+3. **Decide how the manager reaches it**, and open that door yourself (the VM's firewall rule `allow-ssh-mac-build` only allows your own IP today):
+   - **A. SSH tunnel (recommended, nothing public).** Add the manager's public IP to a *new* SSH-only rule, and give them a key. They run
+     `ssh -i <key> -L 8443:127.0.0.1:8765 nurul@<VM-IP>` and open <http://localhost:8443>. Traffic is encrypted by SSH.
+   - **B. HTTPS with Caddy.** Open port 443 only to the manager's IP in the NSG, start with `DEMO_CADDY=1`. Without a domain Caddy makes its own certificate (the browser warns once); with a domain, set `DEMO_HOST=demo.example.com` and Caddy gets a real one.
+   Never open 8765 (no TLS).
+4. **Start** (the VM IP changes at each start; the script prints it):
+   ```bash
+   DEMO_CONFIRM=yes make demo-server-up
+   ```
+   Without `DEMO_CONFIRM=yes` it only prints what it would do. It starts the VM, builds the console if needed, copies the project, installs the service and checks `/api/health`.
+5. **Tell the manager** the address and the viewer login. Check the page shows the `EMULATED · NOT REAL HARDWARE` banner.
+
+## Stop checklist (the VM bills by the hour until it is *deallocated*)
+
+```bash
+DEMO_CONFIRM=yes make demo-server-down      # stops the service, then deallocates the VM
+scripts/demo-server/vm.sh status            # must say: VM deallocated
+```
+Then close the extra NSG rule. A plain "shutdown" inside the VM still bills. The VM's daily auto-shutdown is a safety net only.
+
+## Cost
+
+About **$0.19 per hour** while the VM runs (`Standard_D4s_v4`, estimate from the project's cost notes). A one-hour session is about $0.20; leaving it on for a day about $4.60.
+The disk costs a little even when deallocated. Data transfer for a few viewers is negligible. No other paid service is used (Caddy and Let's Encrypt are free; a domain name, if you want one, is extra).
+
+## Limits and honest warnings
+
+- **Live runs are slow.** The BMC is emulated in software (QEMU TCG): a boot takes minutes and the flagships take tens of minutes to hours. One run at a time (the console answers 409 if busy). For a quick look use the saved runs.
+- **Live runs on the VM are untested.** All evidence runs were made on the Mac (QEMU 11.1.2). The VM is x86_64 with Ubuntu's `qemu-system-arm`, probably older; some stories may behave differently or need the project's own QEMU build (`bench/build-qemu-openbmc.sh`). Treat the first live run as an experiment.
+- **Images are large** and are not in git. They must be copied once per start of a fresh VM disk (`push-images`).
+- **GPL / licences:** the flash images contain GPL and other open-source software (Linux, BusyBox and others). Letting someone *download or keep* an image counts as distributing it: you then owe them the licence texts and the matching source (or a written offer for it). Viewing the console through a browser does not hand over the image. Do not give out images before that is prepared; the SBOM in `evidence/P09/vex/` and the Yocto licence manifest are the starting points (not checked for completeness).
+- **Clean room / claims:** the console shows open-source behaviour of an emulated OpenBMC only; no statement about any vendor's products.
+- **Viewer is read-only by rule, not by magic:** the rules are in one file (`demo_auth.py`) and are tested, but have had no outside security review. Do not put real secrets on this VM. Keep the operator password to yourself.
+- The hosted console has not been tested with several viewers at once.

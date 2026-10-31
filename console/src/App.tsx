@@ -14,6 +14,7 @@ import DataContract from "./screens/DataContract";
 import Present from "./screens/Present";
 import Soak from "./screens/Soak";
 import { Peer, Tpm, Release } from "./screens/StageA";
+import { STATIC, STATIC_NOTE } from "./api";
 import type { Mode } from "./types";
 
 const PLANNED: string[] = [];
@@ -48,7 +49,7 @@ export default function App() {
   const active = a || "scenarios";
   return (
     <>
-      <div className="banner" data-testid="emulated-banner">EMULATED · NOT REAL HARDWARE</div>
+      <div className="banner" data-testid="emulated-banner">EMULATED · NOT REAL HARDWARE{STATIC && <span data-testid="static-banner"> · {STATIC_NOTE.toUpperCase()}</span>}</div>
       <nav>
         <span className="brand">Sentinel</span>
         <a href="#/" className={active === "scenarios" ? "active" : ""}>Scenarios</a>

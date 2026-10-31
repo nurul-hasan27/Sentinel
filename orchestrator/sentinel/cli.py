@@ -98,8 +98,10 @@ def cmd_corim(a):
 
 
 def cmd_serve(a):
-    import uvicorn
-    uvicorn.run("sentinel.server:app", host="127.0.0.1", port=a.port, log_level="warning")
+    import os, uvicorn
+    if a.host not in ("127.0.0.1", "localhost", "::1") and not os.environ.get("SENTINEL_DEMO_USERS"):
+        print("refusing to listen beyond localhost without a login: set SENTINEL_DEMO_USERS (see docs/DEMO-LIVE-SERVER.md)", file=sys.stderr); return 2
+    uvicorn.run("sentinel.server:create_demo_app", factory=True, host=a.host, port=a.port, log_level="warning")
     return 0
 
 
@@ -119,7 +121,7 @@ def main(argv=None):
     t.add_argument("--step", action="store_true"); t.add_argument("--delay", type=float, default=0.15); t.set_defaults(fn=cmd_tui)
     co = sub.add_parser("corim", help="reference values: create / compile a CoRIM (needs bench/.cache/go/bin/cocli)")
     co.add_argument("action", choices=["keys", "create", "compile"]); co.add_argument("input", nargs="?"); co.add_argument("output", nargs="?"); co.set_defaults(fn=cmd_corim)
-    sv = sub.add_parser("serve", help="web console API on localhost"); sv.add_argument("--port", type=int, default=8765); sv.set_defaults(fn=cmd_serve)
+    sv = sub.add_parser("serve", help="web console API on localhost"); sv.add_argument("--port", type=int, default=8765); sv.add_argument("--host", default="127.0.0.1"); sv.set_defaults(fn=cmd_serve)
     a = ap.parse_args(argv)
     return a.fn(a)
 

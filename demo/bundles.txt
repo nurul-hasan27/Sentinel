@@ -1,0 +1,19 @@
+# Curated saved runs for the replay-only demo (make demo-static). One evidence bundle per line.
+# Every one is a real run on the emulated BMC (QEMU); nothing is written by hand.
+# Flagships
+evidence/P09/final/bad-night-in-the-rack-run1
+evidence/P09/final/flagship-update-under-fire-run1
+evidence/P09/final/flagship-rack-day-run1
+# Asked-for stories
+evidence/P09/final/e31e-staged-update-survives-bmc-reboot-run1
+evidence/P09/final/e32b-hold-release-redfish-run1
+evidence/P09/final/e39b-standby-first-update-run1
+evidence/P09/final/e42-tpm-ledger-key-clear-run1
+evidence/P09/final/e42-tpm-ledger-key-removed-run1
+# Behind the Bug vs fix, Blind window and Rack screens
+evidence/P04/final/forged-part-refused
+evidence/P04/final/forged-part-refused-unfixed
+evidence/P07a/final/e37-bmc-restart-classic
+evidence/P07a/final/e38-bmc-restart-prepared-run1
+evidence/P08/final/e25-bmc-failover-run1
+evidence/P08/final/e26-surge-capping-run1

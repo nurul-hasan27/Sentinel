@@ -1,5 +1,5 @@
 # Sentinel Makefile — targets are added as phases create them.
-.PHONY: help lint test verify cpp-build cpp-test cpp-sanitize console console-build bench-up-local bench-down-local smoke-local bench-up bench-down smoke
+.PHONY: help lint test verify cpp-build cpp-test cpp-sanitize console console-build demo-static demo-static-test demo-server-up demo-server-down demo-server-local bench-up-local bench-down-local smoke-local bench-up bench-down smoke
 VM ?= sentinel-vm
 help:
 	@echo "Targets: lint, bench-up, bench-down, smoke (need the VM running). image: see bench/build-image.sh."
@@ -44,3 +44,17 @@ cpp-build:   ## native build + unit tests of the C++ daemons' core on this Mac
 cpp-test: cpp-build
 	bench/.cache/daemons-build/sentinel-cper-amd/amd-decode-tests
 	bench/.cache/daemons-build/sentinel-coordinator/coordinator-tests
+
+demo-static: ## replay-only copy of the console in build/demo-static (static files; see docs/DEMO-TRY-IT.md)
+	cd console && { [ -d node_modules ] || npm install --no-audit --no-fund; } && npx tsc --noEmit && VITE_STATIC=1 npx vite build --base ./ --outDir ../build/demo-static --emptyOutDir
+	.venv/bin/python -W ignore scripts/build_demo_static.py build/demo-static/data
+	cp demo/README.txt build/demo-static/README.txt
+	cd build && rm -f sentinel-demo-static.zip && zip -qr sentinel-demo-static.zip demo-static && ls -lh sentinel-demo-static.zip
+demo-static-test: demo-static ## Playwright checks of the static build (no server needed besides a local file server)
+	cd console && npx playwright test -c playwright.static.config.ts
+demo-server-local: ## dry run of the hosted live demo's login on this Mac (localhost only, no cloud)
+	scripts/demo-server/local-dry-run.sh
+demo-server-up: ## hosted live demo: starts the paid VM. Needs DEMO_CONFIRM=yes; without it only prints (docs/DEMO-LIVE-SERVER.md)
+	scripts/demo-server/vm.sh up
+demo-server-down: ## hosted live demo: stops the service and DEALLOCATES the VM (billing stops). Needs DEMO_CONFIRM=yes
+	scripts/demo-server/vm.sh down

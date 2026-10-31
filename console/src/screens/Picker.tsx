@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, STATIC, STATIC_NOTE } from "../api";
 import type { RunInfo, StoryInfo } from "../types";
 
 export default function Picker() {
@@ -18,9 +18,9 @@ export default function Picker() {
   return (
     <>
       <h1>Watch a server protect itself, one hop at a time.</h1>
-      <p>Every line you see comes from a real probe on the emulated BMC. Pick a story to run it live, or replay a recorded run.</p>
+      <p>Every line you see comes from a real probe on the emulated BMC. {STATIC ? "This is a replay-only copy: pick a story and replay a saved run. Nothing runs here." : "Pick a story to run it live, or replay a recorded run."}</p>
       {err && <p className="err" data-testid="error">{err}</p>}
-      <label className="row"><input type="checkbox" checked={stepMode} onChange={(e) => setStepMode(e.target.checked)} data-testid="step-mode" /> Step through (wait for “Next step” before each step)</label>
+      <label className="row"><input type="checkbox" disabled={STATIC} checked={stepMode} onChange={(e) => setStepMode(e.target.checked)} data-testid="step-mode" /> Step through (wait for “Next step” before each step)</label>
       <h2>Stories</h2>
       <div className="grid" data-testid="story-list">
         {stories.map((s) => (
@@ -30,7 +30,11 @@ export default function Picker() {
             <p>{s.audience_note}</p>
             <p className="mono">{s.file} · {s.steps} steps</p>
             <div className="row">
-              <button className="primary" disabled={!!busy} onClick={() => runLive(s.file)} data-testid={`run-${s.story}`}>{busy === s.file ? "Starting…" : "Run live"}</button>
+              {STATIC ? (<>
+                <button className="primary" disabled data-testid={`run-${s.story}`} title={STATIC_NOTE}>Run live (switched off)</button>
+                {(() => { const r = runs.find((x) => x.story === s.story); return r ? <a href={`#/run/replay/${r.run_id}`} data-testid={`replay-${s.story}`}>Replay saved run</a> : null; })()}
+                <span style={{ color: "var(--ink3)" }}>{STATIC_NOTE}</span></>) :
+              <button className="primary" disabled={!!busy} onClick={() => runLive(s.file)} data-testid={`run-${s.story}`}>{busy === s.file ? "Starting…" : "Run live"}</button>}
             </div>
           </div>
         ))}

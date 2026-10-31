@@ -269,4 +269,13 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
     return app
 
 
+def create_demo_app():
+    """The same app behind a login (SENTINEL_DEMO_USERS names the users file); used by `sentinel serve` for the hosted demo."""
+    from .demo_auth import DemoAuth, load_users
+    users_file = os.environ.get("SENTINEL_DEMO_USERS")
+    inner = create_app()
+    if not users_file: return inner
+    return DemoAuth(inner, load_users(Path(users_file)))
+
+
 app = create_app()

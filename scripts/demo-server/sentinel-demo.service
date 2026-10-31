@@ -1,0 +1,22 @@
+# Hosted live demo of the Sentinel console. EMULATED BMC (QEMU), not real hardware.
+# Plain English: starts the console on the VM, only on the VM's own loopback address, behind a login.
+# Installed by scripts/demo-server/install.sh. See docs/DEMO-LIVE-SERVER.md.
+[Unit]
+Description=Sentinel demo console (emulated, read-only login)
+After=network.target
+
+[Service]
+User=nurul
+WorkingDirectory=/srv/sentinel-demo/repo
+Environment=SENTINEL_DEMO_USERS=/etc/sentinel-demo/users
+ExecStart=/srv/sentinel-demo/repo/.venv/bin/sentinel serve --host 127.0.0.1 --port 8765
+Restart=on-failure
+# Hardening: the console only needs its own folder
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/sentinel-demo
+PrivateTmp=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

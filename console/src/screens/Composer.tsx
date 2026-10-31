@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, STATIC, STATIC_NOTE } from "../api";
 import type { BlockInfo } from "../types";
 
 const START = "story: my-story\ntitle: \"My story\"\nsteps:\n  - use: system/bmc-boot\n";
@@ -33,7 +33,7 @@ export default function Composer() {
           <input value={name} onChange={(e) => setName(e.target.value)} aria-label="story file name" data-testid="story-name" />
           <textarea value={text} onChange={(e) => setText(e.target.value)} aria-label="story yaml" data-testid="story-yaml" />
           <p data-testid="validation" className={msg?.ok ? "okc" : "err"}>{msg?.text}</p>
-          <div className="row"><button onClick={save} data-testid="save">Save</button><button className="primary" disabled={!msg?.ok} onClick={run} data-testid="run">Save and run live</button></div>
+          <div className="row"><button onClick={save} disabled={STATIC} title={STATIC ? STATIC_NOTE : undefined} data-testid="save">Save</button><button className="primary" disabled={STATIC || !msg?.ok} onClick={run} title={STATIC ? STATIC_NOTE : undefined} data-testid="run">Save and run live</button>{STATIC && <span data-testid="static-note" style={{ color: "var(--ink3)" }}>{STATIC_NOTE}</span>}</div>
         </div>
         <aside className="card">
           <h2 style={{ marginTop: 0 }}>Blocks</h2>
