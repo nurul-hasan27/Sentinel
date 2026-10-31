@@ -1,0 +1,46 @@
+{
+ "step": "preflight",
+ "checks": [
+  {
+   "name": "ssh login works",
+   "ok": true,
+   "detail": "ID=openbmc-phosphor"
+  },
+  {
+   "name": "Coordinator program present",
+   "ok": true,
+   "detail": "md5 92f4b0172cb1e9a126b02c43d8ca1044; no --expect-md5 given, so the build is not checked"
+  },
+  {
+   "name": "no 'qemu' in the boot log or device tree (weak: see note)",
+   "ok": true,
+   "detail": "saw: none"
+  },
+  {
+   "name": "Redfish service root answers",
+   "ok": true,
+   "detail": "HTTP 200"
+  },
+  {
+   "name": "no failed systemd units",
+   "ok": true,
+   "detail": "Filesystem           1K-blocks      Used Available Use% Mounted on\ncow                      22528       748     21780   3% /\ntmpfs                   504208         0    504208   0% /tmp"
+  },
+  {
+   "name": "BMC clock within 120 s of this computer",
+   "ok": true,
+   "detail": "skew 3 s"
+  }
+ ],
+ "coordinator_md5": "92f4b0172cb1e9a126b02c43d8ca1044",
+ "emulator_signs_seen": [],
+ "redfish_version": "1.17.0",
+ "df_and_failed_units": "Filesystem           1K-blocks      Used Available Use% Mounted on\ncow                      22528       748     21780   3% /\ntmpfs                   504208         0    504208   0% /tmp\n",
+ "hardware_claim": null,
+ "hardware_claim_refused_because": "dry run",
+ "ok": true,
+ "note": "the kit cannot tell QEMU's AST2600 EVB from a real one by looking inside the BMC (dry-run finding), so a passing 'no emulator sign' check is NOT evidence of real hardware",
+ "kind": "emulator-dry-run",
+ "banner": "EMULATOR DRY RUN. NOT A HARDWARE RESULT. Nothing here shows the image works on a real board.",
+ "time": "2026-10-31T16:30:17Z"
+}

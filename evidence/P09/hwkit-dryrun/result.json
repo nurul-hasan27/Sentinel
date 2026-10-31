@@ -1,0 +1,31 @@
+{
+ "kind": "emulator-dry-run",
+ "hardware_claim": null,
+ "steps": {
+  "step-power-cycle": {
+   "step": "power-cycle",
+   "ok": true,
+   "status": "RAN"
+  },
+  "step-power-diff": {
+   "step": "power-diff",
+   "ok": false,
+   "status": "NOT AVAILABLE"
+  },
+  "step-preflight": {
+   "step": "preflight",
+   "ok": true,
+   "status": null
+  },
+  "step-redfish-validate": {
+   "step": "redfish-validate",
+   "ok": false,
+   "status": "SKIPPED"
+  },
+  "step-soak": {
+   "step": "soak",
+   "ok": true,
+   "status": null
+  }
+ }
+}

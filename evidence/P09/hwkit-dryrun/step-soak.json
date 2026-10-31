@@ -1,0 +1,36 @@
+{
+ "step": "soak",
+ "minutes": 2.0,
+ "samples": 4,
+ "samples_ok": 4,
+ "summary": {
+  "restarts": {},
+  "oom_lines": 0,
+  "worst_growth_pct": 0.0,
+  "growth_judged": false,
+  "boots": 1,
+  "worst_across_boots_growth_pct": 0.0
+ },
+ "summary_full_keys": [
+  "across_boots_judged",
+  "boot_changes",
+  "boots",
+  "growth_judged",
+  "hours",
+  "journal_bytes",
+  "journal_bytes_max",
+  "max_growth_pct",
+  "oom_lines",
+  "restarts",
+  "samples",
+  "units",
+  "worst_across_boots_growth_pct",
+  "worst_growth_pct"
+ ],
+ "growth_judged": false,
+ "ok": true,
+ "note": "growth is NOT judged below 4 h (a short run only shows the recorder works)",
+ "kind": "emulator-dry-run",
+ "banner": "EMULATOR DRY RUN. NOT A HARDWARE RESULT. Nothing here shows the image works on a real board.",
+ "time": "2026-10-31T16:32:34Z"
+}

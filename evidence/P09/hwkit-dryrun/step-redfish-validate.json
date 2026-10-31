@@ -1,0 +1,10 @@
+{
+ "step": "redfish-validate",
+ "validator": null,
+ "status": "SKIPPED",
+ "ok": false,
+ "reason": "DMTF Redfish-Service-Validator is not installed here (pip install redfish_service_validator). Install it on the laptop that runs the kit; a skipped step is not a pass.",
+ "kind": "emulator-dry-run",
+ "banner": "EMULATOR DRY RUN. NOT A HARDWARE RESULT. Nothing here shows the image works on a real board.",
+ "time": "2026-10-31T16:30:17Z"
+}

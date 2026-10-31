@@ -1,0 +1,25 @@
+{
+ "step": "power-cycle",
+ "cycles": [
+  {
+   "n": 1,
+   "up_after_s": 106.7,
+   "failed_units": "",
+   "ledger_lines": "5",
+   "ledger_kept": true
+  },
+  {
+   "n": 2,
+   "up_after_s": 100.5,
+   "failed_units": "",
+   "ledger_lines": "5",
+   "ledger_kept": true
+  }
+ ],
+ "ledger_lines_before": 5,
+ "ok": true,
+ "status": "RAN",
+ "kind": "emulator-dry-run",
+ "banner": "EMULATOR DRY RUN. NOT A HARDWARE RESULT. Nothing here shows the image works on a real board.",
+ "time": "2026-10-31T16:36:13Z"
+}

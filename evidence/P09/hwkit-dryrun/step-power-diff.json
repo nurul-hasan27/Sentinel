@@ -1,0 +1,12 @@
+{
+ "step": "power-diff",
+ "metrics_watts": null,
+ "redfish_watts": null,
+ "parse_error": null,
+ "status": "NOT AVAILABLE",
+ "ok": false,
+ "reason": "no power reading on one side. On real hardware this needs real power sensors on D-Bus; the emulator uses a MODEL, so a pass here says nothing about real power.",
+ "kind": "emulator-dry-run",
+ "banner": "EMULATOR DRY RUN. NOT A HARDWARE RESULT. Nothing here shows the image works on a real board.",
+ "time": "2026-10-31T16:30:18Z"
+}

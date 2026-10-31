@@ -1,0 +1,11 @@
+{
+ "kind": "unverified-target",
+ "hardware_claim": null,
+ "steps": {
+  "step-preflight": {
+   "step": "preflight",
+   "ok": true,
+   "status": null
+  }
+ }
+}

@@ -37,3 +37,6 @@
 | 31 | CVE triage: Yocto VEX manifest first; results in docs/security/ | `vex.bbclass` not used; results are in evidence/P09/vex/, not docs/security/ | open |
 | 32 | Console Playwright live tests for the new screens; Compare board (two E39b runs) | not done (the fast set replays saved runs) | open |
 | 33 | Test numbers resolve to a bundle | 646 / 156 / 7 / 27 and the cross-check totals are in VERIFY.md only; raw logs were not saved as files | open |
+| 34 | Remove `lrzsz` from the image | recipe line added (`IMAGE_INSTALL:remove`) in `meta-sentinel/recipes-phosphor/images/obmc-phosphor-image.bbappend`; **not built, not verified** (no rebuild: it needs about 1 VM hour and the package does nothing for any feature, per Nurul). If another package pulls it in, it stays; check the manifest at the next build | Nurul 2026-10-31: do not spend time on it |
+| 35 | Stage C kit: reuse openbmc-test-automation `test_ac_cycles` and `lib/pdu` | not reused: the kit takes the person's own off/on commands; Redfish-Service-Validator is called if installed but is not installed here, so it was not run even in the dry run | smaller, no new framework; open |
+| 36 | Stage C: kit tells hardware from emulator | impossible from inside the BMC (dry-run finding, ADR 0052); the kit refuses by flag, loopback and operator declaration, and the checklist needs a human sign-off | ADR 0052 |

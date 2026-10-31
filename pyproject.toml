@@ -14,7 +14,7 @@ sentinel = "sentinel.cli:main"
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 pythonpath = ["orchestrator", "emulators"]
-testpaths = ["orchestrator/tests", "emulators/accelerator/tests", "emulators/cdu/tests", "emulators/thermal/tests", "emulators/witness/tests", "emulators/power/tests", "tests", "blocks"]
+testpaths = ["orchestrator/tests", "emulators/accelerator/tests", "emulators/cdu/tests", "emulators/thermal/tests", "emulators/witness/tests", "emulators/power/tests", "tests", "blocks", "hwkit/tests"]
 markers = ["live: needs the local QEMU bench (set SENTINEL_LIVE=1)"]
 
 [tool.setuptools]

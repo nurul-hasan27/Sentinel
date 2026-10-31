@@ -51,3 +51,8 @@ sentinel_golden_config() {
     done
     test -s $G/MANIFEST.sha256 || bbfatal "sentinel_golden_config: no files found under /etc/sentinel"
 }
+
+# P09 Stage C: lrzsz (serial file transfer) is not used by any Sentinel feature and has two open advisories (evidence/P09/vex/triage.csv).
+# CHANGED BUT NOT BUILT OR VERIFIED: it only takes effect at the next image build, and only if lrzsz is listed in IMAGE_INSTALL directly.
+# If another package pulls it in, it stays; check the image manifest after the next build (see docs/phases/P09-closure-polish-soak/DEVIATIONS.md item 34).
+IMAGE_INSTALL:remove = " lrzsz"
