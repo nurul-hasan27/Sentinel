@@ -15,6 +15,7 @@ params:
   max_growth_pct: {type: number, minimum: 0, default: 5}
   min_hours_for_growth: {type: number, minimum: 0, default: 4}
   allow_restarts: {type: string, default: ""}
+  journal_cap: {type: string, default: auto}   # auto = read RuntimeMaxUse (else SystemMaxUse) from the BMC at stop; or a size such as 64M
 outputs: [samples, hours, restarts, oom_lines, journal_bytes, worst_growth_pct, growth_judged]
 requires: [bmc.running]
 provides: [soak.recorded]
