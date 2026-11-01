@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/live.spec.ts:8:1 › hello-bmc live, then replay: same journey on screen (1.5m)
+
+  1 passed (1.5m)
+EXIT 0

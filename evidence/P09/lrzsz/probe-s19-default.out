@@ -1,0 +1,32 @@
+image: bench/.cache/evb-ast2600-p09-s19.static.mtd (sha256 4f58488f44cc), emulated BMC (QEMU), probed 2026-11-01T21:09:30Z
+$ cat /etc/os-release | grep -E 'VERSION_ID|BUILD_ID|OPENBMC_TARGET' ; uname -r
+VERSION_ID=none
+BUILD_ID="20261019103129"
+OPENBMC_TARGET_MACHINE="evb-ast2600"
+6.18.55-9da7a3f-patch-8eeb4f5
+
+$ for b in rz sz lrz lsz lrb lsb rb sb; do p=$(command -v $b) && echo FOUND $b $p || echo absent $b; done
+absent rz
+absent sz
+absent lrz
+absent lsz
+absent lrb
+absent lsb
+absent rb
+absent sb
+
+$ ls /usr/bin /bin | grep -cE '^(l?r[zbx]|l?s[zbx])$'
+0
+
+$ systemctl --failed --no-legend | wc -l; systemctl is-active sentinel-coordinator spdmd bmcweb
+0
+active
+active
+active
+
+$ busctl --json=short call xyz.openbmc_project.Sentinel.Coordinator /xyz/openbmc_project/sentinel/coordinator xyz.openbmc_project.Sentinel.Coordinator Decide ss firmware.stage '{}' 2>&1 | head -c 300
+head: invalid option -- 'c'
+BusyBox v1.38.0 () multi-call binary.
+
+Usage: head [OPTIONS] [FILE]...
+
