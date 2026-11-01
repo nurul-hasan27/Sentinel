@@ -52,3 +52,5 @@ No Dell internal code, documents, names, register maps or data.
 | 2026-11-01 | TRG Datacenters, NVIDIA H100 price page (trgdatacenters.com/resource/nvidia-h100-price) | web page | console Impact model input (node capital cost) |
 | 2026-11-01 | CyberScoop on IBM Cost of a Data Breach 2025 (cyberscoop.com/ibm-cost-data-breach-2025/) | news | console Impact model input (breach cost, cited) |
 | 2026-11-01 | DataCenterKnowledge, outages survey (datacenterknowledge.com/outages/…) | news | console Impact model context (survey share) |
+| 2026-11-02 | prometheus/OpenMetrics repository (github.com/prometheus/OpenMetrics, commit b299efb0524d, Apache-2.0): spec OpenMetrics.md and src/cmd/openmetricsvalidator | spec + code | page validator in `make verify` (P09 dev. 14); spec line 142 "A MetricFamily MAY have zero or more Metrics" |
+| 2026-11-02 | promtool 3.15.1 (Prometheus, Homebrew, Apache-2.0) `check metrics` docs | tool docs | page parse check (P09 dev. 14) |

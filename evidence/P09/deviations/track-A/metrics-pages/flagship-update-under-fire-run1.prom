@@ -1,0 +1,65 @@
+# TYPE sentinel_ledger_entries gauge
+# HELP sentinel_ledger_entries Lines in the Coordinator's evidence ledger (read as written, not verified here).
+sentinel_ledger_entries 33
+# TYPE sentinel_ledger_unreadable_lines gauge
+# HELP sentinel_ledger_unreadable_lines Ledger lines that could not be read as JSON.
+sentinel_ledger_unreadable_lines 0
+# TYPE sentinel_ledger_entry counter
+# HELP sentinel_ledger_entry Ledger lines by entry type.
+sentinel_ledger_entry_total{type="actuation"} 2
+sentinel_ledger_entry_total{type="attestation_received"} 3
+sentinel_ledger_entry_total{type="cdu_reachable"} 1
+sentinel_ledger_entry_total{type="cdu_unreachable"} 1
+sentinel_ledger_entry_total{type="checkpoint"} 1
+sentinel_ledger_entry_total{type="daemon_started"} 2
+sentinel_ledger_entry_total{type="decision"} 4
+sentinel_ledger_entry_total{type="facility_received"} 1
+sentinel_ledger_entry_total{type="hold_released"} 1
+sentinel_ledger_entry_total{type="hold_set"} 1
+sentinel_ledger_entry_total{type="permit_issued"} 1
+sentinel_ledger_entry_total{type="power_unreachable"} 2
+sentinel_ledger_entry_total{type="refvals_loaded"} 4
+sentinel_ledger_entry_total{type="release_checked"} 1
+sentinel_ledger_entry_total{type="update_activated"} 1
+sentinel_ledger_entry_total{type="update_confirmed"} 1
+sentinel_ledger_entry_total{type="update_staged"} 1
+sentinel_ledger_entry_total{type="update_wait_resumed"} 1
+sentinel_ledger_entry_total{type="verdict"} 4
+# TYPE sentinel_decisions counter
+# HELP sentinel_decisions Coordinator decisions by verdict.
+sentinel_decisions_total{verdict="allow"} 3
+sentinel_decisions_total{verdict="defer"} 1
+sentinel_decisions_total{verdict="deny"} 0
+# TYPE sentinel_holds_open gauge
+# HELP sentinel_holds_open Safety holds that are open now.
+sentinel_holds_open 0
+# TYPE sentinel_facility_reports counter
+# HELP sentinel_facility_reports Facility reports (leak, pump, power) by kind, level and state.
+sentinel_facility_reports_total{kind="leak",level="critical",state="asserted"} 1
+# TYPE sentinel_actuations counter
+# HELP sentinel_actuations Safety steps taken (close valve, set power cap, ...) by step and whether the read-back confirmed them.
+sentinel_actuations_total{step="close_valve",ok="true"} 1
+sentinel_actuations_total{step="request_power_off",ok="true"} 1
+# TYPE sentinel_escalations counter
+# HELP sentinel_escalations Failed safety steps that asked a person to act.
+sentinel_escalations_total 0
+# TYPE sentinel_peer_takeovers counter
+# HELP sentinel_peer_takeovers Times this BMC took over from its partner (pair prototype).
+sentinel_peer_takeovers_total 0
+# TYPE sentinel_witness_state gauge
+# HELP sentinel_witness_state State of the off-box ledger witness from the last witness entry: 1 for the current state.
+sentinel_witness_state{state="none"} 1
+sentinel_witness_state{state="ok"} 0
+sentinel_witness_state{state="unreachable"} 0
+sentinel_witness_state{state="alarm"} 0
+# TYPE sentinel_cdu_reachable gauge
+# HELP sentinel_cdu_reachable 1 if the cooling unit answered this scrape.
+sentinel_cdu_reachable 0
+# TYPE sentinel_power_model_reachable gauge
+# HELP sentinel_power_model_reachable 1 if the rack power model answered this scrape.
+sentinel_power_model_reachable 0
+# TYPE sentinel_exporter_scrape_duration_seconds gauge
+# UNIT sentinel_exporter_scrape_duration_seconds seconds
+# HELP sentinel_exporter_scrape_duration_seconds Time this exporter needed to read everything for this page.
+sentinel_exporter_scrape_duration_seconds 0.50464
+# EOF

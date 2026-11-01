@@ -54,11 +54,14 @@ class Impl(Block):
         holds_bmc = int(h.split()[1]) if h.strip().startswith("as") and len(h.split()) > 1 else -1
         code, n = await b.ssh(f"wc -l < {LEDGER}")
         ledger_file = int(n.strip() or 0)
+        # independent page checkers on the bench (P09 dev. 14): prometheus_client always; promtool and the OpenMetrics validator when the story asks
+        from sentinel.metrics_validate import validate_page
+        checks = [{"checker": v.checker, "ran": v.ran, "ok": v.ok, "detail": v.detail} for v in validate_page(body)]
         b.last_metrics = {"energy_joules": samples.get("sentinel_power_energy_joules_total"), "power_watts": samples.get("sentinel_power_watts")}   # for observe/carbon-report
         ctx.emit(title_plain=f"The metrics page was read and parsed: {len(fams)} families, {len(samples)} numbers", result=f"bind {bind}; open holds {holds_metric}; ledger {int(samples.get('sentinel_ledger_entries', -1))} lines",
                  frm="exporter", to="operator", kind="result", ref="metrics:read", plain="A monitoring tool could read this page: the official reader accepts it. Numbers come from the BMC's own ledger and from the cooling unit and power model.")
         return {"families": sorted(fams), "samples": samples, "content_type": content_type, "has_eof": body.rstrip().endswith("# EOF"), "bind": bind, "holds_metric": holds_metric, "holds_bmc": holds_bmc,
-                "ledger_metric": int(samples.get("sentinel_ledger_entries", -1)), "ledger_file": ledger_file, "energy_joules": samples.get("sentinel_power_energy_joules_total"), "power_watts": samples.get("sentinel_power_watts")}
+                "checks": checks, "ledger_metric": int(samples.get("sentinel_ledger_entries", -1)), "ledger_file": ledger_file, "energy_joules": samples.get("sentinel_power_energy_joules_total"), "power_watts": samples.get("sentinel_power_watts")}
 
     async def verify(self, ctx, p):
         o = ctx.outputs
@@ -67,5 +70,9 @@ class Impl(Block):
              Assertion("all expected families are present", all(f in o["families"] for f in p["expect_families"]), f"missing {[f for f in p['expect_families'] if f not in o['families']]}"),
              Assertion(f"the page is reachable on {'the BMC itself only' if p['expect_bind'] == 'loopback' else 'the network'}", o["bind"] == ("loopback" if p["expect_bind"] == "loopback" else "any"), f"listening: {o['bind']}"),
              Assertion("the ledger size on the page matches the ledger file (within 20 lines)", 0 <= o["ledger_file"] - o["ledger_metric"] <= 20 or abs(o["ledger_file"] - o["ledger_metric"]) <= 20, f"page {o['ledger_metric']}, file {o['ledger_file']}")]
+        names = {"promtool": "promtool check metrics", "openmetrics": "OpenMetrics validator", "prometheus_client": "prometheus_client OpenMetrics parser"}
+        for v in p.get("validators", ["prometheus_client", "promtool"]):
+            c = next((c for c in o.get("checks", []) if c["checker"] == names[v]), None)
+            a.append(Assertion(f"{names[v]} accepts the page", bool(c and c["ran"] and c["ok"]), (c["detail"] if c else "not run")[:200] if c and c["ran"] else "checker not installed on the bench: not run, so not passed"))
         if p["compare_holds"]: a.append(Assertion("open holds on the page equal the Coordinator's own list", o["holds_metric"] == o["holds_bmc"] >= 0, f"page {o['holds_metric']}, Coordinator {o['holds_bmc']}"))
         return a
