@@ -11,7 +11,7 @@ while true; do
   head -1 evidence/P09-A1/soak/soak-log.txt 2>/dev/null | cut -c1-80
   if [[ -n "$r" && -f "$r/trace.jsonl" ]]; then
     cyc=$(grep -o 'Cycle [0-9]*:' "$r/story.resolved.yaml" 2>/dev/null | wc -l | tr -d ' ')
-    done_c=$(jq -r 'select(.title_plain|tostring|test("^Cycle [0-9]+:"))|.title_plain' "$r/trace.jsonl" 2>/dev/null | wc -l | tr -d ' ')
+    done_c=$(grep -c '"plain":"Cycle [0-9]*:' "$r/trace.jsonl" 2>/dev/null)
     last=$(tail -1 "$r/trace.jsonl" | jq -r '"\(.block_id)  -  \(.title_plain)  (\(.result|tostring|.[0:40]))"' 2>/dev/null)
     el=$(tail -1 "$r/trace.jsonl" | jq -r '(.t_ms/60000)|floor' 2>/dev/null)
     echo "cycle ${done_c:-?} of 60 started    elapsed ${el:-?} min    (a bad-firmware cycle every 4th)"
