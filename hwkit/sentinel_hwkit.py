@@ -99,6 +99,15 @@ async def cmd_preflight(a, t, out):
     return r
 
 
+def validator_cmd(exe: str, help_text: str, url: str, user: str, password: str, logdir: str) -> list[str]:
+    """Command line for DMTF Redfish-Service-Validator. Version 3 dropped --nochkcert (P09 deviation 37: found when it was first installed), so a flag is
+    passed only when the tool's own -h lists it; an unknown tool is run as given."""
+    if not exe.endswith(("rf_service_validator", "RedfishServiceValidator.py")): return [exe]
+    cmd = [exe, "--ip", url, "--user", user, "--password", password, "--logdir", logdir]
+    if "--nochkcert" in help_text: cmd.append("--nochkcert")
+    return cmd
+
+
 async def cmd_redfish_validate(a, t, out):
     """DMTF Redfish-Service-Validator, if installed. Not installed = SKIPPED, never a pass."""
     exe = shutil.which("rf_service_validator") or shutil.which("RedfishServiceValidator.py") or a.validator
@@ -107,7 +116,10 @@ async def cmd_redfish_validate(a, t, out):
         r.update(status="SKIPPED", ok=False, reason="DMTF Redfish-Service-Validator is not installed here (pip install redfish_service_validator). Install it on the laptop that runs the kit; a skipped step is not a pass.")
         return r
     d = out / "redfish-validator"; d.mkdir(exist_ok=True)
-    cmd = [exe, "--ip", f"https://{t.host}:{t.https_port}", "--user", t.user, "--password", t.password, "--logdir", str(d), "--nochkcert"] if exe.endswith(("rf_service_validator", "RedfishServiceValidator.py")) else [exe]
+    try: help_text = subprocess.run([exe, "-h"], capture_output=True, text=True, timeout=60).stdout
+    except Exception: help_text = ""
+    cmd = validator_cmd(exe, help_text, f"https://{t.host}:{t.https_port}", t.user, t.password, str(d))
+    r["validator_version_hint"] = "flags read from the validator's own -h"
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
     r.update(status="RAN", exit_code=p.returncode, ok=p.returncode == 0, tail=(p.stdout + p.stderr)[-1500:].replace(t.password, "***"))
     return r

@@ -25,7 +25,7 @@ New (tiny).
 Pending live runs.
 
 ## Known limits
-No automatic fail-back to the original lane yet.
+No automatic fail-back to the original lane yet. The time to traffic after a restore is asserted by the next `signal/cper-replay` (`traffic_within_s`), because traffic needs a report to be sent.
 
 ## History
 —

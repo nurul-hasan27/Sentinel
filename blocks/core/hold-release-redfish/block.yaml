@@ -15,7 +15,8 @@ params:
   expect_reason: {type: string, default: ""}
   expect_released: {type: boolean, default: false}
   expect_http: {type: integer, default: 200}
-outputs: [action, user, http, released, reason, approved_by, users_created]
+  expect_approvers: {type: array, default: []}   # P09 deviation 18: 'user:Role' entries the ledger's hold_released entry must name
+outputs: [action, user, http, released, reason, approved_by, users_created, ledger_approvers]
 requires: [bmc.running]
 provides: [hold.release.tried]
 nodes: [operator, bmcweb, coord, ledger]

@@ -12,7 +12,8 @@ params:
   record: {type: string, enum: [hbm_uncorrectable, pcie_aer, cache_corrected], default: hbm_uncorrectable}
   count: {type: integer, minimum: 1, default: 1}
   rate_hz: {type: number, minimum: 0, default: 0}
-outputs: [sent, acked, unconfirmed, switched, active_lane, attempts, switch_ms]
+  traffic_within_s: {type: number, minimum: 0, default: 0}
+outputs: [sent, acked, unconfirmed, switched, active_lane, attempts, switch_ms, restored_lane, first_ack_after_restore_s]
 requires: [device.accelerator]
 provides: [cper.sent]
 nodes: [emu-gpu, lane-a, lane-b, lane-i2c, lane-usb, mctpd, pldmd]

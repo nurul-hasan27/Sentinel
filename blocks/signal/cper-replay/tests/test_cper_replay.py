@@ -19,7 +19,7 @@ def run(bench, params, **ctx_extra):
     return ctx, emitted, asyncio.run(blk.verify(ctx, params))
 
 class R:
-    def __init__(self, switched=False, ms=None): self.switched, self.switch_ms = switched, ms
+    def __init__(self, switched=False, ms=None, ok=True): self.switched, self.switch_ms, self.ok = switched, ms, ok
 
 
 class LM:
@@ -43,3 +43,19 @@ def test_progress_events_every_hundred():
     b = SimpleNamespace(lane_manager=LM())
     ctx, em, a = run(b, {"record": "hbm_uncorrectable", "count": 200, "rate_hz": 0})
     assert [e["result"] for e in em] == ["100 of 200 reports sent", "200 of 200 reports sent"]
+
+
+def test_time_to_traffic_after_a_restore_is_asserted_when_asked():
+    import time
+    lm = LM(); b = SimpleNamespace(lane_manager=lm, lane_restored=("i2c", time.monotonic() - 2.0))
+    ctx, em, a = run(b, {"record": "hbm_uncorrectable", "count": 2, "rate_hz": 0, "traffic_within_s": 60})
+    assert ctx.outputs["restored_lane"] == "i2c" and 1.9 <= ctx.outputs["first_ack_after_restore_s"] < 10 and all(x.ok for x in a)
+    b.lane_restored = ("i2c", time.monotonic() - 120.0)
+    ctx, em, a = run(b, {"record": "hbm_uncorrectable", "count": 1, "rate_hz": 0, "traffic_within_s": 60})
+    assert not all(x.ok for x in a)
+
+
+def test_time_to_traffic_fails_when_no_lane_was_restored():
+    lm = LM(); b = SimpleNamespace(lane_manager=lm)
+    ctx, em, a = run(b, {"record": "hbm_uncorrectable", "count": 1, "rate_hz": 0, "traffic_within_s": 60})
+    assert ctx.outputs["first_ack_after_restore_s"] is None and not all(x.ok for x in a)

@@ -24,6 +24,6 @@ steps:
   - use: fault/restore-lane
     with: {lane: i2c, forget_eid: "${forget}"}
   - use: signal/cper-replay
-    with: {record: hbm_uncorrectable, count: 20, rate_hz: 10}
+    with: {record: hbm_uncorrectable, count: 20, rate_hz: 10, traffic_within_s: 60}
   - use: signal/cper-stored
     expect: [{key: missing, equals: 0}]

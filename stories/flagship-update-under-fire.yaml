@@ -1,8 +1,11 @@
 story: flagship-update-under-fire
 title: "Update under fire: a firmware update, a leak and a BMC reboot at the same time"
-audience_note: "A firmware update is staged but not yet switched on. Water reaches the tray. The BMC reboots hard in the middle of it. After the reboot the pending update is still remembered, the leak hold still stops the update, and only once the water is gone and the hold is released does the update go through and get checked again. EMULATED BMC, emulated accelerator, test keys: not real hardware. (The standby-BMC takeover is shown separately in E39b and Rack day.)"
+audience_note: "A firmware update is staged but not yet switched on. Water reaches the tray. The BMC reboots hard in the middle of it. After the reboot the pending update is still remembered, the leak hold still stops the update, and only once the water is gone and the hold is released does the update go through and get checked again. Then the BMC itself is updated the safe way: a pair of BMCs with a leak hold open, the waiting one updated first, the one in charge taken down, and the updated partner takes over within 20 s with the hold kept and no ledger entry lost (two BMCs; a relaunch with another image file stands in for the BMC update). EMULATED BMC, emulated accelerator, test keys: not real hardware. (The standby-BMC takeover is shown separately in E39b and Rack day.)"
 vars:
   image: default
+  image_old: default
+  image_new: default
+  expect_change: false
 steps:
   - use: system/bmc-boot
     with: {lanes: serial, image: "${image}"}
@@ -44,3 +47,18 @@ steps:
     with: {expect: confirmed, expect_version: "1.1.0"}
   - use: core/ledger-verify
     with: {expect: ok}
+  - pause: "Act 2 - the BMC itself needs an update. A pair of BMCs (one in charge, one waiting) has its own leak hold open. The waiting BMC is updated first; then the BMC in charge goes down and the updated partner takes over with the hold."
+  - use: scale/peer-pair
+    with: {active: 1, passive: 2, image: "${image_old}"}
+  - use: scale/peer-leak
+    with: {instance: 1, name: rack-a}
+  - use: scale/hold-watch
+    with: {mode: start, expect_holds: ["leak-critical"]}
+  - use: lifecycle/standby-first-update
+    with: {instance: 2, partner: 1, image: "${image_new}", expect_version_change: "${expect_change}"}
+  - use: fault/kill-bmc
+    with: {instance: 1, mode: kill}
+  - use: scale/failover-check
+    with: {max_takeover_s: 20, expect_holds: ["leak-critical"]}
+  - use: scale/hold-watch
+    with: {mode: check, max_no_active_s: 25}

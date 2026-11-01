@@ -1,11 +1,13 @@
 story: bad-night-in-the-rack
 title: "A bad night in the rack: an error report, a cut cable, a forged part and a leak - one system, one evidence trail"
-audience_note: "One run, five things going wrong: an accelerator reports an unrepairable memory error; one of its two cables is cut; someone plugs in a part with a copied certificate; a cooling pipe leaks; a firmware update is requested in the middle of it. The BMC decodes, fails over, refuses, grades and defers, and every step lands in one tamper-evident ledger. At the end we edit one line of the evidence and the check catches the exact entry. Cooling unit = simulator, power-off is a request, the Redfish leak page is a prototype, test certificates only. Emulated, not real hardware."
+audience_note: "One run, five things going wrong: an accelerator reports an unrepairable memory error; one of its two cables is cut; someone plugs in a part with a copied certificate; a cooling pipe leaks; a firmware update is requested in the middle of it. The BMC decodes, fails over, refuses, grades and defers, and every step lands in one tamper-evident ledger. An independent witness (emulated, on the same Mac) keeps its own copy of the ledger all night and confirms it before the end. At the end we edit one line of the evidence and the check catches the exact entry. Cooling unit = simulator, power-off is a request, the Redfish leak page is a prototype, test certificates only. Emulated, not real hardware."
 steps:
   - use: system/bmc-boot
     with: {lanes: serial}
   - use: trust/provision-anchors
     with: {expect: provisioned}
+  - use: core/witness-check
+    with: {action: start, expect: ok, silence_s: 240}
   - pause: "Act 1 - an error report. An accelerator connected by two cables reports a memory error that cannot be repaired."
   - use: signal/accelerator
     with: {primary_lane: serial-a, second_lane: serial-b, ack_timeout_s: 4.0, retries: 1}
@@ -44,7 +46,9 @@ steps:
   - pause: "Act 5 - an update in the middle of it. A person has acknowledged the earlier memory-error hold, so the only thing still in the way is the leak. A firmware activation is requested and deferred: the leak hold survived the BMC restart because it is rebuilt from the ledger."
   - use: core/coordinator-decision
     with: {release_hold: drain-recommended, released_by: operator, action: firmware.activate, expect_verdict: defer}
-  - pause: "Act 6 - the evidence. The ledger holds all of it in one chain. We check it, edit one line, and check again."
+  - pause: "Act 6 - the evidence. The ledger holds all of it in one chain. An independent witness on another machine has kept its own copy all night; it must still match. Then we check the chain, edit one line, and check again."
+  - use: core/witness-check
+    with: {action: restart, expect: ok}
   - use: core/ledger-verify
     with: {expect: ok}
   - use: fault/ledger-tamper

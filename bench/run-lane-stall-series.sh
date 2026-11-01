@@ -18,8 +18,8 @@ for i in $(seq 1 "$N"); do
   if [[ "$run/result.json" -nt "$MARK" ]]; then ok=$(jq -r '.ok' "$run/result.json" 2>/dev/null)   # a run that made no new bundle must never be read as the previous run (found in P09: ten "runs" were one old bundle)
   else ok="no-new-bundle"; run="(none: see /tmp/stall-series-$i.out)"; fi
   rm -f "$MARK"
-  diag=$(grep -c 'stall-diag' "$run/ssh.jsonl" 2>/dev/null || true)
-  echo "run $i: ok=$ok stall_diagnostics=$diag $run"
+  diag=$(grep -c "stall-diag" "$run/ssh.jsonl" 2>/dev/null || true); sdiag=$(grep -c "serial-diag" "$run/ssh.jsonl" 2>/dev/null || true)
+  echo "run $i: ok=$ok stall_diagnostics=$diag serial_diagnostics=${sdiag:-0} $run"
   [[ "${diag:-0}" -gt 0 ]] && stalls=$((stalls+1)); [[ "$ok" != "true" ]] && fails=$((fails+1))
 done
 echo "SERIES $IMG: $N runs, $stalls with a stall, $fails failed (retries=$RETRIES)"

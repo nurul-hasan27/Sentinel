@@ -726,11 +726,38 @@ class LocalBench:
             before = {n: self._lanes()[n].rx_frames for n in free}
             code, eid = await setup(ifc, [])
             lane = next((n for n in free if self._lanes()[n].rx_frames > before[n]), None)
+            if not (code == 0 and lane):
+                # P09 deviation 11: serial lane "no discovery traffic". Was the frame not sent by the BMC, lost on the line, or counted late on the device side?
+                await asyncio.sleep(3)
+                late = {n: self._lanes()[n].rx_frames - before[n] for n in free}
+                await self._serial_setup_diagnostics(ifc, code, before, late)
             if code == 0 and lane:
                 mapping[lane] = {"iface": ifc, "eid": eid}; free.remove(lane)
         if free:
             raise RuntimeError(f"no discovery traffic seen on lane(s) {free}; mctpd could not set up the endpoint (see ssh.jsonl)")
         return mapping
+
+    async def _serial_setup_diagnostics(self, ifc: str, code: int, before: dict, late: dict):
+        """P09 deviation 11: a serial SetupEndpoint that got no answer. Facts only, nothing is changed: the interface's own counters (did the BMC send?),
+        the UART and line-discipline state, kernel and mctpd messages, and the device-side frame counts right after the call and 3 s later."""
+        tty = {"mctpserial0": "ttyS1", "mctpserial1": "ttyS2"}.get(ifc, "")
+        cmds = {
+            "sysfs": f"for f in tx_errors tx_dropped tx_packets tx_bytes rx_errors rx_dropped rx_packets; do echo $f=$(cat /sys/class/net/{ifc}/statistics/$f 2>&1); done",
+            "link": f"ip -d link show {ifc} 2>&1; mctp link 2>&1 | grep -A1 {ifc}",
+            "uart": f"cat /proc/tty/driver/serial 2>&1 | head -8; ps | grep -i ldattach | grep -v grep",
+            "dmesg": "dmesg | grep -i 'mctp\\|serial\\|tty\\|uart' | tail -20",
+            "mctpd_journal": "journalctl -u mctpd --no-pager | tail -15",
+            "routes": "mctp route 2>&1; mctp neigh 2>&1; mctp addr 2>&1",
+        }
+        raw = {"iface": ifc, "tty_guess": tty, "setup_rc": code, "device_frames_right_after": {n: 0 for n in before}, "device_frames_3s_later": late}
+        for k, c in cmds.items():
+            try: raw[k] = (await self.ssh(c))[1][-1500:]
+            except Exception as e: raw[k] = f"(could not read: {e})"
+        self.sink({"probe": "ssh", "ref": f"ssh.jsonl:serial-diag:{ifc}", "text": f"serial setup {ifc}: no answer (rc {code}); device frames 3 s later {late}", "raw": raw,
+                   "event": {"plane": "signal", "block_id": "signal/accelerator", "from": "bmc-linux", "to": "operator", "kind": "result", "status": "ok",
+                             "title_plain": f"Serial interface {ifc} got no answer: facts taken (device frames 3 s later: {late})", "result": "kept in ssh.jsonl",
+                             "plain": "When the BMC's introduction on a serial cable gets no answer, the bench writes down what the BMC sent and what the device received, to find where it was lost. Nothing is changed.",
+                             "source": {"probe": "ssh", "ref": f"ssh.jsonl:serial-diag:{ifc}"}}})
 
     async def _lane_stall_diagnostics(self, lane: str, ifc: str, before: int):
         """P09 (A3): the I2C lane stall (the BMC stops after Set Endpoint ID). Take the facts that tell where the frame was lost, once per stall: the interface counters

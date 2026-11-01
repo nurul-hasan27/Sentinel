@@ -26,7 +26,7 @@ class FakeBench:
 
 
 def run(bench, **params):
-    p = {"mode": "enable", "wait_s": 10, **params}
+    p = {"mode": "enable", "wait_s": 10, "permit": False, **params}
     ctx = SimpleNamespace(bench=bench, emit=Events()); blk = blockmod.Impl()
     ctx.outputs = asyncio.run(blk.run(ctx, p))
     return ctx, asyncio.run(blk.verify(ctx, p))
@@ -62,3 +62,30 @@ def test_a_new_key_file_or_replaced_blobs_fail_the_removal_check():
 def test_removed_mode_deletes_the_i2c_device():
     ctx, a = run(FakeBench(src="none", pub="", unavailable=1, holds='as 1 "ledger-key-unavailable"'), mode="tpm-removed")
     assert any("delete_device" in c for c in ctx.bench.cmds)
+
+
+def test_permit_ok_uses_the_device_verifier_with_the_reported_key():
+    import sys, time
+    from cryptography.hazmat.primitives.asymmetric import ed25519
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "emulators"))
+    from accelerator import permit as PM
+    k = ed25519.Ed25519PrivateKey.generate(); other = ed25519.Ed25519PrivateKey.generate()
+    pub = k.public_key().public_bytes_raw().hex(); now = int(time.time())
+    tok = PM.make(k.sign, 1, b"\x01" * 8, now, 600, b"\x02" * 32).hex()
+    assert blockmod.permit_ok(pub, tok, now) == "ok"
+    assert blockmod.permit_ok(other.public_key().public_bytes_raw().hex(), tok, now) == "signature"      # a different key after the restart would fail
+    assert blockmod.permit_ok(pub, tok, now + 2000) == "expired"
+    assert blockmod.permit_ok(pub, "zz", now) == "unreadable"
+
+
+def verdict(outputs, **params):
+    p = {"mode": outputs["mode"], "wait_s": 10, "permit": True, **params}
+    return asyncio.run(blockmod.Impl().verify(SimpleNamespace(outputs=outputs), p))
+
+
+def test_restart_with_permit_needs_both_permits_to_verify():
+    o = {"mode": "restart", "key_source": "tpm-sealed", "public_key": "aa", "before": "aa", "key_file_present": False, "sealed_blobs": 2, "hold_open": False, "unavailable_entry": 0,
+         "permit_verdict": "allow", "permit_now": "ok", "permit_before_restart": "ok"}
+    assert all(x.ok for x in verdict(o))
+    assert not all(x.ok for x in verdict({**o, "permit_before_restart": "signature"}))
+    assert not all(x.ok for x in verdict({**o, "permit_verdict": "defer", "permit_now": "no permit"}))

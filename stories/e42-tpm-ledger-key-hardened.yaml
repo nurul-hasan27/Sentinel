@@ -15,12 +15,12 @@ steps:
     with: {action: firmware.stage, expect_verdict: allow}
   - pause: "Now the key moves into the TPM."
   - use: trust/tpm-key-check
-    with: {mode: enable}
+    with: {mode: enable, permit: true}
   - use: core/ledger-verify
     with: {expect: ok}
   - pause: "A restart: the key comes out of the TPM again and it is the same key."
   - use: trust/tpm-key-check
-    with: {mode: restart}
+    with: {mode: restart, permit: true}
   - use: core/ledger-verify
     with: {expect: ok}
   - pause: "Now the TPM is cleared or removed. A new key would be easy to make, and would be dangerous: nobody could tell the old ledger from a forged one."

@@ -11,7 +11,8 @@ summary_eng: "mode=enable writes /etc/sentinel/keystore.conf (mode=tpm), starts 
 params:
   mode: {type: string, enum: [enable, restart, tpm-clear, tpm-removed], default: enable}
   wait_s: {type: integer, minimum: 10, default: 90}
-outputs: [mode, key_source, public_key, key_file_present, sealed_blobs, hold_open, unavailable_entry]
+  permit: {type: boolean, default: false}   # P09 deviation 18: issue an activation permit with the TPM-held key (enable) and check it and a new one after the restart
+outputs: [mode, key_source, public_key, key_file_present, sealed_blobs, hold_open, unavailable_entry, permit_verdict, permit_now, permit_before_restart]
 requires: [bmc.running]
 provides: [key.checked]
 nodes: [operator, tpm, coordinator, bmc-linux]

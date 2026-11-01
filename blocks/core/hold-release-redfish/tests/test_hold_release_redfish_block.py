@@ -35,3 +35,23 @@ def test_direct_call_must_be_refused_as_not_bmcweb():
     assert all(x.ok for x in run_direct('(bsstas) false "caller-not-bmcweb" "x" 7 0'))
     assert not all(x.ok for x in run_direct('(bsstas) true "ok" "x" 7 2 "alice" "bob"'))
     assert not all(x.ok for x in run_direct("Call failed"))
+
+
+def test_ledger_approvers_read_from_the_newest_hold_released_line():
+    line = '{"body":{"approvers":[{"role":"Operator","user":"alice"},{"role":"Administrator","user":"bob"}],"hold":"leak-critical"},"type":"hold_released"}'
+    assert blockmod.ledger_approvers(line) == ["alice:Operator", "bob:Administrator"]
+    assert blockmod.ledger_approvers("") == [] and blockmod.ledger_approvers("not json") == []
+
+
+def verdict_approve(outputs, **params):
+    p = {"action": "approve", "user": "bob", "hold": "leak-critical", "expect_reason": "ok", "expect_released": True, "expect_http": 200, "expect_approvers": [], **params}
+    return asyncio.run(blockmod.Impl().verify(SimpleNamespace(outputs=outputs), p))
+
+
+def test_release_must_name_each_approver_and_role_in_the_ledger():
+    o = {"action": "approve", "user": "bob", "http": 200, "released": True, "reason": "ok", "approved_by": ["alice", "bob"], "users_created": [], "ledger_approvers": ["alice:Operator", "bob:Administrator"]}
+    want = ["alice:Operator", "bob:Administrator"]
+    assert all(x.ok for x in verdict_approve(o, expect_approvers=want))
+    assert not all(x.ok for x in verdict_approve({**o, "ledger_approvers": ["alice:Operator"]}, expect_approvers=want))
+    assert not all(x.ok for x in verdict_approve({**o, "ledger_approvers": ["alice:Administrator", "bob:Administrator"]}, expect_approvers=want))
+    assert not all(x.ok for x in verdict_approve({**o, "ledger_approvers": None}, expect_approvers=want))

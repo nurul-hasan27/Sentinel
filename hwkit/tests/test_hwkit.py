@@ -44,3 +44,11 @@ def test_soak_summary_rules_not_pass_on_oom():
     # the pass rule lives in cmd_soak; guard the pieces it relies on
     m = hw.load_soak_module()
     assert hasattr(m, "take") and hasattr(m, "summarise")
+
+
+def test_validator_command_follows_the_tools_own_flags():
+    v3 = hw.validator_cmd("/x/rf_service_validator", "usage: --ip --user --password --logdir", "https://h:443", "root", "pw", "/tmp/d")
+    assert v3 == ["/x/rf_service_validator", "--ip", "https://h:443", "--user", "root", "--password", "pw", "--logdir", "/tmp/d"]
+    v2 = hw.validator_cmd("/x/RedfishServiceValidator.py", "--nochkcert  do not check certificates", "https://h:443", "root", "pw", "/tmp/d")
+    assert v2[-1] == "--nochkcert"
+    assert hw.validator_cmd("/x/other-tool", "", "u", "a", "b", "c") == ["/x/other-tool"]

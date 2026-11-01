@@ -28,6 +28,8 @@ Reuses UEFI CPER layout, public AMD header layouts, libcper (oracle), PLDM DSP02
 ## How it is verified
 pytest: framing, fragmentation, CPER vs libcper, tshark header cross-check, failover (zero lost, duplicates counted). Live: pending.
 
+With `traffic_within_s` (P09 deviation 15, used by E41/E41b with 60 s) it also asserts the time from the last `fault/restore-lane` to the first acknowledged report: the report has to reach the BMC and be answered, so the time includes any re-setup the BMC needs.
+
 ## Known limits
 Duplicates are possible (BMC got the report but the acknowledgement was lost) and are counted in `cper-stored`. AMD sample values are synthetic.
 

@@ -1,0 +1,22 @@
+id: scale/hold-watch
+version: 1
+plane: scale
+kind: observe
+status: prototype
+features: [A2]
+title_plain: "Watch a BMC pair through a takeover: is the safety hold open the whole time, and is no evidence entry lost?"
+summary_plain: "Started before a planned takeover, this asks whichever BMC is in charge, about every second, which safety holds are open, and keeps a copy of its evidence ledger. When the other BMC takes over, it checks that the new BMC's copy has every entry the old one had. At the end it reports every poll where a BMC was in charge without the hold, the longest time no BMC was in charge, and any lost entry. Prototype, emulated."
+analogy: "Like a second pair of eyes on the checklist the whole time two pilots swap seats."
+summary_eng: "mode=start: background task; every interval_s polls /peer/state of both pair instances; for the single instance with role=active reads Coordinator Holds and cat ledger.jsonl (entry hashes) over SSH (6 s timeout); on the first change of the active instance reads the new one's peer-ledger.jsonl and records which of the old active's last-seen hashes are missing. mode=check stops the task and asserts: takeover seen, 0 polls with an active lacking expect_holds, longest no-active window <= max_no_active_s, 0 missing entries, never two actives. Poll resolution about 1-2 s; entries written by the old BMC after its last poll cannot be seen. EMULATED."
+params:
+  mode: {type: string, enum: [start, check], default: start}
+  expect_holds: {type: array, default: ["leak-critical"]}
+  interval_s: {type: number, minimum: 0.5, default: 1.0}
+  max_s: {type: integer, minimum: 30, default: 1800}
+  max_no_active_s: {type: number, minimum: 1, default: 25}
+outputs: [mode, polls, polls_with_active, gap_polls, first_gap_t, instances_seen_active, longest_no_active_s, both_active_polls, takeover_seen, old_entries, missing_entries, copy_read]
+requires: [peer.pair]
+provides: [holds.watched]
+nodes: [operator, bmc1, bmc2]
+probes: [ssh]
+reuse: [our scale/peer-leak Holds parsing and sentinel-peer /peer/state]

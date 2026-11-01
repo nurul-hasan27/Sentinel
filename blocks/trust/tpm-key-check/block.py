@@ -26,6 +26,25 @@ async def read_key(b, wait_s):
     raise RuntimeError(f"the Coordinator did not answer within {wait_s} s ({last})")
 
 
+def permit_ok(pub_hex: str, token_hex: str, now: int) -> str:
+    """'ok' or the device verifier's reason for this permit under this public key (P09 deviation 18: permits verify across restarts)."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "emulators"))
+    from accelerator import permit as PM
+    try: pub, tok = bytes.fromhex(pub_hex), bytes.fromhex(token_hex)
+    except ValueError: return "unreadable"
+    return PM.check(pub, tok, float(now), [])[1]
+
+
+async def issue_permit(b, pkg_sha: str) -> tuple[str, str, int]:
+    """IssuePermit(firmware.activate) for a package on the release list -> (verdict, token hex, BMC epoch seconds)."""
+    code, out = await b.ssh(f"{COORD} IssuePermit ss firmware.activate '{{\"package_sha256\":\"{pkg_sha}\"}}' 2>&1")
+    q = re.findall(r'"((?:[^"\\]|\\.)*)"', out)
+    _, now = await b.ssh("date +%s")
+    return (q[0] if q else out.strip()[:80]), (q[2] if len(q) > 2 else ""), int(now.strip() or 0)
+
+
 class Impl(Block):
     async def run(self, ctx, p):
         b = ctx.bench; mode = p["mode"]
@@ -44,6 +63,25 @@ class Impl(Block):
         elif mode == "tpm-removed":
             await b.ssh("systemctl stop sentinel-coordinator; echo 0x2e > /sys/bus/i2c/devices/i2c-12/delete_device; sleep 1; systemctl start sentinel-coordinator 2>&1")
         pub, src = await read_key(b, p["wait_s"])
+        permit = {}
+        if p.get("permit") and mode in ("enable", "restart"):
+            import hashlib
+            from sentinel.lifecycle import common as C
+            pkg = hashlib.sha256(b"e42-permit-check package").hexdigest(); img = hashlib.sha256(b"e42-permit-check image").hexdigest()
+            if mode == "enable":   # a TEST release list from the bench's test release signer, one entry, only so that a permit can be issued with the key now held in the TPM
+                await C.publish_release(b, [{"version": "1.1.0", "sha256": pkg, "image_sha256": img}], "signed")
+                verdict, tok, now = await issue_permit(b, pkg)
+                b._tpm_permit = tok
+                permit = {"permit_verdict": verdict, "permit_now": permit_ok(pub, tok, now) if tok else "no permit"}
+            else:
+                old = getattr(b, "_tpm_permit", "")
+                _, now = await b.ssh("date +%s")
+                verdict, tok, now2 = await issue_permit(b, pkg)
+                permit = {"permit_verdict": verdict, "permit_before_restart": permit_ok(pub, old, int(now.strip() or 0)) if old else "no earlier permit",
+                          "permit_now": permit_ok(pub, tok, now2) if tok else "no permit"}
+            ctx.emit(title_plain=f"Activation permit with the TPM-held key ({mode}): " + ", ".join(f"{k.replace('permit_', '')} {v}" for k, v in permit.items()),
+                     result="checked with the device's permit verifier and the Coordinator's public key", frm="coordinator", to="operator", kind="result", ref=f"tpm:{mode}:permit",
+                     plain="Permits are signed with the same key as the ledger. A permit from before the restart, and a new one after it, must both check out with the key the Coordinator reports now. (Test release list from the bench's test signer.)")
         _, kf = await b.ssh(f"[ -e {KEYFILE} ] && echo present || echo absent"); key_file = kf.strip() == "present"
         _, bl = await b.ssh(f"ls {BLOBS} 2>/dev/null | wc -l"); blobs = int(bl.strip() or 0)
         _, lg = await b.ssh("grep -c '\"type\":\"ledger_key_unavailable\"' /var/lib/sentinel/ledger.jsonl; true"); unavailable = int(lg.split()[0]) if lg.split() and lg.split()[0].isdigit() else 0
@@ -52,7 +90,7 @@ class Impl(Block):
                  frm="coordinator", to="operator", kind="result", ref=f"tpm:{mode}",
                  plain="Where the Coordinator got its key from this time, whether a clear key file still exists, and whether it raised its alarm.")
         return {"mode": mode, "key_source": src, "public_key": pub, "key_file_present": key_file, "sealed_blobs": blobs, "hold_open": hold_open,
-                "unavailable_entry": unavailable, "before": before}
+                "unavailable_entry": unavailable, "before": before, **permit}
 
     async def verify(self, ctx, p):
         o = ctx.outputs; m = o["mode"]; a = []
@@ -61,7 +99,12 @@ class Impl(Block):
                   Assertion("no clear key file is left", not o["key_file_present"]),
                   Assertion("the public key did not change", o["public_key"] == o["before"] and bool(o["public_key"]), "same key" if o["public_key"] == o["before"] else "the key changed"),
                   Assertion("two sealed files exist", o["sealed_blobs"] == 2, f"{o['sealed_blobs']} files")]
+            if p.get("permit"):
+                a.append(Assertion("a permit signed with the TPM-held key verifies", o.get("permit_verdict") == "allow" and o.get("permit_now") == "ok", f"verdict {o.get('permit_verdict')}, check {o.get('permit_now')}"))
         elif m == "restart":
+            if p.get("permit"):
+                a += [Assertion("a permit issued before the restart still verifies with the key after it", o.get("permit_before_restart") == "ok", f"{o.get('permit_before_restart')}"),
+                      Assertion("a new permit after the restart verifies", o.get("permit_verdict") == "allow" and o.get("permit_now") == "ok", f"verdict {o.get('permit_verdict')}, check {o.get('permit_now')}")]
             a += [Assertion("the key came from the TPM", o["key_source"] == "tpm-sealed", f"source {o['key_source']}"),
                   Assertion("the same key as before", o["public_key"] == o["before"] and bool(o["public_key"])),
                   Assertion("no clear key file", not o["key_file_present"])]

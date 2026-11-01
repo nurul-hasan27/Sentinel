@@ -30,6 +30,6 @@ steps:
     with: {mode: check, lane: i2c, wait_s: 90, max_outage_s: 60}
   - pause: "The BMC set the endpoint up again by itself. Reports again."
   - use: signal/cper-replay
-    with: {record: hbm_uncorrectable, count: 20, rate_hz: 10}
+    with: {record: hbm_uncorrectable, count: 20, rate_hz: 10, traffic_within_s: 60}
   - use: signal/cper-stored
     expect: [{key: missing, equals: 0}]

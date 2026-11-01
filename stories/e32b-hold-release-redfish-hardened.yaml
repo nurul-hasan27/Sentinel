@@ -31,7 +31,7 @@ steps:
     with: {action: firmware.activate, expect_verdict: defer}
   - pause: "Bob (Administrator) approves as the second, different person."
   - use: core/hold-release-redfish
-    with: {action: approve, user: bob, expect_released: true, expect_reason: ok}
+    with: {action: approve, user: bob, expect_released: true, expect_reason: ok, expect_approvers: ["alice:Operator", "bob:Administrator"]}
   - use: core/coordinator-decision
     with: {action: firmware.activate, expect_verdict: allow}
   - use: core/ledger-verify

@@ -7,14 +7,15 @@ features: [F5, F6]
 title_plain: "Do the monitoring page and the BMC's Redfish interface tell the same power story?"
 summary_plain: "The BMC reports the model rack's power in two places: the monitoring page (OpenMetrics) and the standard Redfish interface (EnvironmentMetrics: current power and the power limit). This switches on the BMC's power sensors, reads Redfish, and checks that the two agree within a small margin and that the power limit Redfish shows is the cap the BMC set."
 analogy: "Like checking that the wall display in the control room and the printed daily report show the same reading."
-summary_eng: "Writes /etc/sentinel/power-sensors.conf and starts sentinel-power-sensors (D-Bus Sensor.Value with Sensor.Purpose TotalPower, Control.Power.Cap, Inventory.Item.Chassis). Polls GET /redfish/v1/Chassis/<id>/EnvironmentMetrics until PowerWatts.Reading is present, compares it with sentinel_power_watts left by observe/metrics-check in this run (tolerance_pct or abs_tol_w, whichever is larger) and PowerLimitWatts.SetPoint with the cap the model reports. MODEL power, EMULATED BMC."
+summary_eng: "Writes /etc/sentinel/power-sensors.conf and starts sentinel-power-sensors (D-Bus Sensor.Value with Sensor.Purpose TotalPower, Control.Power.Cap, Inventory.Item.Chassis). Polls GET /redfish/v1/Chassis/<id>/EnvironmentMetrics until PowerWatts.Reading is present, compares it with sentinel_power_watts left by observe/metrics-check in this run (tolerance_pct or abs_tol_w, whichever is larger) and PowerLimitWatts.SetPoint with the cap the model reports. Energy (P09 deviation 13): scrapes the page again between two direct reads of the model's energy counter; sentinel_power_energy_joules_total must lie in [before - tolerance_pct, after + tolerance_pct] (Redfish publishes no energy). MODEL power, EMULATED BMC."
 params:
   chassis: {type: string, default: chassis}
   tolerance_pct: {type: number, minimum: 0, default: 5}
   abs_tol_w: {type: number, minimum: 0, default: 15}
   expect_cap_w: {type: number, default: 0}
   wait_s: {type: integer, minimum: 5, default: 60}
-outputs: [redfish_watts, metrics_watts, diff_w, tolerance_w, set_point_w, power_limit_mode]
+  check_energy: {type: boolean, default: true}
+outputs: [redfish_watts, metrics_watts, diff_w, tolerance_w, set_point_w, power_limit_mode, energy_page_j, energy_model_before_j, energy_model_after_j]
 requires: [metrics.checked, power.model]
 provides: [metrics.matches]
 nodes: [operator, exporter, power-sensors, bmcweb]

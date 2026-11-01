@@ -16,6 +16,14 @@ def parse_dbus(out: str):
     return m.group(1) == "true", m.group(2), m.group(3), re.findall(r'"([^"]*)"', m.group(6))
 
 
+def ledger_approvers(line: str) -> list[str]:
+    """'user:Role' for each approver in the newest hold_released ledger line ('' if none)."""
+    import json
+    try: body = json.loads(line.strip().splitlines()[-1]).get("body", {})
+    except (ValueError, IndexError): return []
+    return [f"{a.get('user')}:{a.get('role')}" for a in body.get("approvers", [])]
+
+
 class Impl(Block):
     def client(self, b, user=None):
         base = dict(base_url=str(b.redfish.client.base_url), verify=False, timeout=30)
@@ -25,7 +33,7 @@ class Impl(Block):
 
     async def run(self, ctx, p):
         b = ctx.bench; a = p["action"]
-        out = {"action": a, "user": p["user"], "http": None, "released": None, "reason": "", "approved_by": [], "users_created": []}
+        out = {"action": a, "user": p["user"], "http": None, "released": None, "reason": "", "approved_by": [], "users_created": [], "ledger_approvers": None}
         if a == "create-users":
             async with self.client(b) as c:
                 for name, (role, pw) in USERS.items():
@@ -41,6 +49,9 @@ class Impl(Block):
             out["http"] = r.status_code
             if r.status_code == 200:
                 j = r.json(); out.update(released=j.get("Released"), reason=j.get("Reason", ""), approved_by=j.get("ApprovedBy", []))
+            if p.get("expect_approvers"):                      # P09 deviation 18: the ledger's hold_released entry must name each person and role
+                code, led = await b.ssh("grep '\"type\":\"hold_released\"' /var/lib/sentinel/ledger.jsonl | tail -n 1")
+                out["ledger_approvers"] = ledger_approvers(led)
             ctx.emit(title_plain=f"{p['user']} ({USERS[p['user']][0]}) asked to release '{p['hold']}'", result=f"HTTP {r.status_code}; " + (f"{out['reason']}" if r.status_code == 200 else "refused by the web service"),
                      frm="operator", to="bmcweb", kind="send", ref=f"release:{p['user']}", plain="A logged-in person asks the BMC to release the hold. The BMC knows who it is from the login, not from the request.")
             return out
@@ -60,5 +71,8 @@ class Impl(Block):
             if p["expect_http"] == 200:
                 a.append(Assertion("released" if p["expect_released"] else "not released yet", bool(o["released"]) == p["expect_released"], f"reason {o['reason']}"))
                 if p["expect_reason"]: a.append(Assertion(f"reason is {p['expect_reason']}", o["reason"] == p["expect_reason"], f"reason {o['reason']}"))
+            if p.get("expect_approvers"):
+                got = o.get("ledger_approvers") or []
+                a.append(Assertion("the ledger names each approver with their role", sorted(got) == sorted(p.get("expect_approvers")), f"ledger: {got or 'no hold_released entry'}"))
             return a
         return [Assertion("a direct caller is refused", o["released"] is False and o["reason"] == (p["expect_reason"] or "caller-not-bmcweb"), f"{o['reason'] or 'no reply'}")]
