@@ -16,7 +16,7 @@ export const LIMITS: string[] = [
   "Reachability was not tested: \"affected\" means the version is in range, not that the flaw can be used against this BMC.",
   "The bill of materials is from the build server's last build; whether it matches the default or the hardened image exactly is not confirmed.",
   "The probe lists were cut at 40 entries, and the two open items need a closer look (a build-time-only library, and an rsyslog check whose error output was lost).",
-  "lrzsz (a serial file-transfer tool, 2 serious advisories) is not needed. Its removal is written in the image recipe but not yet built or checked.",
+  "lrzsz (a serial file-transfer tool, 2 serious advisories) is not needed and is removed from images s19 / s19-hardened (built and checked 1 Nov 2026). The triage table describes s17, where it is still present.",
   "Findings go to OpenBMC's own security process after the manager review; no exploit detail is published here.",
 ];
 

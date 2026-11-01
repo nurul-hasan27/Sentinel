@@ -1,0 +1,19 @@
+21:13:08Z hello-bmc on evb-ast2600-p09-s19 attempt 1
+VALID
+hello-bmc ok=true run=runs/20261101T211309-hello-bmc image=4f58488f44cc
+PASS hello-bmc
+21:14:24Z bad-night-in-the-rack on evb-ast2600-p09-s19 attempt 1
+VALID
+bad-night-in-the-rack ok=true run=runs/20261101T211426-bad-night-in-the-rack image=4f58488f44cc
+PASS bad-night-in-the-rack
+21:18:23Z flagship-update-under-fire on evb-ast2600-p09-s19 attempt 1
+VALID
+flagship-update-under-fire ok=true run=runs/20261101T211825-flagship-update-under-fire image=4f58488f44cc
+PASS flagship-update-under-fire
+21:23:24Z e17a-first-login-hardened on evb-ast2600-p09-s19-hardened attempt 1
+VALID
+e17a-first-login-hardened ok=true run=runs/20261101T212325-e17a-first-login-hardened image=6c1f57fe73ae
+PASS e17a-first-login-hardened
+restored evb-ast2600-p09-s17.static.mtd
+VALID
+e17a-first-login-hardened ok=true run=runs/20261101T212500-e17a-first-login-hardened image=de2391055331

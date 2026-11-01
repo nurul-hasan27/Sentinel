@@ -1,0 +1,92 @@
+== hello-bmc on s19 21:09:45Z
+[   197 ms] ✓ system   Switch the BMC on and wait until it is ready — step 1 started  (via orchestrator)
+             plain: Starts the emulated BMC and waits until its web interface answers.
+[   197 ms] ✓ system   Starting the emulated BMC — QEMU launched  (via orchestrator)
+             plain: We press the power button on the emulated BMC.
+[ 69761 ms] ✓ observe  Subscribed to the BMC's live event stream — HTTP 200  (via redfish)
+             plain: We asked the BMC to push its events to us the moment they happen.
+[ 73876 ms] ✓ system   Switch the BMC on and wait until it is ready — passed  (via orchestrator)
+[ 73877 ms] ✓ core     Presenter pause — The BMC is up. Its boot messages above came straight from its own console. Now we ask it a question.  (via orchestrator)
+             plain: The BMC is up. Its boot messages above came straight from its own console. Now we ask it a question.
+[ 73879 ms] ✓ observe  Ask the BMC a question over its web interface — step 3 started  (via orchestrator)
+             plain: Fetches one page from the BMC's Redfish web interface and shows what came back.
+[ 75216 ms] ✓ observe  The BMC answered a Redfish request — HTTP 200 for /redfish/v1  (via redfish)
+             plain: We asked the BMC's web interface a question and it replied.
+[ 75216 ms] ✓ observe  Ask the BMC a question over its web interface — passed  (via orchestrator)
+[ 75217 ms] ✓ observe  Read a health reading from the BMC — step 4 started  (via orchestrator)
+             plain: Reads one live health number the BMC keeps about itself, such as free memory or processor load.
+[ 75344 ms] ✓ signal   The log entry now exists — entry 2  (via dbus)
+             plain: The event log announced a new entry, so the web interface can list it.
+[ 75392 ms] ✓ observe  The BMC pushed an event — { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-11-01T21:11:01+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }  (via redfish)
+             plain: The BMC announced an event on its live stream.
+[ 75397 ms] ✓ observe  A health reading was read from the BMC — memory/free = 809840640.0  (via dbus)
+             plain: The BMC reported one of its own live health numbers.
+[ 75397 ms] ✓ observe  Read a health reading from the BMC — passed  (via orchestrator)
+[ 75397 ms] ✓ core     Presenter pause — That number came from the BMC's own internal message bus, not from us.  (via orchestrator)
+             plain: That number came from the BMC's own internal message bus, not from us.
+
+RUN PASSED — bundle: /Users/nurulhasan/Developer/Sentinel/runs/20261101T210946-hello-bmc
+exit 0 20261101T210946-hello-bmc
+== bad-night-in-the-rack on s19 21:11:02Z
+[   159 ms] ✓ system   Switch the BMC on and wait until it is ready — step 1 started  (via orchestrator)
+             plain: Starts the emulated BMC and waits until its web interface answers.
+[   159 ms] ✓ system   Starting the emulated BMC — QEMU launched  (via orchestrator)
+             plain: We press the power button on the emulated BMC.
+[   935 ms] ✓ observe  Subscribed to the BMC's live event stream — HTTP 200  (via redfish)
+             plain: We asked the BMC to push its events to us the moment they happen.
+[  1679 ms] ✓ system   Switch the BMC on and wait until it is ready — passed  (via orchestrator)
+[  1680 ms] ✓ trust    Show what the BMC has been told to trust — step 2 started  (via orchestrator)
+             plain: Lists the trust anchors (the only certificate authorities the BMC will accept), the signed known-good firmware values, and the key that signs those values.
+[  1942 ms] ✓ trust    The BMC's provisioned trust — 1 trust anchor(s); reference values loaded  (via ssh)
+             plain: The BMC will accept only devices whose certificate chain leads to one of these authorities, and will compare firmware fingerprints with the signed known-good values.
+[  1942 ms] ✓ trust    Show what the BMC has been told to trust — passed  (via orchestrator)
+[  1942 ms] ✓ core     Presenter pause — Act 1 - an error report. An accelerator connected by two cables reports a memory error that cannot be repaired.  (via orchestrator)
+             plain: Act 1 - an error report. An accelerator connected by two cables reports a memory error that cannot be repaired.
+[  1944 ms] ✓ signal   Attach an emulated accelerator to the BMC — step 4 started  (via orchestrator)
+             plain: Plugs a fake GPU-like accelerator into the BMC over one or two cables and waits until the BMC has introduced itself to it.
+[ 32115 ms] ✗ signal   Attach an emulated accelerator to the BMC — FileNotFoundError: [Errno 2] No such file or directory  (via orchestrator)
+
+RUN FAILED — bundle: /Users/nurulhasan/Developer/Sentinel/runs/20261101T211102-bad-night-in-the-rack
+exit 2 20261101T211102-bad-night-in-the-rack
+== flagship-update-under-fire on s19 21:11:35Z
+[   158 ms] ✓ system   Switch the BMC on and wait until it is ready — step 1 started  (via orchestrator)
+             plain: Starts the emulated BMC and waits until its web interface answers.
+[   159 ms] ✓ system   Starting the emulated BMC — QEMU launched  (via orchestrator)
+             plain: We press the power button on the emulated BMC.
+[   872 ms] ✓ observe  Subscribed to the BMC's live event stream — HTTP 200  (via redfish)
+             plain: We asked the BMC to push its events to us the moment they happen.
+[  1499 ms] ✓ system   Switch the BMC on and wait until it is ready — passed  (via orchestrator)
+[  1500 ms] ✓ trust    Show what the BMC has been told to trust — step 2 started  (via orchestrator)
+             plain: Lists the trust anchors (the only certificate authorities the BMC will accept), the signed known-good firmware values, and the key that signs those values.
+[  1772 ms] ✓ trust    The BMC's provisioned trust — 1 trust anchor(s); reference values loaded  (via ssh)
+             plain: The BMC will accept only devices whose certificate chain leads to one of these authorities, and will compare firmware fingerprints with the signed known-good values.
+[  1773 ms] ✓ trust    Show what the BMC has been told to trust — passed  (via orchestrator)
+[  1774 ms] ✓ trust    Attach an emulated device that can prove (or fake) who it is — step 3 started  (via orchestrator)
+             plain: Plugs one or two pretend devices into the BMC. Each one answers the BMC's identity questions in its own way: genuine, a copied certificate without the secret key, tampered firmware, an unknown maker, or a device that never answers.
+[ 32954 ms] ✗ trust    Attach an emulated device that can prove (or fake) who it is — FileNotFoundError: [Errno 2] No such file or directory  (via orchestrator)
+
+RUN FAILED — bundle: /Users/nurulhasan/Developer/Sentinel/runs/20261101T211135-flagship-update-under-fire
+exit 2 20261101T211135-flagship-update-under-fire
+== e17a-first-login-hardened on s19-hardened 21:12:08Z
+[   189 ms] ✓ system   Switch the BMC on and wait until it is ready — step 1 started  (via orchestrator)
+             plain: Starts the emulated BMC and waits until its web interface answers.
+[   189 ms] ✓ system   Starting the emulated BMC — QEMU launched  (via orchestrator)
+             plain: We press the power button on the emulated BMC.
+[   724 ms] ✓ system   Switch the BMC on and wait until it is ready — passed  (via orchestrator)
+[   725 ms] ✓ core     Presenter pause — The BMC is up, but SSH is closed to the factory password: it has expired. Only the web interface's password-change page is open.  (via orchestrator)
+             plain: The BMC is up, but SSH is closed to the factory password: it has expired. Only the web interface's password-change page is open.
+[   726 ms] ✓ shield   Is the factory password forced to change at first login? — step 3 started  (via orchestrator)
+             plain: Looks at what a first-time administrator sees with the factory password: is access refused until a new password is set, and does everything work normally afterwards?
+[  1197 ms] ✓ observe  The BMC answered a Redfish request — HTTP 200 for /redfish/v1/AccountService/Accounts/root  (via redfish)
+             plain: We asked the BMC's web interface a question and it replied.
+[  1431 ms] ✓ observe  Subscribed to the BMC's live event stream — HTTP 200  (via redfish)
+             plain: We asked the BMC to push its events to us the moment they happen.
+[  1468 ms] ✓ observe  The BMC answered a Redfish request — HTTP 200 for /redfish/v1/Systems  (via redfish)
+             plain: We asked the BMC's web interface a question and it replied.
+[  1468 ms] ✗ shield   Factory password works as it is: never forced to change — PasswordChangeRequired=False; GET /redfish/v1/Systems -> HTTP 200  (via orchestrator)
+             plain: Anyone who knows the public factory password gets full administrator access, and nothing ever asks them to change it.
+[  1468 ms] ✗ shield   Is the factory password forced to change at first login? — PasswordChangeRequired=False, expected True; HTTP 200; HTTP None  (via orchestrator)
+
+RUN FAILED — bundle: /Users/nurulhasan/Developer/Sentinel/runs/20261101T211209-e17a-first-login-hardened
+exit 2 20261101T211209-e17a-first-login-hardened
+current.mtd restored to evb-ast2600-p09-s17.static.mtd

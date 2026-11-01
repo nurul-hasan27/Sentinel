@@ -75,7 +75,6 @@ export const LIMITS: { t: string; d: string; href: string }[] = [
   { t: "CVE reachability not tested", d: "Advisories marked affected are affected by version only. Whether they can be reached on this image has not been tested.", href: "#/security" },
   { t: "I²C stall cause not found", d: "Three attempts did not find why the I²C lane stalls inside mctpd. A bench fix works around it; a fourth attempt is on hold.", href: "#/next" },
   { t: "Some stories not on the hardened image", d: "E24b and E39b ran on the default image only. Idle CPU and hardened-image memory were not measured.", href: "#/next" },
-  { t: "Unneeded package still in the image", d: "Removing lrzsz is changed in the build recipe but not built or checked yet.", href: "#/security" },
 ];
 
 export const WAY_IN: { eyebrow: string; title: string; body: string; href: string; t: Tone | "navy"; links: [string, string][] }[] = [
