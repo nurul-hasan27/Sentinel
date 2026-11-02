@@ -115,7 +115,62 @@
      2303
     ]
    ]
+  },
+  "stock": {
+   "packages": 212,
+   "installed_kib": 78455,
+   "sentinel_kib": 0,
+   "sentinel_share_percent": 0.0,
+   "image_size_kib": 84552,
+   "sentinel_packages": {},
+   "largest": [
+    [
+     "bmcweb",
+     12330
+    ],
+    [
+     "systemd",
+     5449
+    ],
+    [
+     "libphosphor-dbus1",
+     4670
+    ],
+    [
+     "libsystemd-shared",
+     4395
+    ],
+    [
+     "libcrypto4",
+     3571
+    ],
+    [
+     "phosphor-ipmi-host",
+     3271
+    ],
+    [
+     "udev",
+     2673
+    ],
+    [
+     "libc6",
+     2303
+    ],
+    [
+     "libstdc++6",
+     2162
+    ],
+    [
+     "systemd-networkd",
+     1915
+    ]
+   ]
   }
+ },
+ "default_vs_stock": {
+  "extra_packages": 36,
+  "extra_installed_kib": 34885,
+  "note": "difference includes everything the Sentinel build adds: Sentinel packages, TPM tools and kernel options, not only sentinel-* packages"
  },
  "hardened_vs_default": {
   "extra_installed_kib": -5151

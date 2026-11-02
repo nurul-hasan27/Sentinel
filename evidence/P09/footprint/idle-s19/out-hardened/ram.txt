@@ -1,0 +1,22 @@
+--- /proc/meminfo (MemTotal, MemAvailable)
+MemTotal:        1008412 kB
+MemAvailable:     878176 kB
+--- PSS kB per process (Sentinel and key daemons)
+systemd-journal 168 3664
+dbus-broker-lau 230 721
+dbus-broker 242 768
+bmcweb 259 6737
+pldmd 268 4012
+rsyslogd 269 1776
+sentinel-coordi 274 2127
+spdmd 275 2628
+phosphor-log-ma 289 1140
+sentinel-export 357 418
+sentinel-heal 358 475
+mctpd 393 288
+sentinel-mctp-a 401 534
+--- units
+active
+active
+active
+0

@@ -1,0 +1,2 @@
+image=/srv/sentinel/idle/evb-ast2600-p09-s19-fp.static.mtd sha256=4f58488f44cc10899c5f88926daa36b96747a6c1e912eb5ed80a9f6e0bf1ceb4 idle_wait_s=600 started=2026-11-02T05:47:21Z
+finished=2026-11-02T06:00:59Z

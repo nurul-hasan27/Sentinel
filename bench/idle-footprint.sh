@@ -7,10 +7,13 @@ set -euo pipefail
 IMG="${1:?image}"; OUT="${2:?out dir}"; IDLE_S="${IDLE_S:-600}"
 mkdir -p "$OUT"; RUN=/srv/sentinel/run
 SSHO="-p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
-bmc() { sshpass -p 0penBmc ssh $SSHO root@127.0.0.1 "$@"; }
+PW=0penBmc
+bmc() { sshpass -p "$PW" ssh $SSHO root@127.0.0.1 "$@"; }
 IMG="$IMG" /srv/sentinel/sentinel/bench/qemu.sh down >/dev/null 2>&1 || true
 IMG="$IMG" /srv/sentinel/sentinel/bench/qemu.sh up | tee "$OUT/qemu-up.txt"
-/srv/sentinel/sentinel/bench/qemu.sh smoke | head -1 | tee "$OUT/smoke.txt"
+/srv/sentinel/sentinel/bench/qemu.sh smoke > "$OUT/smoke.txt" 2>&1 || true; head -n 1 "$OUT/smoke.txt"
+case "$IMG" in *hardened*)   # the hardened image expires the factory password: set a throwaway test one through the only open page (as shield/first-login does)
+  PW=Idle-Footprint-1x; curl -sk -u root:0penBmc -X PATCH -H "Content-Type: application/json" -d "{\"Password\":\"$PW\"}" -o /dev/null -w "password change HTTP %{http_code}\n" https://127.0.0.1:2443/redfish/v1/AccountService/Accounts/root | tee "$OUT/first-login.txt";; esac
 for i in $(seq 1 30); do bmc true 2>/dev/null && break; sleep 10; done
 echo "image=$IMG sha256=$(sha256sum "$IMG" | cut -c1-64) idle_wait_s=$IDLE_S started=$(date -u +%FT%TZ)" | tee "$OUT/method.txt"
 sleep "$IDLE_S"
