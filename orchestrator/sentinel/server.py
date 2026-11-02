@@ -152,8 +152,10 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
         import csv
         base = ROOT / "evidence" / "P09"
         out: dict = {"hwkit": {}, "vex_rows": None}
-        for name in ("hwkit-dryrun", "hwkit-refusal"):
-            d = base / name
+        # "hwkit-dryrun" is the full dry run with the power model and the DMTF validator (review fix 3);
+        # "hwkit-dryrun-earlier" is the first dry run (validator skipped, power-diff not available)
+        for name, rel in (("hwkit-dryrun", "deviations/track-C/37/hwkit-full-dryrun"), ("hwkit-dryrun-earlier", "hwkit-dryrun"), ("hwkit-refusal", "hwkit-refusal")):
+            d = base / rel
             if (d / "result.json").exists():
                 out["hwkit"][name] = {"result": json.loads((d / "result.json").read_text()),
                                       "steps": {f.stem: json.loads(f.read_text()) for f in sorted(d.glob("step-*.json"))}}

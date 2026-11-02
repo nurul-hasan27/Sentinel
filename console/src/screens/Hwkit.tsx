@@ -1,6 +1,6 @@
 /** Hwkit.tsx — the hardware validation kit: its five checks, the emulator dry run, and the rule for claiming "hardware".
  *  Plain English: ready for a real board, not run on one; every result shown comes from the saved emulator dry run.
- *  Links: design canvas board Hwkit, hwkit/sentinel_hwkit.py, evidence/P09/hwkit-dryrun, evidence/P09/hwkit-refusal, docs/adr/0052-hardware-kit.md, docs/adr/0054-console-from-canvas.md */
+ *  Links: design canvas board Hwkit, hwkit/sentinel_hwkit.py, evidence/P09/deviations/track-C/37/hwkit-full-dryrun, evidence/P09/hwkit-refusal, docs/adr/0052-hardware-kit.md, docs/adr/0054-console-from-canvas.md */
 import { api } from "../api";
 import { useData } from "../ui/useData";
 import { CardsSkeleton, Chip, Empty, ErrorBox, PageHead, Section, Source } from "../ui/kit";
@@ -41,6 +41,8 @@ function detail(key: string, s: HwkitStep | undefined): string {
   if (key === "preflight") { const c = (s.checks as { name: string; ok: boolean; detail: string }[] | undefined) ?? []; const sk = c.find((x) => x.name.includes("clock")); return `${c.filter((x) => x.ok).length} of ${c.length} checks passed${sk ? `; ${sk.detail}` : ""}.`; }
   if (key === "power-cycle") { const cy = (s.cycles as { up_after_s: number; rebooted: boolean; ledger_kept: boolean }[] | undefined) ?? []; return `${cy.length} cycles: back after ${cy.map((c) => `${c.up_after_s} s`).join(" and ")}; ${cy.every((c) => c.rebooted) ? "a new boot each time" : "not every cycle rebooted"}; ${cy.every((c) => c.ledger_kept) ? `ledger kept all ${s.ledger_lines_before} lines` : "ledger shrank"}. Commands: ${Object.values((s.commands as Record<string, string> | undefined) ?? {}).join(" / ") || "not recorded"}${s.kind === "emulator-dry-run" || /qemu/.test(JSON.stringify(s.commands ?? "")) ? " (an emulator restart, not a power cut)" : ""}.`; }
   if (key === "soak") { return `${s.minutes} min, ${s.samples_ok} of ${s.samples} samples ok. ${String(s.ok_means ?? "")}`; }
+  if (key === "redfish-validate") { const t = s.totals as { pass: number; warn: number; fail: number; not_tested: number } | undefined; return t ? `DMTF validator ran against bmcweb on the emulated board (not checked on a stock image): ${t.pass.toLocaleString("en-US")} passed, ${t.warn.toLocaleString("en-US")} warnings, ${t.fail} failed, ${t.not_tested.toLocaleString("en-US")} not tested. The 4 failures are not fixed.` : String(s.reason ?? ""); }
+  if (key === "power-diff") { return s.status === "COMPARED" ? `COMPARED: ${String(s.metrics_watts)} W (monitoring page) against ${String(s.redfish_watts)} W (Redfish), difference ${String(s.diff_w)} W, limit ${String(s.tolerance_w)} W. Source: ${String(s.power_source ?? "?")}, so this is a model, not a sensor.` : String(s.reason ?? ""); }
   return String(s.reason ?? "");
 }
 
@@ -60,7 +62,7 @@ export default function Hwkit() {
       {error ? <div style={{ marginTop: 20 }}><ErrorBox error={error} /></div> : null}
 
       <Section first eyebrow="What the kit checks" title="Five checks, and how the emulator dry run went" testid="hwkit-checks">
-        {loading ? <CardsSkeleton n={5} h={150} /> : !dry ? <Empty testid="hwkit-missing">No saved dry run in <span className="mono">evidence/P09/hwkit-dryrun</span>.</Empty> : (
+        {loading ? <CardsSkeleton n={5} h={150} /> : !dry ? <Empty testid="hwkit-missing">No saved dry run in <span className="mono">evidence/P09/deviations/track-C/37/hwkit-full-dryrun</span>.</Empty> : (
           <div className="grid g260">
             {CHECKS.map((c, i) => {
               const s = dry.steps[`step-${c.key}`]; const v = verdict(s);
@@ -115,7 +117,7 @@ export default function Hwkit() {
           </div>
         </div>
       </Section>
-      <Source>docs/hardware-kit/, hwkit/sentinel_hwkit.py, evidence/P09/hwkit-dryrun and hwkit-refusal, ADR 0052. Every result on this page is from the emulator (QEMU AST2600 on the Mac), not real hardware.</Source>
+      <Source>docs/hardware-kit/, hwkit/sentinel_hwkit.py, evidence/P09/deviations/track-C/37/hwkit-full-dryrun (earlier dry run: evidence/P09/hwkit-dryrun) and hwkit-refusal, ADR 0052. Every result on this page is from the emulator (QEMU AST2600 on the Mac), not real hardware.</Source>
     </div>
   );
 }
