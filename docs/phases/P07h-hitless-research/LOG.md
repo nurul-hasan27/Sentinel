@@ -8,3 +8,4 @@ Re-checked deciding sources on Gerrit (public REST): found pldm changes 96364–
 
 ## 2026-11-02 · R3 started: A12 apply attempts (3 of 3 used)
 Series 96364-96367 does not apply to our pldm pin 71b1b2b (with or without our patches); it applies cleanly to its own parent dfb79e8. Details: evidence/P07h/R3-A12/apply-attempts.md. Using it in an image needs a pldm pin bump (27 files upstream) and a re-port of local patches 0001-0004: a change to ADR 0055's "apply as patches under patches/pldm". Stopped and asked Nurul. Time lost: ~15 min. VM time: none.
+- 2026-11-02 R3 build 1 failed: Yocto QA 'Missing Upstream-Status' on pldm patches; added the header, rebuilding. Lost ~10 min, VM ~0.3 h.
