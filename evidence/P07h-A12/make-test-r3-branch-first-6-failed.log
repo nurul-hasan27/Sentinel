@@ -1,0 +1,237 @@
+LIBCPER_CONVERT=$(ls bench/.cache/libcper-src/build/cper-convert 2>/dev/null) .venv/bin/pytest -q
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+...................................................s.................... [ 30%]
+........................................................................ [ 41%]
+.s...................................................................... [ 51%]
+........................................................................ [ 61%]
+........................................................................ [ 72%]
+......................FFFFFF............................................ [ 82%]
+........................................................................ [ 92%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+________ test_uploads_new_and_rollback_packages_and_reports_activation _________
+
+    def test_uploads_new_and_rollback_packages_and_reports_activation():
+        b = FakeBench([{"index": 1, "type": "update_activated", "body": {}}, {"index": 2, "type": "verdict", "body": {"kind": "attestation", "recommendation": "trusted"}}])
+>       ctx, a = run(b, {**P, "expect_outcome": "activated"})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:33: in run
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <lifecycle_stage_update.Impl object at 0x10fe1d160>
+ctx = namespace(bench=<test_stage_update_block.FakeBench object at 0x10fe1cec0>, emit=[], outputs={})
+p = {'version': '1.1.0', 'form': 'good', 'staged': False, 'wait_s': 5, ...}
+
+    async def run(self, ctx, p):
+        b = ctx.bench; acc = C.device_of(b)
+        prev_version = acc.banks.version
+>       new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"], method=(p["activation"] or None))
+                                                                                                                          ^^^^^^^^^^^^^^^
+E       KeyError: 'activation'
+
+blocks/lifecycle/stage-update/block.py:12: KeyError
+___________ test_staged_uses_on_reset_and_gate_refusal_is_recognised ___________
+
+    def test_staged_uses_on_reset_and_gate_refusal_is_recognised():
+        b = FakeBench([{"index": 1, "type": "update_failed", "body": {"stage": "gate", "verdict": "defer"}}])
+>       ctx, a = run(b, {**P, "staged": True, "expect_outcome": "refused_gate"})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:33: in run
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <lifecycle_stage_update.Impl object at 0x10fa9b4d0>
+ctx = namespace(bench=<test_stage_update_block.FakeBench object at 0x10fa9aad0>, emit=[], outputs={})
+p = {'version': '1.1.0', 'form': 'good', 'staged': True, 'wait_s': 5, ...}
+
+    async def run(self, ctx, p):
+        b = ctx.bench; acc = C.device_of(b)
+        prev_version = acc.banks.version
+>       new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"], method=(p["activation"] or None))
+                                                                                                                          ^^^^^^^^^^^^^^^
+E       KeyError: 'activation'
+
+blocks/lifecycle/stage-update/block.py:12: KeyError
+______________ test_timeout_is_reported_and_fails_the_expectation ______________
+
+    def test_timeout_is_reported_and_fails_the_expectation():
+        b = FakeBench([])
+>       ctx, a = run(b, {**P, "wait_s": 1, "expect_outcome": "activated"})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:33: in run
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <lifecycle_stage_update.Impl object at 0x10fdd8e10>
+ctx = namespace(bench=<test_stage_update_block.FakeBench object at 0x10fa9bed0>, emit=[], outputs={})
+p = {'version': '1.1.0', 'form': 'good', 'staged': False, 'wait_s': 1, ...}
+
+    async def run(self, ctx, p):
+        b = ctx.bench; acc = C.device_of(b)
+        prev_version = acc.banks.version
+>       new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"], method=(p["activation"] or None))
+                                                                                                                          ^^^^^^^^^^^^^^^
+E       KeyError: 'activation'
+
+blocks/lifecycle/stage-update/block.py:12: KeyError
+_ test_release_forms_are_published_wrongly_on_purpose_and_a_release_refusal_is_recognised _
+
+    def test_release_forms_are_published_wrongly_on_purpose_and_a_release_refusal_is_recognised():
+        b = FakeBench([{"index": 1, "type": "update_failed", "body": {"stage": "release", "reason": "unsigned"}}])
+>       ctx, a = run(b, {**P, "release": "unsigned", "expect_outcome": "refused_release"})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:33: in run
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <lifecycle_stage_update.Impl object at 0x10ff922c0>
+ctx = namespace(bench=<test_stage_update_block.FakeBench object at 0x10ff91940>, emit=[], outputs={})
+p = {'version': '1.1.0', 'form': 'good', 'staged': False, 'wait_s': 5, ...}
+
+    async def run(self, ctx, p):
+        b = ctx.bench; acc = C.device_of(b)
+        prev_version = acc.banks.version
+>       new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"], method=(p["activation"] or None))
+                                                                                                                          ^^^^^^^^^^^^^^^
+E       KeyError: 'activation'
+
+blocks/lifecycle/stage-update/block.py:12: KeyError
+___________ test_a_modified_package_is_not_the_file_that_was_signed ____________
+
+    def test_a_modified_package_is_not_the_file_that_was_signed():
+        import hashlib
+        b = FakeBench([{"index": 1, "type": "update_failed", "body": {"stage": "release", "reason": "unlisted"}}])
+>       run(b, {**P, "release": "modified-package", "expect_outcome": "refused_release"})
+
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:33: in run
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <lifecycle_stage_update.Impl object at 0x10ff92c40>
+ctx = namespace(bench=<test_stage_update_block.FakeBench object at 0x10ff92fd0>, emit=[], outputs={})
+p = {'version': '1.1.0', 'form': 'good', 'staged': False, 'wait_s': 5, ...}
+
+    async def run(self, ctx, p):
+        b = ctx.bench; acc = C.device_of(b)
+        prev_version = acc.banks.version
+>       new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"], method=(p["activation"] or None))
+                                                                                                                          ^^^^^^^^^^^^^^^
+E       KeyError: 'activation'
+
+blocks/lifecycle/stage-update/block.py:12: KeyError
+_____________________ test_release_none_publishes_nothing ______________________
+
+    def test_release_none_publishes_nothing():
+        b = FakeBench([{"index": 1, "type": "update_failed", "body": {"stage": "release", "reason": "bad-list"}}])
+>       run(b, {**P, "release": "none", "expect_outcome": "refused_release"})
+
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:33: in run
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <lifecycle_stage_update.Impl object at 0x10ff3b530>
+ctx = namespace(bench=<test_stage_update_block.FakeBench object at 0x10ff3b2f0>, emit=[], outputs={})
+p = {'version': '1.1.0', 'form': 'good', 'staged': False, 'wait_s': 5, ...}
+
+    async def run(self, ctx, p):
+        b = ctx.bench; acc = C.device_of(b)
+        prev_version = acc.banks.version
+>       new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"], method=(p["activation"] or None))
+                                                                                                                          ^^^^^^^^^^^^^^^
+E       KeyError: 'activation'
+
+blocks/lifecycle/stage-update/block.py:12: KeyError
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /Users/nurulhasan/Developer/Sentinel/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED blocks/lifecycle/stage-update/tests/test_stage_update_block.py::test_uploads_new_and_rollback_packages_and_reports_activation
+FAILED blocks/lifecycle/stage-update/tests/test_stage_update_block.py::test_staged_uses_on_reset_and_gate_refusal_is_recognised
+FAILED blocks/lifecycle/stage-update/tests/test_stage_update_block.py::test_timeout_is_reported_and_fails_the_expectation
+FAILED blocks/lifecycle/stage-update/tests/test_stage_update_block.py::test_release_forms_are_published_wrongly_on_purpose_and_a_release_refusal_is_recognised
+FAILED blocks/lifecycle/stage-update/tests/test_stage_update_block.py::test_a_modified_package_is_not_the_file_that_was_signed
+FAILED blocks/lifecycle/stage-update/tests/test_stage_update_block.py::test_release_none_publishes_nothing
+6 failed, 690 passed, 2 skipped, 1 warning in 231.69s (0:03:51)
+make: *** [test] Error 1
+exit 2
