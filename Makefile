@@ -1,5 +1,5 @@
 # Sentinel Makefile — targets are added as phases create them.
-.PHONY: help lint test verify cpp-build cpp-test cpp-sanitize console console-build demo-static demo-static-test demo-server-up demo-server-down demo-server-local bench-up-local bench-down-local smoke-local bench-up bench-down smoke
+.PHONY: help lint test verify metrics-validate cpp-build cpp-test cpp-sanitize console console-build demo-static demo-static-test demo-server-up demo-server-down demo-server-local bench-up-local bench-down-local smoke-local bench-up bench-down smoke
 VM ?= sentinel-vm
 help:
 	@echo "Targets: lint, bench-up, bench-down, smoke (need the VM running). image: see bench/build-image.sh."
@@ -28,6 +28,11 @@ smoke-local:
 verify:   ## make verify P=02 : unit tests + tshark cross-check of the captured lane traffic (needs tshark) 
 	$(MAKE) test
 	.venv/bin/python bench/crosscheck-pcaps.py evidence/P$(P)/final
+	$(MAKE) metrics-validate
+metrics-validate: ## real /metrics pages from the exporter and saved ledgers must pass promtool, the OpenMetrics validator and prometheus_client (P09 dev. 14)
+	$(MAKE) cpp-build >/dev/null
+	@[ -x bench/.cache/openmetricsvalidator ] || bench/build-om-validator.sh
+	bench/metrics-pages.sh bench/.cache/metrics-pages
 shield: ## CI gate of the auth-boundary prober: the mock BMC with one broken route must FAIL the sweep (see tests), a clean mock must pass
 	.venv/bin/pytest -q orchestrator/tests/test_shield_prober.py orchestrator/tests/test_shield_routetable.py
 cve-watch: ## daily recall check of the image parts list (state in bench/.cache/p06); prints new advisories

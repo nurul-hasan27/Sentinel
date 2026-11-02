@@ -1,0 +1,13 @@
+RESOLVED   VERIFY.md: 7 passed -> evidence/P09/deviations/track-A/33-shield.log
+RESOLVED   VERIFY.md: 156 passed -> evidence/P09/deviations/track-A/33-cpp-test.log
+RESOLVED   REPORT-C.md: 7 passed -> evidence/P09/deviations/track-A/33-shield.log
+RESOLVED   FINAL-REPORT.md: 7 passed -> evidence/P09/deviations/track-A/33-shield.log
+RESOLVED   FINAL-REPORT.md: 156 passed -> evidence/P09/deviations/track-A/33-cpp-test.log
+UNRESOLVED VERIFY.md: 25 passed (no saved log shows this number)
+UNRESOLVED VERIFY.md: 27 passed (no saved log shows this number)
+UNRESOLVED VERIFY.md: 634 passed (no saved log shows this number)
+UNRESOLVED VERIFY.md: 646 passed (no saved log shows this number)
+UNRESOLVED VERIFY.md: 655 passed (no saved log shows this number)
+UNRESOLVED FINAL-REPORT.md: 27 passed (no saved log shows this number)
+UNRESOLVED FINAL-REPORT.md: 646 passed (no saved log shows this number)
+5 test numbers resolve to a saved log, 7 do not

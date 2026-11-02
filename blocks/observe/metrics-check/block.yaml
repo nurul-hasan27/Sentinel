@@ -12,9 +12,10 @@ params:
   expect_families: {type: array, default: ["sentinel_ledger_entries", "sentinel_decisions", "sentinel_holds_open", "sentinel_witness_state", "sentinel_cdu_reachable", "sentinel_power_model_reachable", "sentinel_exporter_scrape_duration_seconds"]}
   expect_bind: {type: string, enum: [loopback, any], default: loopback}
   compare_holds: {type: boolean, default: true}
-outputs: [families, samples, content_type, has_eof, bind, holds_metric, holds_bmc, ledger_metric, ledger_file, energy_joules, power_watts]
+  validators: {type: array, default: [prometheus_client, promtool]}   # add openmetrics once the image carries the P09 exporter fix (no empty families)
+outputs: [checks, families, samples, content_type, has_eof, bind, holds_metric, holds_bmc, ledger_metric, ledger_file, energy_joules, power_watts]
 requires: [bmc.running]
 provides: [metrics.checked]
 nodes: [operator, bmc, exporter]
 probes: [ssh]
-reuse: [OpenMetrics 1.0 text format, prometheus_client reference parser (bench only)]
+reuse: [OpenMetrics 1.0 text format, prometheus_client reference parser (bench only), promtool check metrics (Prometheus, Apache-2.0), prometheus/OpenMetrics validator (Apache-2.0, bench/build-om-validator.sh)]

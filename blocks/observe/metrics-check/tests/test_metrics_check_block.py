@@ -54,7 +54,7 @@ class FakeBench:
 
 def run(**kw):
     p = {"expect_families": ["sentinel_ledger_entries", "sentinel_decisions", "sentinel_holds_open", "sentinel_witness_state", "sentinel_cdu_reachable", "sentinel_power_model_reachable", "sentinel_exporter_scrape_duration_seconds"],
-         "expect_bind": "loopback", "compare_holds": True}
+         "expect_bind": "loopback", "compare_holds": True, "validators": ["prometheus_client", "promtool"]}
     p.update({k: v for k, v in kw.items() if k in p})
     b = FakeBench(**{k: v for k, v in kw.items() if k not in p})
     ctx = SimpleNamespace(bench=b, emit=Events(), outputs={})
@@ -98,3 +98,44 @@ def test_listen_scope_reads_the_proc_table():
     assert f("a: 0:  0100007F:238D 00000000:0000 0A x") == "loopback"
     assert f("a: 0:  0100007F:238D 00000000:0000 0A x\na: 1: 00000000:238D 00000000:0000 0A x") == "any"
     assert f("a: 0:  0100007F:238D 0100007F:9999 01 x") == "none"        # an established connection is not a listener
+
+
+# --- P09 deviations 14: three independent checkers ------------------------------------------------------------------
+import shutil, sys
+import pytest
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "orchestrator"))
+from sentinel import metrics_validate as MV  # noqa: E402
+
+# A page the real exporter rendered on the Mac from the ledger saved in evidence/P09/final/bad-night-in-the-rack-run1 (bench/metrics-pages.sh)
+REAL = (Path(__file__).parent / "fixtures" / "exporter-page-bad-night.prom").read_text()
+need_all = pytest.mark.skipif(not (shutil.which("promtool") and MV.OM_VALIDATOR.exists()), reason="promtool and bench/build-om-validator.sh output needed")
+
+
+@need_all
+def test_a_real_exporter_page_passes_all_three_checkers_in_the_block():
+    ctx, a = run(page=HEADERS + REAL, holds='as 2 "leak-critical" "device-untrusted:1_9"', ledger="27", validators=["prometheus_client", "promtool", "openmetrics"],
+                 expect_families=["sentinel_ledger_entries", "sentinel_decisions", "sentinel_holds_open", "sentinel_witness_state"])
+    bad = [(x.name, x.detail) for x in a if not x.ok]
+    assert not bad, bad
+    assert {c["checker"] for c in ctx.outputs["checks"] if c["ran"] and c["ok"]} == {"promtool check metrics", "OpenMetrics validator", "prometheus_client OpenMetrics parser"}
+
+
+@need_all
+def test_a_broken_page_is_refused_by_all_three_checkers():
+    v = MV.validate_page(MV.broken_variant(REAL))
+    assert all(x.ran and not x.ok for x in v), [(x.checker, x.detail) for x in v]
+
+
+@need_all
+def test_an_empty_family_followed_by_another_is_refused_by_the_openmetrics_validator_only():
+    """The finding behind the exporter fix: the spec allows it (OpenMetrics 1.0, MetricFamily MAY have zero Metrics), the Go validator does not."""
+    page = "# TYPE a gauge\n# HELP a h\n# TYPE b gauge\n# HELP b h\nb 1\n# EOF\n"
+    v = {x.checker: x for x in MV.validate_page(page)}
+    assert not v["OpenMetrics validator"].ok and v["prometheus_client OpenMetrics parser"].ok
+
+
+def test_a_checker_that_is_not_installed_is_not_counted_as_passed(monkeypatch):
+    monkeypatch.setattr(MV.shutil, "which", lambda _: None)
+    ctx, a = run(validators=["prometheus_client", "promtool"])
+    x = next(x for x in a if x.name.startswith("promtool"))
+    assert not x.ok and "not run" in x.detail

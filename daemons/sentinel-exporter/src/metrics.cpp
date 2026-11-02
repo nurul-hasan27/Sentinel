@@ -115,18 +115,23 @@ std::string renderMetrics(const LedgerFacts& l, const FacilityReadings& f, doubl
     o << "sentinel_ledger_entries " << l.entries << "\n";
     family(o, "sentinel_ledger_unreadable_lines", "gauge", "Ledger lines that could not be read as JSON.");
     o << "sentinel_ledger_unreadable_lines " << l.unreadable << "\n";
-    family(o, "sentinel_ledger_entry", "counter", "Ledger lines by entry type.");
+    // A label-indexed family is written only when it has samples: OpenMetrics 1.0 allows an empty family, but the prometheus/OpenMetrics
+    // validator refuses one that is followed by another family (P09 DEVIATIONS 14, found 2026-11-02). sentinel_decisions always lists the
+    // three verdicts so the family metrics-check expects is never empty.
+    if (!l.byType.empty()) family(o, "sentinel_ledger_entry", "counter", "Ledger lines by entry type.");
     for (auto& [t, n] : l.byType) o << "sentinel_ledger_entry_total{type=\"" << escapeLabel(t) << "\"} " << n << "\n";
     family(o, "sentinel_decisions", "counter", "Coordinator decisions by verdict.");
-    for (auto& [v, n] : l.decisions) o << "sentinel_decisions_total{verdict=\"" << escapeLabel(v) << "\"} " << n << "\n";
+    std::map<std::string, size_t> verdicts{{"allow", 0}, {"defer", 0}, {"deny", 0}};
+    for (auto& [v, n] : l.decisions) verdicts[v] = n;
+    for (auto& [v, n] : verdicts) o << "sentinel_decisions_total{verdict=\"" << escapeLabel(v) << "\"} " << n << "\n";
     family(o, "sentinel_holds_open", "gauge", "Safety holds that are open now.");
     o << "sentinel_holds_open " << l.openHolds.size() << "\n";
-    family(o, "sentinel_hold_open", "gauge", "1 for each open safety hold, labelled by name.");
+    if (!l.openHolds.empty()) family(o, "sentinel_hold_open", "gauge", "1 for each open safety hold, labelled by name.");
     for (auto& h : l.openHolds) o << "sentinel_hold_open{hold=\"" << escapeLabel(h) << "\"} 1\n";
-    family(o, "sentinel_facility_reports", "counter", "Facility reports (leak, pump, power) by kind, level and state.");
+    if (!l.facilityReports.empty()) family(o, "sentinel_facility_reports", "counter", "Facility reports (leak, pump, power) by kind, level and state.");
     for (auto& [k, n] : l.facilityReports)
         o << "sentinel_facility_reports_total{kind=\"" << escapeLabel(split(k, 0)) << "\",level=\"" << escapeLabel(split(k, 1)) << "\",state=\"" << escapeLabel(split(k, 2)) << "\"} " << n << "\n";
-    family(o, "sentinel_actuations", "counter", "Safety steps taken (close valve, set power cap, ...) by step and whether the read-back confirmed them.");
+    if (!l.actuations.empty()) family(o, "sentinel_actuations", "counter", "Safety steps taken (close valve, set power cap, ...) by step and whether the read-back confirmed them.");
     for (auto& [k, n] : l.actuations) o << "sentinel_actuations_total{step=\"" << escapeLabel(split(k, 0)) << "\",ok=\"" << escapeLabel(split(k, 1)) << "\"} " << n << "\n";
     family(o, "sentinel_escalations", "counter", "Failed safety steps that asked a person to act.");
     o << "sentinel_escalations_total " << l.escalations << "\n";
@@ -139,7 +144,7 @@ std::string renderMetrics(const LedgerFacts& l, const FacilityReadings& f, doubl
     o << "sentinel_cdu_reachable " << (f.cduReachable ? 1 : 0) << "\n";
     if (f.cduReachable)
     {
-        family(o, "sentinel_pump_ok", "gauge", "1 if the pump's health is OK.");
+        if (!f.pumpsOk.empty()) family(o, "sentinel_pump_ok", "gauge", "1 if the pump's health is OK.");
         for (auto& [id, ok] : f.pumpsOk) o << "sentinel_pump_ok{pump=\"" << escapeLabel(id) << "\"} " << (ok ? 1 : 0) << "\n";
         if (f.valveSetpoint)
         {

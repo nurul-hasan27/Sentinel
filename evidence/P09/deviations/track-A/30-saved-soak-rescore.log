@@ -1,0 +1,6 @@
+record: evidence/P09/soak/segment-1-soak.jsonl (854 samples, 21.93 h, 112 boots)
+journal: largest 20552089 B against cap 67108864 B (64M, RuntimeMaxUse=64M in usr/lib/systemd/journald.conf.d/00-systemd-conf.conf of the P06 default rootfs export; s17 not re-read) -> UNDER the cap
+file handles inside the judged boot(s): worst rise 4 (limit 5) -> ok; growth judged in a boot: True
+file handles at boot start, first to last boot: worst rise 1 (limit 5) -> ok
+largest in-boot handle rises: rsyslog.service 4 (boot start 10 -> 8), avahi-daemon.service 0 (boot start 15 -> 15), dbus-broker.service 0 (boot start 15 -> 15), mctpd.service 0 (boot start 14 -> 14), obmc-dump-monitor.service 0 (boot start 7 -> 7)
+The soak's recorded verdict (memory growth FAILED) is unchanged by this re-score.

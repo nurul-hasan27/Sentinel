@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 
 #include "http_client.hpp"
 #include "http_server.hpp"
@@ -116,4 +117,26 @@ TEST(Exporter, ServedOverHttpWithTheOpenMetricsContentType)
     EXPECT_EQ(r.status, 200);
     EXPECT_NE(r.body.find("# EOF"), std::string::npos);
     EXPECT_EQ(httpRequest("127.0.0.1:" + std::to_string(s.port()), "GET", "/other", "", 2000).status, 404);
+}
+
+// P09 DEVIATIONS 14: no family without samples (the prometheus/OpenMetrics validator refuses an empty family followed by another one);
+// the decisions family keeps all three verdicts so metrics-check always finds it.
+TEST(Exporter, NoEmptyFamiliesAndDecisionsAlwaysListTheThreeVerdicts)
+{
+    std::string t = renderMetrics({}, {}, 0);
+    EXPECT_FALSE(has(t, "# TYPE sentinel_hold_open "));
+    EXPECT_FALSE(has(t, "# TYPE sentinel_facility_reports "));
+    EXPECT_FALSE(has(t, "# TYPE sentinel_actuations "));
+    EXPECT_FALSE(has(t, "# TYPE sentinel_ledger_entry "));
+    for (const char* v : {"allow", "defer", "deny"}) EXPECT_TRUE(has(t, std::string("sentinel_decisions_total{verdict=\"") + v + "\"} 0"));
+    // every family header is followed by at least one sample before the next header or # EOF
+    std::istringstream in(t);
+    std::string line, open;
+    bool sample = true;
+    while (std::getline(in, line))
+    {
+        if (line.rfind("# TYPE ", 0) == 0) { EXPECT_TRUE(sample) << "empty family " << open; open = line; sample = false; }
+        else if (!line.empty() && line[0] != '#') sample = true;
+        else if (line == "# EOF") EXPECT_TRUE(sample) << "empty family " << open;
+    }
 }

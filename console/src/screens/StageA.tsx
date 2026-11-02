@@ -12,6 +12,10 @@ import StoryRun, { useNewest } from "./StoryRun";
 const num = (s: string | undefined, re: RegExp) => { const m = s?.match(re); return m ? m[1] : null; };
 const first = (ev: TraceEvent[] | undefined, re: RegExp) => ev?.find((e) => re.test(e.title_plain) && e.source.probe !== "orchestrator");
 const all = (ev: TraceEvent[] | undefined, re: RegExp) => ev?.filter((e) => re.test(e.title_plain) && e.source.probe !== "orchestrator") ?? [];
+// The pair blocks (scale/failover-check, lifecycle/standby-first-update) record their results under the orchestrator probe, so the E39b numbers are
+// matched on their (unique) titles from any probe; the step bookkeeping events never carry these titles.
+const firstAny = (ev: TraceEvent[] | undefined, re: RegExp) => ev?.find((e) => re.test(e.title_plain));
+const allAny = (ev: TraceEvent[] | undefined, re: RegExp) => ev?.filter((e) => re.test(e.title_plain)) ?? [];
 
 function Limits({ items }: { items: ReactNode[] }) {
   return (
@@ -31,9 +35,9 @@ export function Peer({ run }: { run?: string }) {
   const ev = data && data !== "none" ? data.events : undefined;
   const v = useMemo(() => {
     if (!ev) return null;
-    const pair = first(ev, /^The pair is formed/), take = first(ev, /in charge after/);
-    const leaks = all(ev, /answered the leak report in/), back = all(ev, /runs the new image and is back as the waiting partner after/);
-    const copy = first(ev, /partner's copy of the ledger has the leak hold/);
+    const pair = firstAny(ev, /^The pair is formed/), take = firstAny(ev, /in charge after/);
+    const leaks = allAny(ev, /answered the leak report in/), back = allAny(ev, /runs the new image and is back as the waiting partner after/);
+    const copy = firstAny(ev, /partner's copy of the ledger has the leak hold/);
     return {
       pair: num(pair?.result, /^([\d.]+) s/), pairCopy: pair?.result.split("; ")[1],
       leak1: num(leaks[0]?.title_plain, /in ([\d.]+) s/), leak2: num(leaks[1]?.title_plain, /in ([\d.]+) s/),
@@ -41,7 +45,7 @@ export function Peer({ run }: { run?: string }) {
       b2copy: back[0]?.result.split("; ")[1], b1copy: back[1]?.result.split("; ")[1],
       warn: num(take?.title_plain, /warned after ([\d.]+) s/), take: num(take?.title_plain, /in charge after ([\d.]+) s/),
       copyAfter: num(copy?.title_plain, /after ([\d.]+) s/),
-      fp: back[0]?.result.split("; ")[0], image: first(ev, /is switched to the new firmware image/)?.result,
+      fp: back[0]?.result.split("; ")[0], image: firstAny(ev, /is switched to the new firmware image/)?.result,
     };
   }, [ev]);
   const s = (x: string | null | undefined) => (x ? `${x} s` : "—");
@@ -92,11 +96,47 @@ export function Peer({ run }: { run?: string }) {
           </div>
         </div>
       </section>
+      <PeerRuns />
       <Limits items={["A relaunch with another image file stands in for a BMC update. The real procedure (upload, signature check, dual flash) is not used.",
         "\"No event lost\" and \"hold open the whole time\" are not asserted (DEVIATIONS 17).",
         `Takeover at about ${v?.take ?? "18"} s against a 20 s limit is a thin margin.`, "Not run on the hardened image."]} />
       <Source>the saved run of e39b-standby-first-update (its trace file); repeat counts from {REPEATS.source}. Emulator, not real hardware.</Source>
     </div>
+  );
+}
+
+/** Every saved E39b run side by side (P09 dev. 32): the same numbers, read from each run's own trace, so a repeat can be compared with the first. */
+type PeerRow = { runId: string; ok: boolean; take: string | null; b2: string | null; b1: string | null; leak1: string | null; leak2: string | null };
+async function peerRows(): Promise<PeerRow[]> {
+  const runs = (await api.runs()).filter((r) => r.story === "e39b-standby-first-update").slice(0, 6);
+  const rows = await Promise.all(runs.map(async (r) => {
+    const ev = (await api.trace(r.run_id).catch(() => null))?.events ?? [];
+    const take = firstAny(ev, /in charge after/), leaks = allAny(ev, /answered the leak report in/), back = allAny(ev, /runs the new image and is back as the waiting partner after/);
+    return { runId: r.run_id, ok: r.ok, take: num(take?.title_plain, /in charge after ([\d.]+) s/), b2: num(back[0]?.title_plain, /after ([\d.]+) s/), b1: num(back[1]?.title_plain, /after ([\d.]+) s/),
+             leak1: num(leaks[0]?.title_plain, /in ([\d.]+) s/), leak2: num(leaks[1]?.title_plain, /in ([\d.]+) s/) };
+  }));
+  return rows.sort((a, b) => a.runId.localeCompare(b.runId));
+}
+function PeerRuns() {
+  const { data, error, loading } = useData("peer-rows", peerRows);
+  const s = (x: string | null) => (x ? `${x} s` : "—");
+  return (
+    <Section eyebrow="Repeats" eyebrowTone="lif" title="Saved runs side by side" testid="peer-runs-compare"
+      lede="Each row is one saved run of the same story; every number is read from that run's own trace. Takeover must stay within the 20 s limit in each.">
+      {error ? <ErrorBox error={error} /> : loading || !data ? <Skeleton h={120} r={20} /> : data.length < 2 ? <p className="small muted" data-testid="peer-runs-few">{data.length} saved run here; a side-by-side view needs two.</p> : (
+        <div className="card scrollx" style={{ padding: 0 }}>
+          <table style={{ minWidth: 640 }}>
+            <thead><tr><th>Run</th><th>Result</th><th>Takeover</th><th>BMC 2 back (new image)</th><th>BMC 1 back (new image)</th><th>Leak before / after</th></tr></thead>
+            <tbody>{data.map((r) => (
+              <tr key={r.runId} data-testid="peer-run-row">
+                <td className="mono" style={{ overflowWrap: "anywhere" }}><a href={`#/run/replay/${r.runId}`}>{r.runId}</a></td>
+                <td><Chip kind={r.ok ? "ok" : "bad"}>{r.ok ? "passed" : "failed"}</Chip></td>
+                <td style={{ fontWeight: 600, color: r.take && Number(r.take) <= 20 ? "var(--okI)" : "var(--badI)" }}>{s(r.take)}</td>
+                <td>{s(r.b2)}</td><td>{s(r.b1)}</td><td>{s(r.leak1)} / {s(r.leak2)}</td>
+              </tr>))}</tbody>
+          </table>
+        </div>)}
+    </Section>
   );
 }
 

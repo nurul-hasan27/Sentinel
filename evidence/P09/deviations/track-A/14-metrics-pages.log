@@ -1,0 +1,21 @@
+pages:
+bad-night-in-the-rack-run1.prom <- exporter 4147a7e79439 on evidence/P09/final/bad-night-in-the-rack-run1/ledger.jsonl (      27 lines); Content-Type: application/openmetrics-text; version=1.0.0; charset=utf-8
+e42-tpm-ledger-key-clear-run1.prom <- exporter 4147a7e79439 on evidence/P09/final/e42-tpm-ledger-key-clear-run1/ledger.jsonl (      29 lines); Content-Type: application/openmetrics-text; version=1.0.0; charset=utf-8
+e32b-hold-release-redfish-run1.prom <- exporter 4147a7e79439 on evidence/P09/final/e32b-hold-release-redfish-run1/ledger.jsonl (      19 lines); Content-Type: application/openmetrics-text; version=1.0.0; charset=utf-8
+flagship-update-under-fire-run1.prom <- exporter 4147a7e79439 on evidence/P09/final/flagship-update-under-fire-run1/ledger.jsonl (      33 lines); Content-Type: application/openmetrics-text; version=1.0.0; charset=utf-8
+PASS    promtool check metrics                   bad-night-in-the-rack-run1.prom  parsed; 6 lint note(s) (sentinel_actuations_total no help text ...; OpenMetrics counter HELP is on the family name)
+PASS    OpenMetrics validator                    bad-night-in-the-rack-run1.prom  2026/11/02 04:26:01 successfully validated input
+PASS    prometheus_client OpenMetrics parser     bad-night-in-the-rack-run1.prom  14 families
+PASS    promtool check metrics                   e32b-hold-release-redfish-run1.prom  parsed; 6 lint note(s) (sentinel_actuations_total no help text ...; OpenMetrics counter HELP is on the family name)
+PASS    OpenMetrics validator                    e32b-hold-release-redfish-run1.prom  2026/11/02 04:26:01 successfully validated input
+PASS    prometheus_client OpenMetrics parser     e32b-hold-release-redfish-run1.prom  13 families
+PASS    promtool check metrics                   e42-tpm-ledger-key-clear-run1.prom  parsed; 6 lint note(s) (sentinel_actuations_total no help text ...; OpenMetrics counter HELP is on the family name)
+PASS    OpenMetrics validator                    e42-tpm-ledger-key-clear-run1.prom  2026/11/02 04:26:01 successfully validated input
+PASS    prometheus_client OpenMetrics parser     e42-tpm-ledger-key-clear-run1.prom  14 families
+PASS    promtool check metrics                   flagship-update-under-fire-run1.prom  parsed; 6 lint note(s) (sentinel_actuations_total no help text ...; OpenMetrics counter HELP is on the family name)
+PASS    OpenMetrics validator                    flagship-update-under-fire-run1.prom  2026/11/02 04:26:01 successfully validated input
+PASS    prometheus_client OpenMetrics parser     flagship-update-under-fire-run1.prom  13 families
+REFUSED  promtool check metrics                   broken copy of bad-night-in-the-rack-run1.prom  error while parsing text to metric families: text format parsing error in line 3: expected float as value, got "not-a-number"
+REFUSED  OpenMetrics validator                    broken copy of bad-night-in-the-rack-run1.prom  2026/11/02 04:26:01 failed to validate input: strconv.ParseFloat: parsing "not-a-number": invalid syntax
+REFUSED  prometheus_client OpenMetrics parser     broken copy of bad-night-in-the-rack-run1.prom  ValueError: could not convert string to float: 'not-a-number'
+RESULT: all real pages accepted by all three checkers; the broken page refused by all three

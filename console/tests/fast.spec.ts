@@ -265,3 +265,43 @@ test("composer palette search narrows the block list", async ({ page }) => {
   const some = await page.locator("[data-testid^=add-]").count();
   expect(some).toBeGreaterThan(0); expect(some).toBeLessThan(all);
 });
+
+// --- P09 deviations 29 and 32: the P09 flagships and two E39b runs, replayed from saved bundles (tests/fixture-runs copies of evidence/P09/final) ---
+test("P09 flagship bad night replays: cut cable, forged part refused, leak graded, hold set, tamper caught", async ({ page }) => {
+  await page.goto(B + "#/run/replay/20261030T003001-bad-night-in-the-rack");
+  await expect(page.getByTestId("mode-badge")).toHaveText("REPLAY");
+  await expect(page.getByTestId("stream-state")).toBeVisible({ timeout: 60_000 });
+  const hops = page.getByTestId("hops");
+  for (const t of ["Cable cut: serial-a", "BMC verdict on 1_9: REJECTED", "Coordinator graded it 2: isolate-and-power-off", "Hold set: leak-critical", "Coordinator: firmware.activate is DEFER", "LEDGER TAMPERING FOUND at entry 1"])
+    await expect(hops).toContainText(t);
+  await expect(page.getByTestId("grade-card").first()).toContainText("2 · critical");
+});
+
+test("P09 flagship update under fire replays: deferred during the leak, allowed after the release, device trusted, ledger verified", async ({ page }) => {
+  await page.goto(B + "#/run/replay/20261030T004635-flagship-update-under-fire");
+  await expect(page.getByTestId("stream-state")).toBeVisible({ timeout: 60_000 });
+  const hops = page.getByTestId("hops");
+  for (const t of ["Hold set: leak-critical", "Coordinator: firmware.activate is DEFER", "Hold released: leak-critical", "Coordinator: firmware.activate is ALLOW", "BMC verdict on 1_9: TRUSTED", "Ledger verified"])
+    await expect(hops).toContainText(t);
+  const text = await hops.textContent();
+  expect(text!.indexOf("firmware.activate is DEFER")).toBeLessThan(text!.indexOf("firmware.activate is ALLOW"));   // refused first, allowed after the release
+});
+
+test("P09 flagship rack day replays: pair formed, surge capped, takeover within 20 s with the hold kept", async ({ page }) => {
+  await page.goto(B + "#/run/replay/20261030T010134-flagship-rack-day");
+  await expect(page.getByTestId("stream-state")).toBeVisible({ timeout: 60_000 });
+  const hops = page.getByTestId("hops");
+  for (const t of ["Surge: the rack suddenly wants 130 % of its power budget", "BMC 2 warned after 6.0 s and is in charge after 17.9 s", "On BMC 2 the open holds are: leak-critical", "BMC 2 answered the leak report in 0.69 s"])
+    await expect(hops).toContainText(t);
+});
+
+test("peer screen shows the saved E39b runs side by side, each number from its own trace", async ({ page }) => {
+  await page.goto(B + "#/peer");
+  const box = page.getByTestId("peer-runs-compare");
+  await expect(page.getByTestId("peer-run-row")).toHaveCount(2);
+  await expect(box).toContainText("20261029T234423-e39b-standby-first-update");
+  await expect(box).toContainText("20261029T234939-e39b-standby-first-update");
+  await expect(page.getByTestId("peer-run-row").nth(0)).toContainText("17.8 s");
+  await expect(page.getByTestId("peer-run-row").nth(1)).toContainText("18.0 s");
+  await expect(page.getByTestId("peer-run-row").nth(1)).toContainText("89.6 s");
+});

@@ -32,7 +32,7 @@ Reuses systemd and /proc interfaces; no OpenBMC soak framework exists for 24-72 
 Six unit tests of parsing and summary (`tests/`). The 24 h run itself is the check; its numbers are in evidence/P09/soak.
 
 ## Known limits
-QEMU timing is not real hardware timing: memory growth over 24 h in the emulator says nothing about real flash wear, power or heat. Journal size is reported, not compared with a cap unless the image sets one.
+QEMU timing is not real hardware timing: memory growth over 24 h in the emulator says nothing about real flash wear, power or heat. Since P09 deviation 30 the stop step also judges two more things: the journal against the image's own journald cap (RuntimeMaxUse, else SystemMaxUse, read from the BMC at stop; `journal_cap` can name a size instead; no cap found = not judged, so not passed), and open file handles per program (inside a judged boot the median of the last 10 % of samples may exceed the first 10 % by at most 5 handles, and the same from the first boot's start to the last; PLAN.md gives no number, 5 is our choice because handle counts are small integers). Re-scoring the saved 22-hour soak (`bench/rescore-soak.py`, evidence/P09/deviations/track-A/30-saved-soak-rescore.log): journal 20.5 MB under 64 MiB (the cap read from the P06 rootfs export, not from s17), worst handle rise 4 in a boot and 1 across boots; the soak's recorded verdict is not changed.
 
 ## History
 New in P09 Stage B. See docs/phases/P09-closure-polish-soak/LOG.md.

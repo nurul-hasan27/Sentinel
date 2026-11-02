@@ -22,7 +22,8 @@ async function newestWithCurve(story: string, given?: string): Promise<Col> {
 
 /** The run's own result line: "The BMC is back after 191.0 s; the rack peaked at 135.25 C". */
 function outcome(events: TraceEvent[]) {
-  const steps = events.filter((e) => e.block_id === "lifecycle/bmc-self-update" && e.source.probe !== "orchestrator");
+  // the restart block records its results under the orchestrator probe; leave out only the runner's step bookkeeping ("step N started", "passed")
+  const steps = events.filter((e) => e.block_id === "lifecycle/bmc-self-update" && !/^step \d+ started$|^(passed|failed)$/.test(e.result));
   const res = [...steps].reverse().find((e) => e.kind === "result") ?? steps[steps.length - 1];
   const back = res?.title_plain.match(/back after ([\d.]+) s/)?.[1];
   return { steps, res, back };
