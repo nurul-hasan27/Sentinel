@@ -1,0 +1,516 @@
+From 275147626b37519e9657fed696ca91b7f483384f Mon Sep 17 00:00:00 2001
+From: P Arun Kumar Reddy <arunpapannagari23@gmail.com>
+Date: Thu, 03 Sep 2026 00:24:50 +0530
+Subject: [PATCH] fw-update: check GetStatus after component apply
+
+After acknowledging a successful ApplyComplete, query GetStatus
+before sending the next UpdateComponent or ActivateFirmware. Advance
+only for READY XFER with an idle auxiliary state and successful
+auxiliary status. Missing, invalid or unexpected status fails the
+update.
+
+Tested: successful update on vr-c2-obmc.
+
+Change-Id: I5e42f1fb9652e7cf1b1e2b97c20bf12ddceda455
+Signed-off-by: P Arun Kumar Reddy <arunpapannagari23@gmail.com>
+---
+
+diff --git a/fw-update/device_updater.cpp b/fw-update/device_updater.cpp
+index 5556169..ae71fba 100644
+--- a/fw-update/device_updater.cpp
++++ b/fw-update/device_updater.cpp
+@@ -897,32 +897,23 @@
+                 updateManager->updateActivationProgress();
+             }
+         }
+-        if (componentIndex == applicableComponents.size() - 1)
++        if (updateManager != nullptr)
+         {
+-            componentIndex = 0;
+-            componentUpdateStatus.clear();
+-            componentUpdateStatus[componentIndex] =
+-                ComponentUpdateStatus::Accepted;
+-            if (updateManager != nullptr)
+-            {
+-                pldmRequest = std::make_unique<sdeventplus::source::Defer>(
+-                    updateManager->event,
+-                    std::bind(&DeviceUpdater::sendActivateFirmwareRequest,
+-                              this));
+-            }
+-        }
+-        else
+-        {
+-            componentIndex++;
+-            componentUpdateStatus[componentIndex] =
+-                ComponentUpdateStatus::Accepted;
+-            if (updateManager != nullptr)
+-            {
+-                pldmRequest = std::make_unique<sdeventplus::source::Defer>(
+-                    updateManager->event,
+-                    std::bind(&DeviceUpdater::sendUpdateComponentRequest, this,
+-                              componentIndex));
+-            }
++            // Confirm the FD state before moving on to the next component
++            pldmRequest = std::make_unique<sdeventplus::source::Defer>(
++                updateManager->event, [this](auto&) {
++                    pldmRequest.reset();
++                    auto rc = sendGetStatusRequest(
++                        [this](mctp_eid_t eid, const pldm_msg* response,
++                               size_t length) {
++                            handleApplyState(
++                                parseGetStatusResponse(eid, response, length));
++                        });
++                    if (rc)
++                    {
++                        handleApplyState(std::nullopt);
++                    }
++                });
+         }
+     }
+     else
+@@ -952,6 +943,43 @@
+     return response;
+ }
+ 
++void DeviceUpdater::handleApplyState(
++    const std::optional<pldm_get_status_resp>& status)
++{
++    if (status && status->current_state == PLDM_FD_STATE_READY_XFER &&
++        status->aux_state == PLDM_FD_IDLE_LEARN_COMPONENTS_READ_XFER &&
++        status->aux_state_status == PLDM_FD_AUX_STATE_IN_PROGRESS_OR_SUCCESS)
++    {
++        const auto& applicableComponents =
++            std::get<ApplicableComponents>(fwDeviceIDRecord);
++        if (componentIndex == applicableComponents.size() - 1)
++        {
++            componentIndex = 0;
++            componentUpdateStatus.clear();
++            componentUpdateStatus[componentIndex] =
++                ComponentUpdateStatus::Accepted;
++            sendActivateFirmwareRequest();
++        }
++        else
++        {
++            componentIndex++;
++            componentUpdateStatus[componentIndex] =
++                ComponentUpdateStatus::Accepted;
++            sendUpdateComponentRequest(componentIndex);
++        }
++        return;
++    }
++
++    if (status)
++    {
++        error(
++            "Invalid post-apply status for endpoint ID '{EID}', state '{STATE}', auxiliary state '{AUX_STATE}', status '{AUX_STATUS}'",
++            "EID", eid, "STATE", status->current_state, "AUX_STATE",
++            status->aux_state, "AUX_STATUS", status->aux_state_status);
++    }
++    updateManager->updateDeviceCompletion(eid, false);
++}
++
+ void DeviceUpdater::sendActivateFirmwareRequest()
+ {
+     pldmRequest.reset();
+@@ -1041,6 +1069,79 @@
+     updateManager->updateDeviceCompletion(eid, true);
+ }
+ 
++int DeviceUpdater::sendGetStatusRequest(ResponseHandler callback)
++{
++    auto instanceIdResult = updateManager->instanceIdDb.next(eid);
++    if (!instanceIdResult)
++    {
++        error(
++            "Failed to allocate instance ID for get status request for endpoint ID '{EID}'",
++            "EID", eid);
++        return PLDM_ERROR;
++    }
++    auto instanceId = instanceIdResult.value();
++    Request request(sizeof(pldm_msg_hdr));
++    auto requestMsg = new (request.data()) pldm_msg;
++
++    auto rc = encode_get_status_req(instanceId, requestMsg,
++                                    PLDM_GET_STATUS_REQ_BYTES);
++    if (rc)
++    {
++        updateManager->instanceIdDb.free(eid, instanceId);
++        error(
++            "Failed to encode get status req for endpoint ID '{EID}', response code '{RC}'",
++            "EID", eid, "RC", rc);
++        return rc;
++    }
++
++    rc = updateManager->handler.registerRequest(
++        eid, instanceId, PLDM_FWUP, PLDM_GET_STATUS, std::move(request),
++        [alive = std::weak_ptr(aliveToken), callback = std::move(callback)](
++            mctp_eid_t eid, const pldm_msg* response, size_t respMsgLen) {
++            if (!alive.expired())
++            {
++                callback(eid, response, respMsgLen);
++            }
++        });
++    if (rc)
++    {
++        error(
++            "Failed to send get status request for endpoint ID '{EID}', response code '{RC}'",
++            "EID", eid, "RC", rc);
++    }
++    return rc;
++}
++
++std::optional<pldm_get_status_resp> DeviceUpdater::parseGetStatusResponse(
++    mctp_eid_t eid, const pldm_msg* response, size_t respMsgLen)
++{
++    if (response == nullptr || !respMsgLen)
++    {
++        error("No response received for get status for endpoint ID '{EID}'",
++              "EID", eid);
++        return std::nullopt;
++    }
++
++    pldm_get_status_resp status{};
++    // The packed response cannot provide an aligned decoder output pointer.
++    bitfield32_t updateOptionFlagsEnabled{};
++    auto rc = decode_get_status_resp(
++        response, respMsgLen, &status.completion_code, &status.current_state,
++        &status.previous_state, &status.aux_state, &status.aux_state_status,
++        &status.progress_percent, &status.reason_code,
++        &updateOptionFlagsEnabled);
++    if (rc || status.completion_code)
++    {
++        error(
++            "Failed to parse get status response for endpoint ID '{EID}', response code '{RC}', completion code '{CC}'",
++            "EID", eid, "RC", rc, "CC", status.completion_code);
++        return std::nullopt;
++    }
++
++    status.update_option_flags_enabled = updateOptionFlagsEnabled;
++    return status;
++}
++
+ void DeviceUpdater::sendCancelUpdateComponentRequest()
+ {
+     pldmRequest.reset();
+diff --git a/fw-update/device_updater.hpp b/fw-update/device_updater.hpp
+index decc60d..44fc9b3 100644
+--- a/fw-update/device_updater.hpp
++++ b/fw-update/device_updater.hpp
+@@ -2,7 +2,7 @@
+ 
+ #include "common/types.hpp"
+ 
+-#include <libpldm/base.h>
++#include <libpldm/firmware_update.h>
+ #include <linux/mctp.h>
+ 
+ #include <sdbusplus/message/native_types.hpp>
+@@ -10,6 +10,8 @@
+ #include <sdeventplus/event.hpp>
+ #include <sdeventplus/source/event.hpp>
+ 
++#include <functional>
++#include <memory>
+ #include <optional>
+ #include <string>
+ #include <string_view>
+@@ -305,7 +307,20 @@
+     void cancelUpdate(mctp_eid_t eid, const pldm_msg* response,
+                       size_t respMsgLen);
+ 
++    /** @brief Parse GetStatus, returning nullopt on missing or invalid data */
++    static std::optional<pldm_get_status_resp> parseGetStatusResponse(
++        mctp_eid_t eid, const pldm_msg* response, size_t respMsgLen);
++
+   private:
++    using ResponseHandler =
++        std::function<void(mctp_eid_t, const pldm_msg*, size_t)>;
++
++    /** @brief Send GetStatus; return an error if registration fails */
++    [[nodiscard]] int sendGetStatusRequest(ResponseHandler callback);
++
++    /** @brief Advance after a valid post-apply status, otherwise abort */
++    void handleApplyState(const std::optional<pldm_get_status_resp>& status);
++
+     /** @brief Send PassComponentTable command request
+      *
+      *  @param[in] compOffset - component offset in compImageInfos
+@@ -423,6 +438,9 @@
+      *        the device level
+      */
+     bool activationComplete;
++
++    /** @brief Suppress status callbacks after destruction */
++    std::shared_ptr<bool> aliveToken = std::make_shared<bool>(true);
+ };
+ 
+ } // namespace fw_update
+diff --git a/fw-update/test/device_updater_flow_test.cpp b/fw-update/test/device_updater_flow_test.cpp
+new file mode 100644
+index 0000000..fc3adbd
+--- /dev/null
++++ b/fw-update/test/device_updater_flow_test.cpp
+@@ -0,0 +1,192 @@
++#include "fw-update/update_manager.hpp"
++#include "test/test_instance_id.hpp"
++
++#include <functional>
++#include <sstream>
++
++#include <gtest/gtest.h>
++
++using namespace pldm;
++using namespace pldm::fw_update;
++using namespace std::chrono;
++
++namespace
++{
++class CompletionRecorder : public UpdateManagerBase
++{
++  public:
++    using UpdateManagerBase::UpdateManagerBase;
++    void updateDeviceCompletion(mctp_eid_t, bool success) override
++    {
++        results.push_back(success);
++        if (onCompletion)
++        {
++            onCompletion();
++        }
++    }
++    void updateActivationProgress() override {}
++    void activatePackage() override {}
++    void resetActivationState() override {}
++    std::vector<bool> results;
++    std::function<void()> onCompletion;
++};
++
++class DeviceUpdaterFlowTest : public testing::Test
++{
++  protected:
++    DeviceUpdaterFlowTest() :
++        event(sdeventplus::Event::get_default()),
++        handler(nullptr, event, ids, false), manager(event, handler, ids),
++        package(std::string(1024, '\0'))
++    {
++        handler.endpointMessageQueues[eid] =
++            std::make_shared<requester::EndpointMessageQueue>(
++                eid,
++                std::deque<std::shared_ptr<requester::RegisteredRequest>>{},
++                true);
++    }
++
++    void create()
++    {
++        record = {1, {0}, "set", {}, {}};
++        components = {{10, 100, 0xffffffff, 0, 0, 0, 1024, "new"}};
++        info = {{{10, 100}, 1}};
++        updater = std::make_unique<DeviceUpdater>(
++            eid, package, record, components, info, 512, &manager);
++    }
++
++    void drain()
++    {
++        for (int i = 0; i < 8; ++i)
++        {
++            if (!event.run(microseconds(0)))
++            {
++                break;
++            }
++        }
++    }
++
++    auto& queue()
++    {
++        return handler.endpointMessageQueues.at(eid)->requestQueue;
++    }
++
++    void reply(uint8_t command, std::initializer_list<uint8_t> payload)
++    {
++        ASSERT_FALSE(queue().empty());
++        auto request = queue().front();
++        queue().pop_front();
++        ASSERT_EQ(request->key.command, command);
++        Request response(sizeof(pldm_msg_hdr), 0);
++        response.insert(response.end(), payload);
++        ids.free(eid, request->key.instanceId);
++        request->responseHandler(
++            eid, reinterpret_cast<const pldm_msg*>(response.data()),
++            payload.size());
++        drain();
++    }
++
++    void apply(uint8_t result = PLDM_FWUP_APPLY_SUCCESS, uint16_t methods = 0)
++    {
++        const Request request{0,
++                              PLDM_FWUP,
++                              PLDM_APPLY_COMPLETE,
++                              result,
++                              static_cast<uint8_t>(methods),
++                              static_cast<uint8_t>(methods >> 8)};
++        auto response = updater->applyComplete(
++            reinterpret_cast<const pldm_msg*>(request.data()), 3);
++        ASSERT_EQ(response[sizeof(pldm_msg_hdr)], PLDM_SUCCESS);
++        drain();
++    }
++
++    void ready()
++    {
++        reply(PLDM_GET_STATUS, {0, 2, 5, 3, 0, 100, 0, 0, 0, 0, 0});
++    }
++
++    uint8_t activationFlag()
++    {
++        EXPECT_FALSE(queue().empty());
++        if (queue().empty())
++        {
++            return 0xff;
++        }
++        EXPECT_EQ(queue().front()->key.command, PLDM_ACTIVATE_FIRMWARE);
++        return queue().front()->reqMsg[sizeof(pldm_msg_hdr)];
++    }
++
++    static constexpr uint8_t eid = 13;
++    sdeventplus::Event event;
++    TestInstanceIdDb ids;
++    requester::Handler<requester::Request> handler;
++    CompletionRecorder manager;
++    std::stringstream package;
++    FirmwareDeviceIDRecord record;
++    ComponentImageInfos components;
++    ComponentInfo info;
++    std::unique_ptr<DeviceUpdater> updater;
++};
++
++TEST_F(DeviceUpdaterFlowTest, ReadyAfterApplyStartsActivation)
++{
++    create();
++    apply();
++    ready();
++    EXPECT_EQ(activationFlag(), 0);
++}
++
++TEST_F(DeviceUpdaterFlowTest, MissingPostApplyStatusFailsUpdate)
++{
++    create();
++    apply();
++    ASSERT_FALSE(queue().empty());
++    auto request = queue().front();
++    queue().pop_front();
++    ids.free(eid, request->key.instanceId);
++    request->responseHandler(eid, nullptr, 0);
++    drain();
++    EXPECT_TRUE(queue().empty());
++    ASSERT_EQ(manager.results.size(), 1);
++    EXPECT_FALSE(manager.results.front());
++}
++
++TEST_F(DeviceUpdaterFlowTest, InvalidPostApplyAuxStatusDoesNotAdvance)
++{
++    create();
++    apply();
++    manager.onCompletion = [this] { updater.reset(); };
++    reply(PLDM_GET_STATUS, {0, 2, 5, 3, 0x0a, 100, 0, 0, 0, 0, 0});
++    EXPECT_TRUE(queue().empty());
++    EXPECT_EQ(updater, nullptr);
++    ASSERT_EQ(manager.results.size(), 1);
++    EXPECT_FALSE(manager.results.front());
++}
++
++TEST_F(DeviceUpdaterFlowTest, DestroyedUpdaterIgnoresStatusResponse)
++{
++    create();
++    apply();
++    ASSERT_EQ(queue().size(), 1);
++    auto request = queue().front();
++    queue().pop_front();
++    ids.free(eid, request->key.instanceId);
++    updater.reset();
++    request->responseHandler(eid, nullptr, 0);
++    drain();
++    EXPECT_TRUE(manager.results.empty());
++}
++
++TEST_F(DeviceUpdaterFlowTest, IdleAfterApplyFailsWithoutCancellation)
++{
++    create();
++    apply();
++    manager.onCompletion = [this] { updater.reset(); };
++    reply(PLDM_GET_STATUS, {0, 0, 5, 3, 0, 100, 0, 0, 0, 0, 0});
++    EXPECT_EQ(updater, nullptr);
++    EXPECT_TRUE(queue().empty());
++    ASSERT_EQ(manager.results.size(), 1);
++    EXPECT_FALSE(manager.results.front());
++}
++
++} // namespace
+diff --git a/fw-update/test/device_updater_test.cpp b/fw-update/test/device_updater_test.cpp
+index f6fed56..0bf8521 100644
+--- a/fw-update/test/device_updater_test.cpp
++++ b/fw-update/test/device_updater_test.cpp
+@@ -314,3 +314,46 @@
+     deviceUpdater.activateFirmware(0, activateMsg, 3);
+     EXPECT_EQ(deviceUpdater.getProgress(), 100);
+ }
++
++TEST_F(DeviceUpdaterTest, ParseGetStatusResponse)
++{
++    // READY XFER after APPLY, aux state IDLE/LEARN COMPONENTS/READY XFER,
++    // progress 100%, reason code initialization, nonzero update option flags
++    constexpr std::array<uint8_t,
++                         sizeof(pldm_msg_hdr) + sizeof(pldm_get_status_resp)>
++        getStatusResp{0x00, 0x05, 0x1B, 0x00, 0x02, 0x05, 0x03,
++                      0x00, 0x64, 0x00, 0x78, 0x56, 0x34, 0x12};
++    auto respMsg = reinterpret_cast<const pldm_msg*>(getStatusResp.data());
++
++    auto status = DeviceUpdater::parseGetStatusResponse(
++        0, respMsg, sizeof(pldm_get_status_resp));
++    ASSERT_TRUE(status.has_value());
++    EXPECT_EQ(status->completion_code, PLDM_SUCCESS);
++    EXPECT_EQ(status->current_state, PLDM_FD_STATE_READY_XFER);
++    EXPECT_EQ(status->previous_state, PLDM_FD_STATE_APPLY);
++    EXPECT_EQ(status->aux_state, PLDM_FD_IDLE_LEARN_COMPONENTS_READ_XFER);
++    EXPECT_EQ(status->aux_state_status,
++              PLDM_FD_AUX_STATE_IN_PROGRESS_OR_SUCCESS);
++    EXPECT_EQ(status->progress_percent, 100);
++    EXPECT_EQ(status->reason_code, PLDM_FD_INITIALIZATION);
++    EXPECT_EQ(static_cast<uint32_t>(status->update_option_flags_enabled.value),
++              0x12345678u);
++}
++
++TEST_F(DeviceUpdaterTest, ParseGetStatusResponseErrors)
++{
++    // No response
++    EXPECT_FALSE(DeviceUpdater::parseGetStatusResponse(0, nullptr, 0));
++
++    // Non-success completion code
++    constexpr std::array<uint8_t, sizeof(pldm_msg_hdr) + 1> ccError{
++        0x00, 0x05, 0x1B, PLDM_ERROR};
++    auto respMsg = reinterpret_cast<const pldm_msg*>(ccError.data());
++    EXPECT_FALSE(DeviceUpdater::parseGetStatusResponse(0, respMsg, 1));
++
++    // Truncated payload
++    constexpr std::array<uint8_t, sizeof(pldm_msg_hdr) + 4> truncated{
++        0x00, 0x05, 0x1B, 0x00, 0x02, 0x05, 0x03};
++    respMsg = reinterpret_cast<const pldm_msg*>(truncated.data());
++    EXPECT_FALSE(DeviceUpdater::parseGetStatusResponse(0, respMsg, 4));
++}
+diff --git a/fw-update/test/meson.build b/fw-update/test/meson.build
+index 4030484..edb5d02 100644
+--- a/fw-update/test/meson.build
++++ b/fw-update/test/meson.build
+@@ -18,6 +18,7 @@
+     'package_parser_test',
+     'device_updater_test',
+     'update_manager_test',
++    'device_updater_flow_test',
+     'firmware_inventory_manager_test',
+     'firmware_inventory_test',
+     'condition_collector_test',
+@@ -31,6 +32,7 @@
+         executable(
+             t.underscorify(),
+             t + '.cpp',
++            cpp_args: t == 'device_updater_flow_test' ? ['-fno-access-control'] : [],
+             implicit_include_directories: false,
+             include_directories: '../../pldmd',
+             dependencies: test_deps,

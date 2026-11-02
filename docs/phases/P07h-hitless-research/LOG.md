@@ -5,3 +5,6 @@ Two scout subagents wrote the source logs (01a BMC layer, 01b device side), save
 
 ## 2026-11-02 · R2 done (ranking + ADR 0055), waits for Nurul's R3 stage marker
 Re-checked deciding sources on Gerrit (public REST): found pldm changes 96364–96367 (self-contained activation series, NEW, created 2026-10-27, updated up to 2026-10-30, no human review votes, author reports a test on a real board). This changes A12 from "reading + emulator test" to "independent test of the upstream series as patches". Ranking in docs/research/hitless/04-hypotheses.md, decision in ADR 0055. Gemini's summary checked: tiers agree; two claims carry emulator-only labels. Limit: the commit-message hardware claim is the author's, not verified by us. Time lost: none. VM time: none.
+
+## 2026-11-02 · R3 started: A12 apply attempts (3 of 3 used)
+Series 96364-96367 does not apply to our pldm pin 71b1b2b (with or without our patches); it applies cleanly to its own parent dfb79e8. Details: evidence/P07h/R3-A12/apply-attempts.md. Using it in an image needs a pldm pin bump (27 files upstream) and a re-port of local patches 0001-0004: a change to ADR 0055's "apply as patches under patches/pldm". Stopped and asked Nurul. Time lost: ~15 min. VM time: none.
