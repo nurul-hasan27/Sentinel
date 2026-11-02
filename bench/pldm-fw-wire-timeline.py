@@ -1,3 +1,4 @@
+"""pldm-fw-wire-timeline.py <serial-a.pcap> — P07h R3. Plain English: shows when the BMC asked the device to activate (ActivateFirmware) and when the device answered a GetStatus, relative to that moment."""
 import sys,struct
 sys.path.insert(0,'emulators')
 from accelerator import mctp

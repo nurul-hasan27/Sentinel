@@ -9,3 +9,6 @@ Re-checked deciding sources on Gerrit (public REST): found pldm changes 96364–
 ## 2026-11-02 · R3 started: A12 apply attempts (3 of 3 used)
 Series 96364-96367 does not apply to our pldm pin 71b1b2b (with or without our patches); it applies cleanly to its own parent dfb79e8. Details: evidence/P07h/R3-A12/apply-attempts.md. Using it in an image needs a pldm pin bump (27 files upstream) and a re-port of local patches 0001-0004: a change to ADR 0055's "apply as patches under patches/pldm". Stopped and asked Nurul. Time lost: ~15 min. VM time: none.
 - 2026-11-02 R3 build 1 failed: Yocto QA 'Missing Upstream-Status' on pldm patches; added the header, rebuilding. Lost ~10 min, VM ~0.3 h.
+
+## 2026-11-02 · R3 part 1 done (A1 control, A12 on research branch)
+Nurul chose "bump pin, re-port". Branch p07h-r3-pldm-series: pldm dfb79e8 + Gerrit 96364-96367 + our 4 patches re-ported (0005-0008). Errors: (1) Yocto QA "Missing Upstream-Status" (build 1, ~10 min); (2) C++ "conflicting declaration 'auto key'" where ported 93800 met 96366 (build 2, fixed as patch 0008, build 3 ok); (3) block default KeyError in 6 unit tests after adding the `activation` param (fixed with p.get). Time lost ~1 h; VM ~1.6 h (~$0.3). Stories resolved "default" to s19, not s17 (A1 control used s19). Results: docs/research/hitless/06-results.md. Not done: A2, A3, a failure case for the series.
