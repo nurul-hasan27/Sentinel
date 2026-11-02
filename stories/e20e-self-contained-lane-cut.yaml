@@ -1,0 +1,25 @@
+story: e20e-self-contained-lane-cut
+title: "E20e · Self-contained activation while the cable is cut for a few seconds"
+audience_note: "Same as E20c, but the cable that carries the update session is cut for 8 seconds the moment activation starts (the device is silent 3 s anyway). A BMC that keeps asking the device (open pldm series 96364-96367) should retry and see it come back; one that does not check never notices. Emulated, test keys, not real hardware."
+vars:
+  image: default
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 64, firmware_lane_cut_s: 8}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - pause: "The device runs firmware 1.0.0 and is trusted. Now the operator sends 1.1.0."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", activation: self-contained, expect_outcome: activated}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: core/ledger-verify
+    with: {expect: ok}

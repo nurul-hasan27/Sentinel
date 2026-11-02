@@ -170,13 +170,14 @@ class Accelerator:
                     fut.set_result((lane.name, body))
 
     # ---- P07: firmware device ----
-    def enable_firmware(self, state_dir=None, version: str = "1.0.0", meas_xor: int = 0, activation_s: int = 3, dark_s: float = 3.0, max_xfer: int = 0):
+    def enable_firmware(self, state_dir=None, version: str = "1.0.0", meas_xor: int = 0, activation_s: int = 3, dark_s: float = 3.0, max_xfer: int = 0, lane_cut_on_activate_s: float = 0.0):
         """Make this device a PLDM firmware device with two banks (banks.py, fd.py). dark_s = how long it is silent while it restarts."""
         from .banks import Banks
         from .fd import FirmwareDevice
         self.banks = Banks(state_dir, version=version, meas_xor=meas_xor)
         self.banks.listener = lambda ev: self._fw_note({"t": time.time(), **ev})
         self.dark_s = dark_s
+        self.lane_cut_on_activate_s = lane_cut_on_activate_s     # P07h R3 fault injection: the cable carrying the update session is cut for this long when activation starts
         self.fw = FirmwareDevice(self.banks, hashlib.sha256(b"sentinel-accelerator-uuid").digest()[:16], on_activate=self._fw_activate,
                                  log=lambda kind, text, **kw: self._fw_note({"t": time.time(), "kind": kind, "text": text, **kw}),
                                  max_xfer=max_xfer, activation_s=activation_s)
@@ -233,7 +234,18 @@ class Accelerator:
         await self.reboot(dark_s=dark_s, activate_pending=False, reason="power failed during an update")
 
     def _fw_activate(self, info: dict):
-        asyncio.get_running_loop().call_later(0.3, lambda: asyncio.create_task(self.reboot(activate_pending=True, reason="activation requested by the update agent")))
+        loop = asyncio.get_running_loop()
+        loop.call_later(0.3, lambda: asyncio.create_task(self.reboot(activate_pending=True, reason="activation requested by the update agent")))
+        n = getattr(self, "lane_cut_on_activate_s", 0.0)
+        lane = self.fw_lane
+        if n and lane is not None:
+            def cut():
+                lane.cut = True
+                self._fw_note({"t": time.time(), "kind": "lane-cut", "text": f"cable {lane.name} cut for {n} s (fault injection, P07h)", "cut_s": n})
+            def restore():
+                lane.cut = False
+                self._fw_note({"t": time.time(), "kind": "lane-restored", "text": f"cable {lane.name} restored"})
+            loop.call_later(0.3, cut); loop.call_later(0.3 + n, restore)
 
     async def power_cycle(self, dark_s: float | None = None):
         """A power cycle at the bench (front panel, host power event, the tray's AC power): the device restarts and would start a stored image if it may.

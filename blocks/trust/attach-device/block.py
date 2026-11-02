@@ -16,7 +16,7 @@ class Impl(Block):
             accs[lane] = await b.start_spdm_device(ident, lane, eid=9 + i)
             if p.get("lane_rate_bps"): accs[lane].set_rate(p["lane_rate_bps"])
             if p.get("firmware") and i == 0:                 # P07: the first device also carries two firmware banks and answers PLDM firmware update (type 5)
-                b.enable_device_firmware(accs[lane], p["firmware"], dark_s=p["firmware_dark_s"], max_xfer=p["firmware_xfer"])
+                b.enable_device_firmware(accs[lane], p["firmware"], dark_s=p["firmware_dark_s"], max_xfer=p["firmware_xfer"], lane_cut_on_activate_s=p.get("firmware_lane_cut_s", 0.0))
         mapping = await b.bring_up_lanes([l for _, l in devs])
         b.lane_map = mapping
         ctx.emit(title_plain="Device(s) attached", result="; ".join(f"{ident} on {lane}" for ident, lane in devs), frm="emu-gpu", to="lane-a", kind="process", ref="trust-device:attached",
