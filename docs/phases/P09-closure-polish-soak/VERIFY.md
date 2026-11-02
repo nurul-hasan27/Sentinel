@@ -67,3 +67,19 @@ Emulator only. No hardware result exists.
 | Sanitizers | `make cpp-sanitize` | 156 passed | below |
 | Console | `npx playwright test` | 27 passed | below |
 Independent review: verifier subagent, 2026-10-31: kit soak/power-cycle/report issues fixed; demo Level 3 issues sent back to the demo session; see LOG.
+
+## Deviation work 2026-11-02 (merged main; logs under evidence/P09/deviations/)
+| Check | Command | Result | Log |
+|---|---|---|---|
+| Type check | `npx tsc --noEmit` | exit 0 | final-suites/tsc-2.log |
+| Console, server fixtures | `npx playwright test tests/fast.spec.ts` | 30 passed | final-suites/playwright-fast-2.log |
+| Console, replay-only build | `npx playwright test -c playwright.static.config.ts` | 10 passed | final-suites/playwright-static-2.log |
+| Live console on the real bench | `npx playwright test tests/live.spec.ts` | 2 passed (after rebuilding console/dist) | track-C/32-playwright-live-rebuilt.log |
+| C++ with sanitizers | `make cpp-sanitize` | rc 0; amd-decode-tests 4 passed, coordinator-tests 156 passed | review-fixes/cpp-sanitize.log |
+| Python, orchestrator + hwkit | `pytest orchestrator hwkit -q -rs` | 302 passed, 2 skipped (live bench tests) | review-fixes/pytest-orch-hwkit.log |
+| Python, full suite, **partial** | `pytest -q -rs --ignore=emulators/accelerator/tests/test_mctp.py` | 676 passed, 9 failed, 2 skipped: all 9 failures are `ModuleNotFoundError: bitarray`, and test_mctp.py needs `pymctp`; both packages were lost when `.venv` was rebuilt (see LOG). **The full `make test` has not been re-run since.** | final-suites/make-test-2-partial.log |
+| Last full run before the rebuild | `make test` | 690 passed, 5 skipped (3 metrics-check tests need promtool and the OpenMetrics validator) | review-fixes/pytest-full-rs.log |
+| Stories | via bench/run-story-evidence.sh | see DEVIATIONS update table; 12 review-fix runs passed first attempt | review-fixes/story-runs.log, track-C/queue-log.txt |
+
+**Numbers without a saved log (do not rely on them):** 634 / 646 / 655 unit tests, 25 / 27 console tests quoted earlier in this file and in REPORT-A.md / LOG.md; the claim "C++ sanitizers 156" is now backed by review-fixes/cpp-sanitize.log. Earlier statement that the live suite passed on the rebuilt console was wrong (old build); the valid result is the 2 passed above.
+Independent review 2026-11-02: verifier subagent checked every item against PLAN.md and the saved logs; its 15 findings are fixed or recorded in DEVIATIONS (update 2026-11-02).
