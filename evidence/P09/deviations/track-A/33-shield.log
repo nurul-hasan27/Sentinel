@@ -1,0 +1,3 @@
+.venv/bin/pytest -q orchestrator/tests/test_shield_prober.py orchestrator/tests/test_shield_routetable.py
+.......                                                                  [100%]
+7 passed in 1.68s
