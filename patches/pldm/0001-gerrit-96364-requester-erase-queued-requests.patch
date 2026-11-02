@@ -12,6 +12,7 @@ Tested: queued cancellation preserves the following request.
 
 Change-Id: Iec638acac2bf32c4aaf7b552def745c61d56a4c8
 Signed-off-by: P Arun Kumar Reddy <arunpapannagari23@gmail.com>
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/pldm/+/96364]
 ---
  requester/handler.hpp           |  2 +-
  requester/test/handler_test.cpp | 34 +++++++++++++++++++++++++++++++++

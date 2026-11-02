@@ -3,6 +3,7 @@ From: t <a@b>
 Date: Mon, 2 Nov 2026 20:19:01 +0530
 Subject: [PATCH 6/7] port 0003 (93800) onto series
 
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/pldm/+/93800] (re-ported by Sentinel onto 96366)
 ---
  fw-update/activation_methods.hpp           | 112 ++++++++++++++++++++
  fw-update/device_updater.cpp               |  10 ++

@@ -3,6 +3,7 @@ From: t <a@b>
 Date: Mon, 2 Nov 2026 20:17:35 +0530
 Subject: [PATCH 5/7] port 0001 0002
 
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/pldm/+/94552] (CPER part; the PDR part is Pending, local fix, see D-014)
 ---
  platform-mc/event_manager.cpp    | 59 ++++++++++++++++++++++++++++++++
  platform-mc/event_manager.hpp    | 17 +++++++++

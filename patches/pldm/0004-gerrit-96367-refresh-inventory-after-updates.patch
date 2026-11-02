@@ -18,6 +18,7 @@ version refreshed right after activation.
 
 Change-Id: I7341188c6571190c82d5188618529822d0e4b973
 Signed-off-by: P Arun Kumar Reddy <arunpapannagari23@gmail.com>
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/pldm/+/96367]
 ---
  docs/fw_update_configuration.md           |   9 +-
  fw-update/aggregate_update_manager.cpp    |  10 +

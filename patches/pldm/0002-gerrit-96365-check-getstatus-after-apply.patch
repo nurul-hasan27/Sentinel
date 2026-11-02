@@ -13,6 +13,7 @@ Tested: successful update on vr-c2-obmc.
 
 Change-Id: I5e42f1fb9652e7cf1b1e2b97c20bf12ddceda455
 Signed-off-by: P Arun Kumar Reddy <arunpapannagari23@gmail.com>
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/pldm/+/96365]
 ---
  fw-update/device_updater.cpp                | 151 ++++++++++++---
  fw-update/device_updater.hpp                |  20 +-

@@ -21,6 +21,7 @@ reboot. OnReset retained the active version until a power cycle.
 
 Change-Id: Id7e94858a8888b49ad902d2d4e31e58f908b1c8f
 Signed-off-by: P Arun Kumar Reddy <arunpapannagari23@gmail.com>
+Upstream-Status: Submitted [https://gerrit.openbmc.org/c/openbmc/pldm/+/96366]
 ---
  common/types.hpp                            |   4 +-
  docs/fw_update_configuration.md             |  18 ++
