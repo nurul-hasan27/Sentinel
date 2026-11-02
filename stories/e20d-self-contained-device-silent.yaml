@@ -1,0 +1,25 @@
+story: e20d-self-contained-device-silent
+title: "E20d · Self-contained activation where the device stays silent longer than it promised"
+audience_note: "The package asks for self-contained activation and the device says it needs 3 s, but stays silent for 40 s. A BMC that checks the device (open pldm series 96364-96367) should notice and report the update as failed; one that does not check reports success. Emulated device, test keys, not real hardware."
+vars:
+  image: default
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 64, firmware_dark_s: 40}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - pause: "The device runs firmware 1.0.0 and is trusted. Now the operator sends 1.1.0."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", activation: self-contained}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: core/ledger-verify
+    with: {expect: ok}
