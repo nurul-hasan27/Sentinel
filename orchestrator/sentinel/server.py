@@ -141,7 +141,7 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
     def soak():
         """The soak and footprint summaries once they exist (evidence/P09/soak/summary.json, footprint.json); otherwise says so. Never invented."""
         out = {}
-        for k, f in (("soak", "soak/summary.json"), ("footprint", "footprint/footprint.json"), ("vex", "vex/summary.json")):
+        for k, f in (("soak", "soak/summary.json"), ("footprint", "footprint/footprint.json"), ("footprint_s19", "footprint/footprint-s19.json"), ("vex", "vex/summary.json")):
             p = ROOT / "evidence" / "P09" / f
             out[k] = json.loads(p.read_text()) if p.exists() else None
         return out

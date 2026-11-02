@@ -43,7 +43,7 @@ function Growth({ g }: { g: Doc }) {
 
 export default function Soak() {
   const { data: d, error, loading } = useData("soak", api.soak);
-  const soak = d?.soak as Doc | null | undefined, fp = d?.footprint as Doc | null | undefined, vex = d?.vex as Doc | null | undefined;
+  const soak = d?.soak as Doc | null | undefined, fp = d?.footprint as Doc | null | undefined, vex = d?.vex as Doc | null | undefined, f19 = d?.footprint_s19 as Doc | null | undefined;
   const g = (soak?.growth_findings ?? {}) as Doc;
   const ram = (fp?.idle_ram_default_image_after_22h_soak ?? {}) as Doc;
   const ipk = (fp?.sentinel_package_ipk_bytes ?? {}) as Record<string, number>;
@@ -129,6 +129,24 @@ export default function Soak() {
         )}
       </Section>
 
+      {f19 && (() => {
+        const im = (f19.images ?? {}) as Record<string, Doc>;
+        const cols: [string, string][] = [["stock", "Stock OpenBMC (no Sentinel)"], ["default", "Sentinel, default image"], ["hardened", "Sentinel, hardened image"]];
+        const idle: Record<string, [string, string]> = { default: ["874,704", "≈ 71 %"], hardened: ["878,176", "≈ 71 %"] };
+        return (
+          <Section eyebrow="Footprint · measured 2 Nov 2026 (images s19)" title="Default, hardened and stock side by side" testid="footprint-s19">
+            <div className="card scrollx"><table><thead><tr><th></th>{cols.map(([k, t]) => <th key={k}>{t}</th>)}</tr></thead><tbody>
+              <tr><td>Packages</td>{cols.map(([k]) => <td key={k} className="mono">{fmt(num(im[k]?.packages))}</td>)}</tr>
+              <tr><td>Installed size (KiB, from buildhistory)</td>{cols.map(([k]) => <td key={k} className="mono">{fmt(num(im[k]?.installed_kib))}</td>)}</tr>
+              <tr><td>Sentinel packages (KiB)</td>{cols.map(([k]) => <td key={k} className="mono">{fmt(num(im[k]?.sentinel_kib))}{k !== "stock" ? ` (${String(im[k]?.sentinel_share_percent)} %)` : ""}</td>)}</tr>
+              <tr><td>Memory available at idle (kB)</td><td className="faint">not measured</td><td className="mono">{idle.default[0]}</td><td className="mono">{idle.hardened[0]}</td></tr>
+              <tr><td>CPU busy at idle (emulator)</td><td className="faint">not measured</td><td className="mono">{idle.default[1]}</td><td className="mono">{idle.hardened[1]}</td></tr>
+            </tbody></table></div>
+            <p className="small muted" style={{ marginTop: 12 }}>Everything our build adds over the stock image comes to {fmt(num((f19.default_vs_stock as Doc | undefined)?.extra_installed_kib))} KiB across {String((f19.default_vs_stock as Doc | undefined)?.extra_packages)} more packages (Sentinel packages, TPM tools and kernel options). The CPU figure is emulator time, good for comparing the two images, not a hardware number. Idle RAM and CPU: 10 minutes idle, one boot per image, raw files in evidence/P09/footprint/idle-s19.</p>
+          </Section>
+        );
+      })()}
+
       <Section testid="vex-box">
         {loading ? <CardsSkeleton n={1} h={90} /> : !vex ? <Empty testid="vex-box-empty">Not measured yet. CVE triage fills from <span className="mono">evidence/P09/vex</span>.</Empty> : (
           <a href="#/security" className="card lift row" style={{ textDecoration: "none", color: "var(--ink)", justifyContent: "space-between", flexWrap: "nowrap" }}>
@@ -137,7 +155,7 @@ export default function Soak() {
           </a>
         )}
       </Section>
-      <Source>evidence/P09/soak/summary.json and evidence/P09/footprint/footprint.json. Emulated BMC (QEMU AST2600), emulated timing, not real hardware. {soak?.bmc_boots_note ? `BMC boots ${String(soak.bmc_boots_note)}.` : ""}</Source>
+      <Source>evidence/P09/soak/summary.json evidence/P09/footprint/footprint.json (s17, hand-collected, superseded) and footprint-s19.json (buildhistory). Emulated BMC (QEMU AST2600), emulated timing, not real hardware. {soak?.bmc_boots_note ? `BMC boots ${String(soak.bmc_boots_note)}.` : ""}</Source>
     </div>
   );
 }
