@@ -1,0 +1,195 @@
+From 9f98efc68ae63c0f64732a95608e5cb34bd9510a Mon Sep 17 00:00:00 2001
+From: t <a@b>
+Date: Mon, 2 Nov 2026 20:17:35 +0530
+Subject: [PATCH 5/7] port 0001 0002
+
+---
+ platform-mc/event_manager.cpp    | 59 ++++++++++++++++++++++++++++++++
+ platform-mc/event_manager.hpp    | 17 +++++++++
+ platform-mc/platform_manager.cpp | 11 ++++++
+ platform-mc/terminus.cpp         |  9 +++++
+ platform-mc/terminus.hpp         | 15 ++++++++
+ 5 files changed, 111 insertions(+)
+
+diff --git a/platform-mc/event_manager.cpp b/platform-mc/event_manager.cpp
+index c517712..6add935 100644
+--- a/platform-mc/event_manager.cpp
++++ b/platform-mc/event_manager.cpp
+@@ -7,6 +7,7 @@
+ 
+ #include <phosphor-logging/lg2.hpp>
+ #include <xyz/openbmc_project/Dump/Create/common.hpp>
++#include <xyz/openbmc_project/Logging/CPER/Types/common.hpp>
+ #include <xyz/openbmc_project/Logging/Entry/server.hpp>
+ 
+ #include <cerrno>
+@@ -352,6 +353,11 @@ int EventManager::processCperEvent(pldm_tid_t tid, uint16_t eventId,
+                   cperEvent->event_data_length);
+         ofs.close();
+ 
++        if (submitCperForProcessing(fileName, tid, cperEvent->format_type) !=
++            PLDM_SUCCESS)
++        {
++            lg2::warning("Failed to submit CPER payload for processing");
++        }
+         if (cperEvent->format_type == PLDM_PLATFORM_CPER_EVENT_WITH_HEADER)
+         {
+             rc = createCperDumpEntry("CPER", fileName, terminusName);
+@@ -636,5 +642,58 @@ exec::task<int> EventManager::pollForPlatformEventMessage(
+     co_return completionCode;
+ }
+ 
++int EventManager::submitCperForProcessing(const std::string& fileName,
++                                          pldm_tid_t tid, uint8_t formatType)
++{
++    constexpr auto cperService = "xyz.openbmc_project.Logging.CPER.Processor";
++    constexpr auto cperObjPath = "/xyz/openbmc_project/logging/cper";
++    constexpr auto cperInterface = "xyz.openbmc_project.Logging.CPER.Processor";
++    constexpr auto defaultInventoryPath = "/xyz/openbmc_project/inventory";
++
++    auto cperFd = open(fileName.c_str(), O_RDONLY);
++    if (cperFd < 0)
++    {
++        lg2::error("Failed to open CPER file {FILE}, errno={ERR}", "FILE",
++                   fileName, "ERR", std::strerror(errno));
++        return PLDM_ERROR;
++    }
++
++    std::string inventoryPath = defaultInventoryPath;
++    auto terminusIt = termini.find(tid);
++    if (terminusIt != termini.end() && terminusIt->second)
++    {
++        const auto& path = terminusIt->second->getInventoryPath();
++        if (!path.empty())
++        {
++            inventoryPath = path;
++        }
++    }
++
++    try
++    {
++        auto& bus = pldm::utils::DBusHandler::getBus();
++        auto method = bus.new_method_call(cperService, cperObjPath,
++                                          cperInterface, "Process");
++        using ContentType = sdbusplus::common::xyz::openbmc_project::logging::
++            cper::Types::ContentType;
++        auto contentType = (formatType == PLDM_PLATFORM_CPER_EVENT_WITH_HEADER)
++                               ? ContentType::CPER
++                               : ContentType::CPERSection;
++        method.append(sdbusplus::object_path(inventoryPath), contentType,
++                      sdbusplus::message::unix_fd(cperFd));
++        bus.call_noreply(method);
++    }
++    catch (const std::exception& e)
++    {
++        lg2::error("Failed to submit CPER for processing. Error={ERROR}",
++                   "ERROR", e);
++        close(cperFd);
++        return PLDM_ERROR;
++    }
++
++    close(cperFd);
++    return PLDM_SUCCESS;
++}
++
+ } // namespace platform_mc
+ } // namespace pldm
+diff --git a/platform-mc/event_manager.hpp b/platform-mc/event_manager.hpp
+index 1256786..05683b1 100644
+--- a/platform-mc/event_manager.hpp
++++ b/platform-mc/event_manager.hpp
+@@ -224,6 +224,23 @@ class EventManager
+                                  uint16_t eventId,
+                                  std::vector<uint8_t>& eventMessage);
+ 
++    /**
++     * @brief Submit CPER content to CPER processing service.
++     *
++     * The helper converts the PLDM terminus identifier into the
++     * corresponding inventory object path and invokes the D-Bus
++     * Process() interface exposed by the CPER processing service.
++     *
++     * @param[in] fileName Path of file containing CPER binary payload.
++     * @param[in] tid PLDM terminus identifier that originated the CPER.
++     * @param[in] formatType Format type from pldm_platform_cper_event.
++     *
++     * @return PLDM_SUCCESS on successful submission.
++     * @return PLDM_ERROR on failure.
++     */
++    int submitCperForProcessing(const std::string& fileName, pldm_tid_t tid,
++                                uint8_t formatType);
++
+     /** @brief Reference of terminusManager */
+     TerminusManager& terminusManager;
+ 
+diff --git a/platform-mc/platform_manager.cpp b/platform-mc/platform_manager.cpp
+index c5ef1c3..9ff20c3 100644
+--- a/platform-mc/platform_manager.cpp
++++ b/platform-mc/platform_manager.cpp
+@@ -348,6 +348,17 @@ exec::task<int> PlatformManager::getPDRs(std::shared_ptr<Terminus> terminus)
+             co_return rc;
+         }
+ 
++        if (responseCnt < sizeof(pldm_pdr_hdr))
++        {
++            // Not even a complete PDR header: the terminus sent a malformed
++            // record, stop discovery instead of parsing stale/empty data.
++            lg2::error(
++                "GetPDR response of {CNT} bytes from terminus {TID} is shorter than a PDR header",
++                "CNT", responseCnt, "TID", tid);
++            terminus->pdrs.clear();
++            co_return PLDM_ERROR_INVALID_LENGTH;
++        }
++
+         if (transferFlag == PLDM_PLATFORM_TRANSFER_START_AND_END)
+         {
+             // single-part
+diff --git a/platform-mc/terminus.cpp b/platform-mc/terminus.cpp
+index 6c766ea..d30a42d 100644
+--- a/platform-mc/terminus.cpp
++++ b/platform-mc/terminus.cpp
+@@ -165,6 +165,15 @@ void Terminus::parseTerminusPDRs()
+ {
+     for (auto& pdr : pdrs)
+     {
++        // A device may return a record shorter than a PDR header (even empty);
++        // never read the header past the end of the data we actually received.
++        if (pdr.size() < sizeof(pldm_pdr_hdr))
++        {
++            lg2::error(
++                "Ignoring PDR record of {SIZE} bytes, shorter than the {HDR} byte PDR header",
++                "SIZE", pdr.size(), "HDR", sizeof(pldm_pdr_hdr));
++            continue;
++        }
+         auto pdrHdr = std::start_lifetime_as<pldm_pdr_hdr>(pdr.data());
+         switch (pdrHdr->type)
+         {
+diff --git a/platform-mc/terminus.hpp b/platform-mc/terminus.hpp
+index 8bcc047..6342814 100644
+--- a/platform-mc/terminus.hpp
++++ b/platform-mc/terminus.hpp
+@@ -182,6 +182,21 @@ class Terminus
+      */
+     std::shared_ptr<NumericSensor> getSensorObject(SensorID id);
+ 
++    /**
++     * @brief Get inventory object path associated with this terminus.
++     *
++     * The inventory path is created when the terminus inventory object
++     * is instantiated and can be used by external services to associate
++     * events, logs, and telemetry with the originating hardware component.
++     *
++     * @return Inventory object path. Returns empty string if inventory
++     *         object has not yet been created.
++     */
++    const std::string& getInventoryPath() const
++    {
++        return inventoryPath;
++    }
++
+   private:
+     /** @brief Find the Terminus Name from the Entity Auxiliary name list
+      *         The Entity Auxiliary name list is entityAuxiliaryNamesTbl.
+-- 
+2.56.0
+

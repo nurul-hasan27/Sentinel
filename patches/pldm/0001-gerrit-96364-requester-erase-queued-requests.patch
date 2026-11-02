@@ -1,0 +1,77 @@
+From 267d24ba44700fe66d3e7b554d98bbd403d65117 Mon Sep 17 00:00:00 2001
+From: P Arun Kumar Reddy <arunpapannagari23@gmail.com>
+Date: Wed, 28 Oct 2026 01:49:24 +0530
+Subject: [PATCH 1/7] requester: erase queued requests in place
+
+Keep unregisterRequest's endpoint queue by reference so lookup and
+erase use the same container. Copying the queue passes an iterator
+from the copy to erase on the original, which can crash when
+canceling a queued request.
+
+Tested: queued cancellation preserves the following request.
+
+Change-Id: Iec638acac2bf32c4aaf7b552def745c61d56a4c8
+Signed-off-by: P Arun Kumar Reddy <arunpapannagari23@gmail.com>
+---
+ requester/handler.hpp           |  2 +-
+ requester/test/handler_test.cpp | 34 +++++++++++++++++++++++++++++++++
+ 2 files changed, 35 insertions(+), 1 deletion(-)
+
+diff --git a/requester/handler.hpp b/requester/handler.hpp
+index 5b3f26d..787f056 100644
+--- a/requester/handler.hpp
++++ b/requester/handler.hpp
+@@ -340,7 +340,7 @@ class Handler
+                     "EID", (unsigned)eid, "INSTANCEID", (unsigned)instanceId);
+                 return PLDM_ERROR;
+             }
+-            auto requestMsg = endpointMessageQueues[eid]->requestQueue;
++            auto& requestMsg = endpointMessageQueues[eid]->requestQueue;
+             /* Find the registered request in the requestQueue */
+             for (auto it = requestMsg.begin(); it != requestMsg.end();)
+             {
+diff --git a/requester/test/handler_test.cpp b/requester/test/handler_test.cpp
+index 588c265..ff79634 100644
+--- a/requester/test/handler_test.cpp
++++ b/requester/test/handler_test.cpp
+@@ -326,3 +326,37 @@ TEST_F(HandlerTest, asyncRequestResponseByCoroutine)
+ 
+     stdexec::sync_wait(scope.on_empty());
+ }
++
++TEST_F(HandlerTest, cancelQueuedRequestPreservesFollowingRequest)
++{
++    Handler<NiceMock<MockRequest>> reqHandler(
++        pldmTransport, event, instanceIdDb, false, seconds(1), 0,
++        milliseconds(100));
++    auto first = instanceIdDb.next(eid);
++    auto cancelled = instanceIdDb.next(eid);
++    auto last = instanceIdDb.next(eid);
++    ASSERT_TRUE(first);
++    ASSERT_TRUE(cancelled);
++    ASSERT_TRUE(last);
++    int completed = 0;
++    auto onResponse = [&](auto, auto, auto) { ++completed; };
++    ASSERT_EQ(reqHandler.registerRequest(eid, *first, 0, 0, pldm::Request{},
++                                         onResponse),
++              PLDM_SUCCESS);
++    ASSERT_EQ(
++        reqHandler.registerRequest(eid, *cancelled, 0, 0, pldm::Request{},
++                                   [](auto, auto, auto) { ADD_FAILURE(); }),
++        PLDM_SUCCESS);
++    ASSERT_EQ(reqHandler.registerRequest(eid, *last, 0, 0, pldm::Request{},
++                                         onResponse),
++              PLDM_SUCCESS);
++
++    ASSERT_EQ(reqHandler.unregisterRequest(eid, *cancelled, 0, 0),
++              PLDM_SUCCESS);
++    pldm::Response response(sizeof(pldm_msg_hdr) + sizeof(uint8_t));
++    auto message = reinterpret_cast<const pldm_msg*>(response.data());
++    reqHandler.handleResponse(eid, *first, 0, 0, message, 1);
++    reqHandler.handleResponse(eid, *cancelled, 0, 0, message, 1);
++    reqHandler.handleResponse(eid, *last, 0, 0, message, 1);
++    EXPECT_EQ(completed, 2);
++}
+-- 
+2.56.0
+

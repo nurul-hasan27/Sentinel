@@ -1,0 +1,346 @@
+From 2a423c2b85485d168407c6de2f41a469000d98fa Mon Sep 17 00:00:00 2001
+From: t <a@b>
+Date: Mon, 2 Nov 2026 20:19:58 +0530
+Subject: [PATCH 7/7] port 0004 (pre-condition) onto series
+
+---
+ fw-update/activation.cpp          | 25 +++++++++
+ fw-update/activation.hpp          | 13 +----
+ fw-update/item_update_manager.cpp | 86 +++++++++++++++++++++++++++++--
+ fw-update/item_update_manager.hpp | 16 ++++++
+ fw-update/update_manager.hpp      | 11 ++++
+ meson.build                       |  9 ++++
+ meson.options                     | 14 +++++
+ 7 files changed, 159 insertions(+), 15 deletions(-)
+
+diff --git a/fw-update/activation.cpp b/fw-update/activation.cpp
+index b5790c9..38f678c 100644
+--- a/fw-update/activation.cpp
++++ b/fw-update/activation.cpp
+@@ -16,6 +16,11 @@ ActivationIntf::Activations Activation::activation(
+         {
+             return ActivationIntf::activation();
+         }
++        if (!updateManager->activationAllowed())
++        {
++            // the pre-update condition has not finished: ignore the request
++            return ActivationIntf::activation();
++        }
+         deleteImpl.reset();
+         updateManager->activatePackage();
+     }
+@@ -31,6 +36,26 @@ ActivationIntf::Activations Activation::activation(
+     return ActivationIntf::activation(value);
+ }
+ 
++ActivationIntf::RequestedActivations Activation::requestedActivation(
++    ActivationIntf::RequestedActivations value)
++{
++    if ((value == RequestedActivations::Active) &&
++        !updateManager->activationAllowed())
++    {
++        // the pre-update condition has not finished: ignore the request
++        return ActivationIntf::requestedActivation();
++    }
++    if ((value == RequestedActivations::Active) &&
++        (ActivationIntf::requestedActivation() != RequestedActivations::Active))
++    {
++        if ((ActivationIntf::activation() == Activations::Ready))
++        {
++            activation(Activations::Activating);
++        }
++    }
++    return ActivationIntf::requestedActivation(value);
++}
++
+ void Delete::delete_()
+ {
+     updateManager->resetActivationState();
+diff --git a/fw-update/activation.hpp b/fw-update/activation.hpp
+index cb56d24..56d1a5e 100644
+--- a/fw-update/activation.hpp
++++ b/fw-update/activation.hpp
+@@ -109,18 +109,7 @@ class Activation : public ActivationIntf
+     /** @brief Overriding RequestedActivations property setter function
+      */
+     RequestedActivations requestedActivation(
+-        RequestedActivations value) override
+-    {
+-        if ((value == RequestedActivations::Active) &&
+-            (requestedActivation() != RequestedActivations::Active))
+-        {
+-            if ((ActivationIntf::activation() == Activations::Ready))
+-            {
+-                activation(Activations::Activating);
+-            }
+-        }
+-        return ActivationIntf::requestedActivation(value);
+-    }
++        RequestedActivations value) override;
+ 
+   private:
+     sdbusplus::bus_t& bus;
+diff --git a/fw-update/item_update_manager.cpp b/fw-update/item_update_manager.cpp
+index 1ffd5e6..35b0835 100644
+--- a/fw-update/item_update_manager.cpp
++++ b/fw-update/item_update_manager.cpp
+@@ -11,8 +11,11 @@
+ #include <sys/mman.h>
+ #include <sys/stat.h>
+ 
++#include <openssl/evp.h>
++
+ #include <phosphor-logging/lg2.hpp>
+ 
++#include <array>
+ #include <cassert>
+ #include <cmath>
+ #include <cstdlib>
+@@ -28,6 +31,41 @@ namespace pldm::fw_update
+ 
+ constexpr auto APPLY_TIME_ARG_KEY = "applyTime";
+ 
++namespace
++{
++/** @brief Lower-case hex SHA-256 of the data; empty string on failure */
++std::string sha256Hex(const std::vector<uint8_t>& data)
++{
++    std::array<unsigned char, EVP_MAX_MD_SIZE> md{};
++    unsigned int len = 0;
++    if (EVP_Digest(data.data(), data.size(), md.data(), &len, EVP_sha256(),
++                   nullptr) != 1 ||
++        len != 32)
++    {
++        return {};
++    }
++    std::string hex;
++    for (unsigned int i = 0; i < len; ++i)
++    {
++        hex += std::format("{:02x}", md[i]);
++    }
++    return hex;
++}
++
++/** @brief Keep only characters that are safe in a condition argument */
++std::string conditionSafe(const std::string& text)
++{
++    std::string out;
++    for (char c : text)
++    {
++        bool ok = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') ||
++                  (c >= 'A' && c <= 'Z') || c == '.' || c == '-' || c == '+';
++        out += ok ? c : '_';
++    }
++    return out.substr(0, 64);
++}
++} // namespace
++
+ bool ItemUpdateManager::failInvalidPackage()
+ {
+     inProgressActivation->activation(
+@@ -53,8 +91,10 @@ bool ItemUpdateManager::processPackage()
+         return failInvalidPackage();
+     }
+ 
+-    auto buffer = std::vector<uint8_t>(packageMap->getBytes().begin(),
+-                                       packageMap->getBytes().end());
++    // Work on a private copy: what is hashed below is exactly what is sent.
++    packageCopy.assign(packageMap->getBytes().begin(),
++                       packageMap->getBytes().end());
++    auto& buffer = packageCopy;
+     parser = parsePkgHeader(buffer);
+     if (parser == nullptr)
+     {
+@@ -87,17 +127,53 @@ bool ItemUpdateManager::processPackage()
+     const auto& compImageInfos = parser->getComponentImageInfos();
+     static constexpr uint32_t MAXIMUM_TRANSFER_SIZE = 4096;
+ 
+-    auto packageSpan = packageMap->getChars();
++    std::span<char> packageSpan{reinterpret_cast<char*>(packageCopy.data()),
++                                packageCopy.size()};
+     packageDataStream =
+         std::make_unique<std::ispanstream>(packageSpan, std::ios::binary);
+     deviceUpdater = std::make_unique<DeviceUpdater>(
+         eid, *packageDataStream, fwDeviceIDRecords[*deviceIdRecordOffset],
+         compImageInfos, componentInfo, MAXIMUM_TRANSFER_SIZE, this,
+         parser->pkgVersion, firmwareInventoryPath);
++#ifdef FW_UPDATE_REQUIRE_PRE_CONDITION
++    if (preConditionPath.empty())
++    {
++        error(
++            "No pre-update condition is configured for {PATH}; refusing the update",
++            "PATH", objPath);
++        return failInvalidPackage();
++    }
++#endif
++    if (!preConditionPath.empty())
++    {
++        // Tell the condition exactly which package this is (hash of the bytes
++        // that will be sent), what it claims to be, and how big it is.
++        auto hash = sha256Hex(packageCopy);
++        if (hash.empty())
++        {
++            error("Could not hash the package");
++            return failInvalidPackage();
++        }
++        // The activation methods the package asks for (all components ORed):
++        // bit 0 automatic and bit 1 self-contained switch the device without a
++        // later reset, so an "OnReset" apply time does not make them staged.
++        unsigned long activation = 0;
++        for (const auto& info : compImageInfos)
++        {
++            activation |= std::get<static_cast<size_t>(
++                              ComponentImageInfoPos::ReqCompActivationMethodPos)>(
++                              info)
++                              .to_ulong();
++        }
++        conditionArg += std::format(",sha256={},pkgversion={},size={},activation={:x}",
++                                    hash, conditionSafe(parser->pkgVersion),
++                                    packageCopy.size(), activation);
++    }
+     events::generateTargetDetermined(firmwareInventoryPath, parser->pkgVersion);
+     inProgressActivation->activation(software::Activation::Activations::Ready);
+     if (!preConditionPath.empty())
+     {
++        preConditionRunning = true;
+         SystemdInterface::getInstance(pldm::utils::DBusHandler::getBus())
+             .execute(preConditionPath, conditionArg,
+                      [this, alive = std::weak_ptr(aliveToken)](bool success) {
+@@ -108,6 +184,7 @@ bool ItemUpdateManager::processPackage()
+                              return;
+                          }
+ 
++                         preConditionRunning = false;
+                          if (!updateInProgress)
+                          {
+                              return;
+@@ -275,8 +352,11 @@ void ItemUpdateManager::teardownUpdate()
+     deviceUpdater.reset();
+     packageDataStream.reset();
+     packageMap.reset();
++    packageCopy.clear();
++    packageCopy.shrink_to_fit();
+     dupFd.reset();
+     updateInProgress = false;
++    preConditionRunning = false;
+     lastProgress = 0;
+ }
+ 
+diff --git a/fw-update/item_update_manager.hpp b/fw-update/item_update_manager.hpp
+index d96e94b..14bbe9d 100644
+--- a/fw-update/item_update_manager.hpp
++++ b/fw-update/item_update_manager.hpp
+@@ -114,6 +114,12 @@ class ItemUpdateManager : public UpdateManagerBase, public ItemUpdateIntf
+      */
+     void activatePackage() override;
+ 
++    /** @brief False while the pre-update condition is running */
++    bool activationAllowed() const override
++    {
++        return !preConditionRunning;
++    }
++
+     /**
+      * @brief Clear the activation information
+      */
+@@ -178,6 +184,16 @@ class ItemUpdateManager : public UpdateManagerBase, public ItemUpdateIntf
+      */
+     std::unique_ptr<pldm::utils::MMapHandler> packageMap;
+ 
++    /**
++     * @brief Private copy of the package: the bytes that are hashed for the
++     *        pre-update condition are the bytes that are sent to the device,
++     *        even if the caller changes the file afterwards
++     */
++    std::vector<uint8_t> packageCopy;
++
++    /** @brief True from the start of the pre-update condition to its end */
++    bool preConditionRunning = false;
++
+     /**
+      * @brief The package data stream for the firmware update
+      */
+diff --git a/fw-update/update_manager.hpp b/fw-update/update_manager.hpp
+index 273b484..6be54b3 100644
+--- a/fw-update/update_manager.hpp
++++ b/fw-update/update_manager.hpp
+@@ -93,6 +93,15 @@ class UpdateManagerBase
+                ApplyTimeIntf::RequestedApplyTimes::Immediate;
+     }
+ 
++    /** @brief May the Activation object be switched to Activating from outside
++     *         (D-Bus Set of Activation or RequestedActivation) right now?
++     *         False while a pre-update condition is still running, so the
++     *         condition cannot be skipped by setting the property early. */
++    virtual bool activationAllowed() const
++    {
++        return true;
++    }
++
+     Event& event;               //!< reference to PLDM daemon's main event loop
+     pldm::requester::Handler<pldm::requester::Request>& handler;
+     InstanceIdDb& instanceIdDb; //!< reference to an InstanceIdDb
+@@ -132,6 +141,8 @@ class UpdateManager : public UpdateManagerBase
+                   return this->processPackage(
+                       std::filesystem::path(packageFilePath));
+               }),
++#elif defined(FW_UPDATE_LEGACY_UPDATE_DISABLED)
++        updater(nullptr),
+ #else
+         updater(std::make_unique<Update>(pldm::utils::DBusHandler::getBus(),
+                                          "/xyz/openbmc_project/software/pldm",
+diff --git a/meson.build b/meson.build
+index 25c3cc6..a0f960a 100644
+--- a/meson.build
++++ b/meson.build
+@@ -123,6 +123,14 @@ if get_option('fw-update-pkg-inotify').allowed()
+     conf_data.set('FW_UPDATE_INOTIFY_ENABLED', 1)
+ endif
+ 
++# Sentinel: updates must pass the pre-update condition
++if not get_option('fw-update-legacy-update').allowed()
++    conf_data.set('FW_UPDATE_LEGACY_UPDATE_DISABLED', 1)
++endif
++if get_option('fw-update-require-pre-condition').allowed()
++    conf_data.set('FW_UPDATE_REQUIRE_PRE_CONDITION', 1)
++endif
++
+ # Firmware update targets JSON path
+ conf_data.set_quoted(
+     'FW_UPDATE_TARGETS_JSON',
+@@ -236,6 +244,7 @@ libpldmutils = declare_dependency(
+ 
+ deps = [
+     CLI11_dep,
++    dependency('openssl', include_type: 'system'),
+     libpldm_dep,
+     libpldmutils,
+     nlohmann_json_dep,
+diff --git a/meson.options b/meson.options
+index 1cb9ebb..96c4786 100644
+--- a/meson.options
++++ b/meson.options
+@@ -133,6 +133,20 @@ option(
+     description: 'Enable inotify-based firmware update package monitoring',
+ )
+ 
++option(
++    'fw-update-legacy-update',
++    type: 'feature',
++    value: 'enabled',
++    description: 'Offer the legacy aggregate Software.Update object /xyz/openbmc_project/software/pldm. It runs no pre/post update conditions; disable it when every update must pass them',
++)
++
++option(
++    'fw-update-require-pre-condition',
++    type: 'feature',
++    value: 'disabled',
++    description: 'Refuse an update whose component has no PreUpdateTarget (missing or unreadable targets file, unlisted component) instead of running it without the check',
++)
++
+ option(
+     'fw-update-targets-json',
+     type: 'string',
+-- 
+2.56.0
+

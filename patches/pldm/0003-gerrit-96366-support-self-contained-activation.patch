@@ -1,0 +1,1252 @@
+From 30789faf88665de503cf854cf27c527a7e87a5c0 Mon Sep 17 00:00:00 2001
+From: P Arun Kumar Reddy <arunpapannagari23@gmail.com>
+Date: Thu, 20 Aug 2026 20:27:13 +0530
+Subject: [PATCH 3/7] fw-update: support self-contained activation
+
+Honor Immediate apply time using the effective capabilities of
+applied components. Keep complete capability maps, allow
+ApplyComplete to replace methods, and exclude skipped components
+from activation policy. OnReset only requests self-contained
+activation when an applied package component explicitly asks for it.
+
+After ActivateFirmware accepts self-contained activation, poll
+GetStatus until successful IDLE or an absolute deadline. Retry
+temporary silence within the advertised window, reject invalid or
+failed outcomes, and retire queued status requests when the deadline
+expires.
+
+Tested: built pldmd at this commit. With the full series on Vera C2,
+both CPUs activated 08.09.00.01 without a pldmd restart or BMC
+reboot. OnReset retained the active version until a power cycle.
+
+Change-Id: Id7e94858a8888b49ad902d2d4e31e58f908b1c8f
+Signed-off-by: P Arun Kumar Reddy <arunpapannagari23@gmail.com>
+---
+ common/types.hpp                            |   4 +-
+ docs/fw_update_configuration.md             |  18 ++
+ fw-update/device_updater.cpp                | 240 ++++++++++++++++++-
+ fw-update/device_updater.hpp                |  81 ++++++-
+ fw-update/inventory_manager.cpp             |  79 ++++---
+ fw-update/item_update_manager.cpp           |   6 +-
+ fw-update/item_update_manager.hpp           |   6 +-
+ fw-update/test/device_updater_flow_test.cpp | 243 ++++++++++++++++++--
+ fw-update/test/device_updater_test.cpp      |   2 +-
+ fw-update/test/inventory_manager_test.cpp   |  15 +-
+ fw-update/test/item_update_manager_test.cpp |   2 +-
+ fw-update/test/meson.build                  |   3 +
+ fw-update/test/update_manager_test.cpp      |  18 +-
+ fw-update/update.cpp                        |   4 +-
+ fw-update/update_manager.cpp                |   3 +-
+ fw-update/update_manager.hpp                |  27 +++
+ 16 files changed, 660 insertions(+), 91 deletions(-)
+
+diff --git a/common/types.hpp b/common/types.hpp
+index 4e76ac0..98b67ae 100644
+--- a/common/types.hpp
++++ b/common/types.hpp
+@@ -131,7 +131,9 @@ using CompIdentifier = uint16_t;
+ using SoftwareIdentifier = std::pair<eid, CompIdentifier>;
+ using CompKey = std::pair<CompClassification, CompIdentifier>;
+ using CompClassificationIndex = uint8_t;
+-using ComponentInfo = std::map<CompKey, CompClassificationIndex>;
++using CompActivationMethods = uint16_t;
++using CompInfo = std::tuple<CompClassificationIndex, CompActivationMethods>;
++using ComponentInfo = std::map<CompKey, CompInfo>;
+ using ComponentInfoMap = std::unordered_map<eid, ComponentInfo>;
+ 
+ // PackageHeaderInformation
+diff --git a/docs/fw_update_configuration.md b/docs/fw_update_configuration.md
+index de09f87..2faf189 100644
+--- a/docs/fw_update_configuration.md
++++ b/docs/fw_update_configuration.md
+@@ -22,6 +22,24 @@ To enable inotify-based firmware update monitoring:
+ meson setup build -Dfw-update-pkg-inotify=enabled
+ ```
+ 
++## Activation
++
++`Immediate` requests self-contained activation when an applied component
++supports it. Capabilities come from `GetFirmwareParameters`; an `ApplyComplete`
++request can replace the methods for that component. Skipped components do not
++affect the decision. Components using automatic activation do not prevent other
++components from using self-contained activation.
++
++`OnReset` does not itself request self-contained activation. An applied package
++component can explicitly request that method. Inotify updates use `OnReset`.
++Components requiring an external reset or power cycle retain that requirement;
++the daemon does not perform one solely because `Immediate` was requested.
++
++After self-contained activation is accepted, the task waits for the device's
++status. Temporary silence is retried within the advertised activation window,
++with a 15-second minimum for devices reporting very short estimates. Explicit
++failure or invalid status data fails the update.
++
+ ## Pre and Post Update Condition Services
+ 
+ PLDM firmware update supports optional pre and post update condition services
+diff --git a/fw-update/device_updater.cpp b/fw-update/device_updater.cpp
+index ae71fba..28aa82c 100644
+--- a/fw-update/device_updater.cpp
++++ b/fw-update/device_updater.cpp
+@@ -9,6 +9,7 @@
+ 
+ #include <phosphor-logging/lg2.hpp>
+ 
++#include <algorithm>
+ #include <functional>
+ 
+ PHOSPHOR_LOG2_USING;
+@@ -117,6 +118,53 @@ DeviceUpdater::DeviceUpdater(
+     }
+ }
+ 
++DeviceUpdater::~DeviceUpdater()
++{
++    aliveToken.reset();
++    cancelGetStatusRequest();
++}
++
++void DeviceUpdater::cancelGetStatusRequest()
++{
++    if (getStatusInstanceId && updateManager != nullptr)
++    {
++        updateManager->handler.unregisterRequest(eid, *getStatusInstanceId,
++                                                 PLDM_FWUP, PLDM_GET_STATUS);
++        getStatusInstanceId.reset();
++    }
++}
++
++void DeviceUpdater::completeUpdate(bool success)
++{
++    if (completionPending)
++    {
++        return;
++    }
++    completionPending = true;
++    if (activationPollTimer)
++    {
++        activationPollTimer->stop();
++    }
++    if (activationDeadlineTimer)
++    {
++        activationDeadlineTimer->stop();
++    }
++    // Per-item completion destroys this updater. Let the dispatching request
++    // or timer callback return before notifying the owner.
++    pldmRequest = std::make_unique<sdeventplus::source::Defer>(
++        updateManager->event, [this, success](auto&) {
++            pldmRequest.reset();
++            aliveToken.reset();
++            cancelGetStatusRequest();
++            activationComplete = success;
++            if (success)
++            {
++                updateManager->updateActivationProgress();
++            }
++            updateManager->updateDeviceCompletion(eid, success);
++        });
++}
++
+ void DeviceUpdater::startFwUpdateFlow()
+ {
+     auto instanceIdResult = updateManager->instanceIdDb.next(eid);
+@@ -269,7 +317,8 @@ void DeviceUpdater::sendPassCompTableRequest(size_t offset)
+         updateManager->updateDeviceCompletion(eid, false);
+         return;
+     }
+-    CompClassificationIndex compClassificationIndex = compInfoIter->second;
++    CompClassificationIndex compClassificationIndex =
++        std::get<0>(compInfoIter->second);
+     // ComponentComparisonStamp
+     CompComparisonStamp compComparisonStamp = std::get<static_cast<size_t>(
+         ComponentImageInfoPos::CompComparisonStampPos)>(comp);
+@@ -409,7 +458,8 @@ void DeviceUpdater::sendUpdateComponentRequest(size_t offset)
+         updateManager->updateDeviceCompletion(eid, false);
+         return;
+     }
+-    CompClassificationIndex compClassificationIndex = compInfoIter->second;
++    CompClassificationIndex compClassificationIndex =
++        std::get<0>(compInfoIter->second);
+ 
+     // UpdateOptionFlags
+     bitfield32_t updateOptionFlags;
+@@ -889,6 +939,16 @@ Response DeviceUpdater::applyComplete(const pldm_msg* request,
+         info(
+             "Component endpoint ID '{EID}' with '{COMPONENT_VERSION}' apply complete.",
+             "EID", eid, "COMPONENT_VERSION", compVersion);
++        auto key = std::make_pair(std::get<0>(comp), std::get<1>(comp));
++        auto inventory = compInfo.find(key);
++        CompActivationMethods methods =
++            inventory == compInfo.end() ? 0 : std::get<1>(inventory->second);
++        if (applyResult == PLDM_FWUP_APPLY_SUCCESS_WITH_ACTIVATION_METHOD)
++        {
++            methods = compActivationModification.value;
++        }
++        appliedActivationMethods[applicableComponents[componentIndex]] =
++            methods;
+         if (componentIndex < progress.size())
+         {
+             progress[componentIndex].updateState(UpdateProgress::state::Apply);
+@@ -993,9 +1053,13 @@ void DeviceUpdater::sendActivateFirmwareRequest()
+         sizeof(pldm_msg_hdr) + sizeof(struct pldm_activate_firmware_req));
+     auto requestMsg = new (request.data()) pldm_msg;
+ 
++    selfContainedActivationRequested = shouldRequestSelfContainedActivation();
+     auto rc = encode_activate_firmware_req(
+-        instanceId, PLDM_NOT_ACTIVATE_SELF_CONTAINED_COMPONENTS, requestMsg,
+-        sizeof(pldm_activate_firmware_req));
++        instanceId,
++        selfContainedActivationRequested
++            ? PLDM_ACTIVATE_SELF_CONTAINED_COMPONENTS
++            : PLDM_NOT_ACTIVATE_SELF_CONTAINED_COMPONENTS,
++        requestMsg, sizeof(pldm_activate_firmware_req));
+     if (rc)
+     {
+         updateManager->instanceIdDb.free(eid, instanceId);
+@@ -1059,6 +1123,12 @@ void DeviceUpdater::activateFirmware(mctp_eid_t eid, const pldm_msg* response,
+         return;
+     }
+ 
++    if (selfContainedActivationRequested)
++    {
++        startSelfContainedActivationPolling(estimatedTimeForActivation);
++        return;
++    }
++
+     activationComplete = true;
+     if (updateManager == nullptr)
+     {
+@@ -1071,6 +1141,10 @@ void DeviceUpdater::activateFirmware(mctp_eid_t eid, const pldm_msg* response,
+ 
+ int DeviceUpdater::sendGetStatusRequest(ResponseHandler callback)
+ {
++    if (getStatusInstanceId)
++    {
++        return PLDM_ERROR_NOT_READY;
++    }
+     auto instanceIdResult = updateManager->instanceIdDb.next(eid);
+     if (!instanceIdResult)
+     {
+@@ -1094,17 +1168,24 @@ int DeviceUpdater::sendGetStatusRequest(ResponseHandler callback)
+         return rc;
+     }
+ 
++    getStatusInstanceId = instanceId;
+     rc = updateManager->handler.registerRequest(
+         eid, instanceId, PLDM_FWUP, PLDM_GET_STATUS, std::move(request),
+-        [alive = std::weak_ptr(aliveToken), callback = std::move(callback)](
++        [this, alive = std::weak_ptr(aliveToken),
++         callback = std::move(callback)](
+             mctp_eid_t eid, const pldm_msg* response, size_t respMsgLen) {
+             if (!alive.expired())
+             {
+-                callback(eid, response, respMsgLen);
++                getStatusInstanceId.reset();
++                if (!completionPending)
++                {
++                    callback(eid, response, respMsgLen);
++                }
+             }
+         });
+     if (rc)
+     {
++        getStatusInstanceId.reset();
+         error(
+             "Failed to send get status request for endpoint ID '{EID}', response code '{RC}'",
+             "EID", eid, "RC", rc);
+@@ -1142,6 +1223,153 @@ std::optional<pldm_get_status_resp> DeviceUpdater::parseGetStatusResponse(
+     return status;
+ }
+ 
++bool DeviceUpdater::shouldRequestSelfContainedActivation() const
++{
++    if (updateManager == nullptr)
++    {
++        return false;
++    }
++    bool capable = false;
++    bool requested = updateManager->isApplyTimeImmediate();
++    for (const auto& [index, methods] : appliedActivationMethods)
++    {
++        capable |= (methods & (1 << PLDM_ACTIVATION_SELF_CONTAINED)) != 0;
++        requested |= std::get<static_cast<size_t>(
++            ComponentImageInfoPos::ReqCompActivationMethodPos)>(
++                         compImageInfos[index])
++                         .test(PLDM_ACTIVATION_SELF_CONTAINED);
++    }
++    return capable && requested;
++}
++
++void DeviceUpdater::startSelfContainedActivationPolling(uint16_t estimatedTime)
++{
++    const auto wait =
++        std::max(std::chrono::seconds(estimatedTime), minActivationWait);
++    activationDeadline = std::chrono::steady_clock::now() + wait;
++    info(
++        "Waiting for self-contained activation for endpoint ID '{EID}', estimated time '{TIME}' seconds",
++        "EID", eid, "TIME", estimatedTime);
++    try
++    {
++        activationDeadlineTimer = std::make_unique<
++            sdbusplus::Timer>(updateManager->event.get(), [this]() {
++            error("Self-contained activation timed out for endpoint ID '{EID}'",
++                  "EID", eid);
++            completeUpdate(false);
++        });
++        activationDeadlineTimer->start(wait, false);
++        scheduleActivationPoll();
++    }
++    catch (const std::runtime_error& e)
++    {
++        error(
++            "Failed to arm activation deadline for endpoint ID '{EID}': {ERROR}",
++            "EID", eid, "ERROR", e);
++        completeUpdate(false);
++    }
++}
++
++void DeviceUpdater::scheduleActivationPoll()
++{
++    const auto remaining =
++        activationDeadline - std::chrono::steady_clock::now();
++    if (remaining <= std::chrono::steady_clock::duration::zero())
++    {
++        error("Self-contained activation timed out for endpoint ID '{EID}'",
++              "EID", eid);
++        completeUpdate(false);
++        return;
++    }
++    try
++    {
++        if (!activationPollTimer)
++        {
++            activationPollTimer = std::make_unique<sdbusplus::Timer>(
++                updateManager->event.get(),
++                [this]() { pollActivationStatus(); });
++        }
++        activationPollTimer->start(
++            std::min(std::chrono::duration_cast<std::chrono::microseconds>(
++                         remaining),
++                     std::chrono::duration_cast<std::chrono::microseconds>(
++                         activationPollInterval)),
++            false);
++    }
++    catch (const std::runtime_error& e)
++    {
++        error(
++            "Failed to arm activation poll timer for endpoint ID '{EID}': {ERROR}",
++            "EID", eid, "ERROR", e);
++        completeUpdate(false);
++    }
++}
++
++void DeviceUpdater::pollActivationStatus()
++{
++    auto rc = sendGetStatusRequest(
++        [this](mctp_eid_t eid, const pldm_msg* response, size_t length) {
++            if (response == nullptr || !length)
++            {
++                // Activation may temporarily make the FD unresponsive.
++                scheduleActivationPoll();
++                return;
++            }
++            handleActivationStatus(
++                parseGetStatusResponse(eid, response, length));
++        });
++    if (rc)
++    {
++        scheduleActivationPoll();
++    }
++}
++
++void DeviceUpdater::handleActivationStatus(
++    const std::optional<pldm_get_status_resp>& status)
++{
++    if (!status)
++    {
++        completeUpdate(false);
++        return;
++    }
++
++    if (status->aux_state == PLDM_FD_IDLE_SELF_CONTAINED_ACTIVATION_FAILURE ||
++        status->aux_state_status != PLDM_FD_AUX_STATE_IN_PROGRESS_OR_SUCCESS)
++    {
++        error(
++            "Device reported self-contained activation failure for endpoint ID '{EID}', aux state '{AUX_STATE}', aux state status '{AUX_STATUS}'",
++            "EID", eid, "AUX_STATE", status->aux_state, "AUX_STATUS",
++            status->aux_state_status);
++        completeUpdate(false);
++        return;
++    }
++
++    if (status->current_state == PLDM_FD_STATE_IDLE &&
++        status->aux_state == PLDM_FD_IDLE_LEARN_COMPONENTS_READ_XFER)
++    {
++        const bool activationReason =
++            status->reason_code == PLDM_FD_INITIALIZATION ||
++            status->reason_code == PLDM_FD_ACTIVATE_FW;
++        completeUpdate(activationReason &&
++                       std::chrono::steady_clock::now() <= activationDeadline);
++        return;
++    }
++
++    if (status->current_state == PLDM_FD_STATE_ACTIVATE &&
++        (status->aux_state == PLDM_FD_OPERATION_IN_PROGRESS ||
++         status->aux_state == PLDM_FD_OPERATION_SUCCESSFUL))
++    {
++        scheduleActivationPoll();
++        return;
++    }
++
++    error(
++        "Unexpected state while polling self-contained activation for endpoint ID '{EID}', state '{STATE}', aux state '{AUX_STATE}', aux state status '{AUX_STATUS}'",
++        "EID", eid, "STATE", status->current_state, "AUX_STATE",
++        status->aux_state, "AUX_STATUS", status->aux_state_status);
++    completeUpdate(false);
++}
++
+ void DeviceUpdater::sendCancelUpdateComponentRequest()
+ {
+     pldmRequest.reset();
+diff --git a/fw-update/device_updater.hpp b/fw-update/device_updater.hpp
+index 44fc9b3..f8edd6b 100644
+--- a/fw-update/device_updater.hpp
++++ b/fw-update/device_updater.hpp
+@@ -10,6 +10,7 @@
+ #include <sdeventplus/event.hpp>
+ #include <sdeventplus/source/event.hpp>
+ 
++#include <chrono>
+ #include <functional>
+ #include <memory>
+ #include <optional>
+@@ -136,10 +137,10 @@ class DeviceUpdater
+   public:
+     DeviceUpdater() = delete;
+     DeviceUpdater(const DeviceUpdater&) = delete;
+-    DeviceUpdater(DeviceUpdater&&) = default;
++    DeviceUpdater(DeviceUpdater&&) = delete;
+     DeviceUpdater& operator=(const DeviceUpdater&) = delete;
+     DeviceUpdater& operator=(DeviceUpdater&&) = delete;
+-    ~DeviceUpdater() = default;
++    ~DeviceUpdater();
+ 
+     /** @brief Constructor
+      *
+@@ -177,6 +178,12 @@ class DeviceUpdater
+      */
+     uint8_t getProgress() const;
+ 
++    /** @brief Whether terminal completion has been scheduled or reported */
++    bool isComplete() const
++    {
++        return completionPending;
++    }
++
+     /** @brief Start the firmware update flow for the FD
+      *
+      *  To start the update flow RequestUpdate command is sent to the FD.
+@@ -315,7 +322,15 @@ class DeviceUpdater
+     using ResponseHandler =
+         std::function<void(mctp_eid_t, const pldm_msg*, size_t)>;
+ 
+-    /** @brief Send GetStatus; return an error if registration fails */
++    /** @brief Retire the outstanding GetStatus request */
++    void cancelGetStatusRequest();
++
++    /** @brief Report a terminal result after the current callback returns */
++    void completeUpdate(bool success);
++
++    /** @brief Send GetStatus; a missing response is distinct from invalid data
++     *  @return 0 if accepted, otherwise an error with no callback
++     */
+     [[nodiscard]] int sendGetStatusRequest(ResponseHandler callback);
+ 
+     /** @brief Advance after a valid post-apply status, otherwise abort */
+@@ -364,6 +379,23 @@ class DeviceUpdater
+      */
+     void createRequestFwDataTimer();
+ 
++    /** @brief Use applied-component capabilities and requested apply time */
++    bool shouldRequestSelfContainedActivation() const;
++
++    /** @brief Poll until activation finishes or its advertised deadline expires
++     */
++    void startSelfContainedActivationPolling(uint16_t estimatedTime);
++
++    /** @brief Poll timer callback: send one GetStatus request */
++    void pollActivationStatus();
++
++    /** @brief Schedule another poll within the activation deadline */
++    void scheduleActivationPoll();
++
++    /** @brief Validate the activation state or schedule another status poll */
++    void handleActivationStatus(
++        const std::optional<pldm_get_status_resp>& status);
++
+     /** @brief Endpoint ID of the firmware device */
+     mctp_eid_t eid;
+ 
+@@ -439,8 +471,49 @@ class DeviceUpdater
+      */
+     bool activationComplete;
+ 
+-    /** @brief Suppress status callbacks after destruction */
++    /** @brief Effective activation methods, keyed by applied package component
++     */
++    std::map<size_t, CompActivationMethods> appliedActivationMethods;
++
++    /**
++     * @brief Whether ActivateFirmware requested self-contained activation
++     */
++    bool selfContainedActivationRequested = false;
++
++    bool completionPending = false;
++
++    /** @brief Invalidate callbacks before retiring their requester entries */
+     std::shared_ptr<bool> aliveToken = std::make_shared<bool>(true);
++
++    /** @brief Only one post-apply or activation status request is outstanding
++     */
++    std::optional<uint8_t> getStatusInstanceId;
++
++    /**
++     * @brief Absolute activation deadline, including time spent awaiting
++     * replies
++     */
++    std::chrono::steady_clock::time_point activationDeadline{};
++
++    /**
++     * @brief One-shot timer between GetStatus polls during self-contained
++     *        activation
++     */
++    std::unique_ptr<sdbusplus::Timer> activationPollTimer;
++
++    /** @brief Bounds activation even while GetStatus is queued or in flight */
++    std::unique_ptr<sdbusplus::Timer> activationDeadlineTimer;
++
++    /**
++     * @brief Interval between GetStatus polls during self-contained
++     *        activation
++     */
++    static constexpr std::chrono::seconds activationPollInterval{5};
++
++    /**
++     * @brief Grace period for devices reporting zero or very small estimates
++     */
++    static constexpr std::chrono::seconds minActivationWait{15};
+ };
+ 
+ } // namespace fw_update
+diff --git a/fw-update/inventory_manager.cpp b/fw-update/inventory_manager.cpp
+index 27f7a89..3f49f50 100644
+--- a/fw-update/inventory_manager.cpp
++++ b/fw-update/inventory_manager.cpp
+@@ -675,29 +675,9 @@ void InventoryManager::getFirmwareParameters(
+     variable_field pendingCompVerStr{};
+ 
+     ComponentInfo componentInfo{};
++    std::map<CompIdentifier, std::string> componentVersions;
+ 
+-    const auto imageSetVersion = utils::toString(activeCompImageSetVerStr);
+-
+-    if (!imageSetVersion.empty())
+-    {
+-        auto devNameIt = firmwareDeviceNameMap.find(eid);
+-        auto descIt = descriptorMap.find(eid);
+-
+-        if (devNameIt != firmwareDeviceNameMap.end() &&
+-            descIt != descriptorMap.end())
+-        {
+-            const SoftwareIdentifier totalIdentifier = std::make_pair(eid, 0);
+-
+-            firmwareInventoryManager.createFirmwareEntry(
+-                totalIdentifier, devNameIt->second, imageSetVersion,
+-                descIt->second, componentInfo, [this, eid]() {
+-                    this->sendQueryDeviceIdentifiersRequest(eid);
+-                    this->sendQueryDownstreamDevicesRequest(eid);
+-                });
+-        }
+-    }
+-
+-    while (fwParams.comp_count-- && (compParamTableLen > 0))
++    for (uint16_t index = 0; index < fwParams.comp_count; ++index)
+     {
+         auto rc = decode_get_firmware_parameters_resp_comp_entry(
+             compParamPtr, compParamTableLen, &compEntry, &activeCompVerStr,
+@@ -712,35 +692,54 @@ void InventoryManager::getFirmwareParameters(
+ 
+         auto compClassification = compEntry.comp_classification;
+         auto compIdentifier = compEntry.comp_identifier;
++        // Copy from the packed struct; references cannot bind to its fields
++        CompActivationMethods compActivationMethods =
++            compEntry.comp_activation_methods.value;
+         componentInfo.emplace(
+             std::make_pair(compClassification, compIdentifier),
+-            compEntry.comp_classification_index);
++            CompInfo{compEntry.comp_classification_index,
++                     compActivationMethods});
+ 
+-        if (firmwareDeviceNameMap.contains(eid) and descriptorMap.contains(eid))
+-        {
+-            auto componentName =
+-                std::format("{}_Component_{}", firmwareDeviceNameMap.at(eid),
+-                            compIdentifier);
++        componentVersions.emplace(compIdentifier,
++                                  utils::toString(activeCompVerStr));
+ 
++        compParamPtr += sizeof(pldm_component_parameter_entry) +
++                        activeCompVerStr.length + pendingCompVerStr.length;
++        compParamTableLen -= sizeof(pldm_component_parameter_entry) +
++                             activeCompVerStr.length + pendingCompVerStr.length;
++    }
++
++    if (compParamTableLen != 0)
++    {
++        error("Unexpected component parameter table data for endpoint ID {EID}",
++              "EID", eid);
++        return;
++    }
++
++    if (firmwareDeviceNameMap.contains(eid) && descriptorMap.contains(eid))
++    {
++        auto publish = [&](CompIdentifier id, const std::string& name,
++                           const std::string& version) {
++            const SoftwareIdentifier identifier{eid, id};
+             firmwareInventoryManager.createFirmwareEntry(
+-                SoftwareIdentifier(eid, compIdentifier), componentName,
+-                utils::toString(activeCompVerStr), descriptorMap.at(eid),
+-                componentInfo, [this, eid]() {
++                identifier, name, version, descriptorMap.at(eid), componentInfo,
++                [this, eid]() {
+                     this->sendQueryDeviceIdentifiersRequest(eid);
+                     this->sendQueryDownstreamDevicesRequest(eid);
+                 });
++        };
++
++        const auto& deviceName = firmwareDeviceNameMap.at(eid);
++        const auto imageSetVersion = utils::toString(activeCompImageSetVerStr);
++        if (!imageSetVersion.empty())
++        {
++            publish(0, deviceName, imageSetVersion);
+         }
+-        else
++        for (const auto& [id, version] : componentVersions)
+         {
+-            error(
+-                "Firmware device name or descriptor map not found for endpoint ID {EID}",
+-                "EID", eid);
++            publish(id, std::format("{}_Component_{}", deviceName, id),
++                    version);
+         }
+-
+-        compParamPtr += sizeof(pldm_component_parameter_entry) +
+-                        activeCompVerStr.length + pendingCompVerStr.length;
+-        compParamTableLen -= sizeof(pldm_component_parameter_entry) +
+-                             activeCompVerStr.length + pendingCompVerStr.length;
+     }
+ 
+     componentInfoMap.insert_or_assign(eid, std::move(componentInfo));
+diff --git a/fw-update/item_update_manager.cpp b/fw-update/item_update_manager.cpp
+index a961a66..1ffd5e6 100644
+--- a/fw-update/item_update_manager.cpp
++++ b/fw-update/item_update_manager.cpp
+@@ -284,7 +284,7 @@ Response ItemUpdateManager::handleRequest(
+     mctp_eid_t eid, uint8_t command, const pldm_msg* request, size_t reqMsgLen)
+ {
+     Response response(sizeof(pldm_msg), 0);
+-    if (eid != this->eid || !deviceUpdater)
++    if (eid != this->eid || !deviceUpdater || deviceUpdater->isComplete())
+     {
+         auto ptr = std::start_lifetime_as<pldm_msg>(response.data());
+         auto rc = encode_cc_only_resp(request->hdr.instance_id,
+@@ -361,7 +361,7 @@ sdbusplus::object_path ItemUpdateManager::startUpdate(
+         throw sdbusplus::xyz::openbmc_project::Common::Error::Unavailable();
+     }
+     updateInProgress = true;
+-    this->applyTime = applyTime;
++    setRequestedApplyTime(applyTime);
+ 
+     // Every parameterized condition service receives all supported named
+     // arguments, so the requested apply time is always appended here.
+@@ -381,7 +381,7 @@ std::string ItemUpdateManager::applyTimeToString() const
+     constexpr std::string_view applyTimePrefix =
+         "xyz.openbmc_project.Software.ApplyTime.RequestedApplyTimes.";
+     auto applyTimeStr =
+-        ApplyTimeIntf::convertRequestedApplyTimesToString(applyTime);
++        ApplyTimeIntf::convertRequestedApplyTimesToString(requestedApplyTime);
+     if (applyTimeStr.starts_with(applyTimePrefix))
+     {
+         return applyTimeStr.substr(applyTimePrefix.size());
+diff --git a/fw-update/item_update_manager.hpp b/fw-update/item_update_manager.hpp
+index 1f20817..3510fa7 100644
+--- a/fw-update/item_update_manager.hpp
++++ b/fw-update/item_update_manager.hpp
+@@ -274,12 +274,10 @@ class ItemUpdateManager : public UpdateManagerBase, public ItemUpdateIntf
+      * requested. Ignored for a condition service that is not parameterized.
+      */
+     std::string conditionArg;
+-    ApplyTimeIntf::RequestedApplyTimes applyTime =
+-        ApplyTimeIntf::RequestedApplyTimes::Immediate;
+ 
+     /**
+-     * @brief Convert applyTime enum to string representation
+-     * @return String representation of applyTime
++     * @brief Convert the requested apply time enum to string representation
++     * @return String representation of the requested apply time
+      */
+     std::string applyTimeToString() const;
+ 
+diff --git a/fw-update/test/device_updater_flow_test.cpp b/fw-update/test/device_updater_flow_test.cpp
+index fc3adbd..b0a12e6 100644
+--- a/fw-update/test/device_updater_flow_test.cpp
++++ b/fw-update/test/device_updater_flow_test.cpp
+@@ -1,8 +1,10 @@
+ #include "fw-update/update_manager.hpp"
+ #include "test/test_instance_id.hpp"
+ 
++#include <cerrno>
+ #include <functional>
+ #include <sstream>
++#include <utility>
+ 
+ #include <gtest/gtest.h>
+ 
+@@ -10,6 +12,22 @@ using namespace pldm;
+ using namespace pldm::fw_update;
+ using namespace std::chrono;
+ 
++namespace
++{
++bool failTimerArm = false;
++}
++
++extern "C" int __real_sd_event_source_set_time(sd_event_source*, uint64_t);
++extern "C" int __wrap_sd_event_source_set_time(sd_event_source* source,
++                                               uint64_t time)
++{
++    if (std::exchange(failTimerArm, false))
++    {
++        return -EIO;
++    }
++    return __real_sd_event_source_set_time(source, time);
++}
++
+ namespace
+ {
+ class CompletionRecorder : public UpdateManagerBase
+@@ -44,15 +62,41 @@ class DeviceUpdaterFlowTest : public testing::Test
+                 eid,
+                 std::deque<std::shared_ptr<requester::RegisteredRequest>>{},
+                 true);
++        manager.setRequestedApplyTime(
++            ApplyTimeIntf::RequestedApplyTimes::Immediate);
+     }
+ 
+-    void create()
++    void create(uint16_t capabilities = 2, uint16_t requested = 0)
+     {
+         record = {1, {0}, "set", {}, {}};
+-        components = {{10, 100, 0xffffffff, 0, 0, 0, 1024, "new"}};
+-        info = {{{10, 100}, 1}};
++        components = {{10, 100, 0xffffffff, 0, requested, 0, 1024, "new"}};
++        info = {{{10, 100}, CompInfo{1, capabilities}}};
+         updater = std::make_unique<DeviceUpdater>(
+             eid, package, record, components, info, 512, &manager);
++        acceptFirstComponent();
++    }
++
++    void createTwo(uint16_t firstCapabilities, uint16_t secondCapabilities,
++                   uint16_t secondRequest = 0)
++    {
++        record = {1, {0, 1}, "set", {}, {}};
++        components = {{10, 100, 0xffffffff, 0, 0, 0, 512, "new-a"},
++                      {10, 200, 0xffffffff, 0, secondRequest, 512, 512,
++                       "new-b"}};
++        info = {{{10, 100}, CompInfo{1, firstCapabilities}},
++                {{10, 200}, CompInfo{2, secondCapabilities}}};
++        updater = std::make_unique<DeviceUpdater>(
++            eid, package, record, components, info, 512, &manager);
++        acceptFirstComponent();
++    }
++
++    void acceptFirstComponent()
++    {
++        // Enter the accepted-component state before simulating ApplyComplete.
++        const Request response{
++            0, PLDM_FWUP, PLDM_UPDATE_COMPONENT, 0, 0, 0, 0, 0, 0, 0, 0, 0};
++        updater->updateComponent(
++            eid, reinterpret_cast<const pldm_msg*>(response.data()), 9);
+     }
+ 
+     void drain()
+@@ -128,11 +172,28 @@ class DeviceUpdaterFlowTest : public testing::Test
+     std::unique_ptr<DeviceUpdater> updater;
+ };
+ 
+-TEST_F(DeviceUpdaterFlowTest, ReadyAfterApplyStartsActivation)
++TEST_F(DeviceUpdaterFlowTest, UnchangedCapabilityRequestsImmediateActivation)
+ {
+     create();
+     apply();
+     ready();
++    EXPECT_EQ(activationFlag(), 1);
++}
++
++TEST_F(DeviceUpdaterFlowTest, ApplyCompleteReplacesInventoryCapability)
++{
++    create(8);
++    apply(PLDM_FWUP_APPLY_SUCCESS_WITH_ACTIVATION_METHOD, 2);
++    ready();
++    EXPECT_EQ(activationFlag(), 1);
++}
++
++TEST_F(DeviceUpdaterFlowTest, OnResetDoesNotRequestUnrequestedActivation)
++{
++    create();
++    manager.setRequestedApplyTime(ApplyTimeIntf::RequestedApplyTimes::OnReset);
++    apply(PLDM_FWUP_APPLY_SUCCESS_WITH_ACTIVATION_METHOD, 2);
++    ready();
+     EXPECT_EQ(activationFlag(), 0);
+ }
+ 
+@@ -151,42 +212,192 @@ TEST_F(DeviceUpdaterFlowTest, MissingPostApplyStatusFailsUpdate)
+     EXPECT_FALSE(manager.results.front());
+ }
+ 
+-TEST_F(DeviceUpdaterFlowTest, InvalidPostApplyAuxStatusDoesNotAdvance)
++TEST_F(DeviceUpdaterFlowTest, ActivationSilenceHonorsTheAdvertisedWindow)
+ {
+     create();
+-    apply();
+-    manager.onCompletion = [this] { updater.reset(); };
+-    reply(PLDM_GET_STATUS, {0, 2, 5, 3, 0x0a, 100, 0, 0, 0, 0, 0});
+-    EXPECT_TRUE(queue().empty());
+-    EXPECT_EQ(updater, nullptr);
++    updater->selfContainedActivationRequested = true;
++    const Request response{0, PLDM_FWUP, PLDM_ACTIVATE_FIRMWARE, 0, 60, 0};
++    updater->activateFirmware(
++        eid, reinterpret_cast<const pldm_msg*>(response.data()), 3);
++    updater->pollActivationStatus();
++    ASSERT_FALSE(queue().empty());
++    auto request = queue().front();
++    queue().pop_front();
++    ids.free(eid, request->key.instanceId);
++    request->responseHandler(eid, nullptr, 0);
++    drain();
++    EXPECT_TRUE(manager.results.empty());
++    EXPECT_TRUE(updater->activationPollTimer->isRunning());
++}
++
++TEST_F(DeviceUpdaterFlowTest, InconsistentActivationStatusCannotSucceed)
++{
++    create();
++    pldm_get_status_resp status{};
++    status.current_state = PLDM_FD_STATE_IDLE;
++    status.aux_state = PLDM_FD_IDLE_LEARN_COMPONENTS_READ_XFER;
++    status.aux_state_status = PLDM_FD_SELF_CONTAINED_ACTIVATION_FAILURE;
++    updater->handleActivationStatus(status);
++    drain();
+     ASSERT_EQ(manager.results.size(), 1);
+     EXPECT_FALSE(manager.results.front());
+ }
+ 
+-TEST_F(DeviceUpdaterFlowTest, DestroyedUpdaterIgnoresStatusResponse)
++TEST_F(DeviceUpdaterFlowTest, DestroyingUpdaterRetiresQueuedStatusRequest)
+ {
+     create();
+     apply();
+     ASSERT_EQ(queue().size(), 1);
++    updater.reset();
++    EXPECT_TRUE(queue().empty());
++    EXPECT_TRUE(manager.results.empty());
++}
++
++TEST_F(DeviceUpdaterFlowTest, AutomaticComponentDoesNotVetoLiveActivation)
++{
++    createTwo(2, 1);
++    apply();
++    ready();
++    reply(PLDM_UPDATE_COMPONENT, {0, 0, 0, 0, 0, 0, 0, 0, 0});
++    apply();
++    ready();
++    EXPECT_EQ(activationFlag(), 1);
++}
++
++TEST_F(DeviceUpdaterFlowTest, SkippedComponentCannotRequestOnResetActivation)
++{
++    createTwo(2, 2, 2);
++    manager.setRequestedApplyTime(ApplyTimeIntf::RequestedApplyTimes::OnReset);
++    apply(PLDM_FWUP_APPLY_SUCCESS_WITH_ACTIVATION_METHOD, 2);
++    ready();
++    reply(PLDM_UPDATE_COMPONENT, {0, 1, 0, 0, 0, 0, 0, 0, 0});
++    EXPECT_EQ(activationFlag(), 0);
++}
++
++TEST_F(DeviceUpdaterFlowTest, SkippedComponentCannotVetoImmediateActivation)
++{
++    createTwo(2, 8);
++    apply();
++    ready();
++    reply(PLDM_UPDATE_COMPONENT, {0, 1, 0, 0, 0, 0, 0, 0, 0});
++    EXPECT_EQ(activationFlag(), 1);
++}
++
++TEST_F(DeviceUpdaterFlowTest, ActivationDeadlineEndsRepeatedSilence)
++{
++    create();
++    updater->startSelfContainedActivationPolling(60);
++    updater->activationDeadline = steady_clock::now() - seconds(1);
++    updater->pollActivationStatus();
++    ASSERT_FALSE(queue().empty());
+     auto request = queue().front();
+     queue().pop_front();
+     ids.free(eid, request->key.instanceId);
+-    updater.reset();
+     request->responseHandler(eid, nullptr, 0);
+     drain();
+-    EXPECT_TRUE(manager.results.empty());
++    ASSERT_EQ(manager.results.size(), 1);
++    EXPECT_FALSE(manager.results.front());
+ }
+ 
+-TEST_F(DeviceUpdaterFlowTest, IdleAfterApplyFailsWithoutCancellation)
++TEST_F(DeviceUpdaterFlowTest, InvalidPostApplyAuxStatusDoesNotAdvance)
+ {
+     create();
+     apply();
+     manager.onCompletion = [this] { updater.reset(); };
+-    reply(PLDM_GET_STATUS, {0, 0, 5, 3, 0, 100, 0, 0, 0, 0, 0});
+-    EXPECT_EQ(updater, nullptr);
++    reply(PLDM_GET_STATUS, {0, 2, 5, 3, 0x0a, 100, 0, 0, 0, 0, 0});
+     EXPECT_TRUE(queue().empty());
++    EXPECT_EQ(updater, nullptr);
+     ASSERT_EQ(manager.results.size(), 1);
+     EXPECT_FALSE(manager.results.front());
+ }
+ 
++TEST_F(DeviceUpdaterFlowTest, TimerArmFailureCompletesWithoutThrowing)
++{
++    create();
++    failTimerArm = true;
++    EXPECT_NO_THROW(updater->startSelfContainedActivationPolling(60));
++    drain();
++    ASSERT_EQ(manager.results.size(), 1);
++    EXPECT_FALSE(manager.results.front());
++}
++
++TEST_F(DeviceUpdaterFlowTest, DeadlineRetiresAQueuedStatusRequest)
++{
++    create();
++    updater->startSelfContainedActivationPolling(60);
++    updater->pollActivationStatus();
++    ASSERT_EQ(queue().size(), 1);
++    updater->activationDeadlineTimer->start(microseconds(0), false);
++    event.run(milliseconds(50));
++    drain();
++    ASSERT_EQ(manager.results.size(), 1);
++    EXPECT_FALSE(manager.results.front());
++    EXPECT_TRUE(queue().empty());
++}
++
++TEST_F(DeviceUpdaterFlowTest, IdleCancellationAndTimeoutReasonsCannotSucceed)
++{
++    for (uint8_t reason : {2, 3, 4, 5, 6, 7, 0x80})
++    {
++        SCOPED_TRACE(reason);
++        create();
++        manager.results.clear();
++        updater->startSelfContainedActivationPolling(60);
++        pldm_get_status_resp status{};
++        status.current_state = PLDM_FD_STATE_IDLE;
++        status.aux_state = PLDM_FD_IDLE_LEARN_COMPONENTS_READ_XFER;
++        status.reason_code = reason;
++        updater->handleActivationStatus(status);
++        drain();
++        ASSERT_EQ(manager.results.size(), 1);
++        EXPECT_FALSE(manager.results.front());
++    }
++}
++
++TEST_F(DeviceUpdaterFlowTest, IdleActivationAndInitializationReasonsSucceed)
++{
++    for (uint8_t reason : {0, 1})
++    {
++        SCOPED_TRACE(reason);
++        create();
++        manager.results.clear();
++        updater->startSelfContainedActivationPolling(60);
++        pldm_get_status_resp status{};
++        status.current_state = PLDM_FD_STATE_IDLE;
++        status.aux_state = PLDM_FD_IDLE_LEARN_COMPONENTS_READ_XFER;
++        status.reason_code = reason;
++        updater->handleActivationStatus(status);
++        drain();
++        ASSERT_EQ(manager.results.size(), 1);
++        EXPECT_TRUE(manager.results.front());
++    }
++}
+ } // namespace
++
++TEST_F(DeviceUpdaterFlowTest, PollingKeepsTheOutstandingStatusRequest)
++{
++    create();
++    updater->startSelfContainedActivationPolling(60);
++    updater->pollActivationStatus();
++    updater->pollActivationStatus();
++    ASSERT_EQ(queue().size(), 1u);
++    updater->activationDeadlineTimer->start(microseconds(0), false);
++    event.run(milliseconds(50));
++    drain();
++    EXPECT_TRUE(queue().empty());
++    ASSERT_EQ(manager.results.size(), 1u);
++    EXPECT_FALSE(manager.results.front());
++}
++
++TEST_F(DeviceUpdaterFlowTest, PendingCompletionIgnoresLateStatus)
++{
++    create();
++    updater->startSelfContainedActivationPolling(60);
++    updater->pollActivationStatus();
++    updater->completeUpdate(false);
++    reply(PLDM_GET_STATUS, {0, 6, 5, 0, 0, 50, 0, 0, 0, 0, 0});
++    EXPECT_FALSE(updater->activationPollTimer->isRunning());
++    EXPECT_TRUE(queue().empty());
++    ASSERT_EQ(manager.results.size(), 1);
++    EXPECT_FALSE(manager.results.front());
++}
+diff --git a/fw-update/test/device_updater_test.cpp b/fw-update/test/device_updater_test.cpp
+index 0bf8521..6af698a 100644
+--- a/fw-update/test/device_updater_test.cpp
++++ b/fw-update/test/device_updater_test.cpp
+@@ -44,7 +44,7 @@ class DeviceUpdaterTest : public testing::Test
+             {}};
+         compImageInfos = {
+             {10, 100, 0xFFFFFFFF, 0, 0, 139, 1024, "VersionString3"}};
+-        compInfo = {{std::make_pair(10, 100), 1}};
++        compInfo = {{std::make_pair(10, 100), CompInfo{1, 0}}};
+     }
+ 
+     int fd = -1;
+diff --git a/fw-update/test/inventory_manager_test.cpp b/fw-update/test/inventory_manager_test.cpp
+index 1e47b80..1d6ddf9 100644
+--- a/fw-update/test/inventory_manager_test.cpp
++++ b/fw-update/test/inventory_manager_test.cpp
+@@ -190,6 +190,9 @@ TEST_F(InventoryManagerTest, getFirmwareParametersResponse)
+     constexpr uint16_t compClassification2 = 16;
+     constexpr uint16_t compIdentifier2 = 301;
+     constexpr uint8_t compClassificationIndex2 = 30;
++    // ComponentActivationMethods in the encoded component parameter table
++    // entries below (self-contained bit set)
++    constexpr uint16_t compActivationMethods = 0x0002;
+ 
+     constexpr size_t respPayloadLength1 = 119;
+     constexpr std::array<uint8_t, sizeof(pldm_msg_hdr) + respPayloadLength1>
+@@ -213,9 +216,9 @@ TEST_F(InventoryManagerTest, getFirmwareParametersResponse)
+     ComponentInfoMap componentInfoMap1{
+         {1,
+          {{std::make_pair(compClassification1, compIdentifier1),
+-           compClassificationIndex1},
++           CompInfo{compClassificationIndex1, compActivationMethods}},
+           {std::make_pair(compClassification2, compIdentifier2),
+-           compClassificationIndex2}}}};
++           CompInfo{compClassificationIndex2, compActivationMethods}}}}};
+     EXPECT_EQ(outComponentInfoMap.size(), componentInfoMap1.size());
+     EXPECT_EQ(outComponentInfoMap, componentInfoMap1);
+ 
+@@ -226,7 +229,7 @@ TEST_F(InventoryManagerTest, getFirmwareParametersResponse)
+     constexpr uint16_t compIdentifier3 = 302;
+     constexpr uint8_t compClassificationIndex3 = 40;
+ 
+-    constexpr size_t respPayloadLength2 = 119;
++    constexpr size_t respPayloadLength2 = 71;
+     constexpr std::array<uint8_t, sizeof(pldm_msg_hdr) + respPayloadLength2>
+         getFirmwareParametersResp2{
+             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01,
+@@ -243,12 +246,12 @@ TEST_F(InventoryManagerTest, getFirmwareParametersResponse)
+     ComponentInfoMap componentInfoMap2{
+         {1,
+          {{std::make_pair(compClassification1, compIdentifier1),
+-           compClassificationIndex1},
++           CompInfo{compClassificationIndex1, compActivationMethods}},
+           {std::make_pair(compClassification2, compIdentifier2),
+-           compClassificationIndex2}}},
++           CompInfo{compClassificationIndex2, compActivationMethods}}}},
+         {2,
+          {{std::make_pair(compClassification3, compIdentifier3),
+-           compClassificationIndex3}}}};
++           CompInfo{compClassificationIndex3, compActivationMethods}}}}};
+     EXPECT_EQ(outComponentInfoMap.size(), componentInfoMap2.size());
+     EXPECT_EQ(outComponentInfoMap, componentInfoMap2);
+ }
+diff --git a/fw-update/test/item_update_manager_test.cpp b/fw-update/test/item_update_manager_test.cpp
+index 99f03cc..2745049 100644
+--- a/fw-update/test/item_update_manager_test.cpp
++++ b/fw-update/test/item_update_manager_test.cpp
+@@ -28,7 +28,7 @@ class ItemUpdateManagerTest : public testing::Test
+                         std::vector<uint8_t>{0x16, 0x20, 0x23, 0xC9, 0x3E, 0xC5,
+                                              0x41, 0x15, 0x95, 0xF4, 0x48, 0x70,
+                                              0x1D, 0x49, 0xD6, 0x75}}};
+-        componentInfo = {{std::make_pair(10, 100), 1}};
++        componentInfo = {{std::make_pair(10, 100), CompInfo{1, 0}}};
+     }
+ 
+     ~ItemUpdateManagerTest() override
+diff --git a/fw-update/test/meson.build b/fw-update/test/meson.build
+index edb5d02..1f46743 100644
+--- a/fw-update/test/meson.build
++++ b/fw-update/test/meson.build
+@@ -33,6 +33,9 @@ foreach t : tests
+             t.underscorify(),
+             t + '.cpp',
+             cpp_args: t == 'device_updater_flow_test' ? ['-fno-access-control'] : [],
++            link_args: t == 'device_updater_flow_test' ? [
++                '-Wl,--wrap=sd_event_source_set_time',
++            ] : [],
+             implicit_include_directories: false,
+             include_directories: '../../pldmd',
+             dependencies: test_deps,
+diff --git a/fw-update/test/update_manager_test.cpp b/fw-update/test/update_manager_test.cpp
+index 627d8d3..e5b3424 100644
+--- a/fw-update/test/update_manager_test.cpp
++++ b/fw-update/test/update_manager_test.cpp
+@@ -74,7 +74,7 @@ class UpdateManagerTest : public testing::Test
+                                 0x95, 0xF4, 0x48, 0x70, 0x1D, 0x49, 0xD6,
+                                 0x75}}}}};
+     const ComponentInfoMap componentInfoMap{
+-        {eid, {{std::make_pair(10, 100), 1}}}};
++        {eid, {{std::make_pair(10, 100), CompInfo{1, 0}}}}};
+     Event event;
+     TestInstanceIdDb instanceIdDb;
+     requester::Handler<requester::Request> handler;
+@@ -254,7 +254,8 @@ TEST_F(UpdateManagerCompInfoTest, skipDeviceMissingComponentInfo)
+     constexpr mctp_eid_t eidWithoutCompInfo = 2;
+     descriptorMap = {{eidWithCompInfo, uuidDescriptors},
+                      {eidWithoutCompInfo, uuidDescriptors}};
+-    componentInfoMap = {{eidWithCompInfo, {{std::make_pair(10, 100), 1}}}};
++    componentInfoMap = {
++        {eidWithCompInfo, {{std::make_pair(10, 100), CompInfo{1, 0}}}}};
+ 
+     UpdateManager manager(event, handler, instanceIdDb, descriptorMap,
+                           componentInfoMap);
+@@ -278,8 +279,9 @@ TEST_F(UpdateManagerCompInfoTest, skipDeviceEmptyComponentInfo)
+     descriptorMap = {{eidWithCompInfo, uuidDescriptors},
+                      {eidWithEmptyCompInfo, uuidDescriptors}};
+     // GetFirmwareParameters succeeded but reported zero components
+-    componentInfoMap = {{eidWithCompInfo, {{std::make_pair(10, 100), 1}}},
+-                        {eidWithEmptyCompInfo, {}}};
++    componentInfoMap = {
++        {eidWithCompInfo, {{std::make_pair(10, 100), CompInfo{1, 0}}}},
++        {eidWithEmptyCompInfo, {}}};
+ 
+     UpdateManager manager(event, handler, instanceIdDb, descriptorMap,
+                           componentInfoMap);
+@@ -304,8 +306,9 @@ TEST_F(UpdateManagerCompInfoTest, componentCountExcludesSkippedDevices)
+     descriptorMap = {{eidWithCompInfo, uuidDescriptors},
+                      {eidWithoutCompInfo, uuidDescriptors},
+                      {eidWithEmptyCompInfo, uuidDescriptors}};
+-    componentInfoMap = {{eidWithCompInfo, {{std::make_pair(10, 100), 1}}},
+-                        {eidWithEmptyCompInfo, {}}};
++    componentInfoMap = {
++        {eidWithCompInfo, {{std::make_pair(10, 100), CompInfo{1, 0}}}},
++        {eidWithEmptyCompInfo, {}}};
+     FirmwareDeviceIDRecords fwDeviceIDRecords{
+         {1, {0x00}, "VersionString2", uuidDescriptors, {}}};
+ 
+@@ -344,7 +347,8 @@ TEST_F(UpdateManagerCompInfoTest, skippedDeviceFailsUpdate)
+     constexpr mctp_eid_t eidWithoutCompInfo = 2;
+     descriptorMap = {{eidWithCompInfo, uuidDescriptors},
+                      {eidWithoutCompInfo, uuidDescriptors}};
+-    componentInfoMap = {{eidWithCompInfo, {{std::make_pair(10, 100), 1}}}};
++    componentInfoMap = {
++        {eidWithCompInfo, {{std::make_pair(10, 100), CompInfo{1, 0}}}}};
+ 
+     UpdateManager manager(event, handler, instanceIdDb, descriptorMap,
+                           componentInfoMap);
+diff --git a/fw-update/update.cpp b/fw-update/update.cpp
+index f113445..7d0d0dd 100644
+--- a/fw-update/update.cpp
++++ b/fw-update/update.cpp
+@@ -9,7 +9,7 @@ namespace fw_update
+ 
+ sdbusplus::object_path Update::startUpdate(
+     sdbusplus::message::unix_fd image,
+-    ApplyTimeIntf::RequestedApplyTimes applyTime [[maybe_unused]])
++    ApplyTimeIntf::RequestedApplyTimes applyTime)
+ {
+     namespace software = sdbusplus::xyz::openbmc_project::Software::server;
+     // If a firmware activation of a package is in progress, don't proceed with
+@@ -27,6 +27,8 @@ sdbusplus::object_path Update::startUpdate(
+         }
+     }
+ 
++    updateManager->setRequestedApplyTime(applyTime);
++
+     info("Starting update for image {FD}", "FD", image.fd);
+     char buffer[4096];
+     ssize_t bytesRead = 0;
+diff --git a/fw-update/update_manager.cpp b/fw-update/update_manager.cpp
+index 0166741..83aad22 100644
+--- a/fw-update/update_manager.cpp
++++ b/fw-update/update_manager.cpp
+@@ -318,7 +318,8 @@ Response UpdateManager::handleRequest(mctp_eid_t eid, uint8_t command,
+                                       const pldm_msg* request, size_t reqMsgLen)
+ {
+     Response response(sizeof(pldm_msg), 0);
+-    if (deviceUpdaterMap.contains(eid))
++    if (deviceUpdaterMap.contains(eid) &&
++        !deviceUpdaterMap.at(eid)->isComplete())
+     {
+         auto search = deviceUpdaterMap.find(eid);
+         if (command == PLDM_REQUEST_FIRMWARE_DATA)
+diff --git a/fw-update/update_manager.hpp b/fw-update/update_manager.hpp
+index e7788fd..6b36efc 100644
+--- a/fw-update/update_manager.hpp
++++ b/fw-update/update_manager.hpp
+@@ -74,9 +74,33 @@ class UpdateManagerBase
+     virtual void activatePackage() = 0;
+     virtual void resetActivationState() = 0;
+ 
++    /** @brief Record the RequestedApplyTime for the current update
++     *
++     *  @param[in] applyTime - The apply time requested via StartUpdate
++     */
++    void setRequestedApplyTime(ApplyTimeIntf::RequestedApplyTimes applyTime)
++    {
++        requestedApplyTime = applyTime;
++    }
++
++    /** @brief Whether the current update requested Immediate apply time
++     *
++     *  @return true if the requested apply time is Immediate
++     */
++    bool isApplyTimeImmediate() const
++    {
++        return requestedApplyTime ==
++               ApplyTimeIntf::RequestedApplyTimes::Immediate;
++    }
++
+     Event& event;               //!< reference to PLDM daemon's main event loop
+     pldm::requester::Handler<pldm::requester::Request>& handler;
+     InstanceIdDb& instanceIdDb; //!< reference to an InstanceIdDb
++
++  protected:
++    /** @brief RequestedApplyTime of the current update, from StartUpdate */
++    ApplyTimeIntf::RequestedApplyTimes requestedApplyTime =
++        ApplyTimeIntf::RequestedApplyTimes::OnReset;
+ };
+ 
+ class UpdateManager : public UpdateManagerBase
+@@ -102,6 +126,9 @@ class UpdateManager : public UpdateManagerBase
+ #ifdef FW_UPDATE_INOTIFY_ENABLED
+         watch(event.get(),
+               [this](const std::string& packageFilePath) {
++                  // No StartUpdate caller on this path
++                  setRequestedApplyTime(
++                      ApplyTimeIntf::RequestedApplyTimes::OnReset);
+                   return this->processPackage(
+                       std::filesystem::path(packageFilePath));
+               }),
+-- 
+2.56.0
+

@@ -1,0 +1,461 @@
+From f2aa5db854cefdea949e02dce479071987d2c53f Mon Sep 17 00:00:00 2001
+From: t <a@b>
+Date: Mon, 2 Nov 2026 20:19:01 +0530
+Subject: [PATCH 6/7] port 0003 (93800) onto series
+
+---
+ fw-update/activation_methods.hpp           | 112 ++++++++++++++++++++
+ fw-update/device_updater.cpp               |  10 ++
+ fw-update/device_updater.hpp               |  19 ++++
+ fw-update/test/activation_methods_test.cpp | 116 +++++++++++++++++++++
+ fw-update/test/meson.build                 |   9 ++
+ fw-update/update_manager.cpp               |  72 ++++++++++++-
+ fw-update/update_manager.hpp               |   3 +
+ 7 files changed, 339 insertions(+), 2 deletions(-)
+ create mode 100644 fw-update/activation_methods.hpp
+ create mode 100644 fw-update/test/activation_methods_test.cpp
+
+diff --git a/fw-update/activation_methods.hpp b/fw-update/activation_methods.hpp
+new file mode 100644
+index 0000000..a53db57
+--- /dev/null
++++ b/fw-update/activation_methods.hpp
+@@ -0,0 +1,112 @@
++#pragma once
++
++#include <libpldm/firmware_update.h>
++
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <map>
++#include <string>
++#include <utility>
++
++namespace pldm::fw_update
++{
++
++class ComponentActivationMethods
++{
++  public:
++    static constexpr uint16_t automatic = 1U << 0;
++    static constexpr uint16_t selfContained = 1U << 1;
++    static constexpr uint16_t mediumReset = 1U << 2;
++    static constexpr uint16_t systemReboot = 1U << 3;
++    static constexpr uint16_t dcPowerCycle = 1U << 4;
++    static constexpr uint16_t acPowerCycle = 1U << 5;
++    static constexpr uint16_t commonMethods = 0x003f;
++
++    void recordApplied(size_t component, uint16_t requested, uint16_t supported,
++                       uint8_t result, uint16_t modification)
++    {
++        if (result != PLDM_FWUP_APPLY_SUCCESS &&
++            result != PLDM_FWUP_APPLY_SUCCESS_WITH_ACTIVATION_METHOD)
++        {
++            return;
++        }
++        if (result == PLDM_FWUP_APPLY_SUCCESS_WITH_ACTIVATION_METHOD)
++        {
++            supported = modification;
++        }
++        applied.insert_or_assign(component, Methods{requested, supported});
++    }
++
++    bool requestSelfContained() const
++    {
++        bool needed = false;
++        for (const auto& [component, methods] : applied)
++        {
++            const auto eligible = methods.eligible();
++            if ((eligible & automatic) != 0)
++            {
++                continue;
++            }
++            if ((methods.supported & selfContained) != 0)
++            {
++                if ((eligible & selfContained) == 0)
++                {
++                    return false;
++                }
++                needed = true;
++            }
++        }
++        return needed;
++    }
++
++    std::string pendingMethods(bool selfContainedRequested) const
++    {
++        std::string pending;
++        for (const auto& [component, methods] : applied)
++        {
++            const auto eligible = methods.eligible();
++            if ((eligible & automatic) != 0 ||
++                (selfContainedRequested && (eligible & selfContained) != 0))
++            {
++                continue;
++            }
++            const char* action = "UnknownActivationMethod";
++            for (const auto& [mask, name] : manualMethods)
++            {
++                if ((eligible & mask) != 0)
++                {
++                    action = name;
++                    break;
++                }
++            }
++            if (!pending.empty())
++            {
++                pending += "; ";
++            }
++            pending += "Component " + std::to_string(component) + ": " + action;
++        }
++        return pending;
++    }
++
++  private:
++    struct Methods
++    {
++        uint16_t requested;
++        uint16_t supported;
++
++        uint16_t eligible() const
++        {
++            return requested & supported & commonMethods;
++        }
++    };
++
++    static constexpr std::array<std::pair<uint16_t, const char*>, 4>
++        manualMethods{{{mediumReset, "MediumSpecificReset"},
++                       {systemReboot, "SystemReboot"},
++                       {dcPowerCycle, "DCPowerCycle"},
++                       {acPowerCycle, "ACPowerCycle"}}};
++    std::map<size_t, Methods> applied;
++};
++
++} // namespace pldm::fw_update
+diff --git a/fw-update/device_updater.cpp b/fw-update/device_updater.cpp
+index 28aa82c..ae2f433 100644
+--- a/fw-update/device_updater.cpp
++++ b/fw-update/device_updater.cpp
+@@ -936,6 +936,15 @@ Response DeviceUpdater::applyComplete(const pldm_msg* request,
+     if (applyResult == PLDM_FWUP_APPLY_SUCCESS ||
+         applyResult == PLDM_FWUP_APPLY_SUCCESS_WITH_ACTIVATION_METHOD)
+     {
++        const auto key = std::make_pair(std::get<0>(comp), std::get<1>(comp));
++        const auto entry = compInfo.find(key);
++        const auto supported = entry == compInfo.end()
++                                   ? uint16_t{0}
++                                   : std::get<1>(entry->second);
++        componentActivation.recordApplied(
++            applicableComponents[componentIndex],
++            static_cast<uint16_t>(std::get<4>(comp).to_ulong()), supported,
++            applyResult, compActivationModification.value);
+         info(
+             "Component endpoint ID '{EID}' with '{COMPONENT_VERSION}' apply complete.",
+             "EID", eid, "COMPONENT_VERSION", compVersion);
+@@ -1130,6 +1139,7 @@ void DeviceUpdater::activateFirmware(mctp_eid_t eid, const pldm_msg* response,
+     }
+ 
+     activationComplete = true;
++    activationEstimateSeconds = estimatedTimeForActivation;
+     if (updateManager == nullptr)
+     {
+         return;
+diff --git a/fw-update/device_updater.hpp b/fw-update/device_updater.hpp
+index f8edd6b..4354de4 100644
+--- a/fw-update/device_updater.hpp
++++ b/fw-update/device_updater.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include "activation_methods.hpp"
+ #include "common/types.hpp"
+ 
+ #include <libpldm/firmware_update.h>
+@@ -318,6 +319,21 @@ class DeviceUpdater
+     static std::optional<pldm_get_status_resp> parseGetStatusResponse(
+         mctp_eid_t eid, const pldm_msg* response, size_t respMsgLen);
+ 
++    const ComponentImageSetVersion& imageSetVersion() const
++    {
++        return std::get<ComponentImageSetVersion>(fwDeviceIDRecord);
++    }
++
++    std::string pendingActivationMethods() const
++    {
++        return componentActivation.pendingMethods(selfContainedActivationRequested);
++    }
++
++    uint16_t estimatedActivationSeconds() const
++    {
++        return activationEstimateSeconds;
++    }
++
+   private:
+     using ResponseHandler =
+         std::function<void(mctp_eid_t, const pldm_msg*, size_t)>;
+@@ -514,6 +530,9 @@ class DeviceUpdater
+      * @brief Grace period for devices reporting zero or very small estimates
+      */
+     static constexpr std::chrono::seconds minActivationWait{15};
++
++    ComponentActivationMethods componentActivation;
++    uint16_t activationEstimateSeconds = 0;
+ };
+ 
+ } // namespace fw_update
+diff --git a/fw-update/test/activation_methods_test.cpp b/fw-update/test/activation_methods_test.cpp
+new file mode 100644
+index 0000000..fd32243
+--- /dev/null
++++ b/fw-update/test/activation_methods_test.cpp
+@@ -0,0 +1,116 @@
++#include "../activation_methods.hpp"
++
++#include <gtest/gtest.h>
++
++using pldm::fw_update::ComponentActivationMethods;
++using Methods = ComponentActivationMethods;
++
++TEST(ActivationMethods, NoAppliedComponents)
++{
++    Methods methods;
++    EXPECT_FALSE(methods.requestSelfContained());
++    EXPECT_TRUE(methods.pendingMethods(false).empty());
++}
++
++TEST(ActivationMethods, SelfContainedAlternativeAvoidsAcCycle)
++{
++    Methods methods;
++    methods.recordApplied(0, 0x22, 0x22, PLDM_FWUP_APPLY_SUCCESS, 0);
++    EXPECT_TRUE(methods.requestSelfContained());
++    EXPECT_TRUE(methods.pendingMethods(true).empty());
++    EXPECT_EQ(methods.pendingMethods(false), "Component 0: ACPowerCycle");
++}
++
++TEST(ActivationMethods, IndependentAcRequirementIsPreserved)
++{
++    Methods methods;
++    methods.recordApplied(0, 0x22, 0x22, PLDM_FWUP_APPLY_SUCCESS, 0);
++    methods.recordApplied(1, 0x20, 0x20, PLDM_FWUP_APPLY_SUCCESS, 0);
++    EXPECT_TRUE(methods.requestSelfContained());
++    EXPECT_EQ(methods.pendingMethods(true), "Component 1: ACPowerCycle");
++}
++
++TEST(ActivationMethods, DeviceWideRequestRespectsPackageRestrictions)
++{
++    Methods methods;
++    methods.recordApplied(0, 0x22, 0x22, PLDM_FWUP_APPLY_SUCCESS, 0);
++    methods.recordApplied(1, 0x20, 0x22, PLDM_FWUP_APPLY_SUCCESS, 0);
++    EXPECT_FALSE(methods.requestSelfContained());
++    EXPECT_EQ(methods.pendingMethods(false),
++              "Component 0: ACPowerCycle; Component 1: ACPowerCycle");
++}
++
++TEST(ActivationMethods, AutomaticNeedsNoAction)
++{
++    Methods methods;
++    methods.recordApplied(0, 0x21, 0x21, PLDM_FWUP_APPLY_SUCCESS, 0);
++    EXPECT_FALSE(methods.requestSelfContained());
++    EXPECT_TRUE(methods.pendingMethods(false).empty());
++}
++
++TEST(ActivationMethods, ModificationReplacesCapabilitiesNotPackageRequest)
++{
++    Methods methods;
++    methods.recordApplied(0, 0x22, 0x22,
++                          PLDM_FWUP_APPLY_SUCCESS_WITH_ACTIVATION_METHOD, 0x20);
++    EXPECT_FALSE(methods.requestSelfContained());
++    EXPECT_EQ(methods.pendingMethods(false), "Component 0: ACPowerCycle");
++    methods.recordApplied(0, 0x20, 0x20,
++                          PLDM_FWUP_APPLY_SUCCESS_WITH_ACTIVATION_METHOD, 0x02);
++    EXPECT_FALSE(methods.requestSelfContained());
++    EXPECT_EQ(methods.pendingMethods(false),
++              "Component 0: UnknownActivationMethod");
++}
++
++TEST(ActivationMethods, ModificationCanEnableSelfContained)
++{
++    Methods methods;
++    methods.recordApplied(0, 0x22, 0x20,
++                          PLDM_FWUP_APPLY_SUCCESS_WITH_ACTIVATION_METHOD, 0x02);
++    EXPECT_TRUE(methods.requestSelfContained());
++    EXPECT_TRUE(methods.pendingMethods(true).empty());
++}
++
++TEST(ActivationMethods, OrdinarySuccessIgnoresModification)
++{
++    Methods methods;
++    methods.recordApplied(0, 0x22, 0x20, PLDM_FWUP_APPLY_SUCCESS, 0x02);
++    EXPECT_FALSE(methods.requestSelfContained());
++    EXPECT_EQ(methods.pendingMethods(false), "Component 0: ACPowerCycle");
++}
++
++TEST(ActivationMethods, FailedAndSkippedComponentsDoNotContribute)
++{
++    Methods methods;
++    methods.recordApplied(0, 0x20, 0x20, 0x02, 0x20);
++    methods.recordApplied(1, 0x02, 0x02, PLDM_FWUP_APPLY_SUCCESS, 0);
++    EXPECT_TRUE(methods.pendingMethods(true).empty());
++}
++
++TEST(ActivationMethods, IndependentManualActionsAreNotCollapsed)
++{
++    Methods methods;
++    methods.recordApplied(4, 0x04, 0x04, PLDM_FWUP_APPLY_SUCCESS, 0);
++    methods.recordApplied(7, 0x20, 0x20, PLDM_FWUP_APPLY_SUCCESS, 0);
++    EXPECT_EQ(methods.pendingMethods(false),
++              "Component 4: MediumSpecificReset; Component 7: ACPowerCycle");
++}
++
++TEST(ActivationMethods, SelectsOnlySupportedManualAlternatives)
++{
++    Methods methods;
++    methods.recordApplied(0, 0x3c, 0x30, PLDM_FWUP_APPLY_SUCCESS, 0);
++    EXPECT_EQ(methods.pendingMethods(false), "Component 0: DCPowerCycle");
++}
++
++TEST(ActivationMethods, ZeroAndDifferentlyDefinedBitsDoNotImplyActive)
++{
++    for (uint16_t mask : {0x0000, 0x0040, 0x0080, 0x8000})
++    {
++        Methods methods;
++        methods.recordApplied(0, mask, mask, PLDM_FWUP_APPLY_SUCCESS, 0);
++        EXPECT_FALSE(methods.requestSelfContained());
++        EXPECT_EQ(methods.pendingMethods(false),
++                  "Component 0: UnknownActivationMethod");
++    }
++}
+diff --git a/fw-update/test/meson.build b/fw-update/test/meson.build
+index 6890781..f5e5a69 100644
+--- a/fw-update/test/meson.build
++++ b/fw-update/test/meson.build
+@@ -1,3 +1,12 @@
++test(
++    'activation_methods_test',
++    executable(
++        'activation_methods_test',
++        'activation_methods_test.cpp',
++        dependencies: [gtest, libpldm_dep],
++    ),
++)
++
+ fw_update_test_src = declare_dependency(sources: fw_update_sources)
+ 
+ test_deps = [
+diff --git a/fw-update/update_manager.cpp b/fw-update/update_manager.cpp
+index cc642c4..e4836ba 100644
+--- a/fw-update/update_manager.cpp
++++ b/fw-update/update_manager.cpp
+@@ -5,8 +5,12 @@
+ #include "package_parser.hpp"
+ #include "systemd_interface.hpp"
+ 
++#include <syslog.h>
++#include <systemd/sd-journal.h>
++
+ #include <phosphor-logging/lg2.hpp>
+ #include <sdeventplus/source/event.hpp>
++#include <xyz/openbmc_project/Logging/Entry/server.hpp>
+ 
+ #include <cassert>
+ #include <filesystem>
+@@ -423,8 +427,22 @@ void UpdateManager::completeUpdate(bool status)
+     // activation state, which ends the update for a client such as bmcweb.
+     activationProgress->progress(100);
+     lastProgress = 100;
+-    activation->activation(status ? software::Activation::Activations::Active
+-                                  : software::Activation::Activations::Failed);
++    auto finalState = status ? software::Activation::Activations::Active
++                             : software::Activation::Activations::Failed;
++    if (status)
++    {
++        for (const auto& [deviceEid, updater] : deviceUpdaterMap)
++        {
++            const auto methods = updater->pendingActivationMethods();
++            if (!methods.empty())
++            {
++                finalState = software::Activation::Activations::Staged;
++                emitAwaitActivationEvent(deviceEid, methods,
++                                         updater->estimatedActivationSeconds());
++            }
++        }
++    }
++    activation->activation(finalState);
+ 
+     if (deviceCompletionCallback)
+     {
+@@ -443,6 +461,56 @@ void UpdateManager::completeUpdate(bool status)
+         });
+ }
+ 
++void UpdateManager::emitAwaitActivationEvent(
++    mctp_eid_t eid, const std::string& method, uint16_t estimatedTimeSeconds)
++{
++    static constexpr auto logObjPath = "/xyz/openbmc_project/logging";
++    static constexpr auto logInterface = "xyz.openbmc_project.Logging.Create";
++    static constexpr auto messageID = "Update.1.2.AwaitToActivate";
++    using Level =
++        sdbusplus::xyz::openbmc_project::Logging::server::Entry::Level;
++
++    const auto& image = deviceUpdaterMap.at(eid)->imageSetVersion();
++    const std::string target = "MCTP EID " + std::to_string(eid);
++    const std::string messageArgs = image + "," + target;
++
++    sd_journal_send(
++        "MESSAGE=Firmware image %s on %s awaiting %s to activate",
++        image.c_str(), target.c_str(), method.c_str(), "PRIORITY=%i", LOG_INFO,
++        "REDFISH_MESSAGE_ID=%s", messageID, "REDFISH_MESSAGE_ARGS=%s",
++        messageArgs.c_str(), "REQUIRED_ACTIVATION_METHOD=%s", method.c_str(),
++        "ESTIMATED_ACTIVATION_TIME_S=%u",
++        static_cast<unsigned>(estimatedTimeSeconds), NULL);
++
++    try
++    {
++        auto& bus = pldm::utils::DBusHandler::getBus();
++        auto service =
++            pldm::utils::DBusHandler().getService(logObjPath, logInterface);
++
++        std::map<std::string, std::string> addData;
++        addData["REDFISH_MESSAGE_ID"] = messageID;
++        addData["REDFISH_MESSAGE_ARGS"] = messageArgs;
++        addData["REQUIRED_ACTIVATION_METHOD"] = method;
++        addData["ESTIMATED_ACTIVATION_TIME_S"] =
++            std::to_string(estimatedTimeSeconds);
++
++        auto severity =
++            sdbusplus::xyz::openbmc_project::Logging::server::convertForMessage(
++                Level::Informational);
++        auto methodCall = bus.new_method_call(service.c_str(), logObjPath,
++                                              logInterface, "Create");
++        methodCall.append(std::string{messageID}, severity, addData);
++        bus.call_noreply(methodCall);
++    }
++    catch (const std::exception& error)
++    {
++        lg2::error(
++            "Failed to create Redfish log entry for awaiting activation, error - {ERROR}",
++            "ERROR", error);
++    }
++}
++
+ void UpdateManager::resetActivationState()
+ {
+     // Deferred work of the previous update must not touch the next package
+diff --git a/fw-update/update_manager.hpp b/fw-update/update_manager.hpp
+index 0d8fd37..273b484 100644
+--- a/fw-update/update_manager.hpp
++++ b/fw-update/update_manager.hpp
+@@ -234,6 +234,9 @@ class UpdateManager : public UpdateManagerBase
+      */
+     void completeUpdate(bool status);
+ 
++    void emitAwaitActivationEvent(mctp_eid_t eid, const std::string& method,
++                                  uint16_t estimatedTimeSeconds);
++
+     /** @brief Release the package and everything reading it: device
+      *         updaters, parser and the inotify package file. The Software
+      *         object is left in place. */
+-- 
+2.56.0
+

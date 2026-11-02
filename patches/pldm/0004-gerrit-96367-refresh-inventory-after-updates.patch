@@ -1,0 +1,905 @@
+From cc267e5efb3a1d01501d19cf93ebde60983120f1 Mon Sep 17 00:00:00 2001
+From: P Arun Kumar Reddy <arunpapannagari23@gmail.com>
+Date: Tue, 27 Oct 2026 17:17:59 +0530
+Subject: [PATCH 4/7] fw-update: refresh inventory after updates
+
+Aggregate updates leave Software.Version stale after immediate
+activation. Refresh each participating EID after terminal cleanup,
+including failures, using the same device and downstream queries as
+item updates.
+
+Refresh existing inventory objects and item managers in place,
+preserving their paths, callbacks and active updates. Refresh an
+item manager's owned metadata for future updates while its active
+device updater keeps its snapshot.
+
+Tested: self-contained activation on vr-c2-obmc; the firmware
+version refreshed right after activation.
+
+Change-Id: I7341188c6571190c82d5188618529822d0e4b973
+Signed-off-by: P Arun Kumar Reddy <arunpapannagari23@gmail.com>
+---
+ docs/fw_update_configuration.md           |   9 +-
+ fw-update/aggregate_update_manager.cpp    |  10 +
+ fw-update/aggregate_update_manager.hpp    |  10 +-
+ fw-update/firmware_inventory.hpp          |   6 +
+ fw-update/firmware_inventory_manager.cpp  |   8 +
+ fw-update/firmware_inventory_manager.hpp  |   5 +-
+ fw-update/inventory_manager.cpp           |   1 -
+ fw-update/inventory_manager.hpp           |   2 +-
+ fw-update/item_update_manager.hpp         |   8 +-
+ fw-update/manager.hpp                     |   6 +-
+ fw-update/test/aggregate_update_test.cpp  | 295 ++++++++++++++++++++++
+ fw-update/test/inventory_refresh_test.cpp | 269 ++++++++++++++++++++
+ fw-update/test/meson.build                |  10 +-
+ fw-update/update_manager.cpp              |   7 +-
+ fw-update/update_manager.hpp              |  10 +-
+ 15 files changed, 637 insertions(+), 19 deletions(-)
+ create mode 100644 fw-update/test/aggregate_update_test.cpp
+ create mode 100644 fw-update/test/inventory_refresh_test.cpp
+
+diff --git a/docs/fw_update_configuration.md b/docs/fw_update_configuration.md
+index 2faf189..76d90a3 100644
+--- a/docs/fw_update_configuration.md
++++ b/docs/fw_update_configuration.md
+@@ -22,7 +22,7 @@ To enable inotify-based firmware update monitoring:
+ meson setup build -Dfw-update-pkg-inotify=enabled
+ ```
+ 
+-## Activation
++## Activation and inventory refresh
+ 
+ `Immediate` requests self-contained activation when an applied component
+ supports it. Capabilities come from `GetFirmwareParameters`; an `ApplyComplete`
+@@ -40,6 +40,13 @@ status. Temporary silence is retried within the advertised activation window,
+ with a 15-second minimum for devices reporting very short estimates. Explicit
+ failure or invalid status data fails the update.
+ 
++At completion, including failure, the daemon refreshes affected devices'
++firmware inventory asynchronously. `Software.Version` reflects the active
++version returned by the device; staged firmware does not replace it before
++activation. A completed task can precede the refreshed property. Refresh retains
++existing software object paths and active item updates. A failed parameter query
++leaves the previously published versions in place.
++
+ ## Pre and Post Update Condition Services
+ 
+ PLDM firmware update supports optional pre and post update condition services
+diff --git a/fw-update/aggregate_update_manager.cpp b/fw-update/aggregate_update_manager.cpp
+index 821f077..f8c836c 100644
+--- a/fw-update/aggregate_update_manager.cpp
++++ b/fw-update/aggregate_update_manager.cpp
+@@ -34,6 +34,16 @@ void AggregateUpdateManager::createUpdateManager(
+ {
+     auto eid = softwareIdentifier.first;
+ 
++    if (updateManagers.contains(softwareIdentifier))
++    {
++        // Keep storage and any active update alive while refreshing inputs.
++        *descriptorMap.at(softwareIdentifier) = descriptors;
++        *componentInfoMap.at(softwareIdentifier) = componentInfo;
++        updateManagers.at(softwareIdentifier)
++            ->updateComponentInfo(componentInfo);
++        return;
++    }
++
+     descriptorMap[softwareIdentifier] =
+         std::make_unique<Descriptors>(descriptors);
+     componentInfoMap[softwareIdentifier] =
+diff --git a/fw-update/aggregate_update_manager.hpp b/fw-update/aggregate_update_manager.hpp
+index 6a82238..656e064 100644
+--- a/fw-update/aggregate_update_manager.hpp
++++ b/fw-update/aggregate_update_manager.hpp
+@@ -32,7 +32,7 @@ class AggregateUpdateManager : public UpdateManager
+         const ComponentInfoMap& componentInfoMap,
+         const ConditionPaths& conditionPathPair = ConditionPaths{},
+         const std::string& conditionArg = std::string{},
+-        std::function<void()> taskCompletionCallback = nullptr) :
++        std::function<void(mctp_eid_t)> taskCompletionCallback = nullptr) :
+         UpdateManager(event, handler, instanceIdDb, descriptorMap,
+                       componentInfoMap, conditionPathPair, conditionArg,
+                       std::move(taskCompletionCallback))
+@@ -54,12 +54,10 @@ class AggregateUpdateManager : public UpdateManager
+                            const pldm_msg* request, size_t reqMsgLen) override;
+ 
+     /**
+-     * @brief Create a new UpdateManager instance for a specific software
+-     * identifier
++     * @brief Create an item manager or refresh its metadata in place
+      *
+-     * This function creates and stores a new UpdateManager instance associated
+-     * with the given software identifier, along with its corresponding
+-     * descriptor and component information maps.
++     * Existing managers retain their D-Bus path, completion callback and any
++     * active update. Their referenced metadata storage remains valid.
+      *
+      * @param[in] softwareIdentifier - The software identifier (pair of eid and
+      * component identifier)
+diff --git a/fw-update/firmware_inventory.hpp b/fw-update/firmware_inventory.hpp
+index ca31290..199166a 100644
+--- a/fw-update/firmware_inventory.hpp
++++ b/fw-update/firmware_inventory.hpp
+@@ -57,6 +57,12 @@ class FirmwareInventory
+         const std::string& associatedEndpoint,
+         SoftwareVersionPurpose purpose = SoftwareVersionPurpose::Other);
+ 
++    /** @brief Refresh the active version without replacing the D-Bus object. */
++    void updateVersion(const std::string& activeVersion)
++    {
++        version.version(activeVersion);
++    }
++
+   private:
+     /**
+      * @brief Reference to the sdbusplus bus
+diff --git a/fw-update/firmware_inventory_manager.cpp b/fw-update/firmware_inventory_manager.cpp
+index 3a75a85..ec203d6 100644
+--- a/fw-update/firmware_inventory_manager.cpp
++++ b/fw-update/firmware_inventory_manager.cpp
+@@ -23,6 +23,14 @@ void FirmwareInventoryManager::createFirmwareEntry(
+     const Descriptors& descriptors, const ComponentInfo& componentInfo,
+     std::function<void()> taskCompletionCallback)
+ {
++    if (auto it = softwareMap.find(softwareIdentifier); it != softwareMap.end())
++    {
++        updateManager.createUpdateManager(softwareIdentifier, descriptors,
++                                          componentInfo, {}, {});
++        it->second->updateVersion(activeVersion);
++        return;
++    }
++
+     struct timespec ts;
+     clock_gettime(CLOCK_REALTIME, &ts);
+     unsigned seed = ts.tv_nsec ^ getpid();
+diff --git a/fw-update/firmware_inventory_manager.hpp b/fw-update/firmware_inventory_manager.hpp
+index 26af73e..3ebd703 100644
+--- a/fw-update/firmware_inventory_manager.hpp
++++ b/fw-update/firmware_inventory_manager.hpp
+@@ -49,8 +49,9 @@ class FirmwareInventoryManager
+     {}
+ 
+     /**
+-     * @brief Creates a firmware inventory entry for the given software
+-     * identifier
++     * @brief Create or refresh firmware inventory for a software identifier
++     *
++     * Existing entries retain their D-Bus paths and update managers.
+      * @param[in] softwareIdentifier - Software identifier containing EID and
+      *                                 component identifier
+      * @param[in] softwareName - Name of the firmware device
+diff --git a/fw-update/inventory_manager.cpp b/fw-update/inventory_manager.cpp
+index 3f49f50..e203a79 100644
+--- a/fw-update/inventory_manager.cpp
++++ b/fw-update/inventory_manager.cpp
+@@ -639,7 +639,6 @@ void InventoryManager::getFirmwareParameters(
+         error(
+             "No response received for get firmware parameters for endpoint ID {EID}",
+             "EID", eid);
+-        descriptorMap.erase(eid);
+         return;
+     }
+ 
+diff --git a/fw-update/inventory_manager.hpp b/fw-update/inventory_manager.hpp
+index e100a52..c8f7785 100644
+--- a/fw-update/inventory_manager.hpp
++++ b/fw-update/inventory_manager.hpp
+@@ -128,7 +128,6 @@ class InventoryManager
+     void getFirmwareParameters(mctp_eid_t eid, const pldm_msg* response,
+                                size_t respMsgLen);
+ 
+-  private:
+     /**
+      * @brief Sends QueryDeviceIdentifiers request
+      *
+@@ -143,6 +142,7 @@ class InventoryManager
+      */
+     void sendQueryDownstreamDevicesRequest(mctp_eid_t eid);
+ 
++  private:
+     /**
+      * @brief Sends QueryDownstreamIdentifiers request
+      *
+diff --git a/fw-update/item_update_manager.hpp b/fw-update/item_update_manager.hpp
+index 3510fa7..d96e94b 100644
+--- a/fw-update/item_update_manager.hpp
++++ b/fw-update/item_update_manager.hpp
+@@ -135,6 +135,12 @@ class ItemUpdateManager : public UpdateManagerBase, public ItemUpdateIntf
+         ApplyTimeIntf::RequestedApplyTimes applyTime =
+             ApplyTimeIntf::RequestedApplyTimes::Immediate) override;
+ 
++    /** @brief Refresh component metadata for future device updaters */
++    void updateComponentInfo(const ComponentInfo& info)
++    {
++        componentInfo = info;
++    }
++
+     /**
+      * @brief Associate the firmware update package with the target device
+      *
+@@ -165,7 +171,7 @@ class ItemUpdateManager : public UpdateManagerBase, public ItemUpdateIntf
+     /**
+      * @brief The component information of the target device
+      */
+-    const ComponentInfo componentInfo;
++    ComponentInfo componentInfo;
+ 
+     /**
+      * @brief The package data for the firmware update
+diff --git a/fw-update/manager.hpp b/fw-update/manager.hpp
+index 924f4fc..850ad9f 100644
+--- a/fw-update/manager.hpp
++++ b/fw-update/manager.hpp
+@@ -44,7 +44,11 @@ class Manager : public pldm::MctpDiscoveryHandlerIntf
+                      requester::Handler<requester::Request>& handler,
+                      pldm::InstanceIdDb& instanceIdDb) :
+         updateManager(event, handler, instanceIdDb, descriptorMap,
+-                      componentInfoMap),
++                      componentInfoMap, {}, {},
++                      [this](mctp_eid_t eid) {
++                          inventoryMgr.sendQueryDeviceIdentifiersRequest(eid);
++                          inventoryMgr.sendQueryDownstreamDevicesRequest(eid);
++                      }),
+         inventoryMgr(dbusHandler, handler, instanceIdDb, descriptorMap,
+                      downstreamDescriptorMap, componentInfoMap, configurations,
+                      updateManager)
+diff --git a/fw-update/test/aggregate_update_test.cpp b/fw-update/test/aggregate_update_test.cpp
+new file mode 100644
+index 0000000..6f4a386
+--- /dev/null
++++ b/fw-update/test/aggregate_update_test.cpp
+@@ -0,0 +1,295 @@
++#include "fw-update/manager.hpp"
++#include "test/test_instance_id.hpp"
++
++#include <endian.h>
++
++#include <sstream>
++#include <vector>
++
++#include <gtest/gtest.h>
++
++using namespace pldm;
++using namespace pldm::fw_update;
++using namespace std::chrono;
++
++namespace
++{
++
++// These tests start at device completion. They exercise aggregate completion,
++// its production inventory callback and decoded D-Bus publication, without
++// claiming to exercise package transfer or apply-time policy.
++class AggregateUpdateTest : public testing::Test
++{
++  protected:
++    AggregateUpdateTest() :
++        event(sdeventplus::Event::get_default()),
++        handler(nullptr, event, ids, false, seconds(1), 0, milliseconds(100)),
++        manager(&dbus, event, handler, ids)
++    {}
++
++    void SetUp() override
++    {
++        MctpInfos endpoints;
++        for (mctp_eid_t eid : {22, 23, 24})
++        {
++            handler.endpointMessageQueues[eid] =
++                std::make_shared<requester::EndpointMessageQueue>(
++                    eid,
++                    std::deque<std::shared_ptr<requester::RegisteredRequest>>{},
++                    true);
++            endpoints.emplace_back(eid, "", "", 0, std::nullopt);
++        }
++        manager.handleMctpEndpoints(endpoints);
++        for (mctp_eid_t eid : {22, 23, 24})
++        {
++            ASSERT_NO_FATAL_FAILURE(respondRefresh(eid, "old", {}, false));
++        }
++
++        auto& software =
++            manager.inventoryMgr.firmwareInventoryManager.softwareMap;
++        for (const auto& [identifier, entry] : software)
++        {
++            published.emplace(identifier, entry.get());
++            paths.emplace(identifier, entry->softwarePath);
++            items.emplace(
++                identifier,
++                manager.updateManager.updateManagers.at(identifier).get());
++        }
++    }
++
++    static Request parameters(const std::string& active,
++                              const std::string& pending)
++    {
++        Request bytes{0, PLDM_FWUP, PLDM_GET_FIRMWARE_PARAMETERS};
++        auto append = [&bytes](const void* data, size_t size) {
++            const auto* begin = static_cast<const uint8_t*>(data);
++            bytes.insert(bytes.end(), begin, begin + size);
++        };
++        pldm_get_firmware_parameters_resp response{};
++        response.comp_count = htole16(2);
++        response.active_comp_image_set_ver_str_type = PLDM_STR_TYPE_ASCII;
++        response.active_comp_image_set_ver_str_len = 9;
++        append(&response, sizeof(response));
++        append("image-set", 9);
++        for (uint16_t id : {2, 513})
++        {
++            const std::string version = id == 2 ? "unchanged" : active;
++            const std::string staged = id == 513 ? pending : "";
++            pldm_component_parameter_entry entry{};
++            entry.comp_classification = htole16(PLDM_COMP_FIRMWARE);
++            entry.comp_identifier = htole16(id);
++            entry.active_comp_ver_str_type = PLDM_STR_TYPE_ASCII;
++            entry.active_comp_ver_str_len = version.size();
++            if (!staged.empty())
++            {
++                entry.pending_comp_ver_str_type = PLDM_STR_TYPE_ASCII;
++                entry.pending_comp_ver_str_len = staged.size();
++            }
++            entry.comp_activation_methods.value = htole16(0x003a);
++            append(&entry, sizeof(entry));
++            append(version.data(), version.size());
++            append(staged.data(), staged.size());
++        }
++        return bytes;
++    }
++
++    auto& queue(mctp_eid_t eid)
++    {
++        return handler.endpointMessageQueues.at(eid)->requestQueue;
++    }
++
++    void respondRefresh(mctp_eid_t eid, const std::string& active,
++                        const std::string& pending = {},
++                        bool queryDownstream = true)
++    {
++        std::vector<uint8_t> commands{PLDM_QUERY_DEVICE_IDENTIFIERS,
++                                      PLDM_GET_FIRMWARE_PARAMETERS};
++        if (queryDownstream)
++        {
++            commands.insert(commands.begin() + 1,
++                            PLDM_QUERY_DOWNSTREAM_DEVICES);
++        }
++        for (uint8_t command : commands)
++        {
++            ASSERT_EQ(queue(eid).size(),
++                      queryDownstream && command != PLDM_GET_FIRMWARE_PARAMETERS
++                          ? 2u
++                          : 1u);
++            auto request = queue(eid).front();
++            queue(eid).pop_front();
++            ASSERT_EQ(request->key.command, command);
++            Request response =
++                command == PLDM_QUERY_DEVICE_IDENTIFIERS
++                    ? Request{0,
++                              PLDM_FWUP,
++                              PLDM_QUERY_DEVICE_IDENTIFIERS,
++                              0,
++                              8,
++                              0,
++                              0,
++                              0,
++                              1,
++                              PLDM_FWUP_IANA_ENTERPRISE_ID,
++                              0,
++                              4,
++                              0,
++                              0x47,
++                              0x16,
++                              0,
++                              0}
++                    : parameters(active, pending);
++            if (command == PLDM_QUERY_DOWNSTREAM_DEVICES)
++            {
++                response = {0, PLDM_FWUP, command,
++                            PLDM_ERROR_UNSUPPORTED_PLDM_CMD};
++            }
++            ids.free(eid, request->key.instanceId);
++            request->responseHandler(
++                eid, reinterpret_cast<const pldm_msg*>(response.data()),
++                response.size() - sizeof(pldm_msg_hdr));
++        }
++        EXPECT_TRUE(queue(eid).empty());
++    }
++
++    void beginCompletion()
++    {
++        auto& update = manager.updateManager;
++        update.updateInProgress = true;
++        update.startTime = steady_clock::now();
++        update.activation = std::make_unique<Activation>(
++            utils::DBusHandler::getBus(),
++            "/xyz/openbmc_project/software/aggregate_test",
++            ActivationIntf::Activations::Ready, &update);
++        update.activationProgress = std::make_unique<ActivationProgress>(
++            utils::DBusHandler::getBus(),
++            "/xyz/openbmc_project/software/aggregate_test");
++        for (mctp_eid_t eid : {22, 23})
++        {
++            update.deviceUpdaterMap.emplace(
++                eid, std::make_unique<DeviceUpdater>(
++                         eid, package, record, images,
++                         manager.componentInfoMap.at(eid), 1024, &update));
++        }
++    }
++
++    FirmwareInventory& software(mctp_eid_t eid, uint16_t component = 513)
++    {
++        return *manager.inventoryMgr.firmwareInventoryManager.softwareMap.at(
++            {eid, component});
++    }
++
++    void expectPreservedInventory()
++    {
++        const auto& softwareMap =
++            manager.inventoryMgr.firmwareInventoryManager.softwareMap;
++        ASSERT_EQ(softwareMap.size(), published.size());
++        for (const auto& [identifier, entry] : softwareMap)
++        {
++            SCOPED_TRACE(testing::PrintToString(identifier));
++            EXPECT_EQ(entry.get(), published.at(identifier));
++            EXPECT_EQ(entry->softwarePath, paths.at(identifier));
++            EXPECT_EQ(manager.updateManager.updateManagers.at(identifier).get(),
++                      items.at(identifier));
++        }
++        for (mctp_eid_t eid : {22, 23, 24})
++        {
++            EXPECT_EQ(software(eid, 2).version.version(), "unchanged");
++        }
++        EXPECT_EQ(software(24).version.version(), "old");
++        EXPECT_TRUE(queue(24).empty());
++    }
++
++    sdeventplus::Event event;
++    TestInstanceIdDb ids;
++    requester::Handler<requester::Request> handler;
++    const utils::DBusHandler dbus;
++    FirmwareDeviceIDRecord record{1, {0}, "set", {}, {}};
++    ComponentImageInfos images{
++        {PLDM_COMP_FIRMWARE, 2, 0xffffffff, 0, 0, 0, 1024, "new"}};
++    std::stringstream package{std::string(1024, '\0')};
++    Manager manager;
++    std::map<SoftwareIdentifier, FirmwareInventory*> published;
++    std::map<SoftwareIdentifier, std::string> paths;
++    std::map<SoftwareIdentifier, ItemUpdateManager*> items;
++};
++
++TEST_F(AggregateUpdateTest, CompletionRefreshesParticipantsInPlace)
++{
++    beginCompletion();
++    auto& update = manager.updateManager;
++    update.updateDeviceCompletion(22, true);
++    EXPECT_TRUE(update.updateInProgress);
++    EXPECT_TRUE(queue(22).empty());
++    EXPECT_TRUE(queue(23).empty());
++
++    update.updateDeviceCompletion(23, true);
++    EXPECT_FALSE(update.updateInProgress);
++    EXPECT_EQ(update.activation->activation(),
++              ActivationIntf::Activations::Active);
++    ASSERT_NO_FATAL_FAILURE(respondRefresh(22, "new"));
++    ASSERT_NO_FATAL_FAILURE(respondRefresh(23, "new"));
++    EXPECT_EQ(software(22).version.version(), "new");
++    EXPECT_EQ(software(23).version.version(), "new");
++    expectPreservedInventory();
++}
++
++TEST_F(AggregateUpdateTest, RefreshPublishesActiveRatherThanPendingVersions)
++{
++    beginCompletion();
++    manager.updateManager.updateDeviceCompletion(22, true);
++    manager.updateManager.updateDeviceCompletion(23, true);
++    ASSERT_NO_FATAL_FAILURE(respondRefresh(22, "old", "pending-new"));
++    ASSERT_NO_FATAL_FAILURE(respondRefresh(23, "old", "pending-new"));
++    EXPECT_EQ(software(22).version.version(), "old");
++    EXPECT_EQ(software(23).version.version(), "old");
++    expectPreservedInventory();
++}
++
++TEST_F(AggregateUpdateTest, PartialFailureRefreshesEveryParticipantOnce)
++{
++    beginCompletion();
++    auto& update = manager.updateManager;
++    update.updateDeviceCompletion(22, false);
++    update.updateDeviceCompletion(22, false);
++    EXPECT_TRUE(update.updateInProgress);
++    EXPECT_TRUE(queue(22).empty());
++    EXPECT_TRUE(queue(23).empty());
++
++    update.updateDeviceCompletion(23, true);
++    EXPECT_FALSE(update.updateInProgress);
++    EXPECT_EQ(update.activation->activation(),
++              ActivationIntf::Activations::Failed);
++    ASSERT_NO_FATAL_FAILURE(respondRefresh(22, "old"));
++    ASSERT_NO_FATAL_FAILURE(respondRefresh(23, "new"));
++    EXPECT_EQ(software(22).version.version(), "old");
++    EXPECT_EQ(software(23).version.version(), "new");
++    expectPreservedInventory();
++
++    update.updateDeviceCompletion(22, false);
++    update.updateDeviceCompletion(23, true);
++    update.completeUpdate(false);
++    EXPECT_TRUE(queue(22).empty());
++    EXPECT_TRUE(queue(23).empty());
++    EXPECT_EQ(update.activation->activation(),
++              ActivationIntf::Activations::Failed);
++}
++
++TEST_F(AggregateUpdateTest, DuplicateSuccessfulCompletionDoesNotRefreshAgain)
++{
++    beginCompletion();
++    auto& update = manager.updateManager;
++    update.updateDeviceCompletion(22, true);
++    update.updateDeviceCompletion(23, true);
++    ASSERT_NO_FATAL_FAILURE(respondRefresh(22, "new"));
++    ASSERT_NO_FATAL_FAILURE(respondRefresh(23, "new"));
++
++    update.updateDeviceCompletion(22, true);
++    update.updateDeviceCompletion(23, true);
++    update.completeUpdate(true);
++    EXPECT_TRUE(queue(22).empty());
++    EXPECT_TRUE(queue(23).empty());
++    EXPECT_EQ(update.activation->activation(),
++              ActivationIntf::Activations::Active);
++}
++
++} // namespace
+diff --git a/fw-update/test/inventory_refresh_test.cpp b/fw-update/test/inventory_refresh_test.cpp
+new file mode 100644
+index 0000000..5941feb
+--- /dev/null
++++ b/fw-update/test/inventory_refresh_test.cpp
+@@ -0,0 +1,269 @@
++#include "fw-update/inventory_manager.hpp"
++#include "test/test_instance_id.hpp"
++
++#include <endian.h>
++#include <fcntl.h>
++#include <unistd.h>
++
++#include <algorithm>
++
++#include <gtest/gtest.h>
++
++using namespace pldm;
++using namespace pldm::fw_update;
++using namespace std::chrono;
++
++// Only the transport boundary is simulated. Discovery, D-Bus inventory,
++// StartUpdate and deferred package processing use the production classes.
++class InventoryRefreshTest : public testing::Test
++{
++  protected:
++    static constexpr mctp_eid_t eid = 22;
++
++    InventoryRefreshTest() :
++        event(sdeventplus::Event::get_default()),
++        handler(nullptr, event, ids, false, seconds(1), 0, milliseconds(100)),
++        updates(event, handler, ids, descriptors, components),
++        inventory(&dbus, handler, ids, descriptors, downstream, components,
++                  configurations, updates)
++    {
++        handler.endpointMessageQueues[eid] =
++            std::make_shared<requester::EndpointMessageQueue>(
++                eid,
++                std::deque<std::shared_ptr<requester::RegisteredRequest>>{},
++                true);
++    }
++
++    static Request identifiers(uint8_t lastByte = 0x75)
++    {
++        return {
++            0,
++            PLDM_FWUP,
++            PLDM_QUERY_DEVICE_IDENTIFIERS,
++            0,
++            20,
++            0,
++            0,
++            0,
++            1,
++            PLDM_FWUP_UUID,
++            0,
++            16,
++            0,
++            0x16,
++            0x20,
++            0x23,
++            0xc9,
++            0x3e,
++            0xc5,
++            0x41,
++            0x15,
++            0x95,
++            0xf4,
++            0x48,
++            0x70,
++            0x1d,
++            0x49,
++            0xd6,
++            lastByte};
++    }
++
++    static Request parameters(
++        const std::string& version = "old",
++        const std::vector<uint16_t>& componentIds = {100, 200},
++        const std::string& imageSet = "image-set", uint16_t methods = 0x003a)
++    {
++        Request bytes{0, PLDM_FWUP, PLDM_GET_FIRMWARE_PARAMETERS};
++        auto append = [&bytes](const void* data, size_t size) {
++            auto start = static_cast<const uint8_t*>(data);
++            bytes.insert(bytes.end(), start, start + size);
++        };
++        pldm_get_firmware_parameters_resp response{};
++        response.comp_count = htole16(componentIds.size());
++        response.active_comp_image_set_ver_str_type = PLDM_STR_TYPE_ASCII;
++        response.active_comp_image_set_ver_str_len = imageSet.size();
++        append(&response, sizeof(response));
++        append(imageSet.data(), imageSet.size());
++        for (auto id : componentIds)
++        {
++            pldm_component_parameter_entry entry{};
++            entry.comp_classification = htole16(PLDM_COMP_FIRMWARE);
++            entry.comp_identifier = htole16(id);
++            entry.active_comp_ver_str_type = PLDM_STR_TYPE_ASCII;
++            entry.active_comp_ver_str_len = version.size();
++            entry.comp_activation_methods.value = htole16(methods);
++            append(&entry, sizeof(entry));
++            append(version.data(), version.size());
++        }
++        return bytes;
++    }
++
++    void query(uint8_t lastByte = 0x75)
++    {
++        auto response = identifiers(lastByte);
++        inventory.queryDeviceIdentifiers(
++            eid, reinterpret_cast<const pldm_msg*>(response.data()),
++            response.size() - sizeof(pldm_msg_hdr));
++    }
++
++    void respond(const Request& response)
++    {
++        auto& queue = handler.endpointMessageQueues.at(eid)->requestQueue;
++        ASSERT_FALSE(queue.empty());
++        auto request = queue.front();
++        queue.pop_front();
++        ASSERT_EQ(request->key.command, PLDM_GET_FIRMWARE_PARAMETERS);
++        ids.free(eid, request->key.instanceId);
++        request->responseHandler(
++            eid,
++            response.empty()
++                ? nullptr
++                : reinterpret_cast<const pldm_msg*>(response.data()),
++            response.empty() ? 0 : response.size() - sizeof(pldm_msg_hdr));
++    }
++
++    void discover()
++    {
++        query();
++        respond(parameters());
++    }
++
++    ItemUpdateManager* item(uint16_t id)
++    {
++        return updates.updateManagers.at({eid, id}).get();
++    }
++
++    FirmwareInventory* software(uint16_t id)
++    {
++        return inventory.firmwareInventoryManager.softwareMap.at({eid, id})
++            .get();
++    }
++
++    void start(ItemUpdateManager& manager)
++    {
++        int fd = open("test_pkg", O_RDONLY);
++        ASSERT_GE(fd, 0);
++        manager.startUpdate(sdbusplus::message::unix_fd(fd),
++                            ApplyTimeIntf::RequestedApplyTimes::Immediate);
++        close(fd);
++    }
++
++    void processPackage(ItemUpdateManager& manager)
++    {
++        for (size_t i = 0; i < 10 && !manager.deviceUpdater; ++i)
++        {
++            ASSERT_GE(sd_event_run(event.get(), 0), 0);
++        }
++        ASSERT_NE(manager.deviceUpdater, nullptr);
++    }
++
++    const utils::DBusHandler dbus;
++    sdeventplus::Event event;
++    TestInstanceIdDb ids;
++    requester::Handler<requester::Request> handler;
++    DescriptorMap descriptors;
++    DownstreamDescriptorMap downstream;
++    ComponentInfoMap components;
++    Configurations configurations;
++    AggregateUpdateManager updates;
++    InventoryManager inventory;
++};
++
++TEST_F(InventoryRefreshTest, CompleteCapabilitiesReachEveryItemUpdater)
++{
++    discover();
++    const ComponentInfo expected{{{PLDM_COMP_FIRMWARE, 100}, {0, 0x003a}},
++                                 {{PLDM_COMP_FIRMWARE, 200}, {0, 0x003a}}};
++    for (uint16_t id : {0, 100, 200})
++    {
++        SCOPED_TRACE(id);
++        auto& manager = *item(id);
++        EXPECT_EQ(manager.componentInfo, expected);
++        start(manager);
++        processPackage(manager);
++        ASSERT_NE(manager.deviceUpdater, nullptr);
++        EXPECT_EQ(manager.deviceUpdater->compInfo, expected);
++    }
++}
++
++TEST_F(InventoryRefreshTest, RefreshPreservesAnItemStartedBeforeItsResponse)
++{
++    discover();
++    auto* manager = item(100);
++    auto* published = software(100);
++    const auto path = published->softwarePath;
++    const auto* metadata = &manager->componentInfo;
++    query();
++    start(*manager);
++    std::weak_ptr lifetime = manager->aliveToken;
++    respond(parameters("new"));
++    ASSERT_FALSE(lifetime.expired());
++    EXPECT_EQ(item(100), manager);
++    EXPECT_EQ(software(100), published);
++    EXPECT_EQ(software(100)->softwarePath, path);
++    EXPECT_EQ(&item(100)->componentInfo, metadata);
++    EXPECT_TRUE(item(100)->updateInProgress);
++    EXPECT_EQ(software(100)->version.version(), "new");
++    processPackage(*manager);
++}
++
++TEST_F(InventoryRefreshTest, RefreshKeepsAnActiveUpdaterSnapshot)
++{
++    discover();
++    auto* manager = item(100);
++    query();
++    start(*manager);
++    processPackage(*manager);
++    const auto* updater = manager->deviceUpdater.get();
++    const auto snapshot = updater->compInfo;
++    std::weak_ptr lifetime = manager->aliveToken;
++    respond(parameters("new", {100, 200}, "new-set", 0x0008));
++    ASSERT_FALSE(lifetime.expired());
++    EXPECT_EQ(item(100)->deviceUpdater.get(), updater);
++    EXPECT_EQ(updater->compInfo, snapshot);
++    EXPECT_EQ(std::get<CompActivationMethods>(
++                  item(100)->componentInfo.at({PLDM_COMP_FIRMWARE, 200})),
++              0x0008);
++}
++
++TEST_F(InventoryRefreshTest, MalformedLaterEntryKeepsPublishedVersions)
++{
++    discover();
++    auto* published = software(100);
++    const auto oldComponents = components;
++    query(0x76);
++    auto malformed = parameters("new");
++    malformed.pop_back();
++    respond(malformed);
++    EXPECT_EQ(components, oldComponents);
++    EXPECT_EQ(software(100), published);
++    EXPECT_EQ(software(100)->version.version(), "old");
++    EXPECT_EQ(software(200)->version.version(), "old");
++}
++
++TEST_F(InventoryRefreshTest, MissingDeclaredEntryKeepsTheOldSnapshot)
++{
++    discover();
++    const auto oldComponents = components;
++    query();
++    auto malformed = parameters("new");
++    auto* header = reinterpret_cast<pldm_get_firmware_parameters_resp*>(
++        malformed.data() + sizeof(pldm_msg_hdr));
++    header->comp_count = htole16(3);
++    respond(malformed);
++    EXPECT_EQ(components, oldComponents);
++    EXPECT_EQ(software(100)->version.version(), "old");
++}
++
++TEST_F(InventoryRefreshTest, TimeoutRetainsExistingInventory)
++{
++    discover();
++    const auto oldDescriptors = descriptors;
++    const auto oldComponents = components;
++    query();
++    respond({});
++    EXPECT_EQ(descriptors, oldDescriptors);
++    EXPECT_EQ(components, oldComponents);
++    EXPECT_EQ(software(100)->version.version(), "old");
++    EXPECT_TRUE(handler.endpointMessageQueues.at(eid)->requestQueue.empty());
++}
+diff --git a/fw-update/test/meson.build b/fw-update/test/meson.build
+index 1f46743..6890781 100644
+--- a/fw-update/test/meson.build
++++ b/fw-update/test/meson.build
+@@ -15,6 +15,8 @@ test_deps = [
+ 
+ tests = [
+     'inventory_manager_test',
++    'inventory_refresh_test',
++    'aggregate_update_test',
+     'package_parser_test',
+     'device_updater_test',
+     'update_manager_test',
+@@ -32,7 +34,13 @@ foreach t : tests
+         executable(
+             t.underscorify(),
+             t + '.cpp',
+-            cpp_args: t == 'device_updater_flow_test' ? ['-fno-access-control'] : [],
++            cpp_args: t in [
++                'device_updater_flow_test',
++                'inventory_refresh_test',
++                'aggregate_update_test',
++            ] ? [
++                '-fno-access-control',
++            ] : [],
+             link_args: t == 'device_updater_flow_test' ? [
+                 '-Wl,--wrap=sd_event_source_set_time',
+             ] : [],
+diff --git a/fw-update/update_manager.cpp b/fw-update/update_manager.cpp
+index 83aad22..cc642c4 100644
+--- a/fw-update/update_manager.cpp
++++ b/fw-update/update_manager.cpp
+@@ -426,9 +426,12 @@ void UpdateManager::completeUpdate(bool status)
+     activation->activation(status ? software::Activation::Activations::Active
+                                   : software::Activation::Activations::Failed);
+ 
+-    if (taskCompletionCallback)
++    if (deviceCompletionCallback)
+     {
+-        taskCompletionCallback();
++        for (const auto& [eid, _] : deviceUpdateCompletionMap)
++        {
++            deviceCompletionCallback(eid);
++        }
+     }
+ 
+     // The completing DeviceUpdater may still be executing; release its
+diff --git a/fw-update/update_manager.hpp b/fw-update/update_manager.hpp
+index 6b36efc..0d8fd37 100644
+--- a/fw-update/update_manager.hpp
++++ b/fw-update/update_manager.hpp
+@@ -120,7 +120,7 @@ class UpdateManager : public UpdateManagerBase
+         const ComponentInfoMap& componentInfoMap,
+         const ConditionPaths& conditionPathPair = ConditionPaths{},
+         const std::string& conditionArg = std::string{},
+-        std::function<void()> taskCompletionCallback = nullptr) :
++        std::function<void(mctp_eid_t)> deviceCompletionCallback = nullptr) :
+         UpdateManagerBase(event, handler, instanceIdDb),
+         descriptorMap(descriptorMap), componentInfoMap(componentInfoMap),
+ #ifdef FW_UPDATE_INOTIFY_ENABLED
+@@ -139,7 +139,7 @@ class UpdateManager : public UpdateManagerBase
+ #endif
+         totalNumComponentUpdates(0), preConditionPath(conditionPathPair.first),
+         postConditionPath(conditionPathPair.second), conditionArg(conditionArg),
+-        taskCompletionCallback(std::move(taskCompletionCallback))
++        deviceCompletionCallback(std::move(deviceCompletionCallback))
+     {}
+ 
+     /** @brief Handle PLDM request for the commands in the FW update
+@@ -275,7 +275,11 @@ class UpdateManager : public UpdateManagerBase
+     std::string preConditionPath;
+     std::string postConditionPath;
+     std::string conditionArg;
+-    std::function<void()> taskCompletionCallback;
++    /** @brief Called once per completed EID, including failures, after device
++     *         cleanup. Starts asynchronous inventory refresh; no call is made
++     *         for failures before any device participates.
++     */
++    std::function<void(mctp_eid_t)> deviceCompletionCallback;
+     bool updateInProgress = false;
+ 
+     /** @brief The last progress that was calculated. Used to avoid spamming
+-- 
+2.56.0
+
