@@ -38,7 +38,7 @@ def _emulators_on_path():
     if p not in sys.path: sys.path.insert(0, p)
 
 
-def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None, payload_kib: int = 16) -> Package:
+def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None, payload_kib: int = 16, method: str | None = None) -> Package:
     """form: good | corrupt (image fails its own integrity check) | bad-firmware (valid, but measures wrongly) | hangs (valid and attests, then stops responding 5 s after it starts) | bad-package-crc is not offered:
     the BMC's own parser already rejects those (P06 E18).  staged=True builds an image that needs a device reset and asks for that method."""
     _emulators_on_path()
@@ -54,7 +54,7 @@ def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force
                                               "Descriptors": [{"DescriptorType": 2, "DescriptorData": DEVICE_UUID.hex().upper()}]}],
         "ComponentImageInformationArea": [{"ComponentClassification": 10, "ComponentIdentifier": 1, "ComponentComparisonStamp": f"0x{stamp_of(version):08X}",
                                            "ComponentOptions": ([0] if force else []) + [1],
-                                           "RequestedComponentActivationMethod": [METHOD["medium-reset" if staged else "automatic"]],
+                                           "RequestedComponentActivationMethod": [METHOD[method or ("medium-reset" if staged else "automatic")]],
                                            "ComponentVersionString": version}],
     }
     with tempfile.TemporaryDirectory() as d:

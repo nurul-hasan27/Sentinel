@@ -1,0 +1,25 @@
+story: e20c-update-self-contained
+title: "E20c · A one-step update that asks for self-contained activation (open pldm series 96364-96367)"
+audience_note: "Same update as E20b, but the package asks for the self-contained activation method: the device activates the new firmware by itself and the BMC waits for it to answer again (DSP0267 ActivateFirmware with the self-contained bit, then GetStatus). Needs the pldm patch series under review upstream (Gerrit 96364-96367); an image without it ignores the request. Emulated device, test keys, not real hardware."
+vars:
+  image: default
+steps:
+  - use: system/bmc-boot
+    with: {lanes: serial, image: "${image}"}
+  - use: trust/provision-anchors
+    with: {expect: provisioned}
+  - use: trust/attach-device
+    with: {identity: genuine, firmware: "1.0.0", firmware_xfer: 64}
+  - use: trust/attestation-verdict
+    with: {expect_verdict: trusted}
+  - pause: "The device runs firmware 1.0.0 and is trusted. Now the operator sends 1.1.0."
+  - use: lifecycle/stage-update
+    with: {version: "1.1.0", activation: self-contained, expect_outcome: activated}
+  - use: lifecycle/post-update-attest
+    with: {expect: trusted, expect_version: "1.1.0"}
+  - use: lifecycle/rollback-check
+    with: {expect: confirmed, expect_version: "1.1.0"}
+  - use: lifecycle/dark-time
+    with: {target: device}
+  - use: core/ledger-verify
+    with: {expect: ok}

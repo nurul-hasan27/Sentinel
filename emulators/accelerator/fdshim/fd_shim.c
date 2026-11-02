@@ -76,7 +76,7 @@ struct sfd *sfd_new(const uint8_t uuid[16], uint16_t cls, uint16_t id, const cha
 	s->comp.comp_classification = cls; s->comp.comp_identifier = id; s->comp.comp_classification_index = 0;
 	set_ver(&s->comp.active_ver, active, stamp);
 	s->comp.pending_ver.str.str_type = PLDM_STR_TYPE_UNKNOWN;
-	s->comp.comp_activation_methods.value = 0x0005;           /* bit 0 automatic, bit 2 medium-specific reset */
+	s->comp.comp_activation_methods.value = 0x0007;           /* bit 0 automatic, bit 1 self-contained (P07h R3), bit 2 medium-specific reset */
 	s->comps[0] = &s->comp;
 	s->fd = pldm_fd_new(&OPS, s, NULL);
 	if (!s->fd) { free(s); return NULL; }
