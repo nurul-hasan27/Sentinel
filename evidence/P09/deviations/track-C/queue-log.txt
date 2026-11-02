@@ -1,0 +1,135 @@
+2026-11-01T23:02:43Z queue start (image s17 / s17-hardened)
+2026-11-01T23:02:43Z START 13 e40b-metrics-vs-redfish-run1 attempt 1 sets=[--set image=evb-ast2600-p09-s17]
+VALID
+e40b-metrics-vs-redfish ok=true run=runs/20261101T230244-e40b-metrics-vs-redfish image=714deda597c4
+2026-11-01T23:04:43Z PASS 13 e40b-metrics-vs-redfish-run1 attempt 1
+2026-11-01T23:04:43Z START 13 e40b-metrics-vs-redfish-run2 attempt 1 sets=[--set image=evb-ast2600-p09-s17]
+VALID
+e40b-metrics-vs-redfish ok=true run=runs/20261101T230444-e40b-metrics-vs-redfish image=714deda597c4
+2026-11-01T23:06:40Z PASS 13 e40b-metrics-vs-redfish-run2 attempt 1
+2026-11-01T23:06:40Z START 13 e40b-metrics-vs-redfish-run3 attempt 1 sets=[--set image=evb-ast2600-p09-s17]
+VALID
+e40b-metrics-vs-redfish ok=true run=runs/20261101T230641-e40b-metrics-vs-redfish image=714deda597c4
+2026-11-01T23:08:53Z PASS 13 e40b-metrics-vs-redfish-run3 attempt 1
+2026-11-01T23:08:53Z START 13 e40b-metrics-vs-redfish-hardened-run1 attempt 1 sets=[--set image=evb-ast2600-p09-s17-hardened]
+VALID
+e40b-metrics-vs-redfish-hardened ok=true run=runs/20261101T230855-e40b-metrics-vs-redfish-hardened image=e2dd866a3bf0
+2026-11-01T23:10:40Z PASS 13 e40b-metrics-vs-redfish-hardened-run1 attempt 1
+2026-11-01T23:10:40Z START 18 e42-tpm-ledger-key-run1 attempt 1 sets=[--set image=evb-ast2600-p09-s17 --set fault=tpm-clear]
+VALID
+e42-tpm-ledger-key ok=true run=runs/20261101T231042-e42-tpm-ledger-key image=714deda597c4
+2026-11-01T23:15:25Z PASS 18 e42-tpm-ledger-key-run1 attempt 1
+2026-11-01T23:15:25Z START 18 e42-tpm-ledger-key-run2 attempt 1 sets=[--set image=evb-ast2600-p09-s17 --set fault=tpm-removed]
+VALID
+e42-tpm-ledger-key ok=true run=runs/20261101T231526-e42-tpm-ledger-key image=714deda597c4
+2026-11-01T23:18:19Z PASS 18 e42-tpm-ledger-key-run2 attempt 1
+2026-11-01T23:18:19Z START 18 e42-tpm-ledger-key-run3 attempt 1 sets=[--set image=evb-ast2600-p09-s17 --set fault=tpm-clear]
+VALID
+e42-tpm-ledger-key ok=true run=runs/20261101T231821-e42-tpm-ledger-key image=714deda597c4
+2026-11-01T23:21:00Z PASS 18 e42-tpm-ledger-key-run3 attempt 1
+2026-11-01T23:21:00Z START 18 e32b-hold-release-redfish-run1 attempt 1 sets=[--set image=evb-ast2600-p09-s17]
+VALID
+e32b-hold-release-redfish ok=true run=runs/20261101T232102-e32b-hold-release-redfish image=714deda597c4
+2026-11-01T23:23:26Z PASS 18 e32b-hold-release-redfish-run1 attempt 1
+2026-11-01T23:23:26Z START 18 e32b-hold-release-redfish-run2 attempt 1 sets=[--set image=evb-ast2600-p09-s17]
+VALID
+e32b-hold-release-redfish ok=true run=runs/20261101T232327-e32b-hold-release-redfish image=714deda597c4
+2026-11-01T23:25:58Z PASS 18 e32b-hold-release-redfish-run2 attempt 1
+2026-11-01T23:25:58Z START 18 e32b-hold-release-redfish-run3 attempt 1 sets=[--set image=evb-ast2600-p09-s17]
+VALID
+e32b-hold-release-redfish ok=true run=runs/20261101T232600-e32b-hold-release-redfish image=714deda597c4
+2026-11-01T23:28:30Z PASS 18 e32b-hold-release-redfish-run3 attempt 1
+2026-11-01T23:28:30Z START 15 e41-lane-recovery-run1 attempt 1 sets=[--set image=evb-ast2600-p09-s17]
+VALID
+e41-lane-recovery ok=true run=runs/20261101T232832-e41-lane-recovery image=714deda597c4
+2026-11-01T23:31:07Z PASS 15 e41-lane-recovery-run1 attempt 1
+2026-11-01T23:31:07Z START 15 e41-lane-recovery-run2 attempt 1 sets=[--set image=evb-ast2600-p09-s17]
+VALID
+e41-lane-recovery ok=true run=runs/20261101T233108-e41-lane-recovery image=714deda597c4
+2026-11-01T23:33:57Z PASS 15 e41-lane-recovery-run2 attempt 1
+2026-11-01T23:33:57Z START 15 e41-lane-recovery-run3 attempt 1 sets=[--set image=evb-ast2600-p09-s17]
+VALID
+e41-lane-recovery ok=true run=runs/20261101T233359-e41-lane-recovery image=714deda597c4
+2026-11-01T23:36:37Z PASS 15 e41-lane-recovery-run3 attempt 1
+2026-11-01T23:36:37Z START 15 e41b-lane-reset-rediscovery-run1 attempt 1 sets=[--set image=evb-ast2600-p09-s17]
+VALID
+e41b-lane-reset-rediscovery ok=true run=runs/20261101T233638-e41b-lane-reset-rediscovery image=714deda597c4
+2026-11-01T23:39:02Z PASS 15 e41b-lane-reset-rediscovery-run1 attempt 1
+2026-11-01T23:39:02Z START 15 e41b-lane-reset-rediscovery-run2 attempt 1 sets=[--set image=evb-ast2600-p09-s17]
+VALID
+e41b-lane-reset-rediscovery ok=true run=runs/20261101T233903-e41b-lane-reset-rediscovery image=714deda597c4
+2026-11-01T23:41:21Z PASS 15 e41b-lane-reset-rediscovery-run2 attempt 1
+2026-11-01T23:41:21Z START 15 e41b-lane-reset-rediscovery-run3 attempt 1 sets=[--set image=evb-ast2600-p09-s17]
+VALID
+e41b-lane-reset-rediscovery ok=true run=runs/20261101T234123-e41b-lane-reset-rediscovery image=714deda597c4
+2026-11-01T23:43:34Z PASS 15 e41b-lane-reset-rediscovery-run3 attempt 1
+2026-11-01T23:43:34Z START 17 e39b-standby-first-update-run1 attempt 1 sets=[--set image_old=evb-ast2600-p08-s15 --set image_new=evb-ast2600-p09-s17 --set expect_change=true]
+VALID
+e39b-standby-first-update ok=true run=runs/20261101T234335-e39b-standby-first-update image=714deda597c4
+2026-11-01T23:48:48Z PASS 17 e39b-standby-first-update-run1 attempt 1
+2026-11-01T23:48:48Z START 17 e39b-standby-first-update-run2 attempt 1 sets=[--set image_old=evb-ast2600-p08-s15 --set image_new=evb-ast2600-p09-s17 --set expect_change=true]
+VALID
+e39b-standby-first-update ok=true run=runs/20261101T234850-e39b-standby-first-update image=714deda597c4
+2026-11-01T23:54:03Z PASS 17 e39b-standby-first-update-run2 attempt 1
+2026-11-01T23:54:03Z START 17 e39b-standby-first-update-run3 attempt 1 sets=[--set image_old=evb-ast2600-p08-s15 --set image_new=evb-ast2600-p09-s17 --set expect_change=true]
+VALID
+e39b-standby-first-update ok=true run=runs/20261101T235405-e39b-standby-first-update image=714deda597c4
+2026-11-01T23:59:36Z PASS 17 e39b-standby-first-update-run3 attempt 1
+2026-11-01T23:59:36Z START 28 bad-night-in-the-rack-run1 attempt 1 sets=[]
+VALID
+bad-night-in-the-rack ok=true run=runs/20261101T235938-bad-night-in-the-rack image=714deda597c4
+2026-11-02T00:03:04Z PASS 28 bad-night-in-the-rack-run1 attempt 1
+2026-11-02T00:03:04Z START 28 bad-night-in-the-rack-run2 attempt 1 sets=[]
+VALID
+bad-night-in-the-rack ok=true run=runs/20261102T000305-bad-night-in-the-rack image=714deda597c4
+2026-11-02T00:06:29Z PASS 28 bad-night-in-the-rack-run2 attempt 1
+2026-11-02T00:06:29Z START 28 bad-night-in-the-rack-run3 attempt 1 sets=[]
+VALID
+bad-night-in-the-rack ok=true run=runs/20261102T000630-bad-night-in-the-rack image=714deda597c4
+2026-11-02T00:10:15Z PASS 28 bad-night-in-the-rack-run3 attempt 1
+2026-11-02T00:10:15Z START 28 flagship-update-under-fire-run1 attempt 1 sets=[--set image=evb-ast2600-p09-s17 --set image_old=evb-ast2600-p08-s15 --set image_new=evb-ast2600-p09-s17 --set expect_change=true]
+VALID
+flagship-update-under-fire ok=true run=runs/20261102T001017-flagship-update-under-fire image=714deda597c4
+2026-11-02T00:19:59Z PASS 28 flagship-update-under-fire-run1 attempt 1
+2026-11-02T00:19:59Z START 28 flagship-update-under-fire-run2 attempt 1 sets=[--set image=evb-ast2600-p09-s17 --set image_old=evb-ast2600-p08-s15 --set image_new=evb-ast2600-p09-s17 --set expect_change=true]
+VALID
+flagship-update-under-fire ok=true run=runs/20261102T002001-flagship-update-under-fire image=714deda597c4
+2026-11-02T00:29:31Z PASS 28 flagship-update-under-fire-run2 attempt 1
+2026-11-02T00:29:31Z START 28 flagship-update-under-fire-run3 attempt 1 sets=[--set image=evb-ast2600-p09-s17 --set image_old=evb-ast2600-p08-s15 --set image_new=evb-ast2600-p09-s17 --set expect_change=true]
+VALID
+flagship-update-under-fire ok=true run=runs/20261102T002933-flagship-update-under-fire image=714deda597c4
+2026-11-02T00:41:47Z PASS 28 flagship-update-under-fire-run3 attempt 1
+2026-11-02T00:41:47Z START 37 hwkit full dry run
+started pid 59692 (XIP=off, lanes=0, qemu=./qemu-system-arm)
+SMOKE PASS: ServiceRoot HTTP 200, boot-to-Redfish 94 s (XIP=off)
+active
+active
+
+== preflight
+   -> PASS
+== redfish-validate
+   -> RAN
+== power-diff
+   -> COMPARED
+== soak
+   -> PASS
+== power-cycle
+   -> RAN
+
+EMULATOR-DRY-RUN: report in evidence/P09/deviations/track-C/37/hwkit-full-dryrun/REPORT.md
+2026-11-02T00:50:51Z END 37 hwkit exit 0
+2026-11-02T00:50:51Z START 11 lane series (three-lane-failover, retries 0, 10 runs)
+run 1: ok=true stall_diagnostics=0 serial_diagnostics=0 runs/20261102T005056-three-lane-failover
+run 2: ok=false stall_diagnostics=1 serial_diagnostics=0 runs/20261102T005341-three-lane-failover
+run 3: ok=false stall_diagnostics=1 serial_diagnostics=0 runs/20261102T005612-three-lane-failover
+run 4: ok=false stall_diagnostics=1 serial_diagnostics=0 runs/20261102T005837-three-lane-failover
+run 5: ok=true stall_diagnostics=0 serial_diagnostics=0 runs/20261102T010110-three-lane-failover
+run 6: ok=false stall_diagnostics=1 serial_diagnostics=0 runs/20261102T010402-three-lane-failover
+run 7: ok=false stall_diagnostics=0 serial_diagnostics=0 runs/20261102T010632-three-lane-failover
+run 8: ok=true stall_diagnostics=0 serial_diagnostics=0 runs/20261102T010943-three-lane-failover
+run 9: ok=true stall_diagnostics=0 serial_diagnostics=0 runs/20261102T011246-three-lane-failover
+run 10: ok=true stall_diagnostics=0 serial_diagnostics=0 runs/20261102T011535-three-lane-failover
+SERIES evb-ast2600-p09-s17: 10 runs, 4 with a stall, 5 failed (retries=0)
+2026-11-02T01:18:20Z START 32 live playwright
+2026-11-02T01:18:47Z END 32 live playwright exit 1
+2026-11-02T01:18:48Z queue end; current.mtd=evb-ast2600-p09-s17.static.mtd

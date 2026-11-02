@@ -1,0 +1,176 @@
+# Run 20261102T000630-bad-night-in-the-rack — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [138 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [138 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [76187 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [77023 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [77029 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [77730 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [77731 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [77733 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 3 started
+- [77733 ms] **Action on the BMC's ledger: start** (orchestrator): start
+- [79125 ms] **The log entry now exists** (dbus): entry 2
+- [79134 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-11-02T00:07:48+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [80061 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [80062 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [80175 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [80204 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [80233 ms] **The off-box witness confirms the ledger** (emulator): ledger of 5 entries confirmed (+5)
+- [80252 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [80262 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [83559 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
+- [83559 ms] **Presenter pause** (orchestrator): Act 1 - an error report. An accelerator connected by two cables reports a memory error that cannot be repaired.
+- [83561 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 5 started
+- [86250 ms] **The off-box witness confirms the ledger** (emulator): ledger of 6 entries confirmed (+1)
+- [88941 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [88942 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [88962 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [89298 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [89353 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [89855 ms] **The BMC set up the device's endpoint on serial-b by itself** (emulator): EID 10
+- [90048 ms] **The BMC found the accelerator** (journal): EID 10 discovered
+- [90053 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [90053 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [90356 ms] **Accelerator attached** (orchestrator): lanes: serial-a, serial-b (serial-a = set up by the BMC itself (sentinel-mctp-auto), EID 9) (serial-b = set up by the BMC itself (sentinel-mctp-auto), EID 10)
+- [90427 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [91641 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [91642 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [91650 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [92260 ms] **The off-box witness confirms the ledger** (emulator): ledger of 6 entries confirmed (heartbeat)
+- [94624 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [94626 ms] **Make the accelerator report an error** (orchestrator): step 6 started
+- [94627 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [94750 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
+- [94750 ms] **Make the accelerator report an error** (orchestrator): passed
+- [94752 ms] **Check the BMC stored every report** (orchestrator): step 7 started
+- [94783 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [94832 ms] **The log entry now exists** (dbus): entry 3
+- [94870 ms] **The original report bytes are fetched** (dbus): entry 3
+- [94893 ms] **Check the BMC stored every report** (orchestrator): passed
+- [94895 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 8 started
+- [94945 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-11-02T00:08:02+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
+- [95249 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [95761 ms] **Coordinator verdict: drain** (ssh): The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.
+- [95761 ms] **Hold set: drain-recommended** (ssh): Drain recommended after a fatal accelerator error; acknowledge to release.
+- [95897 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [95897 ms] **Presenter pause** (orchestrator): Act 2 - a cut cable. Cable A is cut; the next report goes round the other way.
+- [95898 ms] **Cut a cable** (orchestrator): step 10 started
+- [95898 ms] **Cable cut: serial-a** (orchestrator): frames on this lane are now lost
+- [95898 ms] **Cut a cable** (orchestrator): passed
+- [95899 ms] **Make the accelerator report an error** (orchestrator): step 11 started
+- [95900 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
+- [95901 ms] **Error report #2 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [98273 ms] **The off-box witness confirms the ledger** (emulator): ledger of 9 entries confirmed (+3)
+- [99904 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=1, reason=timeout
+- [99904 ms] **Frame sent on serial-a but the cable is cut** (wire): 74 bytes on the wire (LOST: cable cut)
+- [99906 ms] **Error report #3 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes (LOST: cable cut)
+- [103908 ms] **No answer from the BMC** (emulator): lane=serial-a, attempt=2, reason=timeout
+- [103908 ms] **Switching to the other cable** (emulator): from=serial-a, to=serial-b
+- [103987 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [104016 ms] **Traffic resumed on the new cable** (emulator): lane=serial-b, switch_ms=8116
+- [104016 ms] **Make the accelerator report an error** (orchestrator): passed
+- [104017 ms] **Check the BMC stored every report** (orchestrator): step 12 started
+- [104066 ms] **The log entry now exists** (dbus): entry 4
+- [104076 ms] **The original report bytes are fetched** (dbus): entry 4
+- [104181 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-11-02T00:08:09+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "5", "Name": "Event Log" }
+- [104250 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_1
+- [104264 ms] **Check the BMC stored every report** (orchestrator): passed
+- [104264 ms] **Presenter pause** (orchestrator): Act 3 - a leak. Water reaches the tray. The BMC notices by itself and answers in steps.
+- [104266 ms] **Attach the pretend cooling unit** (orchestrator): step 14 started
+- [104289 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
+- [104289 ms] **Attach the pretend cooling unit** (orchestrator): passed
+- [104290 ms] **Make a leak sensor trip** (orchestrator): step 15 started
+- [104296 ms] **The off-box witness confirms the ledger** (emulator): ledger of 11 entries confirmed (+2)
+- [105817 ms] **Sensor line gpioV4 driven active** (qmp): gpioV4 = 1
+- [105817 ms] **Make a leak sensor trip** (orchestrator): passed
+- [105820 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 16 started
+- [105831 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.DetectorStat
+- [105891 ms] **The log entry now exists** (dbus): entry 5
+- [106187 ms] **The BMC's leak detector noticed a leak** (journal): Critical leak: /xyz/openbmc_project/state/leak/detector/tray
+- [106477 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "5", "EventTimestamp": "2026-11-02T00:08:11+00:00", "Message": "Leak detector 'tray' reports a critical level leak.", "MessageArgs": [ "tray" ], "MessageId": "Environmental.1.1.LeakDetectedCritical", "Severity": "Critical" } ], "Id": "6", "Name": "Event Log" }
+- [106481 ms] **Cooling valve set to 0 % open (simulator)** (emulator): closed
+- [106900 ms] **A chassis power state change was requested** (journal): xyz.openbmc_project.State.Chassis.Transition.Off
+- [106948 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "6", "EventTimestamp": "2026-11-02T00:08:12+00:00", "Message": "The health of resource `Sentinel facility response leak-critical (tray)` has changed to Critical.", "MessageArgs": [ "Sentinel facility response leak-critical (tray)", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "7", "Name": "Event Log" }
+- [107956 ms] **The Coordinator received a facility report** (ssh): leak tray critical asserted
+- [107956 ms] **Coordinator graded it 2: isolate-and-power-off** (ssh): Leak detector 'tray' reports water in a critical place. Response: close the cooling valve, block risky actions, and request a chassis power-off. A person must inspect and release the hold.
+- [107956 ms] **Step close_valve: done** (ssh): valve confirmed closed by read-back (SetPoint 0)
+- [107956 ms] **Hold set: leak-critical** (ssh): A critical leak ('tray') was reported; inspect the hardware, then two named people (different roles, signed approvals) release this hold.
+- [107956 ms] **Step request_power_off: request delivered** (ssh): power-off REQUEST delivered to the state manager; this emulated board has no power-off unit, so nothing was switched (raw: sd_bus_call: org.freedesktop.systemd1.NoSuchUnit: Unit phosphor-wait-power-off@0.service not found.)
+- [107956 ms] **Cooling unit says its valve is closed (simulator)** (emulator): valve 0 % open
+- [108294 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Chassis
+- [108555 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Chassis/Sentinel_Rack_Leak_Detectors/ThermalSubsystem/LeakDetection/LeakDetectors/tray
+- [108555 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [108556 ms] **Wait for the BMC's live announcement of an event** (orchestrator): step 17 started
+- [108557 ms] **Wait for the BMC's live announcement of an event** (orchestrator): passed
+- [108557 ms] **Presenter pause** (orchestrator): Act 4 - a forged part. The accelerator is unplugged, the BMC restarts, and a part whose certificate is a copy of a genuine one is plugged in.
+- [108558 ms] **Unplug the accelerator** (orchestrator): step 19 started
+- [108558 ms] **The accelerator is unplugged** (orchestrator): its lane connections are closed
+- [108558 ms] **Unplug the accelerator** (orchestrator): passed
+- [108559 ms] **Restart the BMC** (orchestrator): step 20 started
+- [108559 ms] **Restarting the BMC (graceful)** (orchestrator): reboot requested
+- [110304 ms] **The off-box witness confirms the ledger** (emulator): ledger of 16 entries confirmed (+5)
+- [116902 ms] **The off-box witness confirms the ledger** (emulator): ledger of 16 entries confirmed (heartbeat)
+- [122974 ms] **The off-box witness confirms the ledger** (emulator): ledger of 16 entries confirmed (heartbeat)
+- [195003 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [195861 ms] **The off-box witness confirms the ledger** (emulator): ledger of 19 entries confirmed (+3)
+- [202203 ms] **The off-box witness confirms the ledger** (emulator): ledger of 21 entries confirmed (+2)
+- [208212 ms] **The off-box witness confirms the ledger** (emulator): ledger of 21 entries confirmed (heartbeat)
+- [208517 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [209388 ms] **Restart the BMC** (orchestrator): passed
+- [209393 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 21 started
+- [211540 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [211559 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [211605 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [211626 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [211675 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [211690 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [214220 ms] **The off-box witness confirms the ledger** (emulator): ledger of 21 entries confirmed (heartbeat)
+- [217766 ms] **The BMC set up the device's endpoint on serial-b by itself** (emulator): EID 9
+- [217981 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [217986 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [217999 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [218002 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [218045 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [218071 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [218092 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [218094 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [218128 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [218132 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [218267 ms] **Device(s) attached** (orchestrator): stolen-cert on serial-b
+- [218267 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
+- [218271 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 22 started
+- [218391 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [218396 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [218398 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [218435 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [218435 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [218439 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [220242 ms] **The off-box witness confirms the ledger** (emulator): ledger of 24 entries confirmed (+3)
+- [220261 ms] **BMC verdict on 1_9: REJECTED** (ssh): 1_9 could not prove its identity (the certificate chain is not trusted, or the device could not sign the fresh challenge). It is refused and quarantined.
+- [220261 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
+- [220262 ms] **Ask whether a quarantined device may be used or updated** (orchestrator): step 23 started
+- [220414 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action device.use
+- [220528 ms] **device.use on 1_9 is DENY** (ssh): This device is quarantined (it failed attestation); it may not be used.
+- [220529 ms] **Ask whether a quarantined device may be used or updated** (orchestrator): passed
+- [220529 ms] **Presenter pause** (orchestrator): Act 5 - an update in the middle of it. A person has acknowledged the earlier memory-error hold, so the only thing still in the way is the leak. A firmware activation is requested and deferred: the leak hold survived the BMC restart because it is rebuilt from the ledger.
+- [220531 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 25 started
+- [221347 ms] **Coordinator verdict: drain** (ssh): The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.
+- [221692 ms] **Hold released: drain-recommended** (ssh): by bob and alice
+- [221794 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
+- [221795 ms] **Coordinator: firmware.activate is DEFER** (ssh): Firmware activation is on hold: a critical leak is unresolved. Two named people with signed approvals must inspect and release the leak hold.
+- [221910 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [221911 ms] **Presenter pause** (orchestrator): Act 6 - the evidence. The ledger holds all of it in one chain. An independent witness on another machine has kept its own copy all night; it must still match. Then we check the chain, edit one line, and check again.
+- [221913 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): step 27 started
+- [221913 ms] **Action on the BMC's ledger: restart** (orchestrator): restart
+- [222774 ms] **Attack the BMC's evidence ledger and see whether the independent witness notices** (orchestrator): passed
+- [222775 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 28 started
+- [223076 ms] **Ledger verified** (ssh): LEDGER OK: 31 entries, 1 signed checkpoint(s) verified, root 40bc75158eb9d11b…
+- [223076 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [223077 ms] **Tamper with the evidence ledger** (orchestrator): step 29 started
+- [223256 ms] **Ledger tampered: edit entry at entry 1** (ssh): 31 entries before, 31 after
+- [223257 ms] **Tamper with the evidence ledger** (orchestrator): passed
+- [223258 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 30 started
+- [223485 ms] **LEDGER TAMPERING FOUND at entry 1** (ssh): LEDGER BROKEN at entry 1: the entry's content does not match its hash (this entry was edited)
+- [223485 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

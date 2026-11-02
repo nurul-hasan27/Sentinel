@@ -1,0 +1,1 @@
+SMOKE PASS: ServiceRoot HTTP 200, boot-to-Redfish 102 s (XIP=off)

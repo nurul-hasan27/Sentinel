@@ -1,0 +1,55 @@
+# Run 20261101T234335-e39b-standby-first-update — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [229 ms] **Start two emulated BMCs as a pair: one in charge, one waiting** (orchestrator): step 1 started
+- [229 ms] **Two emulated BMCs (1 and 2) are switched on** (orchestrator): booting
+- [269 ms] **Emulated BMC 1 switched on** (ssh): ports ssh 2232, https 2453
+- [410 ms] **Emulated BMC 2 switched on** (ssh): ports ssh 2242, https 2463
+- [83717 ms] **BMC 2 answers on Redfish** (ssh): 83 s after the wait began
+- [84258 ms] **BMC 1 answers on Redfish** (ssh): 83 s after the wait began
+- [107159 ms] **BMC 1 is told its job: active** (orchestrator): partner BMC 2
+- [109729 ms] **BMC 2 is told its job: passive** (orchestrator): partner BMC 1
+- [109779 ms] **The pair is formed: BMC 1 in charge, BMC 2 keeps a copy of its ledger** (orchestrator): 11.2 s; copy 5 of 5 lines
+- [109779 ms] **Start two emulated BMCs as a pair: one in charge, one waiting** (orchestrator): passed
+- [109780 ms] **Presenter pause** (orchestrator): Water is reported to the BMC in charge. It sets a hold and the waiting BMC copies the ledger.
+- [109785 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): step 3 started
+- [110757 ms] **BMC 1 answered the leak report in 0.8 s** (orchestrator): isolate-and-power-off (leak-critical); open holds: leak-critical
+- [111317 ms] **The partner's copy of the ledger has the leak hold after 0.6 s** (orchestrator): copied
+- [111317 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): passed
+- [111323 ms] **Watch a BMC pair through a takeover: is the safety hold open the whole time, and is no evidence entry lost?** (orchestrator): step 4 started
+- [111323 ms] **Watching the pair: holds leak-critical on whichever BMC is in charge, every 1 s** (orchestrator): watch started
+- [111323 ms] **Watch a BMC pair through a takeover: is the safety hold open the whole time, and is no evidence entry lost?** (orchestrator): passed
+- [111324 ms] **Presenter pause** (orchestrator): Step 1: the WAITING BMC is updated first. The BMC in charge keeps watching the rack.
+- [111325 ms] **Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair** (orchestrator): step 6 started
+- [111752 ms] **BMC 2 killed** (ssh): process ended
+- [111753 ms] **BMC 2 is switched to the new firmware image** (orchestrator): evb-ast2600-p09-s17
+- [111838 ms] **Emulated BMC 2 switched on** (ssh): ports ssh 2242, https 2463
+- [196668 ms] **BMC 2 answers on Redfish** (ssh): 84 s after the wait began
+- [200641 ms] **BMC 2 runs the new image and is back as the waiting partner after 88.9 s** (orchestrator): none-b8390ad4 -> none-92f4b017; ledger copy 11 of 11 lines
+- [200641 ms] **Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair** (orchestrator): passed
+- [200642 ms] **Presenter pause** (orchestrator): Step 2: the BMC in charge goes down for its own update. The updated partner must take over with the hold.
+- [200647 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): step 8 started
+- [200648 ms] **BMC 1: kill** (orchestrator): kill
+- [200759 ms] **BMC 1 killed** (ssh): process ended
+- [200759 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): passed
+- [200763 ms] **After the active BMC stopped: does the partner take over, keep the safety hold, and does the old one step down?** (orchestrator): step 9 started
+- [219217 ms] **BMC 2 warned after 6.4 s and is in charge after 18.5 s** (orchestrator): takeover 18.5 s after BMC 1 stopped
+- [221360 ms] **On BMC 2 the open holds are: leak-critical** (orchestrator): 1 inherited entries, 1 takeover entry
+- [221360 ms] **After the active BMC stopped: does the partner take over, keep the safety hold, and does the old one step down?** (orchestrator): passed
+- [221361 ms] **Presenter pause** (orchestrator): More water, reported to the BMC that is now in charge.
+- [221363 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): step 11 started
+- [221999 ms] **BMC 2 answered the leak report in 0.48 s** (orchestrator): isolate-and-power-off (leak-critical); open holds: leak-critical
+- [221999 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): passed
+- [221999 ms] **Presenter pause** (orchestrator): Step 3: the former BMC in charge comes back on the new image as the waiting partner.
+- [222001 ms] **Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair** (orchestrator): step 13 started
+- [222001 ms] **BMC 1 killed** (ssh): process ended
+- [222002 ms] **BMC 1 is switched to the new firmware image** (orchestrator): evb-ast2600-p09-s17
+- [222064 ms] **Emulated BMC 1 switched on** (ssh): ports ssh 2232, https 2453
+- [306682 ms] **BMC 1 answers on Redfish** (ssh): 84 s after the wait began
+- [311336 ms] **BMC 1 runs the new image and is back as the waiting partner after 89.3 s** (orchestrator): none-b8390ad4 -> none-92f4b017; ledger copy 12 of 12 lines
+- [311336 ms] **Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair** (orchestrator): passed
+- [311336 ms] **Presenter pause** (orchestrator): Through all of this, the hold had to stay open on whichever BMC was in charge, and no evidence entry could be lost in the takeover.
+- [311341 ms] **Watch a BMC pair through a takeover: is the safety hold open the whole time, and is no evidence entry lost?** (orchestrator): step 15 started
+- [311860 ms] **Hold watch: 104 polls with a BMC in charge, 0 without the hold; no BMC in charge for at most 18.9 s** (orchestrator): BMC 2's copy holds 11 of 11 entries BMC 1 had
+- [311860 ms] **Watch a BMC pair through a takeover: is the safety hold open the whole time, and is no evidence entry lost?** (orchestrator): passed

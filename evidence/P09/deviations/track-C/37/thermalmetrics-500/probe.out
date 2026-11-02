@@ -1,0 +1,17 @@
+image s17 (714deda597c4), emulated BMC, power model + sentinel-power-sensors on (as in the full kit dry run), probed 2026-11-02T01:28:13+00:00
+active
+
+GET /redfish/v1/Chassis -> 200
+{   "@odata.id": "/redfish/v1/Chassis",   "@odata.type": "#ChassisCollection.ChassisCollection",   "Members": [     {       "@odata.id": "/redfish/v1/Chassis/Sentinel_Rack_Leak_Detectors"     },     {       "@odata.id": "/redfish/v1/Chassis/chassis"     }   ],   "Members@odata.count": 2,   "Name": "Chassis Collection" }
+
+GET /redfish/v1/Chassis/chassis/ThermalSubsystem/ThermalMetrics -> 500
+{   "@odata.id": "/redfish/v1/Chassis/chassis/ThermalSubsystem/ThermalMetrics",   "@odata.type": "#ThermalMetrics.v1_0_1.ThermalMetrics",   "Id": "ThermalMetrics",   "Name": "Thermal Metrics",   "error": {     "@Message.ExtendedInfo": [       {         "@odata.type": "#Message.v1_1_1.Message",         "Message": "The request failed due to an internal service error.  The service is still operationa
+
+GET /redfish/v1/Chassis/chassis/ThermalSubsystem -> 200
+{   "@odata.id": "/redfish/v1/Chassis/chassis/ThermalSubsystem",   "@odata.type": "#ThermalSubsystem.v1_5_0.ThermalSubsystem",   "Fans": {     "@odata.id": "/redfish/v1/Chassis/chassis/ThermalSubsystem/Fans"   },   "Id": "ThermalSubsystem",   "LeakDetection": {     "@odata.id": "/redfish/v1/Chassis/chassis/ThermalSubsystem/LeakDetection"   },   "Name": "Thermal Subsystem",   "Status": {     "Healt
+
+$ journalctl -u bmcweb | tail
+Jul 23 17:07:26 evb-ast2600 systemd[1]: Started bmcweb server.
+Nov 02 01:28:42 evb-ast2600 bmcweb[257]: [thermal_metrics.hpp:92] DBUS response error for getAssociatedSubTree 5
+Nov 02 01:28:42 evb-ast2600 bmcweb[257]: [error_messages.cpp:1253] Internal Error /usr/src/debug/bmcweb/1.0+git/redfish-core/lib/thermal_metrics.hpp(93:36) `void redfish::handleTemperatureReadingsCelsius(const std::shared_ptr<bmcweb::AsyncResp>&, const std::string&, const boost::system::error_code&, const sensor_utils::SensorServicePathList&)`:
+

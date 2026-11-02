@@ -1,0 +1,83 @@
+{
+ "step": "preflight",
+ "checks": [
+  {
+   "name": "ssh login works",
+   "ok": true,
+   "detail": "ID=openbmc-phosphor"
+  },
+  {
+   "name": "Coordinator program present",
+   "ok": true,
+   "detail": "md5 92f4b0172cb1e9a126b02c43d8ca1044; no --expect-md5 given, so the build is not checked"
+  },
+  {
+   "name": "no 'qemu' in the boot log or device tree (weak: see note)",
+   "ok": true,
+   "detail": "saw: none"
+  },
+  {
+   "name": "Redfish service root answers",
+   "ok": true,
+   "detail": "HTTP 200"
+  },
+  {
+   "name": "no failed systemd units",
+   "ok": true,
+   "detail": "Filesystem           1K-blocks      Used Available Use% Mounted on\ncow                      22528       740     21788   3% /\ntmpfs                   504208         0    504208   0% /tmp"
+  },
+  {
+   "name": "BMC clock within 120 s of this computer",
+   "ok": true,
+   "detail": "skew 0 s"
+  }
+ ],
+ "coordinator_md5": "92f4b0172cb1e9a126b02c43d8ca1044",
+ "device_tree": {
+  "model": "Linux evb-ast2600 6.18.55-9da7a3f-patch-8eeb4f5 #1 SMP Wed Oct  7 23:58:33 UTC 2",
+  "compatible_and_model_lines": [
+   "AST2600 EVB\u0000",
+   "aspeed,ast2600-evb aspeed,ast2600"
+  ],
+  "qemu_count_in_boot_log_and_cpuinfo": 0,
+  "os_release_first_line": "ID=openbmc-phosphor"
+ },
+ "emulator_signs_seen": [],
+ "redfish_version": "1.17.0",
+ "df_and_failed_units": "Filesystem           1K-blocks      Used Available Use% Mounted on\ncow                      22528       740     21788   3% /\ntmpfs                   504208         0    504208   0% /tmp\n",
+ "hardware_claim": null,
+ "hardware_claim_refused_because": "dry run",
+ "ok": true,
+ "note": "the kit cannot tell QEMU's AST2600 EVB from a real one by looking inside the BMC (dry-run finding), so a passing 'no emulator sign' check is NOT evidence of real hardware",
+ "run_args": {
+  "command": "all",
+  "target": "127.0.0.1",
+  "ssh_port": 2222,
+  "https_port": 2443,
+  "user": "root",
+  "out": "evidence/P09/deviations/track-C/37/hwkit-full-dryrun",
+  "dry_run": true,
+  "board": null,
+  "operator": null,
+  "serial": null,
+  "expect_md5": null,
+  "chassis": [
+   "chassis",
+   "AI_Tray",
+   "Tray",
+   "1"
+  ],
+  "tolerance_pct": 5.0,
+  "validator": "/Users/nurulhasan/Developer/Sentinel/.venv/bin/rf_service_validator",
+  "minutes": 2.0,
+  "interval_s": 20.0,
+  "cycles": 2,
+  "off_cmd": "bench/qemu-local.sh down",
+  "on_cmd": "bench/qemu-local.sh up",
+  "off_s": 5.0,
+  "boot_timeout_s": 600.0
+ },
+ "kind": "emulator-dry-run",
+ "banner": "EMULATOR DRY RUN. NOT A HARDWARE RESULT. Nothing here shows the image works on a real board.",
+ "time": "2026-11-02T01:31:14Z"
+}

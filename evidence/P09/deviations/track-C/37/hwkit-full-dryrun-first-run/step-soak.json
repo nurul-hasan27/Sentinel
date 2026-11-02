@@ -1,0 +1,51 @@
+{
+ "step": "soak",
+ "minutes": 2.0,
+ "samples": 3,
+ "samples_ok": 3,
+ "summary": {
+  "hours": 0.02,
+  "restarts": {},
+  "oom_lines": 0,
+  "journal_bytes_max": 8912896,
+  "worst_growth_pct": 0.0,
+  "growth_judged": false,
+  "boots": 1,
+  "worst_across_boots_growth_pct": 0.0
+ },
+ "growth_judged": false,
+ "ok": true,
+ "ok_means": "no out-of-memory lines, no service restarts; growth NOT judged (the recorder judges growth only in boots of 4 h or more)",
+ "note": "short run: a pass here means only that no OOM line and no restart was seen; it says nothing about memory growth",
+ "run_args": {
+  "command": "all",
+  "target": "127.0.0.1",
+  "ssh_port": 2222,
+  "https_port": 2443,
+  "user": "root",
+  "out": "evidence/P09/deviations/track-C/37/hwkit-full-dryrun",
+  "dry_run": true,
+  "board": null,
+  "operator": null,
+  "serial": null,
+  "expect_md5": null,
+  "chassis": [
+   "chassis",
+   "AI_Tray",
+   "Tray",
+   "1"
+  ],
+  "tolerance_pct": 5.0,
+  "validator": "/Users/nurulhasan/Developer/Sentinel/.venv/bin/rf_service_validator",
+  "minutes": 2.0,
+  "interval_s": 20.0,
+  "cycles": 2,
+  "off_cmd": "bench/qemu-local.sh down",
+  "on_cmd": "bench/qemu-local.sh up",
+  "off_s": 5.0,
+  "boot_timeout_s": 600.0
+ },
+ "kind": "emulator-dry-run",
+ "banner": "EMULATOR DRY RUN. NOT A HARDWARE RESULT. Nothing here shows the image works on a real board.",
+ "time": "2026-11-02T00:48:04Z"
+}

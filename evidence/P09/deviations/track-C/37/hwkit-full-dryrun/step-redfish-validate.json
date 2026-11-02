@@ -1,0 +1,46 @@
+{
+ "step": "redfish-validate",
+ "validator": "/Users/nurulhasan/Developer/Sentinel/.venv/bin/rf_service_validator",
+ "validator_version_hint": "flags read from the validator's own -h",
+ "status": "RAN",
+ "exit_code": 1,
+ "ok": false,
+ "totals": {
+  "pass": 7025,
+  "warn": 446,
+  "fail": 4,
+  "not_tested": 6373
+ },
+ "tail": " 5\nValidating /redfish/v1/TaskService...\n  - Pass: 11, Warn: 0, Fail: 0, Skip: 9\nValidating /redfish/v1/TaskService/Tasks...\n  - Pass: 5, Warn: 0, Fail: 0, Skip: 5\nValidating /redfish/v1/TelemetryService...\n  - Pass: 16, Warn: 0, Fail: 0, Skip: 12\nValidating /redfish/v1/TelemetryService/MetricReportDefinitions...\n  - Pass: 5, Warn: 0, Fail: 0, Skip: 5\nValidating /redfish/v1/TelemetryService/MetricReports...\n  - Pass: 5, Warn: 0, Fail: 0, Skip: 5\nValidating /redfish/v1/TelemetryService/Triggers...\n  - Pass: 5, Warn: 0, Fail: 0, Skip: 5\nValidating /redfish/v1/UpdateService...\n  - Pass: 11, Warn: 2, Fail: 0, Skip: 12\nValidating /redfish/v1/UpdateService/FirmwareInventory...\n  - Pass: 6, Warn: 0, Fail: 0, Skip: 5\n\n\n+--------------+--------------+--------------+--------------+\n|     PASS     |     WARN     |     FAIL     |  NOT TESTED  |\n+--------------+--------------+--------------+--------------+\n|     7025     |     446      |      4       |     6373     |\n+--------------+--------------+--------------+--------------+\n\n\nHTML Report:  evidence/P09/deviations/track-C/37/hwkit-full-dryrun/redfish-validator/2026-11-02-070115/RedfishServiceValidatorReport_11_02_2026_070115.html\nExcel Report: evidence/P09/deviations/track-C/37/hwkit-full-dryrun/redfish-validator/2026-11-02-070115/RedfishServiceValidatorReport_11_02_2026_070115.xlsx\nDebug Log:    evidence/P09/deviations/track-C/37/hwkit-full-dryrun/redfish-validator/2026-11-02-070115/RedfishServiceValidatorDebug_11_02_2026_070115.log\n\n",
+ "run_args": {
+  "command": "all",
+  "target": "127.0.0.1",
+  "ssh_port": 2222,
+  "https_port": 2443,
+  "user": "root",
+  "out": "evidence/P09/deviations/track-C/37/hwkit-full-dryrun",
+  "dry_run": true,
+  "board": null,
+  "operator": null,
+  "serial": null,
+  "expect_md5": null,
+  "chassis": [
+   "chassis",
+   "AI_Tray",
+   "Tray",
+   "1"
+  ],
+  "tolerance_pct": 5.0,
+  "validator": "/Users/nurulhasan/Developer/Sentinel/.venv/bin/rf_service_validator",
+  "minutes": 2.0,
+  "interval_s": 20.0,
+  "cycles": 2,
+  "off_cmd": "bench/qemu-local.sh down",
+  "on_cmd": "bench/qemu-local.sh up",
+  "off_s": 5.0,
+  "boot_timeout_s": 600.0
+ },
+ "kind": "emulator-dry-run",
+ "banner": "EMULATOR DRY RUN. NOT A HARDWARE RESULT. Nothing here shows the image works on a real board.",
+ "time": "2026-11-02T01:35:33Z"
+}

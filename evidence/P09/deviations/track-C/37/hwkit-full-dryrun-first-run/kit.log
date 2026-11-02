@@ -1,0 +1,12 @@
+== preflight
+   -> PASS
+== redfish-validate
+   -> RAN
+== power-diff
+   -> COMPARED
+== soak
+   -> PASS
+== power-cycle
+   -> RAN
+
+EMULATOR-DRY-RUN: report in evidence/P09/deviations/track-C/37/hwkit-full-dryrun/REPORT.md

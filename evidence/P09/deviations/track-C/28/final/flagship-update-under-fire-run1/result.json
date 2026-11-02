@@ -1,0 +1,704 @@
+{
+  "run_id": "20261102T001017-flagship-update-under-fire",
+  "story": "flagship-update-under-fire",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 68.0,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "5e8489e696e12983"
+      }
+    },
+    {
+      "step": 3,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "genuine",
+            "lane": "serial-a"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 6
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        },
+        "firmware": "1.0.0"
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "1 verdict(s) arrived",
+          "ok": true,
+          "detail": "got 1"
+        },
+        {
+          "name": "verdict is trusted",
+          "ok": true,
+          "detail": "verdicts: ['trusted']"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
+            "identity": "success",
+            "measurements": "match"
+          }
+        ],
+        "failed_step": "",
+        "mismatched_blocks": [],
+        "hold": null,
+        "rule": "attest-trusted",
+        "ledger_index": 6,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 6,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is staged",
+          "ok": true,
+          "detail": "got 'staged'; ledger entries [8, 9]; device events ['update-start', 'staged', 'waiting-for-reset']"
+        },
+        {
+          "name": "the device received and verified the image",
+          "ok": true,
+          "detail": "device events: ['update-start', 'staged', 'waiting-for-reset']"
+        }
+      ],
+      "outputs": {
+        "outcome": "staged",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "f621252be358b6b204ada101d7846a1726e9773549fe6e38a1151e402cabe418",
+          "staged": true
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "OnReset",
+        "transfer_s": 34.63,
+        "device_events": [
+          "update-start",
+          "staged",
+          "waiting-for-reset"
+        ],
+        "ledger_indexes": [
+          8,
+          9
+        ],
+        "wall_s": 40.3
+      }
+    },
+    {
+      "step": 7,
+      "block": "lifecycle/pending-activation-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the note is present",
+          "ok": true,
+          "detail": "it is present"
+        },
+        {
+          "name": "the note names 1.1.0",
+          "ok": true,
+          "detail": "it names 1.1.0"
+        },
+        {
+          "name": "no 'waiting again' entry yet",
+          "ok": true,
+          "detail": "0 entries"
+        }
+      ],
+      "outputs": {
+        "marker": "present",
+        "marker_version": "1.1.0",
+        "resumed_entries": 0
+      }
+    },
+    {
+      "step": 9,
+      "block": "facility/cdu",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "cooling unit answers and is healthy",
+          "ok": true,
+          "detail": "health OK"
+        },
+        {
+          "name": "valve starts open",
+          "ok": true,
+          "detail": "valve at 100 %"
+        }
+      ],
+      "outputs": {
+        "cdu_port": 8070,
+        "pumps": 2,
+        "valve_setpoint": 100,
+        "health": "OK"
+      }
+    },
+    {
+      "step": 10,
+      "block": "facility/leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "line driven as asked",
+          "ok": true,
+          "detail": "gpioV4 = 1"
+        }
+      ],
+      "outputs": {
+        "gpio_property": "gpioV4",
+        "line_state": 1,
+        "location": "tray"
+      }
+    },
+    {
+      "step": 11,
+      "block": "facility/leak-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the Coordinator received and judged the report",
+          "ok": true,
+          "detail": "found=True rule=leak-critical"
+        },
+        {
+          "name": "grade",
+          "ok": true,
+          "detail": "got 2, wanted 2"
+        },
+        {
+          "name": "valve is closed (read back from the simulator)",
+          "ok": true,
+          "detail": "valve at 0 %"
+        },
+        {
+          "name": "valve close step was recorded ok",
+          "ok": true,
+          "detail": "steps ['close_valve:ok', 'request_power_off:ok']"
+        },
+        {
+          "name": "hold set",
+          "ok": true,
+          "detail": "got 'leak-critical', wanted 'leak-critical'"
+        }
+      ],
+      "outputs": {
+        "redfish_detector_state": null,
+        "redfish_note": "not asked",
+        "grade": 2,
+        "rule": "leak-critical",
+        "recommendation": "isolate-and-power-off",
+        "steps": [
+          "close_valve:ok",
+          "request_power_off:ok"
+        ],
+        "hold": "leak-critical",
+        "released": null,
+        "valve_setpoint": 0,
+        "escalated": false,
+        "ledger_indexes": [
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "found": true
+      }
+    },
+    {
+      "step": 13,
+      "block": "system/bmc-reboot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "came back",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "reboot_seconds": 64.1
+      }
+    },
+    {
+      "step": 14,
+      "block": "lifecycle/pending-activation-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the note is present",
+          "ok": true,
+          "detail": "it is present"
+        },
+        {
+          "name": "the note names 1.1.0",
+          "ok": true,
+          "detail": "it names 1.1.0"
+        },
+        {
+          "name": "the BMC started waiting again after a reboot",
+          "ok": true,
+          "detail": "1 entries"
+        }
+      ],
+      "outputs": {
+        "marker": "present",
+        "marker_version": "1.1.0",
+        "resumed_entries": 1
+      }
+    },
+    {
+      "step": 16,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'defer', wanted 'defer'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "defer",
+        "decision_rule": "leak-blocks-firmware",
+        "ledger_index": 22,
+        "holds_now": [
+          "leak-critical"
+        ],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 18,
+      "block": "facility/leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "line driven as asked",
+          "ok": true,
+          "detail": "gpioV4 = 0"
+        }
+      ],
+      "outputs": {
+        "gpio_property": "gpioV4",
+        "line_state": 0,
+        "location": "tray"
+      }
+    },
+    {
+      "step": 19,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'allow', wanted 'allow'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "allow",
+        "decision_rule": "default-allow",
+        "ledger_index": 24,
+        "holds_now": [],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 20,
+      "block": "lifecycle/activate",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC reset the device",
+          "ok": true,
+          "detail": "exit code 0, device events ['permit-received', 'permit-used', 'reboot', 'ready']"
+        },
+        {
+          "name": "the device runs a different firmware now",
+          "ok": true,
+          "detail": "1.0.0 -> 1.1.0"
+        }
+      ],
+      "outputs": {
+        "exit_code": 0,
+        "reset": true,
+        "version_before": "1.0.0",
+        "version_after": "1.1.0",
+        "dark_s": 3.002,
+        "device_events": [
+          "permit-received",
+          "permit-used",
+          "reboot",
+          "ready"
+        ],
+        "rebooted_to": "1.1.0"
+      }
+    },
+    {
+      "step": 21,
+      "block": "lifecycle/post-update-attest",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the new firmware was judged trusted",
+          "ok": true,
+          "detail": "verdict 'trusted', measurements 'match'"
+        },
+        {
+          "name": "its measurements match the known-good values of version 1.1.0",
+          "ok": true,
+          "detail": "matched '1.1.0'"
+        }
+      ],
+      "outputs": {
+        "verdict": "trusted",
+        "measurements": "match",
+        "matched_version": "1.1.0",
+        "mismatched_blocks": [],
+        "ledger_indexes": [
+          28,
+          29
+        ]
+      }
+    },
+    {
+      "step": 22,
+      "block": "lifecycle/rollback-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the update was confirmed",
+          "ok": true,
+          "detail": "outcome 'confirmed'; update records [27, 30]"
+        },
+        {
+          "name": "the device runs 1.1.0",
+          "ok": true,
+          "detail": "device runs 1.1.0 from bank B"
+        }
+      ],
+      "outputs": {
+        "outcome": "confirmed",
+        "version": "1.1.0",
+        "active_bank": "B",
+        "window_s": 30,
+        "time_to_settle_s": 39.9,
+        "holds": [],
+        "ledger_indexes": [
+          27,
+          30
+        ]
+      }
+    },
+    {
+      "step": 23,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 32,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "c048b1e5ecd25fb870794d6a3f13beb3ee2900d9066cd9406ed6221542ad8db1"
+      }
+    },
+    {
+      "step": 25,
+      "block": "scale/peer-pair",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "one BMC is Active and the other Passive",
+          "ok": true,
+          "detail": "BMC 1 active, BMC 2 passive"
+        },
+        {
+          "name": "the Passive's ledger copy has caught up",
+          "ok": true,
+          "detail": "4 of 4 lines"
+        }
+      ],
+      "outputs": {
+        "active": 1,
+        "passive": 2,
+        "redfish_s": 117,
+        "formed_s": 23.3,
+        "copy_size": 4,
+        "ledger_size": 4
+      }
+    },
+    {
+      "step": 26,
+      "block": "scale/peer-leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC answered with a response rule",
+          "ok": true,
+          "detail": "isolate-and-power-off / leak-critical"
+        },
+        {
+          "name": "a leak hold is open",
+          "ok": true,
+          "detail": "holds ['leak-critical']"
+        },
+        {
+          "name": "the partner's copy caught up",
+          "ok": true,
+          "detail": "0.0 s"
+        }
+      ],
+      "outputs": {
+        "instance": 1,
+        "answer_s": 1.22,
+        "rule": "leak-critical",
+        "recommendation": "isolate-and-power-off",
+        "holds": [
+          "leak-critical"
+        ],
+        "copied_s": 0.0
+      }
+    },
+    {
+      "step": 27,
+      "block": "scale/hold-watch",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the watch started",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "mode": "start"
+      }
+    },
+    {
+      "step": 28,
+      "block": "lifecycle/standby-first-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the updated BMC is the waiting partner",
+          "ok": true,
+          "detail": "role passive"
+        },
+        {
+          "name": "it holds a copy of the partner's whole ledger",
+          "ok": true,
+          "detail": "9 of 9 lines"
+        },
+        {
+          "name": "it runs a different firmware version than before",
+          "ok": true,
+          "detail": "none-b8390ad4 -> none-92f4b017"
+        }
+      ],
+      "outputs": {
+        "instance": 2,
+        "version_before": "none-b8390ad4",
+        "version_after": "none-92f4b017",
+        "role": "passive",
+        "copy_size": 9,
+        "ledger_size": 9,
+        "rejoin_s": 116.0
+      }
+    },
+    {
+      "step": 29,
+      "block": "fault/kill-bmc",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC is now killed",
+          "ok": true,
+          "detail": "state killed"
+        }
+      ],
+      "outputs": {
+        "instance": 1,
+        "mode": "kill",
+        "state": "killed"
+      }
+    },
+    {
+      "step": 30,
+      "block": "scale/failover-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the partner took over within 20 s",
+          "ok": true,
+          "detail": "takeover after 18.6 s"
+        },
+        {
+          "name": "a failover warning came before the takeover",
+          "ok": true,
+          "detail": "warning after 6.2 s"
+        },
+        {
+          "name": "hold 'leak-critical' is open on the new BMC in charge",
+          "ok": true,
+          "detail": "holds ['leak-critical']"
+        },
+        {
+          "name": "the new BMC wrote takeover and inherited-hold entries",
+          "ok": true,
+          "detail": "1 takeover, 1 inherited"
+        }
+      ],
+      "outputs": {
+        "new_active": 2,
+        "old_active": 1,
+        "imminent_after_s": 6.2,
+        "takeover_s": 18.6,
+        "holds": [
+          "leak-critical"
+        ],
+        "inherited_entries": 1,
+        "takeover_entries": 1,
+        "demote_s": null,
+        "dual_active_s": null,
+        "old_role_after": null
+      }
+    },
+    {
+      "step": 31,
+      "block": "scale/hold-watch",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the watch saw a takeover (two different BMCs in charge)",
+          "ok": true,
+          "detail": "in charge: [1, 2]"
+        },
+        {
+          "name": "the hold was open on the BMC in charge at every poll",
+          "ok": true,
+          "detail": "0 of 64 polls without the hold (first at None s)"
+        },
+        {
+          "name": "no time without a BMC in charge longer than 25 s",
+          "ok": true,
+          "detail": "longest 18.0 s"
+        },
+        {
+          "name": "no ledger entry lost: the new BMC's copy has every entry the old one had",
+          "ok": true,
+          "detail": "0 of 9 missing"
+        },
+        {
+          "name": "never two BMCs in charge at once",
+          "ok": true,
+          "detail": "0 polls"
+        }
+      ],
+      "outputs": {
+        "mode": "check",
+        "polls": 80,
+        "polls_with_active": 64,
+        "gap_polls": 0,
+        "first_gap_t": null,
+        "instances_seen_active": [
+          1,
+          2
+        ],
+        "longest_no_active_s": 18.0,
+        "both_active_polls": 0,
+        "takeover_seen": true,
+        "old_entries": 9,
+        "missing_entries": 0,
+        "copy_read": true
+      }
+    }
+  ]
+}

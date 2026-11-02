@@ -1,0 +1,67 @@
+{
+ "step": "power-cycle",
+ "cycles": [
+  {
+   "n": 1,
+   "boot_id_before": "ce589bb4-569a-45de-ac25-a01341b7ebc8",
+   "off_exit": 0,
+   "on_exit": 0,
+   "up_after_s": 72.1,
+   "boot_id_after": "c834ff7b-a605-42c6-93f6-547b8ae8d9b3",
+   "rebooted": true,
+   "failed_units": "",
+   "ledger_lines": "4",
+   "ledger_kept": true
+  },
+  {
+   "n": 2,
+   "boot_id_before": "c834ff7b-a605-42c6-93f6-547b8ae8d9b3",
+   "off_exit": 0,
+   "on_exit": 0,
+   "up_after_s": 83.8,
+   "boot_id_after": "afea1cc8-939b-4865-91d2-bc124f7be8fb",
+   "rebooted": true,
+   "failed_units": "",
+   "ledger_lines": "4",
+   "ledger_kept": true
+  }
+ ],
+ "ledger_lines_before": 4,
+ "commands": {
+  "off": "bench/qemu-local.sh down",
+  "on": "bench/qemu-local.sh up"
+ },
+ "ok": true,
+ "status": "RAN",
+ "run_args": {
+  "command": "all",
+  "target": "127.0.0.1",
+  "ssh_port": 2222,
+  "https_port": 2443,
+  "user": "root",
+  "out": "evidence/P09/deviations/track-C/37/hwkit-full-dryrun",
+  "dry_run": true,
+  "board": null,
+  "operator": null,
+  "serial": null,
+  "expect_md5": null,
+  "chassis": [
+   "chassis",
+   "AI_Tray",
+   "Tray",
+   "1"
+  ],
+  "tolerance_pct": 5.0,
+  "validator": "/Users/nurulhasan/Developer/Sentinel/.venv/bin/rf_service_validator",
+  "minutes": 2.0,
+  "interval_s": 20.0,
+  "cycles": 2,
+  "off_cmd": "bench/qemu-local.sh down",
+  "on_cmd": "bench/qemu-local.sh up",
+  "off_s": 5.0,
+  "boot_timeout_s": 600.0
+ },
+ "kind": "emulator-dry-run",
+ "banner": "EMULATOR DRY RUN. NOT A HARDWARE RESULT. Nothing here shows the image works on a real board.",
+ "time": "2026-11-02T00:50:51Z"
+}

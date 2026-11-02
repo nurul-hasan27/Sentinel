@@ -1,0 +1,43 @@
+{
+ "step": "power-diff",
+ "chassis": "chassis",
+ "metrics_watts": 600.0,
+ "redfish_watts": 600.0,
+ "parse_error": null,
+ "status": "COMPARED",
+ "diff_w": 0.0,
+ "tolerance_w": 30.0,
+ "ok": true,
+ "power_source": "MODEL (emulator)",
+ "run_args": {
+  "command": "all",
+  "target": "127.0.0.1",
+  "ssh_port": 2222,
+  "https_port": 2443,
+  "user": "root",
+  "out": "evidence/P09/deviations/track-C/37/hwkit-full-dryrun",
+  "dry_run": true,
+  "board": null,
+  "operator": null,
+  "serial": null,
+  "expect_md5": null,
+  "chassis": [
+   "chassis",
+   "AI_Tray",
+   "Tray",
+   "1"
+  ],
+  "tolerance_pct": 5.0,
+  "validator": "/Users/nurulhasan/Developer/Sentinel/.venv/bin/rf_service_validator",
+  "minutes": 2.0,
+  "interval_s": 20.0,
+  "cycles": 2,
+  "off_cmd": "bench/qemu-local.sh down",
+  "on_cmd": "bench/qemu-local.sh up",
+  "off_s": 5.0,
+  "boot_timeout_s": 600.0
+ },
+ "kind": "emulator-dry-run",
+ "banner": "EMULATOR DRY RUN. NOT A HARDWARE RESULT. Nothing here shows the image works on a real board.",
+ "time": "2026-11-02T01:35:43Z"
+}

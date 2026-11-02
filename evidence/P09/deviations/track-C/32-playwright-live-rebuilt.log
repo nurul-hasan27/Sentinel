@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 tests/live.spec.ts:8:1 › hello-bmc live, then replay: same journey on screen (2.1m)
+  ✓  2 tests/live.spec.ts:42:1 › new screens on the live server show the server's real data (6.4s)
+
+  2 passed (2.3m)
+exit 0

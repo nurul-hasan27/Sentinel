@@ -1,0 +1,11 @@
+run 1: ok=false stall_diagnostics=1 serial_diagnostics=0 runs/20261102T014045-three-lane-failover
+run 2: ok=true stall_diagnostics=0 serial_diagnostics=0 runs/20261102T014231-three-lane-failover
+run 3: ok=false stall_diagnostics=1 serial_diagnostics=0 runs/20261102T014435-three-lane-failover
+run 4: ok=false stall_diagnostics=1 serial_diagnostics=0 runs/20261102T014631-three-lane-failover
+run 5: ok=false stall_diagnostics=1 serial_diagnostics=0 runs/20261102T014828-three-lane-failover
+run 6: ok=false stall_diagnostics=1 serial_diagnostics=0 runs/20261102T015023-three-lane-failover
+run 7: ok=true stall_diagnostics=0 serial_diagnostics=0 runs/20261102T015207-three-lane-failover
+run 8: ok=false stall_diagnostics=1 serial_diagnostics=0 runs/20261102T015430-three-lane-failover
+run 9: ok=false stall_diagnostics=1 serial_diagnostics=0 runs/20261102T015610-three-lane-failover
+run 10: ok=true stall_diagnostics=0 serial_diagnostics=0 runs/20261102T015811-three-lane-failover
+SERIES evb-ast2600-p09-s17: 10 runs, 7 with a stall, 7 failed (retries=0)
