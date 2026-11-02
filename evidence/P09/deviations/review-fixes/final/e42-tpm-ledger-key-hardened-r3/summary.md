@@ -1,0 +1,71 @@
+# Run 20261102T065456-e42-tpm-ledger-key-hardened — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [173 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [173 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [71066 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [71070 ms] **Is the factory password forced to change at first login?** (orchestrator): step 2 started
+- [71753 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/AccountService/Accounts/root
+- [72035 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [72081 ms] **The BMC answered a Redfish request** (redfish): HTTP 403 for /redfish/v1/Systems
+- [72082 ms] **Factory password must be changed first** (orchestrator): PasswordChangeRequired=True; GET /redfish/v1/Systems -> HTTP 403 (Base.1.19.PasswordChangeRequired)
+- [73025 ms] **A new password was set for root** (redfish): HTTP 204
+- [73796 ms] **The BMC answered a Redfish request** (redfish): HTTP 200 for /redfish/v1/Systems
+- [73937 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-11-02T06:56:04+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [75187 ms] **Is the factory password forced to change at first login?** (orchestrator): passed
+- [75188 ms] **Attach the pretend cooling unit** (orchestrator): step 3 started
+- [75229 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
+- [75229 ms] **Attach the pretend cooling unit** (orchestrator): passed
+- [75229 ms] **Presenter pause** (orchestrator): The BMC is up with its key in a file, as before. It makes one ordinary decision so the ledger has something in it.
+- [75230 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 5 started
+- [95470 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.stage
+- [95492 ms] **Coordinator: firmware.stage is ALLOW** (ssh): No rule objects to this action.
+- [95651 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [95651 ms] **Presenter pause** (orchestrator): Now the key moves into the TPM.
+- [95653 ms] **Is the evidence key kept in the TPM, and what happens when the TPM is gone?** (orchestrator): step 7 started
+- [96020 ms] **The ledger key before the move** (orchestrator): 675f27fdcb09524b…
+- [102410 ms] **Activation permit with the TPM-held key (enable): verdict allow, now ok** (orchestrator): checked with the device's permit verifier and the Coordinator's public key
+- [102946 ms] **Key source after 'enable': tpm-migrated** (orchestrator): public key 675f27fdcb09524b…; key file gone; 2 sealed files; hold not open
+- [102946 ms] **Is the evidence key kept in the TPM, and what happens when the TPM is gone?** (orchestrator): passed
+- [102948 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 8 started
+- [103355 ms] **Ledger verified** (ssh): LEDGER OK: 13 entries, 1 signed checkpoint(s) verified, root 41d4e5d430d79dd3…
+- [103355 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [103355 ms] **Presenter pause** (orchestrator): A restart: the key comes out of the TPM again and it is the same key.
+- [103355 ms] **Is the evidence key kept in the TPM, and what happens when the TPM is gone?** (orchestrator): step 10 started
+- [107293 ms] **Activation permit with the TPM-held key (restart): verdict allow, before_restart ok, now ok** (orchestrator): checked with the device's permit verifier and the Coordinator's public key
+- [107725 ms] **Key source after 'restart': tpm-sealed** (orchestrator): public key 675f27fdcb09524b…; key file gone; 2 sealed files; hold not open
+- [107725 ms] **Is the evidence key kept in the TPM, and what happens when the TPM is gone?** (orchestrator): passed
+- [107725 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 11 started
+- [108217 ms] **Ledger verified** (ssh): LEDGER OK: 19 entries, 2 signed checkpoint(s) verified, root f1e6114ce27734dc…
+- [108218 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [108218 ms] **Presenter pause** (orchestrator): Now the TPM is cleared or removed. A new key would be easy to make, and would be dangerous: nobody could tell the old ledger from a forged one.
+- [108218 ms] **Is the evidence key kept in the TPM, and what happens when the TPM is gone?** (orchestrator): step 13 started
+- [134932 ms] **Key source after 'tpm-clear': none** (orchestrator): public key 675f27fdcb09524b…; key file gone; 2 sealed files; hold open
+- [134933 ms] **Is the evidence key kept in the TPM, and what happens when the TPM is gone?** (orchestrator): passed
+- [134933 ms] **Presenter pause** (orchestrator): No key: no update may be staged or activated. The leak response must still work.
+- [134935 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 15 started
+- [155383 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
+- [155409 ms] **Coordinator: firmware.activate is DEFER** (ssh): Firmware activation is on hold: the ledger signing key cannot be opened, so no activation permit can be issued. A person must look at the TPM first.
+- [155617 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [155618 ms] **Make a leak sensor trip** (orchestrator): step 16 started
+- [155862 ms] **Sensor line gpioV4 driven active** (qmp): gpioV4 = 1
+- [155863 ms] **Make a leak sensor trip** (orchestrator): passed
+- [155867 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 17 started
+- [155880 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.DetectorStat
+- [155987 ms] **The log entry now exists** (dbus): entry 3
+- [156301 ms] **The BMC's leak detector noticed a leak** (journal): Critical leak: /xyz/openbmc_project/state/leak/detector/tray
+- [156732 ms] **Cooling valve set to 0 % open (simulator)** (emulator): closed
+- [156809 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-11-02T06:57:32+00:00", "Message": "Leak detector 'tray' reports a critical level leak.", "MessageArgs": [ "tray" ], "MessageId": "Environmental.1.1.LeakDetectedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
+- [157013 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-11-02T06:57:32+00:00", "Message": "The health of resource `Sentinel facility response leak-critical (tray)` has changed to Critical.", "MessageArgs": [ "Sentinel facility response leak-critical (tray)", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "5", "Name": "Event Log" }
+- [157085 ms] **A chassis power state change was requested** (journal): xyz.openbmc_project.State.Chassis.Transition.Off
+- [158053 ms] **The Coordinator received a facility report** (ssh): leak tray critical asserted
+- [158054 ms] **Coordinator graded it 2: isolate-and-power-off** (ssh): Leak detector 'tray' reports water in a critical place. Response: close the cooling valve, block risky actions, and request a chassis power-off. A person must inspect and release the hold.
+- [158054 ms] **Step close_valve: done** (ssh): valve confirmed closed by read-back (SetPoint 0)
+- [158054 ms] **Hold set: leak-critical** (ssh): A critical leak ('tray') was reported; inspect the hardware, then two named people (different roles, signed approvals) release this hold.
+- [158054 ms] **Step request_power_off: request delivered** (ssh): power-off REQUEST delivered to the state manager; this emulated board has no power-off unit, so nothing was switched (raw: sd_bus_call: org.freedesktop.systemd1.NoSuchUnit: Unit phosphor-wait-power-off@0.service not found.)
+- [158054 ms] **Cooling unit says its valve is closed (simulator)** (emulator): valve 0 % open
+- [158054 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [158056 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 18 started
+- [158242 ms] **Ledger verified** (ssh): LEDGER OK: 33 entries, 2 signed checkpoint(s) verified, root d3ee0a151d86266b…
+- [158242 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

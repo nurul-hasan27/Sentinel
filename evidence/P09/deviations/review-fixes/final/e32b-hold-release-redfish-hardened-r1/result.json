@@ -1,0 +1,398 @@
+{
+  "run_id": "20261102T065737-e32b-hold-release-redfish-hardened",
+  "story": "e32b-hold-release-redfish-hardened",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 67.1,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "shield/first-login",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "password change requirement matches",
+          "ok": true,
+          "detail": "PasswordChangeRequired=True, expected True"
+        },
+        {
+          "name": "normal pages refused before the change (403)",
+          "ok": true,
+          "detail": "HTTP 403"
+        },
+        {
+          "name": "normal pages work after the change",
+          "ok": true,
+          "detail": "HTTP 200"
+        }
+      ],
+      "outputs": {
+        "password_change_required": true,
+        "page_status_before": 403,
+        "message_id": "Base.1.19.PasswordChangeRequired",
+        "page_status_after": 200,
+        "ssh_ok": true
+      }
+    },
+    {
+      "step": 3,
+      "block": "facility/cdu",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "cooling unit answers and is healthy",
+          "ok": true,
+          "detail": "health OK"
+        },
+        {
+          "name": "valve starts open",
+          "ok": true,
+          "detail": "valve at 100 %"
+        }
+      ],
+      "outputs": {
+        "cdu_port": 8070,
+        "pumps": 2,
+        "valve_setpoint": 100,
+        "health": "OK"
+      }
+    },
+    {
+      "step": 4,
+      "block": "facility/leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "line driven as asked",
+          "ok": true,
+          "detail": "gpioV4 = 1"
+        }
+      ],
+      "outputs": {
+        "gpio_property": "gpioV4",
+        "line_state": 1,
+        "location": "tray"
+      }
+    },
+    {
+      "step": 5,
+      "block": "facility/leak-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the Coordinator received and judged the report",
+          "ok": true,
+          "detail": "found=True rule=leak-critical"
+        },
+        {
+          "name": "grade",
+          "ok": true,
+          "detail": "got 2, wanted 2"
+        },
+        {
+          "name": "valve is closed (read back from the simulator)",
+          "ok": true,
+          "detail": "valve at 0 %"
+        },
+        {
+          "name": "valve close step was recorded ok",
+          "ok": true,
+          "detail": "steps ['close_valve:ok', 'request_power_off:ok']"
+        },
+        {
+          "name": "hold set",
+          "ok": true,
+          "detail": "got 'leak-critical', wanted 'leak-critical'"
+        }
+      ],
+      "outputs": {
+        "redfish_detector_state": null,
+        "redfish_note": "not asked",
+        "grade": 2,
+        "rule": "leak-critical",
+        "recommendation": "isolate-and-power-off",
+        "steps": [
+          "close_valve:ok",
+          "request_power_off:ok"
+        ],
+        "hold": "leak-critical",
+        "released": null,
+        "valve_setpoint": 0,
+        "escalated": false,
+        "ledger_indexes": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "found": true
+      }
+    },
+    {
+      "step": 6,
+      "block": "core/hold-release-redfish",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "three accounts exist",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "action": "create-users",
+        "user": "alice",
+        "http": null,
+        "released": null,
+        "reason": "",
+        "approved_by": [],
+        "users_created": [
+          "alice:Operator",
+          "bob:Administrator",
+          "carol:ReadOnly"
+        ],
+        "ledger_approvers": null
+      }
+    },
+    {
+      "step": 8,
+      "block": "core/hold-release-redfish",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the web service answered HTTP 403",
+          "ok": true,
+          "detail": "HTTP 403"
+        }
+      ],
+      "outputs": {
+        "action": "approve",
+        "user": "carol",
+        "http": 403,
+        "released": null,
+        "reason": "",
+        "approved_by": [],
+        "users_created": [],
+        "ledger_approvers": null
+      }
+    },
+    {
+      "step": 10,
+      "block": "core/hold-release-redfish",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "a direct caller is refused",
+          "ok": true,
+          "detail": "caller-not-bmcweb"
+        }
+      ],
+      "outputs": {
+        "action": "direct",
+        "user": "alice",
+        "http": 0,
+        "released": false,
+        "reason": "caller-not-bmcweb",
+        "approved_by": [],
+        "users_created": [],
+        "ledger_approvers": null
+      }
+    },
+    {
+      "step": 12,
+      "block": "core/hold-release-redfish",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the web service answered HTTP 200",
+          "ok": true,
+          "detail": "HTTP 200"
+        },
+        {
+          "name": "not released yet",
+          "ok": true,
+          "detail": "reason pending"
+        },
+        {
+          "name": "reason is pending",
+          "ok": true,
+          "detail": "reason pending"
+        }
+      ],
+      "outputs": {
+        "action": "approve",
+        "user": "alice",
+        "http": 200,
+        "released": false,
+        "reason": "pending",
+        "approved_by": [
+          "alice"
+        ],
+        "users_created": [],
+        "ledger_approvers": null
+      }
+    },
+    {
+      "step": 14,
+      "block": "core/hold-release-redfish",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the web service answered HTTP 200",
+          "ok": true,
+          "detail": "HTTP 200"
+        },
+        {
+          "name": "not released yet",
+          "ok": true,
+          "detail": "reason same-person"
+        },
+        {
+          "name": "reason is same-person",
+          "ok": true,
+          "detail": "reason same-person"
+        }
+      ],
+      "outputs": {
+        "action": "approve",
+        "user": "alice",
+        "http": 200,
+        "released": false,
+        "reason": "same-person",
+        "approved_by": [
+          "alice"
+        ],
+        "users_created": [],
+        "ledger_approvers": null
+      }
+    },
+    {
+      "step": 15,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'defer', wanted 'defer'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "defer",
+        "decision_rule": "leak-blocks-firmware",
+        "ledger_index": 14,
+        "holds_now": [
+          "leak-critical"
+        ],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 17,
+      "block": "core/hold-release-redfish",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the web service answered HTTP 200",
+          "ok": true,
+          "detail": "HTTP 200"
+        },
+        {
+          "name": "released",
+          "ok": true,
+          "detail": "reason ok"
+        },
+        {
+          "name": "reason is ok",
+          "ok": true,
+          "detail": "reason ok"
+        },
+        {
+          "name": "the ledger names each approver with their role",
+          "ok": true,
+          "detail": "ledger: ['alice:Operator', 'bob:Administrator']"
+        }
+      ],
+      "outputs": {
+        "action": "approve",
+        "user": "bob",
+        "http": 200,
+        "released": true,
+        "reason": "ok",
+        "approved_by": [
+          "alice",
+          "bob"
+        ],
+        "users_created": [],
+        "ledger_approvers": [
+          "alice:Operator",
+          "bob:Administrator"
+        ]
+      }
+    },
+    {
+      "step": 18,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'allow', wanted 'allow'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "allow",
+        "decision_rule": "default-allow",
+        "ledger_index": 17,
+        "holds_now": [],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 19,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 19,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "4a9ee6136f822720084ca3f81b2b27a9c0e5bbb354bacf19983d1f3daee1da0e"
+      }
+    }
+  ]
+}

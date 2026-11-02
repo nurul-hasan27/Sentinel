@@ -1,0 +1,37 @@
+VALID
+e42-tpm-ledger-key-hardened ok=true run=runs/20261102T064939-e42-tpm-ledger-key-hardened image=e2dd866a3bf0
+RESULT e42-tpm-ledger-key-hardened-r1 pass attempt=1
+VALID
+e42-tpm-ledger-key-hardened ok=true run=runs/20261102T065216-e42-tpm-ledger-key-hardened image=e2dd866a3bf0
+RESULT e42-tpm-ledger-key-hardened-r2 pass attempt=1
+VALID
+e42-tpm-ledger-key-hardened ok=true run=runs/20261102T065456-e42-tpm-ledger-key-hardened image=e2dd866a3bf0
+RESULT e42-tpm-ledger-key-hardened-r3 pass attempt=1
+VALID
+e32b-hold-release-redfish-hardened ok=true run=runs/20261102T065737-e32b-hold-release-redfish-hardened image=e2dd866a3bf0
+RESULT e32b-hold-release-redfish-hardened-r1 pass attempt=1
+VALID
+e32b-hold-release-redfish-hardened ok=true run=runs/20261102T070005-e32b-hold-release-redfish-hardened image=e2dd866a3bf0
+RESULT e32b-hold-release-redfish-hardened-r2 pass attempt=1
+VALID
+e32b-hold-release-redfish-hardened ok=true run=runs/20261102T070232-e32b-hold-release-redfish-hardened image=e2dd866a3bf0
+RESULT e32b-hold-release-redfish-hardened-r3 pass attempt=1
+VALID
+e41b-lane-reset-rediscovery-hardened ok=true run=runs/20261102T070502-e41b-lane-reset-rediscovery-hardened image=e2dd866a3bf0
+RESULT e41b-lane-reset-rediscovery-hardened-r1 pass attempt=1
+VALID
+e41b-lane-reset-rediscovery-hardened ok=true run=runs/20261102T070732-e41b-lane-reset-rediscovery-hardened image=e2dd866a3bf0
+RESULT e41b-lane-reset-rediscovery-hardened-r2 pass attempt=1
+VALID
+e41b-lane-reset-rediscovery-hardened ok=true run=runs/20261102T070959-e41b-lane-reset-rediscovery-hardened image=e2dd866a3bf0
+RESULT e41b-lane-reset-rediscovery-hardened-r3 pass attempt=1
+VALID
+e39b-standby-first-update ok=true run=runs/20261102T071229-e39b-standby-first-update image=714deda597c4
+RESULT e39b-standby-first-update-r1 pass attempt=1
+VALID
+e39b-standby-first-update ok=true run=runs/20261102T071844-e39b-standby-first-update image=714deda597c4
+RESULT e39b-standby-first-update-r2 pass attempt=1
+VALID
+e39b-standby-first-update ok=true run=runs/20261102T072533-e39b-standby-first-update image=714deda597c4
+RESULT e39b-standby-first-update-r3 pass attempt=1
+ALLDONE

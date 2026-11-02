@@ -1,0 +1,197 @@
+# Run 20261102T071229-e39b-standby-first-update — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [289 ms] **Start two emulated BMCs as a pair: one in charge, one waiting** (orchestrator): step 1 started
+- [290 ms] **Two emulated BMCs (1 and 2) are switched on** (orchestrator): booting
+- [329 ms] **Emulated BMC 1 switched on** (ssh): ports ssh 2232, https 2453
+- [422 ms] **Emulated BMC 2 switched on** (ssh): ports ssh 2242, https 2463
+- [100003 ms] **BMC 1 answers on Redfish** (ssh): 99 s after the wait began
+- [105953 ms] **BMC 2 answers on Redfish** (ssh): 105 s after the wait began
+- [112346 ms] **BMC 1 is told its job: active** (orchestrator): partner BMC 2
+- [122757 ms] **BMC 2 is told its job: passive** (orchestrator): partner BMC 1
+- [122800 ms] **The pair is formed: BMC 1 in charge, BMC 2 keeps a copy of its ledger** (orchestrator): 15.4 s; copy 5 of 5 lines
+- [122801 ms] **Start two emulated BMCs as a pair: one in charge, one waiting** (orchestrator): passed
+- [122801 ms] **Presenter pause** (orchestrator): Water is reported to the BMC in charge. It sets a hold and the waiting BMC copies the ledger.
+- [122803 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): step 3 started
+- [124216 ms] **BMC 1 answered the leak report in 1.1 s** (orchestrator): isolate-and-power-off (leak-critical); open holds: leak-critical
+- [124833 ms] **The partner's copy of the ledger has the leak hold after 0.6 s** (orchestrator): copied
+- [124849 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): passed
+- [124862 ms] **Watch a BMC pair through a takeover: is the safety hold open the whole time, and is no evidence entry lost?** (orchestrator): step 4 started
+- [124862 ms] **Watching the pair: holds leak-critical on whichever BMC is in charge, every 1 s** (orchestrator): watch started
+- [124863 ms] **Watch a BMC pair through a takeover: is the safety hold open the whole time, and is no evidence entry lost?** (orchestrator): passed
+- [124863 ms] **Presenter pause** (orchestrator): Step 1: the WAITING BMC is updated first. The BMC in charge keeps watching the rack.
+- [124864 ms] **Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair** (orchestrator): step 6 started
+- [125379 ms] **BMC 2 killed** (ssh): process ended
+- [125380 ms] **BMC 2 is switched to the new firmware image** (orchestrator): default
+- [125473 ms] **Emulated BMC 2 switched on** (ssh): ports ssh 2242, https 2463
+- [125693 ms] **Poll 1: BMC 1 in charge; holds open: leak-critical** (ssh): t=0.0 s
+- [128954 ms] **Poll 2: BMC 1 in charge; holds open: leak-critical** (ssh): t=1.83 s
+- [132339 ms] **Poll 3: BMC 1 in charge; holds open: leak-critical** (ssh): t=5.09 s
+- [143546 ms] **Poll 4: BMC 1 in charge; holds open: none** (ssh): t=8.48 s
+- [146844 ms] **Poll 5: BMC 1 in charge; holds open: leak-critical** (ssh): t=19.68 s
+- [150141 ms] **Poll 6: BMC 1 in charge; holds open: leak-critical** (ssh): t=22.98 s
+- [153632 ms] **Poll 7: BMC 1 in charge; holds open: leak-critical** (ssh): t=26.28 s
+- [156982 ms] **Poll 8: BMC 1 in charge; holds open: leak-critical** (ssh): t=29.77 s
+- [160473 ms] **Poll 9: BMC 1 in charge; holds open: leak-critical** (ssh): t=33.12 s
+- [163731 ms] **Poll 10: BMC 1 in charge; holds open: leak-critical** (ssh): t=36.61 s
+- [167065 ms] **Poll 11: BMC 1 in charge; holds open: leak-critical** (ssh): t=39.87 s
+- [170439 ms] **Poll 12: BMC 1 in charge; holds open: leak-critical** (ssh): t=43.2 s
+- [171832 ms] **Poll 13: BMC 1 in charge; holds open: leak-critical** (ssh): t=46.58 s
+- [173161 ms] **Poll 14: BMC 1 in charge; holds open: leak-critical** (ssh): t=47.97 s
+- [174482 ms] **Poll 15: BMC 1 in charge; holds open: leak-critical** (ssh): t=49.3 s
+- [175940 ms] **Poll 16: BMC 1 in charge; holds open: leak-critical** (ssh): t=50.62 s
+- [177391 ms] **Poll 17: BMC 1 in charge; holds open: leak-critical** (ssh): t=52.08 s
+- [178708 ms] **Poll 18: BMC 1 in charge; holds open: leak-critical** (ssh): t=53.53 s
+- [180190 ms] **Poll 19: BMC 1 in charge; holds open: leak-critical** (ssh): t=54.85 s
+- [181609 ms] **Poll 20: BMC 1 in charge; holds open: leak-critical** (ssh): t=56.33 s
+- [183000 ms] **Poll 21: BMC 1 in charge; holds open: leak-critical** (ssh): t=57.75 s
+- [184437 ms] **Poll 22: BMC 1 in charge; holds open: leak-critical** (ssh): t=59.14 s
+- [185939 ms] **Poll 23: BMC 1 in charge; holds open: leak-critical** (ssh): t=60.58 s
+- [187267 ms] **Poll 24: BMC 1 in charge; holds open: leak-critical** (ssh): t=62.08 s
+- [188634 ms] **Poll 25: BMC 1 in charge; holds open: leak-critical** (ssh): t=63.41 s
+- [190000 ms] **Poll 26: BMC 1 in charge; holds open: leak-critical** (ssh): t=64.77 s
+- [191340 ms] **Poll 27: BMC 1 in charge; holds open: leak-critical** (ssh): t=66.14 s
+- [192760 ms] **Poll 28: BMC 1 in charge; holds open: leak-critical** (ssh): t=67.48 s
+- [194228 ms] **Poll 29: BMC 1 in charge; holds open: leak-critical** (ssh): t=68.9 s
+- [195588 ms] **Poll 30: BMC 1 in charge; holds open: leak-critical** (ssh): t=70.37 s
+- [196937 ms] **Poll 31: BMC 1 in charge; holds open: leak-critical** (ssh): t=71.73 s
+- [198296 ms] **Poll 32: BMC 1 in charge; holds open: leak-critical** (ssh): t=73.08 s
+- [199660 ms] **Poll 33: BMC 1 in charge; holds open: leak-critical** (ssh): t=74.43 s
+- [201175 ms] **Poll 34: BMC 1 in charge; holds open: leak-critical** (ssh): t=75.8 s
+- [202814 ms] **Poll 35: BMC 1 in charge; holds open: leak-critical** (ssh): t=77.31 s
+- [204283 ms] **Poll 36: BMC 1 in charge; holds open: leak-critical** (ssh): t=78.95 s
+- [205788 ms] **Poll 37: BMC 1 in charge; holds open: leak-critical** (ssh): t=80.42 s
+- [207187 ms] **Poll 38: BMC 1 in charge; holds open: leak-critical** (ssh): t=81.93 s
+- [208556 ms] **Poll 39: BMC 1 in charge; holds open: leak-critical** (ssh): t=83.33 s
+- [210032 ms] **Poll 40: BMC 1 in charge; holds open: leak-critical** (ssh): t=84.69 s
+- [211566 ms] **Poll 41: BMC 1 in charge; holds open: leak-critical** (ssh): t=86.17 s
+- [212951 ms] **Poll 42: BMC 1 in charge; holds open: leak-critical** (ssh): t=87.7 s
+- [214327 ms] **Poll 43: BMC 1 in charge; holds open: leak-critical** (ssh): t=89.09 s
+- [215747 ms] **Poll 44: BMC 1 in charge; holds open: leak-critical** (ssh): t=90.46 s
+- [217114 ms] **Poll 45: BMC 1 in charge; holds open: leak-critical** (ssh): t=91.88 s
+- [218561 ms] **Poll 46: BMC 1 in charge; holds open: leak-critical** (ssh): t=93.25 s
+- [219874 ms] **Poll 47: BMC 1 in charge; holds open: leak-critical** (ssh): t=94.7 s
+- [221198 ms] **Poll 48: BMC 1 in charge; holds open: leak-critical** (ssh): t=96.01 s
+- [222587 ms] **Poll 49: BMC 1 in charge; holds open: leak-critical** (ssh): t=97.34 s
+- [223914 ms] **Poll 50: BMC 1 in charge; holds open: leak-critical** (ssh): t=98.72 s
+- [225306 ms] **Poll 51: BMC 1 in charge; holds open: leak-critical** (ssh): t=100.05 s
+- [226716 ms] **Poll 52: BMC 1 in charge; holds open: leak-critical** (ssh): t=101.44 s
+- [228129 ms] **Poll 53: BMC 1 in charge; holds open: leak-critical** (ssh): t=102.85 s
+- [228274 ms] **BMC 2 answers on Redfish** (ssh): 102 s after the wait began
+- [229492 ms] **Poll 54: BMC 1 in charge; holds open: leak-critical** (ssh): t=104.27 s
+- [230899 ms] **Poll 55: BMC 1 in charge; holds open: leak-critical** (ssh): t=105.63 s
+- [232301 ms] **Poll 56: BMC 1 in charge; holds open: leak-critical** (ssh): t=107.11 s
+- [233640 ms] **Poll 57: BMC 1 in charge; holds open: leak-critical** (ssh): t=108.44 s
+- [235069 ms] **Poll 58: BMC 1 in charge; holds open: leak-critical** (ssh): t=109.78 s
+- [236373 ms] **Poll 59: BMC 1 in charge; holds open: leak-critical** (ssh): t=111.21 s
+- [237753 ms] **Poll 60: BMC 1 in charge; holds open: leak-critical** (ssh): t=112.51 s
+- [239155 ms] **Poll 61: BMC 1 in charge; holds open: leak-critical** (ssh): t=113.89 s
+- [240455 ms] **Poll 62: BMC 1 in charge; holds open: leak-critical** (ssh): t=115.29 s
+- [240518 ms] **BMC 2 runs the new image and is back as the waiting partner after 115.1 s** (orchestrator): none-92f4b017 -> none-92f4b017; ledger copy 11 of 11 lines
+- [240519 ms] **Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair** (orchestrator): passed
+- [240519 ms] **Presenter pause** (orchestrator): Step 2: the BMC in charge goes down for its own update. The updated partner must take over with the hold.
+- [240521 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): step 8 started
+- [240521 ms] **BMC 1: kill** (orchestrator): kill
+- [240632 ms] **BMC 1 killed** (ssh): process ended
+- [240632 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): passed
+- [240634 ms] **After the active BMC stopped: does the partner take over, keep the safety hold, and does the old one step down?** (orchestrator): step 9 started
+- [241482 ms] **Poll 63: no BMC in charge; holds open: none** (ssh): t=116.59 s
+- [242503 ms] **Poll 64: no BMC in charge; holds open: none** (ssh): t=117.62 s
+- [243573 ms] **Poll 65: no BMC in charge; holds open: none** (ssh): t=118.64 s
+- [244626 ms] **Poll 66: no BMC in charge; holds open: none** (ssh): t=119.71 s
+- [245652 ms] **Poll 67: no BMC in charge; holds open: none** (ssh): t=120.76 s
+- [246678 ms] **Poll 68: no BMC in charge; holds open: none** (ssh): t=121.79 s
+- [247770 ms] **Poll 69: no BMC in charge; holds open: none** (ssh): t=122.82 s
+- [248789 ms] **Poll 70: no BMC in charge; holds open: none** (ssh): t=123.91 s
+- [249810 ms] **Poll 71: no BMC in charge; holds open: none** (ssh): t=124.93 s
+- [250827 ms] **Poll 72: no BMC in charge; holds open: none** (ssh): t=125.95 s
+- [251845 ms] **Poll 73: no BMC in charge; holds open: none** (ssh): t=126.97 s
+- [252867 ms] **Poll 74: no BMC in charge; holds open: none** (ssh): t=127.98 s
+- [253884 ms] **Poll 75: no BMC in charge; holds open: none** (ssh): t=129.0 s
+- [254902 ms] **Poll 76: no BMC in charge; holds open: none** (ssh): t=130.02 s
+- [255921 ms] **Poll 77: no BMC in charge; holds open: none** (ssh): t=131.04 s
+- [256941 ms] **Poll 78: no BMC in charge; holds open: none** (ssh): t=132.06 s
+- [257962 ms] **Poll 79: no BMC in charge; holds open: none** (ssh): t=133.08 s
+- [258707 ms] **BMC 2 warned after 6.2 s and is in charge after 18.1 s** (orchestrator): takeover 18.1 s after BMC 1 stopped
+- [259167 ms] **Poll 80: BMC 2 in charge; holds open: leak-critical** (ssh): t=134.1 s
+- [260328 ms] **Poll 81: BMC 2 in charge; holds open: leak-critical** (ssh): t=135.31 s
+- [260900 ms] **On BMC 2 the open holds are: leak-critical** (orchestrator): 1 inherited entries, 1 takeover entry
+- [260901 ms] **After the active BMC stopped: does the partner take over, keep the safety hold, and does the old one step down?** (orchestrator): passed
+- [260901 ms] **Presenter pause** (orchestrator): More water, reported to the BMC that is now in charge.
+- [260902 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): step 11 started
+- [261563 ms] **BMC 2 answered the leak report in 0.49 s** (orchestrator): isolate-and-power-off (leak-critical); open holds: leak-critical
+- [261563 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): passed
+- [261563 ms] **Presenter pause** (orchestrator): Step 3: the former BMC in charge comes back on the new image as the waiting partner.
+- [261565 ms] **Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair** (orchestrator): step 13 started
+- [261565 ms] **BMC 1 killed** (ssh): process ended
+- [261566 ms] **BMC 1 is switched to the new firmware image** (orchestrator): default
+- [261636 ms] **Emulated BMC 1 switched on** (ssh): ports ssh 2232, https 2453
+- [261639 ms] **Poll 82: BMC 2 in charge; holds open: leak-critical** (ssh): t=136.47 s
+- [267337 ms] **Poll 83: BMC 2 in charge; holds open: leak-critical** (ssh): t=137.78 s
+- [270617 ms] **Poll 84: BMC 2 in charge; holds open: leak-critical** (ssh): t=143.48 s
+- [273958 ms] **Poll 85: BMC 2 in charge; holds open: leak-critical** (ssh): t=146.75 s
+- [277338 ms] **Poll 86: BMC 2 in charge; holds open: leak-critical** (ssh): t=150.1 s
+- [280729 ms] **Poll 87: BMC 2 in charge; holds open: leak-critical** (ssh): t=153.48 s
+- [283988 ms] **Poll 88: BMC 2 in charge; holds open: leak-critical** (ssh): t=156.87 s
+- [287331 ms] **Poll 89: BMC 2 in charge; holds open: leak-critical** (ssh): t=160.13 s
+- [290699 ms] **Poll 90: BMC 2 in charge; holds open: leak-critical** (ssh): t=163.47 s
+- [294057 ms] **Poll 91: BMC 2 in charge; holds open: leak-critical** (ssh): t=166.84 s
+- [297323 ms] **Poll 92: BMC 2 in charge; holds open: leak-critical** (ssh): t=170.19 s
+- [300642 ms] **Poll 93: BMC 2 in charge; holds open: leak-critical** (ssh): t=173.46 s
+- [304103 ms] **Poll 94: BMC 2 in charge; holds open: leak-critical** (ssh): t=176.78 s
+- [307452 ms] **Poll 95: BMC 2 in charge; holds open: leak-critical** (ssh): t=180.24 s
+- [308768 ms] **Poll 96: BMC 2 in charge; holds open: leak-critical** (ssh): t=183.59 s
+- [310088 ms] **Poll 97: BMC 2 in charge; holds open: leak-critical** (ssh): t=184.91 s
+- [311369 ms] **Poll 98: BMC 2 in charge; holds open: leak-critical** (ssh): t=186.23 s
+- [312696 ms] **Poll 99: BMC 2 in charge; holds open: leak-critical** (ssh): t=187.51 s
+- [314089 ms] **Poll 100: BMC 2 in charge; holds open: leak-critical** (ssh): t=188.83 s
+- [315496 ms] **Poll 101: BMC 2 in charge; holds open: leak-critical** (ssh): t=190.23 s
+- [316855 ms] **Poll 102: BMC 2 in charge; holds open: leak-critical** (ssh): t=191.63 s
+- [318257 ms] **Poll 103: BMC 2 in charge; holds open: leak-critical** (ssh): t=192.99 s
+- [319738 ms] **Poll 104: BMC 2 in charge; holds open: leak-critical** (ssh): t=194.39 s
+- [321186 ms] **Poll 105: BMC 2 in charge; holds open: leak-critical** (ssh): t=195.88 s
+- [322549 ms] **Poll 106: BMC 2 in charge; holds open: leak-critical** (ssh): t=197.32 s
+- [323901 ms] **Poll 107: BMC 2 in charge; holds open: leak-critical** (ssh): t=198.69 s
+- [325270 ms] **Poll 108: BMC 2 in charge; holds open: leak-critical** (ssh): t=200.04 s
+- [326585 ms] **Poll 109: BMC 2 in charge; holds open: leak-critical** (ssh): t=201.41 s
+- [328067 ms] **Poll 110: BMC 2 in charge; holds open: leak-critical** (ssh): t=202.72 s
+- [329480 ms] **Poll 111: BMC 2 in charge; holds open: leak-critical** (ssh): t=204.2 s
+- [330753 ms] **Poll 112: BMC 2 in charge; holds open: leak-critical** (ssh): t=205.62 s
+- [332103 ms] **Poll 113: BMC 2 in charge; holds open: leak-critical** (ssh): t=206.89 s
+- [333445 ms] **Poll 114: BMC 2 in charge; holds open: leak-critical** (ssh): t=208.24 s
+- [334793 ms] **Poll 115: BMC 2 in charge; holds open: leak-critical** (ssh): t=209.58 s
+- [336269 ms] **Poll 116: BMC 2 in charge; holds open: leak-critical** (ssh): t=210.93 s
+- [337682 ms] **Poll 117: BMC 2 in charge; holds open: leak-critical** (ssh): t=212.41 s
+- [339015 ms] **Poll 118: BMC 2 in charge; holds open: leak-critical** (ssh): t=213.82 s
+- [340374 ms] **Poll 119: BMC 2 in charge; holds open: leak-critical** (ssh): t=215.15 s
+- [341723 ms] **Poll 120: BMC 2 in charge; holds open: leak-critical** (ssh): t=216.51 s
+- [343051 ms] **Poll 121: BMC 2 in charge; holds open: leak-critical** (ssh): t=217.86 s
+- [344492 ms] **Poll 122: BMC 2 in charge; holds open: leak-critical** (ssh): t=219.19 s
+- [345872 ms] **Poll 123: BMC 2 in charge; holds open: leak-critical** (ssh): t=220.63 s
+- [347241 ms] **Poll 124: BMC 2 in charge; holds open: leak-critical** (ssh): t=222.01 s
+- [348564 ms] **Poll 125: BMC 2 in charge; holds open: leak-critical** (ssh): t=223.38 s
+- [349898 ms] **Poll 126: BMC 2 in charge; holds open: leak-critical** (ssh): t=224.7 s
+- [351223 ms] **Poll 127: BMC 2 in charge; holds open: leak-critical** (ssh): t=226.04 s
+- [352661 ms] **Poll 128: BMC 2 in charge; holds open: leak-critical** (ssh): t=227.36 s
+- [353999 ms] **Poll 129: BMC 2 in charge; holds open: leak-critical** (ssh): t=228.8 s
+- [355337 ms] **Poll 130: BMC 2 in charge; holds open: leak-critical** (ssh): t=230.14 s
+- [356700 ms] **Poll 131: BMC 2 in charge; holds open: leak-critical** (ssh): t=231.47 s
+- [358030 ms] **Poll 132: BMC 2 in charge; holds open: leak-critical** (ssh): t=232.84 s
+- [359351 ms] **Poll 133: BMC 2 in charge; holds open: leak-critical** (ssh): t=234.17 s
+- [360663 ms] **Poll 134: BMC 2 in charge; holds open: leak-critical** (ssh): t=235.49 s
+- [361960 ms] **Poll 135: BMC 2 in charge; holds open: leak-critical** (ssh): t=236.8 s
+- [363303 ms] **Poll 136: BMC 2 in charge; holds open: leak-critical** (ssh): t=238.1 s
+- [364592 ms] **Poll 137: BMC 2 in charge; holds open: leak-critical** (ssh): t=239.44 s
+- [365908 ms] **Poll 138: BMC 2 in charge; holds open: leak-critical** (ssh): t=240.73 s
+- [367287 ms] **Poll 139: BMC 2 in charge; holds open: leak-critical** (ssh): t=242.05 s
+- [367518 ms] **BMC 1 answers on Redfish** (ssh): 105 s after the wait began
+- [368705 ms] **Poll 140: BMC 2 in charge; holds open: leak-critical** (ssh): t=243.42 s
+- [370032 ms] **Poll 141: BMC 2 in charge; holds open: leak-critical** (ssh): t=244.84 s
+- [371407 ms] **Poll 142: BMC 2 in charge; holds open: leak-critical** (ssh): t=246.17 s
+- [371739 ms] **BMC 1 runs the new image and is back as the waiting partner after 110.2 s** (orchestrator): none-92f4b017 -> none-92f4b017; ledger copy 12 of 12 lines
+- [371740 ms] **Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair** (orchestrator): passed
+- [371740 ms] **Presenter pause** (orchestrator): Through all of this, the hold had to stay open on whichever BMC was in charge, and no evidence entry could be lost in the takeover.
+- [371750 ms] **Watch a BMC pair through a takeover: is the safety hold open the whole time, and is no evidence entry lost?** (orchestrator): step 15 started
+- [372409 ms] **Hold watch: 124 polls with a BMC in charge, 0 without the hold; no BMC in charge for at most 17.8 s** (orchestrator): BMC 2's copy holds 11 of 11 entries BMC 1 had
+- [372410 ms] **Watch a BMC pair through a takeover: is the safety hold open the whole time, and is no evidence entry lost?** (orchestrator): passed
