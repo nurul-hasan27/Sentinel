@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "sentinel-facility",
+      "layer": "meta-sentinel",
+      "version": "0.1",
+      "products": [
+        {
+          "product": "sentinel-facility",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:sentinel-facility:0.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

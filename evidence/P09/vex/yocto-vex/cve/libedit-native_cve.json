@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libedit-native",
+      "layer": "meta",
+      "version": "20260512-3.1",
+      "products": [
+        {
+          "product": "libedit",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libedit:20260512-3.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

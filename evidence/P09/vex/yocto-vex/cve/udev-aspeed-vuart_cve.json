@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "udev-aspeed-vuart",
+      "layer": "meta-aspeed",
+      "version": "1.0",
+      "products": [
+        {
+          "product": "udev-aspeed-vuart",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:udev-aspeed-vuart:1.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

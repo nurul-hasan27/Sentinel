@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "elfutils-native",
+      "layer": "meta",
+      "version": "0.196",
+      "products": [
+        {
+          "product": "elfutils",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:elfutils:0.196:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

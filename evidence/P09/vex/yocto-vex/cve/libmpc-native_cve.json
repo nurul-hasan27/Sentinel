@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libmpc-native",
+      "layer": "meta",
+      "version": "1.4.1",
+      "products": [
+        {
+          "product": "libmpc",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libmpc:1.4.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

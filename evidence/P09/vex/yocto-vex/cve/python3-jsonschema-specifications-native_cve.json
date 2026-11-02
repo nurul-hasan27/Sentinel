@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-jsonschema-specifications-native",
+      "layer": "meta",
+      "version": "2025.9.1",
+      "products": [
+        {
+          "product": "jsonschema_specifications",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:jsonschema_specifications:2025.9.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

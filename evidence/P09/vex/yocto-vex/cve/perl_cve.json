@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "perl",
+      "layer": "meta",
+      "version": "5.44.0",
+      "products": [
+        {
+          "product": "perl",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:perl:5.44.0:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2026-4176",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-4176",
+          "detail": "not-applicable-config",
+          "description": "we do not use the vendorered zlib"
+        }
+      ]
+    }
+  ]
+}

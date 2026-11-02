@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "iniparser",
+      "layer": "meta-oe",
+      "version": "4.2.6",
+      "products": [
+        {
+          "product": "iniparser",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:iniparser:4.2.6:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "pldm",
+      "layer": "meta-phosphor",
+      "version": "1.0+git",
+      "products": [
+        {
+          "product": "pldm",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:pldm:1.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

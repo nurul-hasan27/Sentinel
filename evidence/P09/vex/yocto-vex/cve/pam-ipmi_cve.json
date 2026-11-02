@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "pam-ipmi",
+      "layer": "meta-phosphor",
+      "version": "1.0+git",
+      "products": [
+        {
+          "product": "pam-ipmi",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:pam-ipmi:1.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

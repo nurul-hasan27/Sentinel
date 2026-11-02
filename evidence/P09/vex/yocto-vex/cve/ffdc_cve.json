@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "ffdc",
+      "layer": "meta-phosphor",
+      "version": "1.0+git",
+      "products": [
+        {
+          "product": "ffdc",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:ffdc:1.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

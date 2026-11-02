@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-typing-extensions-native",
+      "layer": "meta",
+      "version": "4.16.0",
+      "products": [
+        {
+          "product": "typing_extensions",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:typing_extensions:4.16.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "pciutils",
+      "layer": "meta",
+      "version": "3.15.0",
+      "products": [
+        {
+          "product": "pciutils",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:pciutils:3.15.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

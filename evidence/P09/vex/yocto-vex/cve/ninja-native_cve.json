@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "ninja-native",
+      "layer": "meta",
+      "version": "1.13.2",
+      "products": [
+        {
+          "product": "ninja",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:ninja:1.13.2:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2021-4336",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2021-4336",
+          "detail": "cpe-incorrect",
+          "description": "This is a different Ninja"
+        }
+      ]
+    }
+  ]
+}

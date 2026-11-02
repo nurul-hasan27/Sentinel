@@ -1,0 +1,113 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libssh2-native",
+      "layer": "meta",
+      "version": "1.11.1",
+      "products": [
+        {
+          "product": "libssh2",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libssh2:1.11.1:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2025-15661",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-15661",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-support/libssh2/libssh2/CVE-2025-15661-1.patch",
+            "/srv/sentinel/openbmc/meta/recipes-support/libssh2/libssh2/CVE-2025-15661-2.patch",
+            "/srv/sentinel/openbmc/meta/recipes-support/libssh2/libssh2/CVE-2025-15661-3.patch"
+          ]
+        },
+        {
+          "id": "CVE-2026-55199",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-55199",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-support/libssh2/libssh2/CVE-2026-55199.patch"
+          ]
+        },
+        {
+          "id": "CVE-2026-55200",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-55200",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-support/libssh2/libssh2/CVE-2026-55200.patch"
+          ]
+        },
+        {
+          "id": "CVE-2026-58050",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-58050",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-support/libssh2/libssh2/CVE-2026-58050.patch"
+          ]
+        },
+        {
+          "id": "CVE-2026-58051",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-58051",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-support/libssh2/libssh2/CVE-2026-58051.patch"
+          ]
+        },
+        {
+          "id": "CVE-2026-66032",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-66032",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-support/libssh2/libssh2/CVE-2026-66032.patch"
+          ]
+        },
+        {
+          "id": "CVE-2026-66033",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-66033",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-support/libssh2/libssh2/CVE-2026-66033.patch"
+          ]
+        },
+        {
+          "id": "CVE-2026-66034",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-66034",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-support/libssh2/libssh2/CVE-2026-66034.patch"
+          ]
+        },
+        {
+          "id": "CVE-2026-66035",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-66035",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-support/libssh2/libssh2/CVE-2026-66035.patch"
+          ]
+        },
+        {
+          "id": "CVE-2026-7598",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-7598",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-support/libssh2/libssh2/CVE-2026-7598.patch"
+          ]
+        }
+      ]
+    }
+  ]
+}

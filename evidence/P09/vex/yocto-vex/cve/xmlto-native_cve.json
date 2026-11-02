@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "xmlto-native",
+      "layer": "meta",
+      "version": "0.0.29",
+      "products": [
+        {
+          "product": "xmlto",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:xmlto:0.0.29:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

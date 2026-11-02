@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "perlcross-native",
+      "layer": "meta",
+      "version": "1.6.4",
+      "products": [
+        {
+          "product": "perlcross",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:perlcross:1.6.4:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

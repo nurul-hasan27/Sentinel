@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "zstd",
+      "layer": "meta",
+      "version": "1.5.7",
+      "products": [
+        {
+          "product": "zstandard",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:zstandard:1.5.7:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

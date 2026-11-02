@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libaio",
+      "layer": "meta",
+      "version": "0.3.113",
+      "products": [
+        {
+          "product": "libaio",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libaio:0.3.113:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

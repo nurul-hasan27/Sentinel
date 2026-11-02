@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "docbook-xml-dtd4-native",
+      "layer": "meta",
+      "version": "4.5",
+      "products": [
+        {
+          "product": "docbook-xml-dtd4",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:docbook-xml-dtd4:4.5:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

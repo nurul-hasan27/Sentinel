@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-pdm-backend-native",
+      "layer": "meta",
+      "version": "2.4.9",
+      "products": [
+        {
+          "product": "pdm_backend",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:pdm_backend:2.4.9:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

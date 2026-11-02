@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-pefile",
+      "layer": "meta",
+      "version": "2024.8.26",
+      "products": [
+        {
+          "product": "python3-pefile",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:python3-pefile:2024.8.26:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

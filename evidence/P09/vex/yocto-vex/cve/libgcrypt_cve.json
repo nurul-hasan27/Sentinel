@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libgcrypt",
+      "layer": "meta",
+      "version": "1.12.3",
+      "products": [
+        {
+          "product": "libgcrypt",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libgcrypt:1.12.3:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

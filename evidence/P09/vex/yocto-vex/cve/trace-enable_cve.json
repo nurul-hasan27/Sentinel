@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "trace-enable",
+      "layer": "meta-phosphor",
+      "version": "1.0",
+      "products": [
+        {
+          "product": "trace-enable",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:trace-enable:1.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

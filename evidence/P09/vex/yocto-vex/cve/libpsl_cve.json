@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libpsl",
+      "layer": "meta",
+      "version": "0.23.3",
+      "products": [
+        {
+          "product": "libpsl",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libpsl:0.23.3:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

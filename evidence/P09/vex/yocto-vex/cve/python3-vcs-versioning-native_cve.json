@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-vcs-versioning-native",
+      "layer": "meta",
+      "version": "2.3.4",
+      "products": [
+        {
+          "product": "vcs_versioning",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:vcs_versioning:2.3.4:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

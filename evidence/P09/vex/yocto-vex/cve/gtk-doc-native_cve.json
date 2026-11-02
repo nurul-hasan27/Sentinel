@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "gtk-doc-native",
+      "layer": "meta",
+      "version": "1.36.1",
+      "products": [
+        {
+          "product": "gtk-doc",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:gtk-doc:1.36.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

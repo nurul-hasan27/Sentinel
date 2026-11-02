@@ -1,0 +1,25 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "expat-native",
+      "layer": "meta",
+      "version": "2.8.4",
+      "products": [
+        {
+          "product": "expat",
+          "cvesInRecord": "No"
+        },
+        {
+          "product": "libexpat",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:expat:2.8.4:*:*:*:*:*:*:*",
+        "cpe:2.3:*:*:libexpat:2.8.4:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

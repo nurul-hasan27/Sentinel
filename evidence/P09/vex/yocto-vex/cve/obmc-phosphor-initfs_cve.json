@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "obmc-phosphor-initfs",
+      "layer": "meta-phosphor",
+      "version": "1.0",
+      "products": [
+        {
+          "product": "obmc-phosphor-initfs",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:obmc-phosphor-initfs:1.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

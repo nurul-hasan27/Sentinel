@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libssh",
+      "layer": "meta-oe",
+      "version": "0.11.4",
+      "products": [
+        {
+          "product": "libssh",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:libssh:libssh:0.11.4:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

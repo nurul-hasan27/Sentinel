@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-pluggy-native",
+      "layer": "meta",
+      "version": "1.6.0",
+      "products": [
+        {
+          "product": "pluggy",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:pluggy:1.6.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

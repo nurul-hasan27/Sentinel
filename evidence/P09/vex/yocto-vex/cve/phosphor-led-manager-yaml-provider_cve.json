@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "phosphor-led-manager-yaml-provider",
+      "layer": "meta-phosphor",
+      "version": "1.0+git",
+      "products": [
+        {
+          "product": "phosphor-led-manager-yaml-provider",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:phosphor-led-manager-yaml-provider:1.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

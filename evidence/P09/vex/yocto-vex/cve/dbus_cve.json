@@ -1,0 +1,30 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "dbus",
+      "layer": "meta",
+      "version": "1.16.2",
+      "products": [
+        {
+          "product": "d-bus",
+          "cvesInRecord": "No"
+        },
+        {
+          "product": "dbus",
+          "cvesInRecord": "No"
+        },
+        {
+          "product": "libdbus",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:d-bus_project:d-bus:1.16.2:*:*:*:*:*:*:*",
+        "cpe:2.3:*:freedesktop:dbus:1.16.2:*:*:*:*:*:*:*",
+        "cpe:2.3:*:freedesktop:libdbus:1.16.2:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

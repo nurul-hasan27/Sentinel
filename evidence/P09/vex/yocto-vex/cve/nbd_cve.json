@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "nbd",
+      "layer": "meta-networking",
+      "version": "3.27.1",
+      "products": [
+        {
+          "product": "nbd",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:nbd:3.27.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

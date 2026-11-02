@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "webui-vue",
+      "layer": "meta-phosphor",
+      "version": "1.0+git",
+      "products": [
+        {
+          "product": "webui-vue",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:webui-vue:1.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

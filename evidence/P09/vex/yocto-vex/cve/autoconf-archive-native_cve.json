@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "autoconf-archive-native",
+      "layer": "meta",
+      "version": "2024.10.16",
+      "products": [
+        {
+          "product": "autoconf-archive",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:autoconf-archive:2024.10.16:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

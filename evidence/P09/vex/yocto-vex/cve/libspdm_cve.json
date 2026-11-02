@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libspdm",
+      "layer": "meta-oe",
+      "version": "3.8.2",
+      "products": [
+        {
+          "product": "libspdm",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libspdm:3.8.2:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

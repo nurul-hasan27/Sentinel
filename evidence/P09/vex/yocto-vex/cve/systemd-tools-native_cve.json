@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "systemd-tools-native",
+      "layer": "meta",
+      "version": "261.2",
+      "products": [
+        {
+          "product": "systemd",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:systemd:261.2:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2019-3815",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2019-3815",
+          "detail": "not-applicable-platform",
+          "description": "only applied to RHEL"
+        }
+      ]
+    }
+  ]
+}

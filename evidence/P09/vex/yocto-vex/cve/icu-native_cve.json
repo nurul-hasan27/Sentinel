@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "icu-native",
+      "layer": "meta",
+      "version": "78.3",
+      "products": [
+        {
+          "product": "international_components_for_unicode",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:international_components_for_unicode:78.3:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2025-5222",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-5222",
+          "detail": "fixed-version",
+          "description": "fixed in version 77-1"
+        }
+      ]
+    }
+  ]
+}

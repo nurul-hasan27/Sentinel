@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-rfc3339-validator-native",
+      "layer": "meta",
+      "version": "0.1.4",
+      "products": [
+        {
+          "product": "rfc3339_validator",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:rfc3339_validator:0.1.4:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

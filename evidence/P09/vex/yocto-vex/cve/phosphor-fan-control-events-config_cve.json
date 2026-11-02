@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "phosphor-fan-control-events-config",
+      "layer": "meta-phosphor",
+      "version": "1.0",
+      "products": [
+        {
+          "product": "phosphor-fan-control-events-config",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:phosphor-fan-control-events-config:1.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

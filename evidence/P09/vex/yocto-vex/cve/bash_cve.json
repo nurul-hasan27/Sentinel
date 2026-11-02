@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "bash",
+      "layer": "meta",
+      "version": "5.3",
+      "products": [
+        {
+          "product": "bash",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:bash:5.3:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

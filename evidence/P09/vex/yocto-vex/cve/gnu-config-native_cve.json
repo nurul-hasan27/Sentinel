@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "gnu-config-native",
+      "layer": "meta",
+      "version": "20260629+git",
+      "products": [
+        {
+          "product": "gnu-config",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:gnu-config:20260629:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

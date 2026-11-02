@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libdaemon",
+      "layer": "meta",
+      "version": "0.14",
+      "products": [
+        {
+          "product": "libdaemon",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libdaemon:0.14:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

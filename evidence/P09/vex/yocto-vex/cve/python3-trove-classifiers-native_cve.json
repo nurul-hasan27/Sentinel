@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-trove-classifiers-native",
+      "layer": "meta",
+      "version": "2026.6.1.19",
+      "products": [
+        {
+          "product": "trove_classifiers",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:trove_classifiers:2026.6.1.19:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

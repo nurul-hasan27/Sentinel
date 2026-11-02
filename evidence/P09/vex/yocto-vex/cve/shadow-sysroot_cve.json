@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "shadow-sysroot",
+      "layer": "meta",
+      "version": "4.6",
+      "products": [
+        {
+          "product": "shadow-sysroot",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:shadow-sysroot:4.6:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

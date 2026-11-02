@@ -1,0 +1,42 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "xz-native",
+      "layer": "meta",
+      "version": "5.8.3",
+      "products": [
+        {
+          "product": "xz",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:xz:5.8.3:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2024-47611",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2024-47611",
+          "detail": "fixed-version",
+          "description": "fixed in 5.6.3 and Windows-specific"
+        },
+        {
+          "id": "CVE-2025-31115",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-31115",
+          "detail": "fixed-version",
+          "description": "fixed in 5.8.1"
+        },
+        {
+          "id": "CVE-2025-58058",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-58058",
+          "detail": "cpe-incorrect",
+          "description": "this is specific to the Go xz module"
+        }
+      ]
+    }
+  ]
+}

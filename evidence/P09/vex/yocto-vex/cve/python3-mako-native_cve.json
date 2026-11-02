@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-mako-native",
+      "layer": "meta",
+      "version": "1.4.1",
+      "products": [
+        {
+          "product": "mako",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:makotemplates:mako:1.4.1:*:*:*:*:*:*:*",
+        "cpe:2.3:*:sqlalchemy:mako:1.4.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libevdev",
+      "layer": "meta",
+      "version": "1.13.7",
+      "products": [
+        {
+          "product": "libevdev",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libevdev:1.13.7:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

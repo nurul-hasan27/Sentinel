@@ -1,0 +1,63 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "openssh",
+      "layer": "meta",
+      "version": "10.5p1",
+      "products": [
+        {
+          "product": "openssh",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:openssh:10.5p1:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2007-2768",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2007-2768",
+          "detail": "not-applicable-config",
+          "description": "This CVE is specific to OpenSSH with the pam opie which we don't build/use here."
+        },
+        {
+          "id": "CVE-2008-3844",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2008-3844",
+          "detail": "not-applicable-platform",
+          "description": "Only applies to some distributed RHEL binaries."
+        },
+        {
+          "id": "CVE-2014-9278",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2014-9278",
+          "detail": "not-applicable-platform",
+          "description": "This CVE is specific to OpenSSH server, as used in Fedora and Red Hat Enterprise Linux 7 and when running in a Kerberos environment"
+        },
+        {
+          "id": "CVE-2023-51767",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2023-51767",
+          "detail": "upstream-wontfix",
+          "description": "It was demonstrated on modified sshd and does not exist in upstream openssh https://bugzilla.mindrot.org/show_bug.cgi?id=3656#c1."
+        },
+        {
+          "id": "CVE-2026-3497",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-3497",
+          "detail": "not-applicable-platform",
+          "description": "Only affects GSSAPI Key Exchange patches used by some Linux distributions and does not exist in upstream openssh."
+        },
+        {
+          "id": "CVE-2026-55653",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-55653",
+          "detail": "not-applicable-platform",
+          "description": "Only applies to RHEL FIPS patches."
+        }
+      ]
+    }
+  ]
+}

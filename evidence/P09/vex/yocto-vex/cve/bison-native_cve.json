@@ -1,0 +1,30 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "bison-native",
+      "layer": "meta",
+      "version": "3.8.2",
+      "products": [
+        {
+          "product": "bison",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:bison:3.8.2:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2026-56389",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-56389",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-devtools/bison/bison/CVE-2026-56389.patch"
+          ]
+        }
+      ]
+    }
+  ]
+}

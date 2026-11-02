@@ -1,0 +1,25 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "linux-aspeed",
+      "layer": "meta-aspeed",
+      "version": "6.18.55+git",
+      "products": [
+        {
+          "product": "linux_kernel",
+          "cvesInRecord": "No"
+        },
+        {
+          "product": "linux",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:linux_kernel:6.18.55:*:*:*:*:*:*:*",
+        "cpe:2.3:*:linux:linux:6.18.55:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

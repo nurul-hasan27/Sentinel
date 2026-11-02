@@ -1,0 +1,25 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-jinja2-native",
+      "layer": "meta",
+      "version": "3.1.6",
+      "products": [
+        {
+          "product": "jinja2",
+          "cvesInRecord": "No"
+        },
+        {
+          "product": "jinja",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:jinja2:3.1.6:*:*:*:*:*:*:*",
+        "cpe:2.3:*:*:jinja:3.1.6:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "packagegroup-openbmc-tpm",
+      "layer": "meta-phosphor",
+      "version": "1.0",
+      "products": [],
+      "cpes": [],
+      "issue": []
+    }
+  ]
+}

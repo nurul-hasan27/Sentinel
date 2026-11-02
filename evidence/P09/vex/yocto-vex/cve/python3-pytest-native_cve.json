@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-pytest-native",
+      "layer": "meta",
+      "version": "9.1.1",
+      "products": [
+        {
+          "product": "pytest",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:pytest:9.1.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

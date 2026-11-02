@@ -1,0 +1,26 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-native",
+      "layer": "meta",
+      "version": "3.14.7",
+      "products": [
+        {
+          "product": "python",
+          "cvesInRecord": "No"
+        },
+        {
+          "product": "cpython",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:python:3.14.7:*:*:*:*:*:*:*",
+        "cpe:2.3:*:python_software_foundation:python:3.14.7:*:*:*:*:*:*:*",
+        "cpe:2.3:*:*:cpython:3.14.7:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "gobject-introspection-native",
+      "layer": "meta",
+      "version": "1.86.0",
+      "products": [
+        {
+          "product": "gobject-introspection",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:gobject-introspection:1.86.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

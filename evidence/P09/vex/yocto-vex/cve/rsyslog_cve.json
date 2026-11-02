@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "rsyslog",
+      "layer": "meta-oe",
+      "version": "8.2606.0",
+      "products": [
+        {
+          "product": "rsyslog",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:rsyslog:rsyslog:8.2606.0:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2015-3243",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2015-3243",
+          "detail": "fix-file-included",
+          "description": "The shipped default rsyslog.conf contains the fix"
+        }
+      ]
+    }
+  ]
+}

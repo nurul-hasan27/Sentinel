@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "dbus-broker",
+      "layer": "meta-oe",
+      "version": "37",
+      "products": [
+        {
+          "product": "dbus-broker",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:dbus-broker:37:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

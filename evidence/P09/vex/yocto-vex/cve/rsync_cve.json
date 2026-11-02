@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "rsync",
+      "layer": "meta",
+      "version": "3.5.0",
+      "products": [
+        {
+          "product": "rsync",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:rsync:3.5.0:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2024-12084",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2024-12084",
+          "detail": "fixed-version",
+          "description": "fixed since v3.4.0"
+        }
+      ]
+    }
+  ]
+}

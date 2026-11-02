@@ -1,0 +1,29 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "shadow",
+      "layer": "meta",
+      "version": "4.20.2",
+      "products": [
+        {
+          "product": "shadow",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:debian:shadow:4.20.2:*:*:*:*:*:*:*",
+        "cpe:2.3:*:shadow_project:shadow:4.20.2:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2013-4235",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2013-4235",
+          "detail": "upstream-wontfix",
+          "description": "Severity is low and marked as closed and won't fix."
+        }
+      ]
+    }
+  ]
+}

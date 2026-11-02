@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "update-rc.d-native",
+      "layer": "meta",
+      "version": "0.8+git",
+      "products": [
+        {
+          "product": "update-rc.d",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:update-rc.d:0.8:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

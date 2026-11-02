@@ -1,0 +1,25 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "nodejs-native",
+      "layer": "meta-oe",
+      "version": "24.20.0",
+      "products": [
+        {
+          "product": "nodejs",
+          "cvesInRecord": "No"
+        },
+        {
+          "product": "node.js",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:nodejs:24.20.0:*:*:*:*:*:*:*",
+        "cpe:2.3:*:*:node.js:24.20.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

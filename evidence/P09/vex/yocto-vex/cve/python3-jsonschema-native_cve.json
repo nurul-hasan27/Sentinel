@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-jsonschema-native",
+      "layer": "meta",
+      "version": "4.26.0",
+      "products": [
+        {
+          "product": "jsonschema",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:jsonschema:4.26.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

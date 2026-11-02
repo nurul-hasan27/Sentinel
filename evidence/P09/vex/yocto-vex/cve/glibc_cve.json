@@ -1,0 +1,70 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "glibc",
+      "layer": "meta",
+      "version": "2.44+git",
+      "products": [
+        {
+          "product": "glibc",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:glibc:2.44:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2011-0536",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2011-0536",
+          "detail": "not-applicable-platform",
+          "description": "specific to RHEL patches"
+        },
+        {
+          "id": "CVE-2019-1010022",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2019-1010022",
+          "detail": "disputed",
+          "description": "Upstream glibc maintainers dispute there is any issue and have no plans to address it further. this is being treated as a non-security bug and no real threat."
+        },
+        {
+          "id": "CVE-2019-1010023",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2019-1010023",
+          "detail": "disputed",
+          "description": "Upstream glibc maintainers dispute there is any issue and have no plans to address it further. this is being treated as a non-security bug and no real threat."
+        },
+        {
+          "id": "CVE-2019-1010024",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2019-1010024",
+          "detail": "disputed",
+          "description": "Upstream glibc maintainers dispute there is any issue and have no plans to address it further. this is being treated as a non-security bug and no real threat."
+        },
+        {
+          "id": "CVE-2019-1010025",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2019-1010025",
+          "detail": "disputed",
+          "description": "Allows for ASLR bypass so can bypass some hardening, not an exploit in itself, may allow easier access for another. 'ASLR bypass itself is not a vulnerability.'"
+        },
+        {
+          "id": "CVE-2025-0577",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-0577",
+          "detail": "not-applicable-platform",
+          "description": "specific to RHEL patches"
+        },
+        {
+          "id": "CVE-2026-5435",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-5435",
+          "detail": "cpe-stable-backport",
+          "description": "fix available in used git hash"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "linux-libc-headers",
+      "layer": "meta",
+      "version": "7.2",
+      "products": [
+        {
+          "product": "linux-libc-headers",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:linux-libc-headers:7.2:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "json-c",
+      "layer": "meta",
+      "version": "0.19",
+      "products": [
+        {
+          "product": "json-c",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:json-c:0.19-20260627:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

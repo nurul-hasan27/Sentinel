@@ -1,0 +1,31 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "bzip2-native",
+      "layer": "meta",
+      "version": "1.0.8",
+      "products": [
+        {
+          "product": "bzip2",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:bzip:bzip2:1.0.8:*:*:*:*:*:*:*",
+        "cpe:2.3:*:bzip2:bzip2:1.0.8:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2026-42250",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-42250",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-extended/bzip2/bzip2/CVE-2026-42250.patch"
+          ]
+        }
+      ]
+    }
+  ]
+}

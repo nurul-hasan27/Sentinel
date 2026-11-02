@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "mpfr-native",
+      "layer": "meta",
+      "version": "4.2.2",
+      "products": [
+        {
+          "product": "gnu_mpfr",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:gnu_mpfr:4.2.2:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

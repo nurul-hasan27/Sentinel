@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "efivar",
+      "layer": "meta",
+      "version": "39",
+      "products": [
+        {
+          "product": "efivar",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:efivar:39:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

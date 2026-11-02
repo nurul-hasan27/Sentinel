@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libgpiod",
+      "layer": "meta-oe",
+      "version": "1.6.5",
+      "products": [
+        {
+          "product": "libgpiod",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libgpiod:1.6.5:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

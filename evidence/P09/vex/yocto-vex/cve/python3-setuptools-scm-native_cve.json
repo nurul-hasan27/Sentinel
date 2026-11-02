@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-setuptools-scm-native",
+      "layer": "meta",
+      "version": "10.2.3",
+      "products": [
+        {
+          "product": "setuptools_scm",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:setuptools_scm:10.2.3:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

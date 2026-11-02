@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libunistring",
+      "layer": "meta",
+      "version": "1.4.2",
+      "products": [
+        {
+          "product": "libunistring",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libunistring:1.4.2:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

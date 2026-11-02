@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "sdeventplus",
+      "layer": "meta-phosphor",
+      "version": "0.1+git",
+      "products": [
+        {
+          "product": "sdeventplus",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:sdeventplus:0.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

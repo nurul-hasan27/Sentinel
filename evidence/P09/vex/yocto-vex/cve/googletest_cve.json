@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "googletest",
+      "layer": "meta-oe",
+      "version": "1.18.0",
+      "products": [
+        {
+          "product": "googletest",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:googletest:1.18.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

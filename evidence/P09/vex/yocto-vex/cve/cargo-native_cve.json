@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "cargo-native",
+      "layer": "meta",
+      "version": "1.98.1",
+      "products": [
+        {
+          "product": "cargo",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:rust-lang:cargo:1.98.1:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2023-40030",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2023-40030",
+          "detail": "fixed-version",
+          "description": "fixed since 1.72"
+        }
+      ]
+    }
+  ]
+}

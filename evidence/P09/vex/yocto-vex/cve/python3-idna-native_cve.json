@@ -1,0 +1,25 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-idna-native",
+      "layer": "meta",
+      "version": "3.19",
+      "products": [
+        {
+          "product": "idna",
+          "cvesInRecord": "No"
+        },
+        {
+          "product": "internationalized_domain_names_in_applications",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:kjd:idna:3.19:*:*:*:*:*:*:*",
+        "cpe:2.3:*:kjd:internationalized_domain_names_in_applications:3.19:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

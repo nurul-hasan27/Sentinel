@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "avahi-libnss-mdns",
+      "layer": "meta",
+      "version": "0.15.1",
+      "products": [
+        {
+          "product": "avahi-libnss-mdns",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:avahi-libnss-mdns:0.15.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "sentinel-mctp-lanes",
+      "layer": "meta-sentinel",
+      "version": "1.0",
+      "products": [
+        {
+          "product": "sentinel-mctp-lanes",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:sentinel-mctp-lanes:1.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

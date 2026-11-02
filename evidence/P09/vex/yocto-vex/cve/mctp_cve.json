@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "mctp",
+      "layer": "meta-sentinel",
+      "version": "2.7",
+      "products": [
+        {
+          "product": "mctp",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:mctp:2.7:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

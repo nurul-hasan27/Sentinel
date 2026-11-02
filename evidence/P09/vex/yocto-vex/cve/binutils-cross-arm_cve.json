@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "binutils-cross-arm",
+      "layer": "meta",
+      "version": "2.47",
+      "products": [
+        {
+          "product": "binutils",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:binutils:2.47:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2026-4647",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-4647",
+          "detail": "fixed-version",
+          "description": "fixed-version: Fixed from version 2.47"
+        }
+      ]
+    }
+  ]
+}

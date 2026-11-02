@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libpcre2-native",
+      "layer": "meta",
+      "version": "10.48",
+      "products": [
+        {
+          "product": "pcre2",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:pcre2:10.48:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

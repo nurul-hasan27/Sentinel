@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libidn2",
+      "layer": "meta",
+      "version": "2.3.8",
+      "products": [
+        {
+          "product": "libidn2",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libidn2:2.3.8:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

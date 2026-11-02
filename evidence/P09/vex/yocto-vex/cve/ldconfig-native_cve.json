@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "ldconfig-native",
+      "layer": "meta",
+      "version": "2.12.1",
+      "products": [
+        {
+          "product": "ldconfig",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:ldconfig:2.12.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

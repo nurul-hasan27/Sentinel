@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "net-snmp",
+      "layer": "meta-networking",
+      "version": "5.9.5.2",
+      "products": [
+        {
+          "product": "net-snmp",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:net-snmp:net-snmp:5.9.5.2:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

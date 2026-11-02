@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "base-passwd",
+      "layer": "meta",
+      "version": "3.6.8",
+      "products": [
+        {
+          "product": "base-passwd",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:base-passwd:3.6.8:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

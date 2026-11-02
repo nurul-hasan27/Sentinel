@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "i2c-tools",
+      "layer": "meta",
+      "version": "4.4",
+      "products": [
+        {
+          "product": "i2c-tools",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:i2c-tools:4.4:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

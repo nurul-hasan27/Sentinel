@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "rpm-native",
+      "layer": "meta",
+      "version": "1_6.0.2",
+      "products": [
+        {
+          "product": "rpm",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:rpm:6.0.2:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

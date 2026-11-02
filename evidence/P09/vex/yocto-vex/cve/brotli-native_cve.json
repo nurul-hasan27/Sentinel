@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "brotli-native",
+      "layer": "meta-oe",
+      "version": "1.2.0",
+      "products": [
+        {
+          "product": "brotli",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:brotli:1.2.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

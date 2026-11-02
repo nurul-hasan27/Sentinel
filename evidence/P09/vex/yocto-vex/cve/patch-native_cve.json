@@ -1,0 +1,39 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "patch-native",
+      "layer": "meta",
+      "version": "2.8",
+      "products": [
+        {
+          "product": "patch",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:gnu:patch:2.8:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2026-56288",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-56288",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-devtools/patch/patch/CVE-2026-56288.patch"
+          ]
+        },
+        {
+          "id": "CVE-2026-56289",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-56289",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-devtools/patch/patch/CVE-2026-56289.patch"
+          ]
+        }
+      ]
+    }
+  ]
+}

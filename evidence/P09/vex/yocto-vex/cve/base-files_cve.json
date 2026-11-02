@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "base-files",
+      "layer": "meta",
+      "version": "3.0.14",
+      "products": [
+        {
+          "product": "base-files",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:base-files:3.0.14:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2018-6557",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2018-6557",
+          "detail": "not-applicable-platform",
+          "description": "Ubuntu specific motd update code"
+        }
+      ]
+    }
+  ]
+}

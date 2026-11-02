@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "ca-certificates",
+      "layer": "meta",
+      "version": "20260816",
+      "products": [
+        {
+          "product": "ca-certificates",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:ca-certificates:20260816:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}
