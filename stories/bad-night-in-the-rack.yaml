@@ -46,7 +46,7 @@ steps:
   - pause: "Act 5 - an update in the middle of it. A person has acknowledged the earlier memory-error hold, so the only thing still in the way is the leak. A firmware activation is requested and deferred: the leak hold survived the BMC restart because it is rebuilt from the ledger."
   - use: core/coordinator-decision
     with: {release_hold: drain-recommended, released_by: operator, action: firmware.activate, expect_verdict: defer}
-  - pause: "Act 6 - the evidence. The ledger holds all of it in one chain. An independent witness on another machine has kept its own copy all night; it must still match. Then we check the chain, edit one line, and check again."
+  - pause: "Act 6 - the evidence. The ledger holds all of it in one chain. An independent witness (emulated, running on the same Mac, not on another machine) has kept its own copy all night; it must still match. Then we check the chain, edit one line, and check again."
   - use: core/witness-check
     with: {action: restart, expect: ok}
   - use: core/ledger-verify
