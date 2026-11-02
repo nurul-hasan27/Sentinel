@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "gawk",
+      "layer": "meta",
+      "version": "5.4.1",
+      "products": [
+        {
+          "product": "gawk",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:gawk:5.4.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

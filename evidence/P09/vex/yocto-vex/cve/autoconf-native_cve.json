@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "autoconf-native",
+      "layer": "meta",
+      "version": "2.73",
+      "products": [
+        {
+          "product": "autoconf",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:autoconf:2.73:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

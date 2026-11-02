@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "opkg-utils-native",
+      "layer": "meta",
+      "version": "0.7.0",
+      "products": [
+        {
+          "product": "opkg-utils",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:opkg-utils:0.7.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

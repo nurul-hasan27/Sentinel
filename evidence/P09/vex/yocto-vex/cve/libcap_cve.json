@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libcap",
+      "layer": "meta",
+      "version": "2.78",
+      "products": [
+        {
+          "product": "libcap",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libcap:2.78:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2026-4878",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-4878",
+          "detail": "fixed-version",
+          "description": "fixed since 2.78"
+        }
+      ]
+    }
+  ]
+}

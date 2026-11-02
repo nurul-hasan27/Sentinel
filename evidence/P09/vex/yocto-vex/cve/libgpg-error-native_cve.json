@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libgpg-error-native",
+      "layer": "meta",
+      "version": "1.61",
+      "products": [
+        {
+          "product": "libgpg-error",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libgpg-error:1.61:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

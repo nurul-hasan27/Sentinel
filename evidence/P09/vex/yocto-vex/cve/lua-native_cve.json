@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "lua-native",
+      "layer": "meta",
+      "version": "5.5.1",
+      "products": [
+        {
+          "product": "lua",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:lua:5.5.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+ "default_packages": 530,
+ "hardened_packages": 507,
+ "only_default": [
+  "clear-once",
+  "github.com.openbmc.ipmi-fru-parser",
+  "github.com.openbmc.pam-ipmi",
+  "github.com.openbmc.phosphor-host-ipmid",
+  "github.com.openbmc.phosphor-net-ipmid",
+  "github.com.openbmc.phosphor-time-manager",
+  "github.com.openbmc.phosphor-watchdog",
+  "github.com.openbmc.service-config-manager",
+  "packagegroup-obmc-ipmid-providers",
+  "packagegroup-obmc-ipmid-providers-libs",
+  "pam-ipmi",
+  "phosphor-ipmi-config",
+  "phosphor-ipmi-fru",
+  "phosphor-ipmi-fru-inventory-example-native",
+  "phosphor-ipmi-fru-merge-config-native",
+  "phosphor-ipmi-fru-properties-native",
+  "phosphor-ipmi-fru-read-inventory-example-native",
+  "phosphor-ipmi-fru-whitelist-native",
+  "phosphor-ipmi-host",
+  "phosphor-ipmi-inventory-sel-native",
+  "phosphor-ipmi-net",
+  "phosphor-ipmi-sensor-inventory-native",
+  "phosphor-time-manager",
+  "phosphor-watchdog",
+  "srvcfg-manager"
+ ],
+ "only_hardened": [
+  "phosphor-image-signing",
+  "phosphor-insecure-signing-key-native"
+ ],
+ "version_differs": {},
+ "triage_components_only_in_default": [],
+ "triage_components_only_in_hardened": []
+}

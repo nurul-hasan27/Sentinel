@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "packagegroup-obmc-yaml-providers",
+      "layer": "meta-phosphor",
+      "version": "1.0",
+      "products": [
+        {
+          "product": "packagegroup-obmc-yaml-providers",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:packagegroup-obmc-yaml-providers:1.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

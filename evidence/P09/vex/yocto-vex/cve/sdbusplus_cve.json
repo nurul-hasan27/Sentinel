@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "sdbusplus",
+      "layer": "meta-phosphor",
+      "version": "git",
+      "products": [
+        {
+          "product": "sdbusplus",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:sdbusplus:git:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

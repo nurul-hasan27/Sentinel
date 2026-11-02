@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "u-boot-fw-utils-aspeed-sdk",
+      "layer": "meta-aspeed",
+      "version": "1_v2019.04+git",
+      "products": [
+        {
+          "product": "u-boot-fw-utils-aspeed-sdk",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:u-boot-fw-utils-aspeed-sdk:v2019.04:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

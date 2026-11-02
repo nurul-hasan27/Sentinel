@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "bc-native",
+      "layer": "meta",
+      "version": "1.08.2",
+      "products": [
+        {
+          "product": "bc",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:gnu:bc:1.08.2:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libestr",
+      "layer": "meta-oe",
+      "version": "0.1.11",
+      "products": [
+        {
+          "product": "libestr",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:adiscon:libestr:0.1.11:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

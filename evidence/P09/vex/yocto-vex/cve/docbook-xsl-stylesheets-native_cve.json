@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "docbook-xsl-stylesheets-native",
+      "layer": "meta",
+      "version": "1.79.1",
+      "products": [
+        {
+          "product": "docbook-xsl-stylesheets",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:docbook-xsl-stylesheets:1.79.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

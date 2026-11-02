@@ -1,0 +1,46 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "coreutils",
+      "layer": "meta",
+      "version": "9.11",
+      "products": [
+        {
+          "product": "coreutils",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:gnu:coreutils:9.11:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2016-2781",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2016-2781",
+          "detail": "disputed",
+          "description": "runcon is not really a sandbox command, use `runcon ... setsid ...` to avoid this particular issue."
+        },
+        {
+          "id": "CVE-2026-56391",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-56391",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-core/coreutils/coreutils/CVE-2026-56391.patch"
+          ]
+        },
+        {
+          "id": "CVE-2026-56392",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-56392",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-core/coreutils/coreutils/CVE-2026-56392.patch"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "gmp",
+      "layer": "meta",
+      "version": "6.3.0",
+      "products": [
+        {
+          "product": "gmp",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:gmp:6.3.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "lzlib-native",
+      "layer": "meta",
+      "version": "1.16",
+      "products": [
+        {
+          "product": "lzlib",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:lzlib:1.16:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

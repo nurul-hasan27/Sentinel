@@ -42,6 +42,20 @@ sed -i '/^# sentinel-variant/,/^# end-sentinel-variant/d' "$CONF"
 } >> "$CONF"
 echo "configured: $CONF (variant $VARIANT)"
 
+# P09 deviations 27/31: SENTINEL_FOOTPRINT=1 records buildhistory (installed package sizes, image info) and
+# oe-core's vex.bbclass CVE status file for this build. Off by default; it does not change the image contents.
+sed -i '/^# sentinel-footprint/,/^# end-sentinel-footprint/d' "$CONF"
+if [[ "${SENTINEL_FOOTPRINT:-0}" == "1" ]]; then
+  {
+    echo "# sentinel-footprint"
+    echo 'INHERIT += "buildhistory vex"'
+    echo 'BUILDHISTORY_COMMIT = "0"'
+    echo 'BUILDHISTORY_FEATURES = "image"'
+    echo "# end-sentinel-footprint"
+  } >> "$CONF"
+  echo "footprint recording on (buildhistory image + vex)"
+fi
+
 # P09: the TPM tools come from meta-security/meta-tpm (the OpenBMC tpm2 feature expects that layer; it is not in the default bblayers.conf)
 if [[ -d "$SRC/meta-security/meta-tpm" ]] && ! bitbake-layers show-layers 2>/dev/null | grep -q meta-tpm; then
   bitbake-layers add-layer "$SRC/meta-security/meta-tpm"

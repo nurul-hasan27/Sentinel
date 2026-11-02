@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "dbus-sensors",
+      "layer": "meta-phosphor",
+      "version": "0.1+git",
+      "products": [
+        {
+          "product": "dbus-sensors",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:dbus-sensors:0.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

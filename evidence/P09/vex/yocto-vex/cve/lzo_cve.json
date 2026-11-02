@@ -1,0 +1,25 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "lzo",
+      "layer": "meta",
+      "version": "2.10",
+      "products": [
+        {
+          "product": "lzo",
+          "cvesInRecord": "No"
+        },
+        {
+          "product": "lzo2",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:lzo:2.10:*:*:*:*:*:*:*",
+        "cpe:2.3:*:oberhumer:lzo2:2.10:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

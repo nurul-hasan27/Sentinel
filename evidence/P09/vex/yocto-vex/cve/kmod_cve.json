@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "kmod",
+      "layer": "meta",
+      "version": "34.2",
+      "products": [
+        {
+          "product": "kmod",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:kmod:34.2:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

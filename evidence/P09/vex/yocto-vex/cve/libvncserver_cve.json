@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libvncserver",
+      "layer": "meta-oe",
+      "version": "0.9.15",
+      "products": [
+        {
+          "product": "libvncserver",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libvncserver:0.9.15:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

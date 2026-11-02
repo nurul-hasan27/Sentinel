@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "sqlite3-native",
+      "layer": "meta",
+      "version": "3_3.53.4",
+      "products": [
+        {
+          "product": "sqlite",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:sqlite:3.53.4:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

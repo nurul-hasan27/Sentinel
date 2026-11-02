@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libxcrypt",
+      "layer": "meta",
+      "version": "4.5.2",
+      "products": [
+        {
+          "product": "libxcrypt",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libxcrypt:4.5.2:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

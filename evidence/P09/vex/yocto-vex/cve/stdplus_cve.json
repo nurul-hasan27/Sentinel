@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "stdplus",
+      "layer": "meta-phosphor",
+      "version": "0.1+git",
+      "products": [
+        {
+          "product": "stdplus",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:stdplus:0.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

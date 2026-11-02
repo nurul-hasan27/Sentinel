@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "pseudo-native",
+      "layer": "meta",
+      "version": "1.9.11",
+      "products": [
+        {
+          "product": "pseudo",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:pseudo:1.9.11:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

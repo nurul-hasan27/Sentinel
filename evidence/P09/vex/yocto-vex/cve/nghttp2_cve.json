@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "nghttp2",
+      "layer": "meta",
+      "version": "1.70.0",
+      "products": [
+        {
+          "product": "nghttp2",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:nghttp2:1.70.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

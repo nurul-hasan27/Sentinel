@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "e2fsprogs",
+      "layer": "meta",
+      "version": "1.47.4",
+      "products": [
+        {
+          "product": "e2fsprogs",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:e2fsprogs:1.47.4:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

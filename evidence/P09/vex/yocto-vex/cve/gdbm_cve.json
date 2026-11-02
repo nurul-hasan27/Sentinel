@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "gdbm",
+      "layer": "meta",
+      "version": "1.26",
+      "products": [
+        {
+          "product": "gdbm",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:gdbm:1.26:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

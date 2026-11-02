@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "gcc-runtime",
+      "layer": "meta",
+      "version": "16.2.0",
+      "products": [
+        {
+          "product": "gcc",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:gcc:16.2.0:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2023-4039",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2023-4039",
+          "detail": "fixed-version",
+          "description": "Fixed from version 14.0+"
+        }
+      ]
+    }
+  ]
+}

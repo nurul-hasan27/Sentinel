@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-calver-native",
+      "layer": "meta",
+      "version": "2025.10.20",
+      "products": [
+        {
+          "product": "python3-calver",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:python3-calver:2025.10.20:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

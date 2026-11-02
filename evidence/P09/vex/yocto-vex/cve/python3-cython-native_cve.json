@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-cython-native",
+      "layer": "meta",
+      "version": "3.2.9",
+      "products": [
+        {
+          "product": "cython",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:cython:3.2.9:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

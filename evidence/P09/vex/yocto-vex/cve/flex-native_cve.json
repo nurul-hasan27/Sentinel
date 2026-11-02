@@ -1,0 +1,29 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "flex-native",
+      "layer": "meta",
+      "version": "2.6.4",
+      "products": [
+        {
+          "product": "flex",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:flex_project:flex:2.6.4:*:*:*:*:*:*:*",
+        "cpe:2.3:*:westes:flex:2.6.4:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2019-6293",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2019-6293",
+          "detail": "upstream-wontfix",
+          "description": "there is stack exhaustion but no bug and it is building the parser, not running it, effectively similar to a compiler ICE. Upstream no plans to address this."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "git-native",
+      "layer": "meta",
+      "version": "2.55.0",
+      "products": [
+        {
+          "product": "git",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:git-scm:git:2.55.0:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2024-32002",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2024-32002",
+          "detail": "fixed-version",
+          "description": "fixed since v2.46.0"
+        },
+        {
+          "id": "CVE-2024-50349",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2024-50349",
+          "detail": "fixed-version",
+          "description": "fixed since v2.49.0"
+        },
+        {
+          "id": "CVE-2024-52006",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2024-52006",
+          "detail": "fixed-version",
+          "description": "fixed since v2.49.0"
+        },
+        {
+          "id": "CVE-2025-48385",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-48385",
+          "detail": "fixed-version",
+          "description": "fixed since v2.51.0"
+        },
+        {
+          "id": "CVE-2025-48386",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-48386",
+          "detail": "fixed-version",
+          "description": "fixed since v2.51.0"
+        }
+      ]
+    }
+  ]
+}

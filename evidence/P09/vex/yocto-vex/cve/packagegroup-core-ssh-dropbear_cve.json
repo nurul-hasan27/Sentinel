@@ -1,0 +1,13 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "packagegroup-core-ssh-dropbear",
+      "layer": "meta",
+      "version": "1.0",
+      "products": [],
+      "cpes": [],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+id: observe/footprint
+version: 1
+plane: observe
+kind: check
+status: prototype
+features: [L7]
+title_plain: "Measure how much of the BMC image is Sentinel's"
+summary_plain: "Reads the build's own list of installed package sizes (Yocto buildhistory, saved with the evidence) and reports the total, the Sentinel packages and their share. Nothing is typed in; installed sizes are uncompressed, the flash image is compressed."
+analogy: "Like reading the packing list of a moving truck to see how many boxes are yours."
+summary_eng: "Parses buildhistory images/<machine>/<libc>/<image>/installed-package-sizes.txt ('N KiB pkg') and image-info.txt (IMAGESIZE); sums packages whose name starts with the prefix (default sentinel-). No BMC needed; the build is on the VM."
+params:
+  buildhistory_dir: {type: string, default: evidence/P09/footprint/buildhistory-s19/default/buildhistory-image}
+  image: {type: string, default: evb-ast2600-p09-s19}
+  prefix: {type: string, default: sentinel-}
+outputs: [image, packages, installed_kib, sentinel_kib, sentinel_share_percent, image_size_kib, source, sentinel_packages, largest]
+requires: []
+provides: [footprint.recorded]
+nodes: [operator]
+probes: []
+reuse: [oe-core buildhistory.bbclass]

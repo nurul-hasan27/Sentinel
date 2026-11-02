@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "c-ares-native",
+      "layer": "meta-oe",
+      "version": "1.34.8",
+      "products": [
+        {
+          "product": "c-ares",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:c-ares:1.34.8:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2025-31498",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-31498",
+          "detail": "fixed-version",
+          "description": "Fixed since 1.34.5"
+        }
+      ]
+    }
+  ]
+}

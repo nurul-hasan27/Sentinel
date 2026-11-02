@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "kern-tools-native",
+      "layer": "meta",
+      "version": "0.3+git",
+      "products": [
+        {
+          "product": "kern-tools",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:kern-tools:0.3:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

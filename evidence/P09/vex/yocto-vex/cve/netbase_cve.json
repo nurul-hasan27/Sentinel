@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "netbase",
+      "layer": "meta",
+      "version": "1_6.6",
+      "products": [
+        {
+          "product": "netbase",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:netbase:6.6:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

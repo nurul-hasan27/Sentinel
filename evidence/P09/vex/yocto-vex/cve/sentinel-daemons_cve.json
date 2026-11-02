@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "sentinel-daemons",
+      "layer": "meta-sentinel",
+      "version": "0.1",
+      "products": [
+        {
+          "product": "sentinel-daemons",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:sentinel-daemons:0.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

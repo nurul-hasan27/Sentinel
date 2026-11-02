@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "liblogging",
+      "layer": "meta-oe",
+      "version": "1.0.8",
+      "products": [
+        {
+          "product": "liblogging",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:liblogging:1.0.8:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-sdbus++-native",
+      "layer": "meta-phosphor",
+      "version": "1.0",
+      "products": [
+        {
+          "product": "python3-sdbus++",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:python3-sdbus\\+\\+:1.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

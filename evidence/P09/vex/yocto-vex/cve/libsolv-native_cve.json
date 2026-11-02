@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libsolv-native",
+      "layer": "meta",
+      "version": "0.7.39",
+      "products": [
+        {
+          "product": "libsolv",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libsolv:0.7.39:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

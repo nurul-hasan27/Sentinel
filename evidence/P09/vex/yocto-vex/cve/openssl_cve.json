@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "openssl",
+      "layer": "meta",
+      "version": "4.0.2",
+      "products": [
+        {
+          "product": "openssl",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:openssl:openssl:4.0.2:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2015-3216",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2015-3216",
+          "detail": "not-applicable-platform",
+          "description": "specific to RHEL patches"
+        }
+      ]
+    }
+  ]
+}

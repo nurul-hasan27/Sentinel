@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "mtd-utils",
+      "layer": "meta",
+      "version": "2.3.1",
+      "products": [
+        {
+          "product": "mtd-utils",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:mtd-utils:2.3.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

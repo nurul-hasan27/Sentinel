@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "vim-native",
+      "layer": "meta",
+      "version": "9.2.0993",
+      "products": [
+        {
+          "product": "vim",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:vim_development_group:vim:9.2.0993:*:*:*:*:*:*:*",
+        "cpe:2.3:*:vim:vim:9.2.0993:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

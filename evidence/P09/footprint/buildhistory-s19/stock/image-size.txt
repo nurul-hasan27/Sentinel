@@ -1,0 +1,2 @@
+-rw-r--r-- 2 nurul nurul 67108864 Nov  2 02:18 /srv/sentinel/build-stock/evb-ast2600/tmp/deploy/images/evb-ast2600/obmc-phosphor-image-evb-ast2600-20261102021123.static.mtd
+lrwxrwxrwx 2 nurul nurul       57 Nov  2 02:18 /srv/sentinel/build-stock/evb-ast2600/tmp/deploy/images/evb-ast2600/obmc-phosphor-image-evb-ast2600.static.mtd -> obmc-phosphor-image-evb-ast2600-20261102021123.static.mtd

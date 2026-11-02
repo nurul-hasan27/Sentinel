@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libgit2-native",
+      "layer": "meta",
+      "version": "1.9.7",
+      "products": [
+        {
+          "product": "libgit2",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libgit2:1.9.7:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

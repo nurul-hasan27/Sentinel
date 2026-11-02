@@ -1,0 +1,58 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "busybox",
+      "layer": "meta",
+      "version": "1.38.0",
+      "products": [
+        {
+          "product": "busybox",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:busybox:1.38.0:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2022-28391",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2022-28391",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-core/busybox/busybox/0001-libbb-sockaddr2str-ensure-only-printable-characters-.patch",
+            "/srv/sentinel/openbmc/meta/recipes-core/busybox/busybox/0002-nslookup-sanitize-all-printed-strings-with-printable.patch"
+          ]
+        },
+        {
+          "id": "CVE-2024-58251",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2024-58251",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-core/busybox/busybox/CVE-2024-58251.patch"
+          ]
+        },
+        {
+          "id": "CVE-2025-60876",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-60876",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-core/busybox/busybox/CVE-2025-60876.patch"
+          ]
+        },
+        {
+          "id": "CVE-2026-38754",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-38754",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-core/busybox/busybox/CVE-2026-38754.patch"
+          ]
+        }
+      ]
+    }
+  ]
+}

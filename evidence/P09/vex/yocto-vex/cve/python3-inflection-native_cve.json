@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-inflection-native",
+      "layer": "meta-python",
+      "version": "0.5.1",
+      "products": [
+        {
+          "product": "inflection",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:inflection:0.5.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

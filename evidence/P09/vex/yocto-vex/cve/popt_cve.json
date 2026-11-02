@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "popt",
+      "layer": "meta",
+      "version": "1.19",
+      "products": [
+        {
+          "product": "popt",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:popt:1.19:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

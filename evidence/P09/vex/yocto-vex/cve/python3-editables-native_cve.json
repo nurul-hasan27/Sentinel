@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-editables-native",
+      "layer": "meta",
+      "version": "0.6",
+      "products": [
+        {
+          "product": "editables",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:editables:0.6:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

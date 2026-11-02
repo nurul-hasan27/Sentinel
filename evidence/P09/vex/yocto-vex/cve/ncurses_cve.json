@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "ncurses",
+      "layer": "meta",
+      "version": "6.6",
+      "products": [
+        {
+          "product": "ncurses",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:ncurses:6.6:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

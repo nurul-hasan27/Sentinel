@@ -1,0 +1,20 @@
+evb-ast2600: obmc-phosphor-image configured for openbmc-phosphor nodistro.0
+
+Build Configuration:
+BB_VERSION           = "2.19.1"
+BUILD_SYS            = "x86_64-linux"
+NATIVELSBSTRING      = "universal"
+TARGET_SYS           = "arm-openbmc-linux-gnueabi"
+MACHINE              = "evb-ast2600"
+SDKMACHINE           = "x86_64"
+DISTRO               = "openbmc-phosphor"
+DISTRO_VERSION       = "nodistro.0"
+TUNE_FEATURES        = "arm armv7a vfp vfpv4d16 callconvention-hard"
+meta                 
+meta-oe              
+meta-networking      
+meta-python          
+meta-phosphor        
+meta-aspeed          
+meta-evb-ast2600     = "master:26cceb0ee7732d506c03efc959f5bbb1b8c8a297"
+

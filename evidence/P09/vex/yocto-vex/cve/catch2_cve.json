@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "catch2",
+      "layer": "meta-oe",
+      "version": "3.16.0",
+      "products": [
+        {
+          "product": "catch2",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:catch2:3.16.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

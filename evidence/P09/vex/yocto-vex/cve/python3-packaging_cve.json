@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-packaging",
+      "layer": "meta",
+      "version": "26.3",
+      "products": [
+        {
+          "product": "packaging",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:packaging:26.3:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

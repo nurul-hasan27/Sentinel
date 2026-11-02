@@ -1,0 +1,36 @@
+{
+ "default_findings": 172,
+ "hardened_findings": 172,
+ "s17_findings_earlier": 175,
+ "default_minus_hardened": [],
+ "hardened_minus_default": [],
+ "new_vs_s17": [],
+ "gone_vs_s17": [
+  [
+   "CVE-2026-105840",
+   "lrzsz"
+  ],
+  [
+   "CVE-2026-105841",
+   "lrzsz"
+  ],
+  [
+   "CVE-2026-105842",
+   "lrzsz"
+  ]
+ ],
+ "cvss7_default": 62,
+ "cvss7_hardened": 62,
+ "cvss7_default_not_in_triage": [],
+ "triage_ids_not_cvss7_in_default": [
+  "CVE-2026-102633",
+  "CVE-2026-105840",
+  "CVE-2026-105841",
+  "CVE-2026-113351",
+  "CVE-2026-115557",
+  "CVE-2026-117610",
+  "CVE-2026-118370",
+  "CVE-2026-19445",
+  "CVE-2026-19553"
+ ]
+}

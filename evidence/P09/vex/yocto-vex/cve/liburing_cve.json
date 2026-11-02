@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "liburing",
+      "layer": "meta-oe",
+      "version": "2.15",
+      "products": [
+        {
+          "product": "liburing",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:liburing:2.15:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

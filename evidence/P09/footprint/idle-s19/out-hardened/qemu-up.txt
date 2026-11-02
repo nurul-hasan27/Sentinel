@@ -1,0 +1,2 @@
+started pid 108365; serial log: /srv/sentinel/run/serial.log
+stopped

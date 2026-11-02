@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-webcolors-native",
+      "layer": "meta",
+      "version": "25.10.0",
+      "products": [
+        {
+          "product": "webcolors",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:webcolors:25.10.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

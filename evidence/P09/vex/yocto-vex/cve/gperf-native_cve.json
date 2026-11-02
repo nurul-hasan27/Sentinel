@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "gperf-native",
+      "layer": "meta",
+      "version": "3.3",
+      "products": [
+        {
+          "product": "gperf",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:gperf:3.3:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

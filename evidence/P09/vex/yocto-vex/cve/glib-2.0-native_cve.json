@@ -1,0 +1,31 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "glib-2.0-native",
+      "layer": "meta",
+      "version": "1_2.88.3",
+      "products": [
+        {
+          "product": "glib",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:glib:2.88.3:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2026-58016",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-58016",
+          "detail": "fix-file-included",
+          "patch-file": [
+            "/srv/sentinel/openbmc/meta/recipes-core/glib-2.0/files/CVE-2026-58016-1.patch",
+            "/srv/sentinel/openbmc/meta/recipes-core/glib-2.0/files/CVE-2026-58016-2.patch"
+          ]
+        }
+      ]
+    }
+  ]
+}

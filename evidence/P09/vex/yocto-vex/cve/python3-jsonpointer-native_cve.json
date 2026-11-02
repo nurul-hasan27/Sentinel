@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-jsonpointer-native",
+      "layer": "meta",
+      "version": "3.1.1",
+      "products": [
+        {
+          "product": "jsonpointer",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:jsonpointer:3.1.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

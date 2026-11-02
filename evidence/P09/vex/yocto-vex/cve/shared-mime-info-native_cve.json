@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "shared-mime-info-native",
+      "layer": "meta",
+      "version": "2.5.1",
+      "products": [
+        {
+          "product": "shared-mime-info",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:shared-mime-info:2.5.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libffi",
+      "layer": "meta",
+      "version": "3.8.0",
+      "products": [
+        {
+          "product": "libffi",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libffi:3.8.0:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

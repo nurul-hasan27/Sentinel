@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "entity-manager",
+      "layer": "meta-phosphor",
+      "version": "0.1+git",
+      "products": [
+        {
+          "product": "entity-manager",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:entity-manager:0.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

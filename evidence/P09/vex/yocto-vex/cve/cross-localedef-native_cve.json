@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "cross-localedef-native",
+      "layer": "meta",
+      "version": "2.44+git",
+      "products": [
+        {
+          "product": "cross-localedef",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:cross-localedef:2.44:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

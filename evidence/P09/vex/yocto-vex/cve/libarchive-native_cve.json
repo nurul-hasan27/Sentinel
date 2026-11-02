@@ -1,0 +1,49 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libarchive-native",
+      "layer": "meta",
+      "version": "3.8.9",
+      "products": [
+        {
+          "product": "libarchive",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libarchive:3.8.9:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2026-4424",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-4424",
+          "detail": "fixed-version",
+          "description": "fixed since 3.8.7"
+        },
+        {
+          "id": "CVE-2026-4426",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-4426",
+          "detail": "fixed-version",
+          "description": "fixed since 3.8.7"
+        },
+        {
+          "id": "CVE-2026-5121",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-5121",
+          "detail": "fixed-version",
+          "description": "fixed since 3.8.7"
+        },
+        {
+          "id": "CVE-2026-5745",
+          "status": "Patched",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-5745",
+          "detail": "fixed-version",
+          "description": "fixed since 3.8.6"
+        }
+      ]
+    }
+  ]
+}

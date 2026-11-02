@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "readline",
+      "layer": "meta",
+      "version": "8.3",
+      "products": [
+        {
+          "product": "readline",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:readline:8.3:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

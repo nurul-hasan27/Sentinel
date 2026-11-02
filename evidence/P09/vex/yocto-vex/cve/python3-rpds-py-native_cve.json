@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-rpds-py-native",
+      "layer": "meta",
+      "version": "2026.6.3",
+      "products": [
+        {
+          "product": "rpds_py",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:rpds_py:2026.6.3:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

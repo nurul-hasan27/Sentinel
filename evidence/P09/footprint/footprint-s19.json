@@ -1,0 +1,178 @@
+{
+ "method": "installed-package-sizes.txt and image-info.txt from Yocto buildhistory (VM builds 2026-11-02), parsed by blocks/observe/footprint; installed sizes are uncompressed KiB",
+ "emulated": true,
+ "images": {
+  "default": {
+   "packages": 248,
+   "installed_kib": 113340,
+   "sentinel_kib": 2249,
+   "sentinel_share_percent": 1.98,
+   "image_size_kib": 122664,
+   "sentinel_packages": {
+    "sentinel-daemons": 2192,
+    "sentinel-lifecycle": 38,
+    "sentinel-mctp-lanes": 9,
+    "sentinel-keystore": 4,
+    "sentinel-trust": 3,
+    "sentinel-facility": 3
+   },
+   "largest": [
+    [
+     "bmcweb",
+     12617
+    ],
+    [
+     "entity-manager",
+     8461
+    ],
+    [
+     "systemd",
+     6610
+    ],
+    [
+     "libsystemd-shared",
+     4795
+    ],
+    [
+     "pldm",
+     4778
+    ],
+    [
+     "libphosphor-dbus1",
+     4670
+    ],
+    [
+     "libcrypto4",
+     3571
+    ],
+    [
+     "phosphor-ipmi-host",
+     3271
+    ],
+    [
+     "udev",
+     2709
+    ],
+    [
+     "spdm",
+     2412
+    ]
+   ]
+  },
+  "hardened": {
+   "packages": 239,
+   "installed_kib": 108189,
+   "sentinel_kib": 2249,
+   "sentinel_share_percent": 2.08,
+   "image_size_kib": 117324,
+   "sentinel_packages": {
+    "sentinel-daemons": 2192,
+    "sentinel-lifecycle": 38,
+    "sentinel-mctp-lanes": 9,
+    "sentinel-keystore": 4,
+    "sentinel-trust": 3,
+    "sentinel-facility": 3
+   },
+   "largest": [
+    [
+     "bmcweb",
+     12617
+    ],
+    [
+     "entity-manager",
+     8461
+    ],
+    [
+     "systemd",
+     6610
+    ],
+    [
+     "libsystemd-shared",
+     4795
+    ],
+    [
+     "pldm",
+     4778
+    ],
+    [
+     "libphosphor-dbus1",
+     4670
+    ],
+    [
+     "libcrypto4",
+     3571
+    ],
+    [
+     "udev",
+     2709
+    ],
+    [
+     "spdm",
+     2412
+    ],
+    [
+     "libc6",
+     2303
+    ]
+   ]
+  },
+  "stock": {
+   "packages": 212,
+   "installed_kib": 78455,
+   "sentinel_kib": 0,
+   "sentinel_share_percent": 0.0,
+   "image_size_kib": 84552,
+   "sentinel_packages": {},
+   "largest": [
+    [
+     "bmcweb",
+     12330
+    ],
+    [
+     "systemd",
+     5449
+    ],
+    [
+     "libphosphor-dbus1",
+     4670
+    ],
+    [
+     "libsystemd-shared",
+     4395
+    ],
+    [
+     "libcrypto4",
+     3571
+    ],
+    [
+     "phosphor-ipmi-host",
+     3271
+    ],
+    [
+     "udev",
+     2673
+    ],
+    [
+     "libc6",
+     2303
+    ],
+    [
+     "libstdc++6",
+     2162
+    ],
+    [
+     "systemd-networkd",
+     1915
+    ]
+   ]
+  }
+ },
+ "default_vs_stock": {
+  "extra_packages": 36,
+  "extra_installed_kib": 34885,
+  "note": "difference includes everything the Sentinel build adds: Sentinel packages, TPM tools and kernel options, not only sentinel-* packages"
+ },
+ "hardened_vs_default": {
+  "extra_installed_kib": -5151
+ }
+}

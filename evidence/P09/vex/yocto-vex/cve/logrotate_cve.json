@@ -1,0 +1,42 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "logrotate",
+      "layer": "meta",
+      "version": "3.22.0",
+      "products": [
+        {
+          "product": "logrotate",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:logrotate:3.22.0:*:*:*:*:*:*:*"
+      ],
+      "issue": [
+        {
+          "id": "CVE-2011-1548",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2011-1548",
+          "detail": "not-applicable-platform",
+          "description": "CVE is debian, gentoo or SUSE specific on the way logrotate was installed/used"
+        },
+        {
+          "id": "CVE-2011-1549",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2011-1549",
+          "detail": "not-applicable-platform",
+          "description": "CVE is debian, gentoo or SUSE specific on the way logrotate was installed/used"
+        },
+        {
+          "id": "CVE-2011-1550",
+          "status": "Ignored",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2011-1550",
+          "detail": "not-applicable-platform",
+          "description": "CVE is debian, gentoo or SUSE specific on the way logrotate was installed/used"
+        }
+      ]
+    }
+  ]
+}

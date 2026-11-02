@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "python3-pyelftools-native",
+      "layer": "meta",
+      "version": "0.33",
+      "products": [
+        {
+          "product": "pyelftools",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:python:pyelftools:0.33:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

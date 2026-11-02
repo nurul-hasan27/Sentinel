@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libseccomp",
+      "layer": "meta",
+      "version": "2.6.1",
+      "products": [
+        {
+          "product": "libseccomp",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libseccomp:2.6.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libdevmapper",
+      "layer": "meta-oe",
+      "version": "2.03.42",
+      "products": [
+        {
+          "product": "libdevmapper",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libdevmapper:2.03.42:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

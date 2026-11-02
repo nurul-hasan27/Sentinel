@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "automake-native",
+      "layer": "meta",
+      "version": "1.18.1",
+      "products": [
+        {
+          "product": "automake",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:automake:1.18.1:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1",
+  "package": [
+    {
+      "name": "libpwquality",
+      "layer": "meta-oe",
+      "version": "1.4.5",
+      "products": [
+        {
+          "product": "libpwquality",
+          "cvesInRecord": "No"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:*:*:libpwquality:1.4.5:*:*:*:*:*:*:*"
+      ],
+      "issue": []
+    }
+  ]
+}
