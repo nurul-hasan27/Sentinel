@@ -30,3 +30,14 @@ def test_a_number_inside_the_doc_itself_does_not_count_as_a_log(tmp_path):
 def test_exit_code_is_nonzero_when_anything_is_unresolved(tmp_path, monkeypatch):
     doc = tmp_path / "R.md"; doc.write_text("123456 passed")
     assert m.main([str(doc)]) == 1
+
+
+def test_suite_name_must_match_the_log(tmp_path):
+    """'C++ sanitizers 156 passed' must not resolve to a plain cpp test log with the same number (review fix 1)."""
+    ev = tmp_path / "evidence"; ev.mkdir()
+    (ev / "cpp-test.log").write_text("[  PASSED  ] 156 tests.\n")
+    doc = tmp_path / "V.md"; doc.write_text("C++ sanitizers 156 passed\n")
+    assert m.check([doc], ev)[1] == [("V.md", "156")]
+    (ev / "cpp-sanitize.log").write_text("[  PASSED  ] 156 tests.\n")
+    res, unres = m.check([doc], ev)
+    assert not unres and res[0][2].endswith("cpp-sanitize.log")

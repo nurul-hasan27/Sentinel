@@ -7,6 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CLAIM = re.compile(r"(?<![\w.])(\d[\d,]*)\s+(?:tests?\s+)?passed\b|\bPASSED\]\s+(\d[\d,]*)\s+tests?|(\d[\d,]*)\s+tests?\s+from\s+\d+\s+test suites ran", re.I)
+# Suite names: if the claiming line names one of these, the log must be that kind of run (path or text contains it).
+SUITES = ("sanitiz", "playwright", "shield", "wire")
 LOG_GLOBS = ("**/*.log", "**/*.txt", "**/*.out")
 
 
@@ -14,8 +16,20 @@ def numbers(text: str) -> set[str]:
     return {next(g for g in m.groups() if g).replace(",", "") for m in CLAIM.finditer(text)}
 
 
-def log_numbers(evidence: Path) -> dict[str, list[str]]:
-    found: dict[str, list[str]] = {}
+def claim_suites(text: str) -> dict[str, set[str]]:
+    """number -> suite words named on the same line as the claim (empty set = any log will do)"""
+    out: dict[str, set[str]] = {}
+    for line in text.splitlines():
+        ns = numbers(line)
+        low = line.lower()
+        for n in ns:
+            out.setdefault(n, set()).update(w for w in SUITES if w in low)
+    return out
+
+
+def log_numbers(evidence: Path) -> dict[str, list[tuple[str, str]]]:
+    """number -> [(log path, lowercase path+text)]"""
+    found: dict[str, list[tuple[str, str]]] = {}
     for g in LOG_GLOBS:
         for f in evidence.glob(g):
             try:
@@ -23,7 +37,8 @@ def log_numbers(evidence: Path) -> dict[str, list[str]]:
             except OSError:
                 continue
             for n in numbers(text):
-                found.setdefault(n, []).append(str(f.relative_to(ROOT)) if f.is_relative_to(ROOT) else str(f))
+                p = str(f.relative_to(ROOT)) if f.is_relative_to(ROOT) else str(f)
+                found.setdefault(n, []).append((p, (p + "\n" + text).lower()))
     return found
 
 
@@ -32,8 +47,11 @@ def check(docs: list[Path], evidence: Path) -> tuple[list[tuple[str, str, str]],
     logs = log_numbers(evidence)
     res, unres = [], []
     for d in docs:
-        for n in sorted(numbers(d.read_text()), key=int):
-            (res.append((d.name, n, logs[n][0])) if n in logs else unres.append((d.name, n)))
+        suites = claim_suites(d.read_text())
+        for n in sorted(suites, key=int):
+            want = suites[n]
+            ok = [p for p, blob in logs.get(n, []) if not want or any(w in blob for w in want)]
+            (res.append((d.name, n, ok[0])) if ok else unres.append((d.name, n)))
     return res, unres
 
 
@@ -45,7 +63,7 @@ def main(argv: list[str]) -> int:
     res, unres = check(docs, ROOT / "evidence")
     if show:
         for d, n, f in res: print(f"RESOLVED   {d}: {n} passed -> {f}")
-    for d, n in unres: print(f"UNRESOLVED {d}: {n} passed (no saved log shows this number)")
+    for d, n in unres: print(f"UNRESOLVED {d}: {n} passed (no saved log of the named suite shows this number)")
     print(f"{len(res)} test numbers resolve to a saved log, {len(unres)} do not")
     return 1 if unres else 0
 
