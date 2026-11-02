@@ -135,3 +135,7 @@ Result: the TPM needs a kernel config fragment (small, in the s16 batch); the st
 - SSH to the VM: Mac address changed 4 times in one day and the carrier NATs per destination; Nurul widened the NSG rule to 157.41.0.0/16 (his command). To narrow it back afterwards: `az network nsg rule update -g rg-sentinel --nsg-name sentinel-vmNSG -n allow-ssh-mac-build --source-address-prefixes <one address>` or delete the rule. Two usage-limit interruptions cost about 1 h; nothing was lost (work is committed or on disk).
 - VM time today about 5.1 h (about $1.0) incl. blocked attempts and the lrzsz builds; deallocated.
 - Review findings fixed: sanitizer claim resolved to a real sanitizer log; TRIAGE.md notes s17 vs s19 (lrzsz); Hwkit screen shows the full dry run; old hand-written footprint card relabelled; reuse register and clean-room updated; flagship story wording; hold-watch per-poll record; hardened E42/E32b/E41b run 3/3 each; 20 lane bundles curated.
+
+## 2026-11-02 — full make test after restoring .venv
+- Nurul installed pymctp==0.4.0 and bitarray (3.12.3) into .venv; both now pinned in orchestrator/requirements.lock (they were missing from the lock, which is why the rebuilt .venv lacked them).
+- `make test`: 696 passed, 2 skipped, exit 0 (230 s). Log: evidence/P09/deviations/final-suites/make-test-full-2026-11-02.log. Replaces the partial run (676 passed, 9 failed from missing bitarray).

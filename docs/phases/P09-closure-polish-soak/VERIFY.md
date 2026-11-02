@@ -83,3 +83,6 @@ Independent review: verifier subagent, 2026-10-31: kit soak/power-cycle/report i
 
 **Numbers without a saved log (do not rely on them):** 634 / 646 / 655 unit tests, 25 / 27 console tests quoted earlier in this file and in REPORT-A.md / LOG.md; the claim "C++ sanitizers 156" is now backed by review-fixes/cpp-sanitize.log. Earlier statement that the live suite passed on the rebuilt console was wrong (old build); the valid result is the 2 passed above.
 Independent review 2026-11-02: verifier subagent checked every item against PLAN.md and the saved logs; its 15 findings are fixed or recorded in DEVIATIONS (update 2026-11-02).
+
+### Full unit suite after environment restore (2026-11-02)
+Command: `make test` → 696 passed, 2 skipped, exit 0. Log: evidence/P09/deviations/final-suites/make-test-full-2026-11-02.log
