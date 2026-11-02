@@ -26,3 +26,8 @@ Started 2026-11-02. Rule: a status changes only when a check ran.
 | Date | What | VM h | ≈ $ |
 |---|---|---|---|
 | 2026-11-02 | started, checked tools (qemu-system-arm, vex.bbclass, buildhistory.bbclass present), build attempt failed at rsync (SSH refused after the Mac's IP changed), deallocated | ≈0.25 | ≈0.05 |
+
+## Second attempt (2026-11-02, after Nurul set the NSG rule to 157.41.228.0/23)
+- Azure CLI first failed with a DNS error (management.azure.com not resolved: a laptop network blip); it worked on retry. The VM was already running.
+- The Mac's public address had moved again to 157.41.241.248, outside 157.41.228.0/23 (that range is 157.41.228.0 to 157.41.229.255). SSH: "Connection refused". Nothing was built. Deallocated (confirmed).
+- The carrier address changed three times in one day (228.20 → 228.143 → 229.127 → 241.248). A /32 or a /23 will not hold. Options for Nurul, not mine to change: a wider range (more addresses may reach SSH), or the VM's own sign-in route (Azure Bastion / serial console / `az ssh vm`, which does not depend on the source address), or keep running `az network nsg rule update ... --source-address-prefixes <current Mac IP>/32` each time.
