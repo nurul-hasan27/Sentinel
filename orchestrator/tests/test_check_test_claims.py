@@ -35,9 +35,9 @@ def test_exit_code_is_nonzero_when_anything_is_unresolved(tmp_path, monkeypatch)
 def test_suite_name_must_match_the_log(tmp_path):
     """'C++ sanitizers 156 passed' must not resolve to a plain cpp test log with the same number (review fix 1)."""
     ev = tmp_path / "evidence"; ev.mkdir()
-    (ev / "cpp-test.log").write_text("[  PASSED  ] 156 tests.\n")
+    (ev / "cpp-test.log").write_text("[==========] 156 tests from 29 test suites ran.\n")
     doc = tmp_path / "V.md"; doc.write_text("C++ sanitizers 156 passed\n")
     assert m.check([doc], ev)[1] == [("V.md", "156")]
-    (ev / "cpp-sanitize.log").write_text("[  PASSED  ] 156 tests.\n")
+    (ev / "cpp-sanitize.log").write_text("[==========] 156 tests from 29 test suites ran.\n")
     res, unres = m.check([doc], ev)
     assert not unres and res[0][2].endswith("cpp-sanitize.log")

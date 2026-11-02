@@ -32,6 +32,8 @@ def log_numbers(evidence: Path) -> dict[str, list[tuple[str, str]]]:
     found: dict[str, list[tuple[str, str]]] = {}
     for g in LOG_GLOBS:
         for f in evidence.glob(g):
+            if "claims-check" in f.name:   # the checker's own output is not a test log
+                continue
             try:
                 text = f.read_text(errors="ignore")
             except OSError:
