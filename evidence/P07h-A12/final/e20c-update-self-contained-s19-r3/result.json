@@ -1,0 +1,260 @@
+{
+  "run_id": "20261102T160300-e20c-update-self-contained",
+  "story": "e20c-update-self-contained",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 66.5,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "5e8489e696e12983"
+      }
+    },
+    {
+      "step": 3,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "genuine",
+            "lane": "serial-a"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 10
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        },
+        "firmware": "1.0.0"
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "1 verdict(s) arrived",
+          "ok": true,
+          "detail": "got 1"
+        },
+        {
+          "name": "verdict is trusted",
+          "ok": true,
+          "detail": "verdicts: ['trusted']"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
+            "identity": "success",
+            "measurements": "match"
+          }
+        ],
+        "failed_step": "",
+        "mismatched_blocks": [],
+        "hold": null,
+        "rule": "attest-trusted",
+        "ledger_index": 6,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 6,
+      "block": "lifecycle/stage-update",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "update outcome is activated",
+          "ok": true,
+          "detail": "got 'activated'; ledger entries [8, 10]; device events ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"
+        },
+        {
+          "name": "the device received and verified the image",
+          "ok": true,
+          "detail": "device events: ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"
+        }
+      ],
+      "outputs": {
+        "outcome": "activated",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "2e3b0396a0c6e5ef6e5e09ff059bdad9807b3bdfb39e55afecd146558fcb6633",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": 37.77,
+        "device_events": [
+          "permit-received",
+          "update-start",
+          "staged",
+          "permit-used",
+          "reboot",
+          "ready"
+        ],
+        "ledger_indexes": [
+          8,
+          10
+        ],
+        "wall_s": 55.8
+      }
+    },
+    {
+      "step": 7,
+      "block": "lifecycle/post-update-attest",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the new firmware was judged trusted",
+          "ok": true,
+          "detail": "verdict 'trusted', measurements 'match'"
+        },
+        {
+          "name": "its measurements match the known-good values of version 1.1.0",
+          "ok": true,
+          "detail": "matched '1.1.0'"
+        }
+      ],
+      "outputs": {
+        "verdict": "trusted",
+        "measurements": "match",
+        "matched_version": "1.1.0",
+        "mismatched_blocks": [],
+        "ledger_indexes": [
+          11,
+          12
+        ]
+      }
+    },
+    {
+      "step": 8,
+      "block": "lifecycle/rollback-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the update was confirmed",
+          "ok": true,
+          "detail": "outcome 'confirmed'; update records [10, 13]"
+        },
+        {
+          "name": "the device runs 1.1.0",
+          "ok": true,
+          "detail": "device runs 1.1.0 from bank B"
+        }
+      ],
+      "outputs": {
+        "outcome": "confirmed",
+        "version": "1.1.0",
+        "active_bank": "B",
+        "window_s": 30,
+        "time_to_settle_s": 37.4,
+        "holds": [],
+        "ledger_indexes": [
+          10,
+          13
+        ]
+      }
+    },
+    {
+      "step": 9,
+      "block": "lifecycle/dark-time",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "a window and a silent time were measured",
+          "ok": true,
+          "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 37.77, 'window_s': 41.26, 'device_dark_s': 3.002, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}"
+        }
+      ],
+      "outputs": {
+        "target": "device",
+        "kind": "one-step",
+        "transfer_s": 37.77,
+        "window_s": 41.26,
+        "device_dark_s": 3.002,
+        "method": null,
+        "runs": 1,
+        "redfish_dark_s": null,
+        "ssh_dark_s": null,
+        "median_redfish_dark_s": null,
+        "note": "emulated timings"
+      }
+    },
+    {
+      "step": 10,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 15,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "c891d1de6da5258ccba2c0d92bb01cc9a783fe8ed1b8ca51cdd6cf6e0a1cae5e"
+      }
+    }
+  ]
+}

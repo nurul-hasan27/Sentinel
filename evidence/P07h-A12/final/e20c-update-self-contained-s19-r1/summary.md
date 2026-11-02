@@ -1,0 +1,76 @@
+# Run 20261102T155726-e20c-update-self-contained — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [161 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [161 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [66103 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [67699 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [67701 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [68097 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [68097 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [68099 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 3 started
+- [68581 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-11-02T15:58:34+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [68595 ms] **The log entry now exists** (dbus): entry 2
+- [69476 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [69476 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [69515 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [69516 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [69525 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [69536 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [69561 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [69637 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [69662 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [69670 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [69791 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [69795 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [69817 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [69819 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [69857 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [69884 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [69889 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [69891 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [69947 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [69951 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [70154 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [70159 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [70163 ms] **Device(s) attached** (orchestrator): genuine on serial-a
+- [70174 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
+- [70176 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 4 started
+- [70273 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [70509 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
+- [70513 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
+- [70560 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [70560 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [70577 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [74160 ms] **BMC verdict on 1_9: TRUSTED** (ssh): 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
+- [74160 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
+- [74161 ms] **Presenter pause** (orchestrator): The device runs firmware 1.0.0 and is trusted. Now the operator sends 1.1.0.
+- [74166 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 6 started
+- [74323 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 2e3b0396a0c6
+- [75658 ms] **The release signer publishes the list of installable packages (signed)** (orchestrator): 2 entries, signed=True
+- [78231 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_224"
+- [79861 ms] **The accelerator accepts an activation permit** (emulator): a activate permit was accepted for the next start-up
+- [80474 ms] **The accelerator starts receiving a firmware image** (emulator): receiving 1.1.0 (16448 bytes) into bank B
+- [80513 ms] **The accelerator accepts the update** (journal): 1.1.0 accepted
+- [116139 ms] **New firmware is stored in the spare bank** (emulator): image 1.1.0 stored in bank B
+- [116617 ms] **The permit allowed the switch to the stored firmware** (emulator): the activate permit allowed the switch
+- [116617 ms] **The accelerator restarts** (emulator): device restarted (activation requested by the update agent); running 1.1.0 from bank B
+- [116642 ms] **The firmware image was sent** (journal): sent
+- [116642 ms] **The device checked the image and it is good** (journal): verified
+- [116642 ms] **The device stored the new firmware** (journal): stored
+- [119618 ms] **The accelerator answers again** (emulator): device answering again on 1.1.0
+- [131823 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [131825 ms] **Check that the new firmware proved itself after the update** (orchestrator): step 7 started
+- [131914 ms] **Check that the new firmware proved itself after the update** (orchestrator): passed
+- [131916 ms] **Watch the health window: confirm the update, or see it rolled back** (orchestrator): step 8 started
+- [135036 ms] **The new firmware proved itself** (journal): trusted
+- [135398 ms] **The update agent finished its transfer** (journal): 45780.948076ms
+- [167427 ms] **Watch the health window: confirm the update, or see it rolled back** (orchestrator): passed
+- [167444 ms] **Measure how long something is out of service** (orchestrator): step 9 started
+- [167444 ms] **Out-of-service time of a one-step update** (orchestrator): window 39.14 s, device silent 3.002 s
+- [167444 ms] **Measure how long something is out of service** (orchestrator): passed
+- [167446 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 10 started
+- [167619 ms] **The update is confirmed** (journal): confirmed 1.1.0
+- [167738 ms] **Ledger verified** (ssh): LEDGER OK: 15 entries, 1 signed checkpoint(s) verified, root e94d87c6a20b755e…
+- [167739 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
