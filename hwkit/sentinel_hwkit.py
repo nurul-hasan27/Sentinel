@@ -99,6 +99,13 @@ async def cmd_preflight(a, t, out):
     return r
 
 
+def validator_totals(text: str) -> dict | None:
+    """PASS / WARN / FAIL / NOT TESTED totals from the end of the validator's own output table, or None if the table is not there."""
+    import re
+    m = re.search(r"\|\s*PASS\s*\|\s*WARN\s*\|\s*FAIL\s*\|\s*NOT TESTED\s*\|[^\n]*\n\+[-+]+\+\n\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|", text)
+    return dict(zip(("pass", "warn", "fail", "not_tested"), map(int, m.groups()))) if m else None
+
+
 def validator_cmd(exe: str, help_text: str, url: str, user: str, password: str, logdir: str) -> list[str]:
     """Command line for DMTF Redfish-Service-Validator. Version 3 dropped --nochkcert (P09 deviation 37: found when it was first installed), so a flag is
     passed only when the tool's own -h lists it; an unknown tool is run as given."""
@@ -121,7 +128,8 @@ async def cmd_redfish_validate(a, t, out):
     cmd = validator_cmd(exe, help_text, f"https://{t.host}:{t.https_port}", t.user, t.password, str(d))
     r["validator_version_hint"] = "flags read from the validator's own -h"
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
-    r.update(status="RAN", exit_code=p.returncode, ok=p.returncode == 0, tail=(p.stdout + p.stderr)[-1500:].replace(t.password, "***"))
+    tot = validator_totals(p.stdout)
+    r.update(status="RAN", exit_code=p.returncode, ok=p.returncode == 0, totals=tot, tail=(p.stdout + p.stderr)[-1500:].replace(t.password, "***"))
     return r
 
 
@@ -244,7 +252,7 @@ def write_report(out, a):
     for k, v in res.items():
         st = v.get("status") or ("PASS" if v.get("ok") else "FAIL")
         if v.get("status") in ("COMPARED", "RAN"): st = "PASS" if v.get("ok") else "FAIL"
-        lines.append(f"| {v.get('step', k)} | {st} | {json.dumps({x: v[x] for x in v if x in ('reason', 'note', 'diff_w', 'tolerance_w', 'samples_ok', 'minutes', 'power_source')})[:200]} |")
+        lines.append(f"| {v.get('step', k)} | {st} | {json.dumps({x: v[x] for x in v if x in ('reason', 'note', 'diff_w', 'tolerance_w', 'samples_ok', 'minutes', 'power_source', 'totals')})[:200]} |")
     lines += ["", "Manual items (flash and restore, photos of the board, serial number, wiring) are in docs/hardware-kit/CHECKLIST.md and are NOT checked by this script.", ""]
     lines += ["Rule: a step that was skipped, not run or not available is shown as such and never as PASS."]
     (out / "REPORT.md").write_text("\n".join(lines))

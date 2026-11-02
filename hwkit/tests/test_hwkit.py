@@ -52,3 +52,9 @@ def test_validator_command_follows_the_tools_own_flags():
     v2 = hw.validator_cmd("/x/RedfishServiceValidator.py", "--nochkcert  do not check certificates", "https://h:443", "root", "pw", "/tmp/d")
     assert v2[-1] == "--nochkcert"
     assert hw.validator_cmd("/x/other-tool", "", "u", "a", "b", "c") == ["/x/other-tool"]
+
+
+def test_validator_totals_are_read_from_its_own_table():
+    out = "x\n+--------------+--------------+--------------+--------------+\n|     PASS     |     WARN     |     FAIL     |  NOT TESTED  |\n+--------------+--------------+--------------+--------------+\n|     7036     |     445      |      2       |     6382     |\n+--------------+--------------+--------------+--------------+\n"
+    assert hw.validator_totals(out) == {"pass": 7036, "warn": 445, "fail": 2, "not_tested": 6382}
+    assert hw.validator_totals("no table here") is None
