@@ -39,3 +39,15 @@ def test_a_gap_a_lost_entry_or_no_takeover_fails():
     assert not all(a.ok for a in verdict({**GOOD, "takeover_seen": False, "instances_seen_active": [1]}))
     assert not all(a.ok for a in verdict({**GOOD, "longest_no_active_s": 40.0}))
     assert not all(a.ok for a in verdict({**GOOD, "both_active_polls": 2}))
+
+
+def test_each_poll_becomes_a_probe_sourced_event():
+    got = []
+    b = SimpleNamespace(sink=got.append)
+    blockmod.sink_poll(b, 1, {"t": 0.5, "active": 1, "holds": ["leak-critical"], "both_active": False}, ["leak-critical"])
+    blockmod.sink_poll(b, 2, {"t": 1.5, "active": 2, "holds": [], "both_active": False}, ["leak-critical"])
+    blockmod.sink_poll(b, 3, {"t": 2.5, "active": None, "holds": None, "both_active": False}, ["leak-critical"])
+    assert [r["ref"] for r in got] == ["holdwatch:poll:1", "holdwatch:poll:2", "holdwatch:poll:3"]
+    assert all(r["probe"] == "ssh" and r["event"]["source"]["ref"] == r["ref"] for r in got)
+    assert [r["event"]["status"] for r in got] == ["ok", "fail", "ok"]
+    assert got[0]["raw"]["active"] == 1 and got[1]["raw"]["holds"] == []

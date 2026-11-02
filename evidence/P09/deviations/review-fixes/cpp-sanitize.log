@@ -1,0 +1,431 @@
+PATH=$PWD/bench/.cache/bvenv/bin:$PATH meson setup bench/.cache/daemons-san daemons -Dtests=enabled -Db_sanitize=address,undefined -Db_lundef=false >/dev/null 2>&1 || true
+PATH=$PWD/bench/.cache/bvenv/bin:$PATH ninja -C bench/.cache/daemons-san && bench/.cache/daemons-san/sentinel-cper-amd/amd-decode-tests && bench/.cache/daemons-san/sentinel-coordinator/coordinator-tests
+ninja: Entering directory `bench/.cache/daemons-san'
+[1/5] Compiling C++ object sentinel-exporter/exporter-tests.p/test_metrics_test.cpp.o
+[2/5] Compiling C++ object sentinel-exporter/libsentinel-exporter-core.a.p/src_metrics.cpp.o
+[3/5] Linking static target sentinel-exporter/libsentinel-exporter-core.a
+[4/5] Linking target sentinel-exporter/exporter-tests
+[5/5] Linking target sentinel-exporter/sentinel-exporter
+Running main() from googletest/src/gtest_main.cc
+[==========] Running 4 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 4 tests from AmdDecode
+[ RUN      ] AmdDecode.DecodesTheDocumentedFields
+[       OK ] AmdDecode.DecodesTheDocumentedFields (0 ms)
+[ RUN      ] AmdDecode.RecordWithoutAmdSectionGivesEmptyList
+[       OK ] AmdDecode.RecordWithoutAmdSectionGivesEmptyList (0 ms)
+[ RUN      ] AmdDecode.MalformedInputIsRejectedNotRead
+[       OK ] AmdDecode.MalformedInputIsRejectedNotRead (0 ms)
+[ RUN      ] AmdDecode.RandomCorruptionNeverCrashesOrReadsOutside
+[       OK ] AmdDecode.RandomCorruptionNeverCrashesOrReadsOutside (1854 ms)
+[----------] 4 tests from AmdDecode (1856 ms total)
+
+[----------] Global test environment tear-down
+[==========] 4 tests from 1 test suite ran. (1856 ms total)
+[  PASSED  ] 4 tests.
+Running main() from googletest/src/gtest_main.cc
+[==========] Running 156 tests from 29 test suites.
+[----------] Global test environment set-up.
+[----------] 3 tests from Crypto
+[ RUN      ] Crypto.Sha256KnownVectorAndHex
+[       OK ] Crypto.Sha256KnownVectorAndHex (11 ms)
+[ RUN      ] Crypto.Ed25519SignVerifyAndRejectTamper
+[       OK ] Crypto.Ed25519SignVerifyAndRejectTamper (2 ms)
+[ RUN      ] Crypto.Ed25519Rfc8032Vector1
+[       OK ] Crypto.Ed25519Rfc8032Vector1 (1 ms)
+[----------] 3 tests from Crypto (15 ms total)
+
+[----------] 1 test from Merkle
+[ RUN      ] Merkle.Rfc9162ShapesForOneTwoThreeLeaves
+[       OK ] Merkle.Rfc9162ShapesForOneTwoThreeLeaves (0 ms)
+[----------] 1 test from Merkle (0 ms total)
+
+[----------] 4 tests from Ledger
+[ RUN      ] Ledger.AppendChainsAndSurvivesReopen
+[       OK ] Ledger.AppendChainsAndSurvivesReopen (3 ms)
+[ RUN      ] Ledger.CheckpointIsSignedNoteWithMerkleRoot
+[       OK ] Ledger.CheckpointIsSignedNoteWithMerkleRoot (1 ms)
+[ RUN      ] Ledger.ReopenRefusesATamperedFile
+[       OK ] Ledger.ReopenRefusesATamperedFile (1 ms)
+[ RUN      ] Ledger.CanonicalJsonSortsKeysAndKeepsUtf8
+[       OK ] Ledger.CanonicalJsonSortsKeysAndKeepsUtf8 (0 ms)
+[----------] 4 tests from Ledger (6 ms total)
+
+[----------] 5 tests from Rules
+[ RUN      ] Rules.FirstMatchWinsForEvents
+[       OK ] Rules.FirstMatchWinsForEvents (0 ms)
+[ RUN      ] Rules.CountWindowRuleNeedsEnoughEvents
+[       OK ] Rules.CountWindowRuleNeedsEnoughEvents (0 ms)
+[ RUN      ] Rules.ActionRulesUseHoldsAndFallThroughToDefault
+[       OK ] Rules.ActionRulesUseHoldsAndFallThroughToDefault (0 ms)
+[ RUN      ] Rules.NoRuleMeansNoMatch
+[       OK ] Rules.NoRuleMeansNoMatch (0 ms)
+[ RUN      ] Rules.BadFilesAreRejectedWithTheRuleNamed
+[       OK ] Rules.BadFilesAreRejectedWithTheRuleNamed (3 ms)
+[----------] 5 tests from Rules (6 ms total)
+
+[----------] 8 tests from Fixture
+[ RUN      ] Fixture.FatalGpuErrorGivesOneDrainRecommendationOneHoldAndThreeLedgerEntries
+[       OK ] Fixture.FatalGpuErrorGivesOneDrainRecommendationOneHoldAndThreeLedgerEntries (10 ms)
+[ RUN      ] Fixture.CorrectedErrorIsLogOnlyAndSetsNoHold
+[       OK ] Fixture.CorrectedErrorIsLogOnlyAndSetsNoHold (6 ms)
+[ RUN      ] Fixture.RepeatedCorrectedErrorsEscalateToWatchOnlyInsideTheWindow
+[       OK ] Fixture.RepeatedCorrectedErrorsEscalateToWatchOnlyInsideTheWindow (9 ms)
+[ RUN      ] Fixture.HoldDefersFirmwareActivationAndPowerCycleUntilAcknowledged
+[       OK ] Fixture.HoldDefersFirmwareActivationAndPowerCycleUntilAcknowledged (16 ms)
+[ RUN      ] Fixture.LedgerCanNeverBeCleared
+[       OK ] Fixture.LedgerCanNeverBeCleared (6 ms)
+[ RUN      ] Fixture.NoRuleFailsClosed
+[       OK ] Fixture.NoRuleFailsClosed (6 ms)
+[ RUN      ] Fixture.EveryDecisionAndStepIsInTheLedgerChain
+[       OK ] Fixture.EveryDecisionAndStepIsInTheLedgerChain (10 ms)
+[ RUN      ] Fixture.OpenHoldsAndRecentEventsSurviveARestart
+[       OK ] Fixture.OpenHoldsAndRecentEventsSurviveARestart (33 ms)
+[----------] 8 tests from Fixture (101 ms total)
+
+[----------] 1 test from KeyFile
+[ RUN      ] KeyFile.IsCreatedWithMode0600
+[       OK ] KeyFile.IsCreatedWithMode0600 (0 ms)
+[----------] 1 test from KeyFile (0 ms total)
+
+[----------] 5 tests from SummariseOem
+[ RUN      ] SummariseOem.FatalAmdMemoryError
+[       OK ] SummariseOem.FatalAmdMemoryError (1 ms)
+[ RUN      ] SummariseOem.CorrectedError
+[       OK ] SummariseOem.CorrectedError (1 ms)
+[ RUN      ] SummariseOem.WithoutOurPluginThereAreNoFields
+[       OK ] SummariseOem.WithoutOurPluginThereAreNoFields (0 ms)
+[ RUN      ] SummariseOem.BadInputIsRefused
+[       OK ] SummariseOem.BadInputIsRefused (1 ms)
+[ RUN      ] SummariseOem.FedThroughTheCoordinatorGivesTheDrainVerdict
+[       OK ] SummariseOem.FedThroughTheCoordinatorGivesTheDrainVerdict (1 ms)
+[----------] 5 tests from SummariseOem (6 ms total)
+
+[----------] 9 tests from AttFixture
+[ RUN      ] AttFixture.GenuineDeviceWithMatchingMeasurementsIsTrustedAndSetsNoHold
+[       OK ] AttFixture.GenuineDeviceWithMatchingMeasurementsIsTrustedAndSetsNoHold (9 ms)
+[ RUN      ] AttFixture.FailedIdentityIsRejectedAndQuarantined
+[       OK ] AttFixture.FailedIdentityIsRejectedAndQuarantined (10 ms)
+[ RUN      ] AttFixture.ChangedFirmwareMeasurementIsQuarantinedAndNamesTheBlock
+[       OK ] AttFixture.ChangedFirmwareMeasurementIsQuarantinedAndNamesTheBlock (8 ms)
+[ RUN      ] AttFixture.MissingRequiredBlockIsQuarantined
+[       OK ] AttFixture.MissingRequiredBlockIsQuarantined (9 ms)
+[ RUN      ] AttFixture.NoReferenceValuesMeansNotTrusted
+[       OK ] AttFixture.NoReferenceValuesMeansNotTrusted (8 ms)
+[ RUN      ] AttFixture.UnfinishedIdentityCheckIsPendingWithoutHold
+[       OK ] AttFixture.UnfinishedIdentityCheckIsPendingWithoutHold (8 ms)
+[ RUN      ] AttFixture.QuarantineSurvivesARestartAndCanBeReleasedByAPerson
+[       OK ] AttFixture.QuarantineSurvivesARestartAndCanBeReleasedByAPerson (19 ms)
+[ RUN      ] AttFixture.EveryAttestationStepIsInTheLedger
+[       OK ] AttFixture.EveryAttestationStepIsInTheLedger (9 ms)
+[ RUN      ] AttFixture.TruncatedMeasurementDataIsRefusedNotGuessed
+[       OK ] AttFixture.TruncatedMeasurementDataIsRefusedNotGuessed (6 ms)
+[----------] 9 tests from AttFixture (91 ms total)
+
+[----------] 3 tests from RefValues
+[ RUN      ] RefValues.ChangedOrWronglySignedFilesAreRefused
+[       OK ] RefValues.ChangedOrWronglySignedFilesAreRefused (1 ms)
+[ RUN      ] RefValues.ParserRejectsInconsistentBlocks
+[       OK ] RefValues.ParserRejectsInconsistentBlocks (0 ms)
+[ RUN      ] RefValues.ThirtyThousandCorruptedMeasurementBlobsNeverCrashTheParser
+[       OK ] RefValues.ThirtyThousandCorruptedMeasurementBlobsNeverCrashTheParser (478 ms)
+[----------] 3 tests from RefValues (480 ms total)
+
+[----------] 13 tests from FacFixture
+[ RUN      ] FacFixture.CriticalLeakClosesValveThenHoldsThenRequestsPowerOffInThatOrder
+[       OK ] FacFixture.CriticalLeakClosesValveThenHoldsThenRequestsPowerOffInThatOrder (11 ms)
+[ RUN      ] FacFixture.WarningLeakOnlyRecommendsInspectionAndTouchesNothing
+[       OK ] FacFixture.WarningLeakOnlyRecommendsInspectionAndTouchesNothing (7 ms)
+[ RUN      ] FacFixture.HoldDefersFirmwareActivationAndPowerCycleUntilANamedPersonReleasesIt
+[       OK ] FacFixture.HoldDefersFirmwareActivationAndPowerCycleUntilANamedPersonReleasesIt (15 ms)
+[ RUN      ] FacFixture.FailedValveIsRecordedEscalatedAndTheRestStillRuns
+[       OK ] FacFixture.FailedValveIsRecordedEscalatedAndTheRestStillRuns (8 ms)
+[ RUN      ] FacFixture.WithoutAnActuatorEveryStepFailsClosedAndEscalates
+[       OK ] FacFixture.WithoutAnActuatorEveryStepFailsClosedAndEscalates (8 ms)
+[ RUN      ] FacFixture.ActuatorThatThrowsDoesNotTakeTheCoordinatorDown
+[       OK ] FacFixture.ActuatorThatThrowsDoesNotTakeTheCoordinatorDown (8 ms)
+[ RUN      ] FacFixture.PumpFailureSetsCoolingDegradedAndRestoreReleasesItByRule
+[       OK ] FacFixture.PumpFailureSetsCoolingDegradedAndRestoreReleasesItByRule (9 ms)
+[ RUN      ] FacFixture.RepeatedCriticalReportSetsTheHoldOnlyOnce
+[       OK ] FacFixture.RepeatedCriticalReportSetsTheHoldOnlyOnce (9 ms)
+[ RUN      ] FacFixture.HoldsSurviveARestart
+[       OK ] FacFixture.HoldsSurviveARestart (14 ms)
+[ RUN      ] FacFixture.MissingFieldsAreRefusedNotGuessed
+[       OK ] FacFixture.MissingFieldsAreRefusedNotGuessed (6 ms)
+[ RUN      ] FacFixture.InheritedHoldsAreOpenWrittenToTheLedgerAndSurviveARestart
+[       OK ] FacFixture.InheritedHoldsAreOpenWrittenToTheLedgerAndSurviveARestart (13 ms)
+[ RUN      ] FacFixture.AnOverBudgetReportSetsTheCapAndTheReleaseRemovesItWithoutAnyHold
+[       OK ] FacFixture.AnOverBudgetReportSetsTheCapAndTheReleaseRemovesItWithoutAnyHold (8 ms)
+[ RUN      ] FacFixture.AFailedCapIsRecordedAndEscalated
+[       OK ] FacFixture.AFailedCapIsRecordedAndEscalated (7 ms)
+[----------] 13 tests from FacFixture (131 ms total)
+
+[----------] 1 test from FacilityRules
+[ RUN      ] FacilityRules.BadRulesAreRejectedWithTheRuleName
+[       OK ] FacilityRules.BadRulesAreRejectedWithTheRuleName (1 ms)
+[----------] 1 test from FacilityRules (1 ms total)
+
+[----------] 4 tests from Valve
+[ RUN      ] Valve.ClosedIsOnlyReportedAfterReadBack
+[       OK ] Valve.ClosedIsOnlyReportedAfterReadBack (103 ms)
+[ RUN      ] Valve.AcceptedButStillOpenIsAFailure
+[       OK ] Valve.AcceptedButStillOpenIsAFailure (103 ms)
+[ RUN      ] Valve.RefusedRequestAndUnreachableUnitAreFailuresWithAReason
+[       OK ] Valve.RefusedRequestAndUnreachableUnitAreFailuresWithAReason (103 ms)
+[ RUN      ] Valve.GarbageAnswerIsAFailureNotACrash
+[       OK ] Valve.GarbageAnswerIsAFailureNotACrash (103 ms)
+[----------] 4 tests from Valve (413 ms total)
+
+[----------] 2 tests from FacilityConfigLoad
+[ RUN      ] FacilityConfigLoad.MissingFileMeansDefaultsAndBadJsonIsRejected
+[       OK ] FacilityConfigLoad.MissingFileMeansDefaultsAndBadJsonIsRejected (1 ms)
+[ RUN      ] FacilityConfigLoad.PowerKeysAreReadAndBadSharesAreRejected
+[       OK ] FacilityConfigLoad.PowerKeysAreReadAndBadSharesAreRejected (1 ms)
+[----------] 2 tests from FacilityConfigLoad (3 ms total)
+
+[----------] 4 tests from Power
+[ RUN      ] Power.ReadsTheModelAndUnderstandsNoCap
+[       OK ] Power.ReadsTheModelAndUnderstandsNoCap (103 ms)
+[ RUN      ] Power.ACapIsOnlyReportedAfterReadBack
+[       OK ] Power.ACapIsOnlyReportedAfterReadBack (104 ms)
+[ RUN      ] Power.RemovingTheCapNeedsTheReadBackToShowNone
+[       OK ] Power.RemovingTheCapNeedsTheReadBackToShowNone (104 ms)
+[ RUN      ] Power.UnreachableOrGarbageIsAFailureWithAReason
+[       OK ] Power.UnreachableOrGarbageIsAFailureWithAReason (102 ms)
+[----------] 4 tests from Power (416 ms total)
+
+[----------] 9 tests from BwFixture
+[ RUN      ] BwFixture.PrepareAllowedStoresCursorArmsTheRackAndWritesTheLedger
+[       OK ] BwFixture.PrepareAllowedStoresCursorArmsTheRackAndWritesTheLedger (25 ms)
+[ RUN      ] BwFixture.CriticalLeakHoldDefersTheRestartAndNothingIsArmedOrStored
+[       OK ] BwFixture.CriticalLeakHoldDefersTheRestartAndNothingIsArmedOrStored (18 ms)
+[ RUN      ] BwFixture.UnreachableRackIsReportedNotHidden
+[       OK ] BwFixture.UnreachableRackIsReportedNotHidden (12 ms)
+[ RUN      ] BwFixture.RackThatAnswersButIsNotArmedCountsAsNotArmed
+[       OK ] BwFixture.RackThatAnswersButIsNotArmedCountsAsNotArmed (10 ms)
+[ RUN      ] BwFixture.UnreadableEventLogMeansNoCursor
+[       OK ] BwFixture.UnreadableEventLogMeansNoCursor (9 ms)
+[ RUN      ] BwFixture.CatchUpRespondsToALeakFromTheGapAndRemovesTheCursor
+[       OK ] BwFixture.CatchUpRespondsToALeakFromTheGapAndRemovesTheCursor (10 ms)
+[ RUN      ] BwFixture.CatchUpWithoutCursorDoesNothing
+[       OK ] BwFixture.CatchUpWithoutCursorDoesNothing (6 ms)
+[ RUN      ] BwFixture.CatchUpKeepsTheCursorWhenTheUnitCannotBeRead
+[       OK ] BwFixture.CatchUpKeepsTheCursorWhenTheUnitCannotBeRead (6 ms)
+[ RUN      ] BwFixture.CatchUpIgnoresAGarbageCursorFile
+[       OK ] BwFixture.CatchUpIgnoresAGarbageCursorFile (6 ms)
+[----------] 9 tests from BwFixture (106 ms total)
+
+[----------] 1 test from BwEventMapping
+[ RUN      ] BwEventMapping.LeakAndPumpEventsBecomeFacilityReportsAndOthersDoNot
+[       OK ] BwEventMapping.LeakAndPumpEventsBecomeFacilityReportsAndOthersDoNot (0 ms)
+[----------] 1 test from BwEventMapping (0 ms total)
+
+[----------] 1 test from BwConfig
+[ RUN      ] BwConfig.DefaultsMissingFileAndRejectsBadValues
+[       OK ] BwConfig.DefaultsMissingFileAndRejectsBadValues (0 ms)
+[----------] 1 test from BwConfig (0 ms total)
+
+[----------] 9 tests from UpdFixture
+[ RUN      ] UpdFixture.EachKnownVersionMatchesAndNamesItself
+[       OK ] UpdFixture.EachKnownVersionMatchesAndNamesItself (10 ms)
+[ RUN      ] UpdFixture.UnknownFirmwareMatchesNoSetAndIsQuarantined
+[       OK ] UpdFixture.UnknownFirmwareMatchesNoSetAndIsQuarantined (9 ms)
+[ RUN      ] UpdFixture.MixedBlocksFromTwoVersionsDoNotMatch
+[       OK ] UpdFixture.MixedBlocksFromTwoVersionsDoNotMatch (9 ms)
+[ RUN      ] UpdFixture.UpdateRecordsAreWhitelistedAndRolledBackOpensTheHold
+[       OK ] UpdFixture.UpdateRecordsAreWhitelistedAndRolledBackOpensTheHold (11 ms)
+[ RUN      ] UpdFixture.RolledBackHoldBlocksStagingAndActivationUntilAPersonReleasesIt
+[       OK ] UpdFixture.RolledBackHoldBlocksStagingAndActivationUntilAPersonReleasesIt (15 ms)
+[ RUN      ] UpdFixture.StagingIsAllowedDuringALeakButActivationWaits
+[       OK ] UpdFixture.StagingIsAllowedDuringALeakButActivationWaits (11 ms)
+[ RUN      ] UpdFixture.QuarantinedDeviceCannotBeStagedOrActivatedButCanBeRolledBack
+[       OK ] UpdFixture.QuarantinedDeviceCannotBeStagedOrActivatedButCanBeRolledBack (10 ms)
+[ RUN      ] UpdFixture.HoldFromARollbackSurvivesARestart
+[       OK ] UpdFixture.HoldFromARollbackSurvivesARestart (14 ms)
+[ RUN      ] UpdFixture.AnUnavailableLedgerKeyHoldBlocksStagingAndActivationButNotARollbackOrTheLeakResponse
+[       OK ] UpdFixture.AnUnavailableLedgerKeyHoldBlocksStagingAndActivationButNotARollbackOrTheLeakResponse (17 ms)
+[----------] 9 tests from UpdFixture (110 ms total)
+
+[----------] 15 tests from RelFixture
+[ RUN      ] RelFixture.ListedPackageIsAllowed
+[       OK ] RelFixture.ListedPackageIsAllowed (1 ms)
+[ RUN      ] RelFixture.UnsignedListIsRefused
+[       OK ] RelFixture.UnsignedListIsRefused (0 ms)
+[ RUN      ] RelFixture.WrongKeyIsRefused
+[       OK ] RelFixture.WrongKeyIsRefused (1 ms)
+[ RUN      ] RelFixture.ChangedListIsRefused
+[       OK ] RelFixture.ChangedListIsRefused (1 ms)
+[ RUN      ] RelFixture.ModifiedPackageIsNotOnTheList
+[       OK ] RelFixture.ModifiedPackageIsNotOnTheList (1 ms)
+[ RUN      ] RelFixture.PackageVersionMustMatchTheList
+[       OK ] RelFixture.PackageVersionMustMatchTheList (1 ms)
+[ RUN      ] RelFixture.ExpiredAndNotYetValid
+[       OK ] RelFixture.ExpiredAndNotYetValid (1 ms)
+[ RUN      ] RelFixture.RevokedPackageIsRefusedEvenIfListed
+[       OK ] RelFixture.RevokedPackageIsRefusedEvenIfListed (1 ms)
+[ RUN      ] RelFixture.BelowMinimumIsRefusedUnlessItIsTheSignedWayBack
+[       OK ] RelFixture.BelowMinimumIsRefusedUnlessItIsTheSignedWayBack (1 ms)
+[ RUN      ] RelFixture.WrongDeviceClassIsRefused
+[       OK ] RelFixture.WrongDeviceClassIsRefused (1 ms)
+[ RUN      ] RelFixture.MalformedListsAreRefusedWithAMessageNotACrash
+[       OK ] RelFixture.MalformedListsAreRefusedWithAMessageNotACrash (15 ms)
+[ RUN      ] RelFixture.NotJsonAndMissingFile
+[       OK ] RelFixture.NotJsonAndMissingFile (1 ms)
+[ RUN      ] RelFixture.ADuplicateKeyInTheJsonTakesTheLastValueAndStillMustVerify
+[       OK ] RelFixture.ADuplicateKeyInTheJsonTakesTheLastValueAndStillMustVerify (1 ms)
+[ RUN      ] RelFixture.TruncatedAndOversizedListsAreRefusedWithAMessage
+[       OK ] RelFixture.TruncatedAndOversizedListsAreRefusedWithAMessage (12 ms)
+[ RUN      ] RelFixture.TheImageDigestIsOptionalButMustBeHexWhenGiven
+[       OK ] RelFixture.TheImageDigestIsOptionalButMustBeHexWhenGiven (2 ms)
+[----------] 15 tests from RelFixture (45 ms total)
+
+[----------] 1 test from Versions
+[ RUN      ] Versions.CompareNumerically
+[       OK ] Versions.CompareNumerically (0 ms)
+[----------] 1 test from Versions (0 ms total)
+
+[----------] 7 tests from RelCoordFixture
+[ RUN      ] RelCoordFixture.AllowedPackageIsRecorded
+[       OK ] RelCoordFixture.AllowedPackageIsRecorded (8 ms)
+[ RUN      ] RelCoordFixture.RefusedPackageIsRecordedTwiceOverAndNothingIsAllowed
+[       OK ] RelCoordFixture.RefusedPackageIsRecordedTwiceOverAndNothingIsAllowed (8 ms)
+[ RUN      ] RelCoordFixture.NoKeyMeansEverythingIsRefused
+[       OK ] RelCoordFixture.NoKeyMeansEverythingIsRefused (7 ms)
+[ RUN      ] RelCoordFixture.ListIsReadAgainAtEveryCheckSoARevocationTakesEffectAtOnce
+[       OK ] RelCoordFixture.ListIsReadAgainAtEveryCheckSoARevocationTakesEffectAtOnce (10 ms)
+[ RUN      ] RelCoordFixture.DeletedOrReplacedListFailsClosed
+[       OK ] RelCoordFixture.DeletedOrReplacedListFailsClosed (9 ms)
+[ RUN      ] RelCoordFixture.ExpiryUsesTheCoordinatorClock
+[       OK ] RelCoordFixture.ExpiryUsesTheCoordinatorClock (8 ms)
+[ RUN      ] RelCoordFixture.AnOlderListIsRefusedOnceANewerOneWasAccepted
+[       OK ] RelCoordFixture.AnOlderListIsRefusedOnceANewerOneWasAccepted (18 ms)
+[----------] 7 tests from RelCoordFixture (71 ms total)
+
+[----------] 1 test from UnitFromCgroup
+[ RUN      ] UnitFromCgroup.FindsTheServiceLeaf
+[       OK ] UnitFromCgroup.FindsTheServiceLeaf (0 ms)
+[----------] 1 test from UnitFromCgroup (0 ms total)
+
+[----------] 7 tests from IdFixture
+[ RUN      ] IdFixture.TwoDifferentLoggedInUsersReleaseTheHoldOneDoesNot
+[       OK ] IdFixture.TwoDifferentLoggedInUsersReleaseTheHoldOneDoesNot (7 ms)
+[ RUN      ] IdFixture.TheBmcsOwnPrivilegeNamesAreUnderstood
+[       OK ] IdFixture.TheBmcsOwnPrivilegeNamesAreUnderstood (7 ms)
+[ RUN      ] IdFixture.TheSamePersonTwiceDoesNotCountTwice
+[       OK ] IdFixture.TheSamePersonTwiceDoesNotCountTwice (7 ms)
+[ RUN      ] IdFixture.ACallerThatIsNotBmcwebIsRefusedEvenWithAGoodRoleAndName
+[       OK ] IdFixture.ACallerThatIsNotBmcwebIsRefusedEvenWithAGoodRoleAndName (7 ms)
+[ RUN      ] IdFixture.AReadOnlyRoleCannotApprove
+[       OK ] IdFixture.AReadOnlyRoleCannotApprove (7 ms)
+[ RUN      ] IdFixture.ApprovalsRunOutAfterTheWindow
+[       OK ] IdFixture.ApprovalsRunOutAfterTheWindow (7 ms)
+[ RUN      ] IdFixture.NoSuchHoldIsSaidPlainly
+[       OK ] IdFixture.NoSuchHoldIsSaidPlainly (6 ms)
+[----------] 7 tests from IdFixture (51 ms total)
+
+[----------] 8 tests from PermitFixture
+[ RUN      ] PermitFixture.AllowedActivationGetsASignedPermitBoundToTheImage
+[       OK ] PermitFixture.AllowedActivationGetsASignedPermitBoundToTheImage (9 ms)
+[ RUN      ] PermitFixture.RollbackPermitHasItsOwnKind
+[       OK ] PermitFixture.RollbackPermitHasItsOwnKind (8 ms)
+[ RUN      ] PermitFixture.EveryPermitIsDifferent
+[       OK ] PermitFixture.EveryPermitIsDifferent (9 ms)
+[ RUN      ] PermitFixture.NoPermitForAPackageNotOnTheListOrWithoutAnImageDigestOrWithoutAPackage
+[       OK ] PermitFixture.NoPermitForAPackageNotOnTheListOrWithoutAnImageDigestOrWithoutAPackage (10 ms)
+[ RUN      ] PermitFixture.ABrokenListMeansNoPermit
+[       OK ] PermitFixture.ABrokenListMeansNoPermit (7 ms)
+[ RUN      ] PermitFixture.ACriticalLeakMeansNoPermit
+[       OK ] PermitFixture.ACriticalLeakMeansNoPermit (9 ms)
+[ RUN      ] PermitFixture.OtherActionsAndBadLifetimesAreNotPermitted
+[       OK ] PermitFixture.OtherActionsAndBadLifetimesAreNotPermitted (6 ms)
+[ RUN      ] PermitFixture.WithoutAKeyNoPermitIsIssuedAndTheRefusalIsRecorded
+[       OK ] PermitFixture.WithoutAKeyNoPermitIsIssuedAndTheRefusalIsRecorded (7 ms)
+[----------] 8 tests from PermitFixture (68 ms total)
+
+[----------] 15 tests from ApprovalFixture
+[ RUN      ] ApprovalFixture.TwoPeopleInTheRequiredRolesReleaseTheHoldAndTheLedgerNamesThem
+[       OK ] ApprovalFixture.TwoPeopleInTheRequiredRolesReleaseTheHoldAndTheLedgerNamesThem (11 ms)
+[ RUN      ] ApprovalFixture.NoApprovalsMeansNoRelease
+[       OK ] ApprovalFixture.NoApprovalsMeansNoRelease (10 ms)
+[ RUN      ] ApprovalFixture.OneApprovalIsNotEnough
+[       OK ] ApprovalFixture.OneApprovalIsNotEnough (10 ms)
+[ RUN      ] ApprovalFixture.TheSamePersonTwiceIsRefused
+[       OK ] ApprovalFixture.TheSamePersonTwiceIsRefused (11 ms)
+[ RUN      ] ApprovalFixture.TheWrongRolesAreRefused
+[       OK ] ApprovalFixture.TheWrongRolesAreRefused (11 ms)
+[ RUN      ] ApprovalFixture.ASignatureForAnotherHoldIsRefused
+[       OK ] ApprovalFixture.ASignatureForAnotherHoldIsRefused (11 ms)
+[ RUN      ] ApprovalFixture.AnApprovalForAnEarlierSettingOfTheSameHoldIsRefused
+[       OK ] ApprovalFixture.AnApprovalForAnEarlierSettingOfTheSameHoldIsRefused (10 ms)
+[ RUN      ] ApprovalFixture.ExpiredApprovalsAreRefused
+[       OK ] ApprovalFixture.ExpiredApprovalsAreRefused (10 ms)
+[ RUN      ] ApprovalFixture.AnApprovalCannotBeUsedTwiceNotEvenAfterARestart
+[       OK ] ApprovalFixture.AnApprovalCannotBeUsedTwiceNotEvenAfterARestart (29 ms)
+[ RUN      ] ApprovalFixture.UnknownPeopleAreRefused
+[       OK ] ApprovalFixture.UnknownPeopleAreRefused (10 ms)
+[ RUN      ] ApprovalFixture.ADamagedOrMissingRosterReleasesNothing
+[       OK ] ApprovalFixture.ADamagedOrMissingRosterReleasesNothing (10 ms)
+[ RUN      ] ApprovalFixture.ARosterSignedByAnotherKeyIsRefused
+[       OK ] ApprovalFixture.ARosterSignedByAnotherKeyIsRefused (11 ms)
+[ RUN      ] ApprovalFixture.MalformedApprovalsAreRefusedWithAMessageNotACrash
+[       OK ] ApprovalFixture.MalformedApprovalsAreRefusedWithAMessageNotACrash (14 ms)
+[ RUN      ] ApprovalFixture.AHoldNeedsThePerHoldRolesAndTheDefaultAppliesToTheRest
+[       OK ] ApprovalFixture.AHoldNeedsThePerHoldRolesAndTheDefaultAppliesToTheRest (12 ms)
+[ RUN      ] ApprovalFixture.ApprovalsAreBoundToThisBmcAndHaveAShortLife
+[       OK ] ApprovalFixture.ApprovalsAreBoundToThisBmcAndHaveAShortLife (14 ms)
+[----------] 15 tests from ApprovalFixture (192 ms total)
+
+[----------] 8 tests from WitnessFixture
+[ RUN      ] WitnessFixture.DisabledWithoutAnAddress
+[       OK ] WitnessFixture.DisabledWithoutAnAddress (2 ms)
+[ RUN      ] WitnessFixture.SendsEverythingTheFirstTimeThenOnlyWhatIsNew
+[       OK ] WitnessFixture.SendsEverythingTheFirstTimeThenOnlyWhatIsNew (5 ms)
+[ RUN      ] WitnessFixture.TheNoteCoversExactlyWhatTheWitnessWillHold
+[       OK ] WitnessFixture.TheNoteCoversExactlyWhatTheWitnessWillHold (4 ms)
+[ RUN      ] WitnessFixture.ALargeBacklogGoesInChunksOfAtMost500WithMatchingNotes
+[       OK ] WitnessFixture.ALargeBacklogGoesInChunksOfAtMost500WithMatchingNotes (462 ms)
+[ RUN      ] WitnessFixture.AnUnreachableWitnessIsReportedAndRetriedLater
+[       OK ] WitnessFixture.AnUnreachableWitnessIsReportedAndRetriedLater (5 ms)
+[ RUN      ] WitnessFixture.ATamperAnswerIsReportedAsSuch
+[       OK ] WitnessFixture.ATamperAnswerIsReportedAsSuch (4 ms)
+[ RUN      ] WitnessFixture.ALedgerShorterThanTheWitnessCopyIsSentAsAShorterNoteWithNoLines
+[       OK ] WitnessFixture.ALedgerShorterThanTheWitnessCopyIsSentAsAShorterNoteWithNoLines (3 ms)
+[ RUN      ] WitnessFixture.ANeedAnswerMakesItAskAgainNextTime
+[       OK ] WitnessFixture.ANeedAnswerMakesItAskAgainNextTime (6 ms)
+[----------] 8 tests from WitnessFixture (494 ms total)
+
+[----------] 1 test from WitnessConfigTest
+[ RUN      ] WitnessConfigTest.ReadsAddressAndIntervalAndIgnoresJunk
+[       OK ] WitnessConfigTest.ReadsAddressAndIntervalAndIgnoresJunk (0 ms)
+[----------] 1 test from WitnessConfigTest (0 ms total)
+
+[----------] 1 test from HttpClientTest
+[ RUN      ] HttpClientTest.ADrippingPeerCannotHoldTheCallerLongerThanTheOverallDeadline
+[       OK ] HttpClientTest.ADrippingPeerCannotHoldTheCallerLongerThanTheOverallDeadline (1417 ms)
+[----------] 1 test from HttpClientTest (1418 ms total)
+
+[----------] 9 tests from KeyStore
+[ RUN      ] KeyStore.FileModeKeepsTheOldBehaviour
+[       OK ] KeyStore.FileModeKeepsTheOldBehaviour (1 ms)
+[ RUN      ] KeyStore.FreshTpmModeMakesAKeyOnlyInsideTheTpm
+[       OK ] KeyStore.FreshTpmModeMakesAKeyOnlyInsideTheTpm (0 ms)
+[ RUN      ] KeyStore.MigrationSealsTheExistingKeyKeepsItsPublicKeyAndRemovesTheFile
+[       OK ] KeyStore.MigrationSealsTheExistingKeyKeepsItsPublicKeyAndRemovesTheFile (1 ms)
+[ RUN      ] KeyStore.AFailedSealKeepsTheClearKeyAndSaysSo
+[       OK ] KeyStore.AFailedSealKeepsTheClearKeyAndSaysSo (0 ms)
+[ RUN      ] KeyStore.AResetTpmGivesNoKeyAndNeverANewOne
+[       OK ] KeyStore.AResetTpmGivesNoKeyAndNeverANewOne (0 ms)
+[ RUN      ] KeyStore.ARemovedTpmGivesNoKey
+[       OK ] KeyStore.ARemovedTpmGivesNoKey (0 ms)
+[ RUN      ] KeyStore.ALedgerWithoutAnyKeyIsNotGivenANewOne
+[       OK ] KeyStore.ALedgerWithoutAnyKeyIsNotGivenANewOne (0 ms)
+[ RUN      ] KeyStore.ToolsOnlyOpenAndNeverCreateInTpmMode
+[       OK ] KeyStore.ToolsOnlyOpenAndNeverCreateInTpmMode (0 ms)
+[ RUN      ] KeyStore.ConfigFileParsesModeAndHelperAndIgnoresJunk
+[       OK ] KeyStore.ConfigFileParsesModeAndHelperAndIgnoresJunk (0 ms)
+[----------] 9 tests from KeyStore (6 ms total)
+
+[----------] Global test environment tear-down
+[==========] 156 tests from 29 test suites ran. (4243 ms total)
+[  PASSED  ] 156 tests.
+rc=0

@@ -1,0 +1,15 @@
+........................................................................ [ 23%]
+........................................................................ [ 47%]
+..................................................s..................... [ 71%]
+.......................................................................s [ 94%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /Users/nurulhasan/Developer/Sentinel/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] orchestrator/tests/test_live_hello.py:10: live bench test (SENTINEL_LIVE=1)
+SKIPPED [1] orchestrator/tests/test_tui_live.py:13: live bench test (SENTINEL_LIVE=1)
+302 passed, 2 skipped, 1 warning in 98.84s (0:01:38)

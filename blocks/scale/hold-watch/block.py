@@ -37,6 +37,19 @@ def summarise(samples: list[dict], expect: list[str]) -> dict:
             "instances_seen_active": sorted({s["active"] for s in active}), "longest_no_active_s": round(longest, 1)}
 
 
+def sink_poll(b, i: int, rec: dict, expect: list[str]):
+    """One trace event per poll, sourced from the poll's own probe reads (ssh to the BMC in charge: busctl Holds, cat ledger), so the bundle keeps the per-poll record."""
+    n, holds = rec["active"], rec["holds"]
+    ok = n is not None and holds is not None and all(h in holds for h in expect) and not rec["both_active"]
+    who = f"BMC {n} in charge" if n is not None else "no BMC in charge"
+    ref = f"holdwatch:poll:{i}"
+    text = f"hold-watch poll {i} t={rec['t']} s: {who}, holds {holds}"
+    b.sink({"probe": "ssh", "ref": ref, "text": text, "raw": {**rec, "expect": expect, "poll": i},
+            "event": {"plane": "scale", "block_id": "scale/hold-watch", "from": "bmc-pair", "to": "operator", "kind": "process", "status": "ok" if ok or n is None else "fail",
+                      "title_plain": f"Poll {i}: {who}; holds open: {', '.join(holds) if holds else 'none'}", "result": f"t={rec['t']} s",
+                      "plain": "One look at the pair: which BMC is in charge and which holds it has open.", "source": {"probe": "ssh", "ref": ref}}})
+
+
 async def _one(b, n, cmd, timeout=6.0):
     try: return await asyncio.wait_for(b.satellites[n].ssh(cmd), timeout)
     except Exception: return 1, ""
@@ -60,7 +73,9 @@ async def _watch(b, st: dict, interval: float, max_s: float):
                 old = st["ledger"].get(last_active, []); have = set(entry_hashes(cp)) if code == 0 else set()
                 st["copy_check"] = {"old": last_active, "new": n, "old_entries": len(old), "missing": [h for h in old if h not in have], "copy_read": code == 0}
             last_active = n
-        st["samples"].append({"t": round(tick, 2), "active": n, "holds": holds, "both_active": len(act) > 1})
+        rec = {"t": round(tick, 2), "active": n, "holds": holds, "both_active": len(act) > 1}
+        st["samples"].append(rec)
+        sink_poll(b, len(st["samples"]), rec, st["expect"])
         await asyncio.sleep(interval)
 
 
