@@ -56,3 +56,5 @@ No Dell internal code, documents, names, register maps or data.
 | 2026-11-02 | promtool 3.15.1 (Prometheus, Homebrew, Apache-2.0) `check metrics` docs | tool docs | page parse check (P09 dev. 14) |
 | 2026-11-02 | DMTF Redfish-Service-Validator 3.1.8 (github.com/DMTF/Redfish-Service-Validator, BSD-3-Clause, installed with pip) | tool + docs | validator run in the hardware-kit full dry run (P09 dev. 37) |
 | 2026-11-02 | prometheus/OpenMetrics validator and promtool (see the two rows above) used by `make verify` page checks | tool | P09 dev. 14 |
+
+- 2026-11-02 (P07h R2): Gerrit REST pages for openbmc/pldm changes 96364, 96365, 96366, 96367, 90954, 93800 (https://gerrit.openbmc.org/changes/<n>), public, read for status and commit text only.
