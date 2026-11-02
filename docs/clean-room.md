@@ -54,3 +54,5 @@ No Dell internal code, documents, names, register maps or data.
 | 2026-11-01 | DataCenterKnowledge, outages survey (datacenterknowledge.com/outages/…) | news | console Impact model context (survey share) |
 | 2026-11-02 | prometheus/OpenMetrics repository (github.com/prometheus/OpenMetrics, commit b299efb0524d, Apache-2.0): spec OpenMetrics.md and src/cmd/openmetricsvalidator | spec + code | page validator in `make verify` (P09 dev. 14); spec line 142 "A MetricFamily MAY have zero or more Metrics" |
 | 2026-11-02 | promtool 3.15.1 (Prometheus, Homebrew, Apache-2.0) `check metrics` docs | tool docs | page parse check (P09 dev. 14) |
+| 2026-11-02 | DMTF Redfish-Service-Validator 3.1.8 (github.com/DMTF/Redfish-Service-Validator, BSD-3-Clause, installed with pip) | tool + docs | validator run in the hardware-kit full dry run (P09 dev. 37) |
+| 2026-11-02 | prometheus/OpenMetrics validator and promtool (see the two rows above) used by `make verify` page checks | tool | P09 dev. 14 |

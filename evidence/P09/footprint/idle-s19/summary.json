@@ -1,0 +1,39 @@
+{
+ "note": "Emulated BMC, one boot per image, 10 minutes idle. CPU is emulator time: compare the two images, not a hardware figure.",
+ "images": {
+  "default": {
+   "mem_total_kb": 1008412,
+   "mem_available_kb": 874704,
+   "cpu_busy_percent_reads": [
+    71.54,
+    71.47,
+    71.18
+   ],
+   "cpu_busy_percent_mean": 71.4,
+   "idle_wait_s": 600,
+   "image_sha256": "4f58488f44cc10899c5f88926daa36b96747a6c1e912eb5ed80a9f6e0bf1ceb4",
+   "source_files": [
+    "out-default/ram.txt",
+    "out-default/cpu.txt",
+    "out-default/method.txt"
+   ]
+  },
+  "hardened": {
+   "mem_total_kb": 1008412,
+   "mem_available_kb": 878176,
+   "cpu_busy_percent_reads": [
+    71.24,
+    71.49,
+    70.82
+   ],
+   "cpu_busy_percent_mean": 71.18,
+   "idle_wait_s": 600,
+   "image_sha256": "de23910553314160043187202307f6bc565cd2dc90d03efc736c035345304460",
+   "source_files": [
+    "out-hardened/ram.txt",
+    "out-hardened/cpu.txt",
+    "out-hardened/method.txt"
+   ]
+  }
+ }
+}

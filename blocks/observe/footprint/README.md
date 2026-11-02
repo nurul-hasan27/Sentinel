@@ -30,5 +30,10 @@ Reuses oe-core `buildhistory.bbclass`; the parser is new (a few lines).
 Emulated image, not real hardware: the build is the same one the emulated BMC runs; no real board was measured.
 Installed sizes are uncompressed; the flash image is compressed (squashfs/xz). Not a delta against a stock image by itself.
 
+## What this block is and is not (recorded 2026-11-02, independent review)
+- Its kind is `check`. It is **not used in any story yet** and has **no run bundle**; it is verified by its unit test only.
+- Idle RAM and CPU are **not** measured by this block. They come from `bench/idle-footprint.sh` (run on the VM, outside the block) and `bench/idle-summary.py`; the console reads `evidence/P09/footprint/idle-s19/summary.json`.
+- PLAN section 5 listed this block as kind `observe` with a parameter `image` and `requires: image.built`. As built it is kind `check`, `image` is a label only, and it requires nothing. This differs from the plan; the lead records the deviation. block.yaml semantics were not changed.
+
 ## History
 P09 deviation 27: the earlier footprint.json was written by hand from the VM's deploy folder.

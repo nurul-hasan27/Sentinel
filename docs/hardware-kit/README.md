@@ -1,6 +1,6 @@
 # Sentinel hardware validation kit (P09 Stage C)
 
-**Status: prepared and dry-run on the EMULATOR only. No result in this folder or in `evidence/P09/hwkit-dryrun/` is a real-hardware result. Criterion 6 (real hardware) is still "Not started".**
+**Status: prepared and dry-run on the EMULATOR only. No result in this folder, in `evidence/P09/hwkit-dryrun/` (earlier dry run) or in `evidence/P09/deviations/track-C/37/hwkit-full-dryrun/` (full dry run with power model and DMTF validator) is a real-hardware result. Criterion 6 (real hardware) is still "Not started".**
 
 ## In plain words
 This is a checklist plus a small program. A person with a real BMC board runs it from a laptop. It checks the same things we checked in the emulator: is it the image we think, does the Redfish tree validate, do the power readings agree, does it stay up for a while, does it survive power being cut. It writes a report. It will not call a result "real hardware" on its own.

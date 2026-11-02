@@ -37,8 +37,8 @@ test("hello-bmc live, then replay: same journey on screen", async ({ page }, tes
   await expect(page.getByTestId("flow")).toHaveScreenshot("journey-live.png", { animations: "disabled" });
 });
 
-// P09 deviation 32 (live half): every screen added by the console rebuild, against the REAL server (real runs/ and evidence/), not fixtures.
-// Each screen must load without a page error and show the same numbers the server's own API gives.
+// P09 deviation 32 (live half): opens these six screens against the REAL server (real runs/ and evidence/), not fixtures: Overview, Stories, Journey, Security, Hwkit, Next.
+// Each must load without a page error and show the same numbers the server's own API gives. Other screens are not opened here.
 test("new screens on the live server show the server's real data", async ({ page, request }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));

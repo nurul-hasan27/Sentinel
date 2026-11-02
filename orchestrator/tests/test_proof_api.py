@@ -21,7 +21,14 @@ def test_hwkit_dry_run_has_five_steps_and_no_hardware_claim(tmp_path):
     assert d["result"]["kind"] == "emulator-dry-run"
     assert d["result"]["hardware_claim"] is None
     assert sorted(d["steps"]) == ["step-power-cycle", "step-power-diff", "step-preflight", "step-redfish-validate", "step-soak"]
-    assert d["steps"]["step-redfish-validate"]["status"] == "SKIPPED" and d["steps"]["step-redfish-validate"]["ok"] is False
+    rv = d["steps"]["step-redfish-validate"]
+    assert rv["status"] == "RAN" and rv["ok"] is False and rv["totals"]["pass"] == 7025 and rv["totals"]["fail"] == 4
+    assert d["steps"]["step-power-diff"]["status"] == "COMPARED" and d["steps"]["step-power-diff"]["ok"] is True
+
+
+def test_earlier_dry_run_is_kept_with_its_skips(tmp_path):
+    d = get(tmp_path)["hwkit"]["hwkit-dryrun-earlier"]
+    assert d["steps"]["step-redfish-validate"]["status"] == "SKIPPED"
     assert d["steps"]["step-power-diff"]["status"] == "NOT AVAILABLE"
 
 

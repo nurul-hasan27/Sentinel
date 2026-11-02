@@ -22,3 +22,6 @@ Any real hardware; the flash and restore procedure (paper only); Redfish validat
 
 ## Review fixes (independent verifier, 2026-10-31)
 Soak timestamps and pass rule, power-cycle checks (command exit codes, boot id change, at least one cycle), mixed dry-run/real steps now give no claim, step files record target and flags, device-tree evidence saved. Not fixed: the power-diff comparison was never exercised (DEVIATIONS 37).
+
+## Update 2026-11-02
+The SKIPPED (redfish-validate) and NOT AVAILABLE (power-diff) rows above are the first dry run and stay as written. A later full dry run, `evidence/P09/deviations/track-C/37/hwkit-full-dryrun`, ran both on the emulator: power-diff COMPARED (600 W against 600 W, a model, not a sensor) and the DMTF Redfish-Service-Validator RAN against bmcweb on the emulated board (not checked on a stock image): 7,025 passed, 446 warnings, 4 failed, 6,373 not tested; the kit marks that step FAIL and the 4 failures are not fixed. The console now shows this full dry run, with the first one kept as the earlier dry run. Still no hardware result.

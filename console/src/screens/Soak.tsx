@@ -101,7 +101,7 @@ export default function Soak() {
         {loading ? <CardsSkeleton n={2} h={220} /> : !fp ? <Empty testid="footprint-box-empty">Not measured yet. This fills from <span className="mono">evidence/P09/footprint</span> once it exists.</Empty> : (
           <div className="grid g2">
             <div className="card">
-              <div className="row" style={{ justifyContent: "space-between" }}><h3 className="h3">Image size</h3><Chip kind="ok">measured</Chip></div>
+              <div className="row" style={{ justifyContent: "space-between" }}><h3 className="h3">Image size</h3><Chip kind="warn">s17, collected by hand, superseded by the s19 table below</Chip></div>
               <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-1px", marginTop: 10 }}>≈ {String(fp.sentinel_share_of_rootfs_percent_compressed_ipk_vs_squashfs)} %</div>
               <div className="small muted">of the compressed root file system: {fmt(num(fp.sentinel_ipk_total_bytes))} bytes of Sentinel packages in {fmt(num(fp.rootfs_squashfs_xz_bytes))} bytes</div>
               <div className="stack" style={{ gap: 10, marginTop: 16 }}>
@@ -112,7 +112,7 @@ export default function Soak() {
               <p className="tiny faint" style={{ marginTop: 14 }}>{num(fp.sentinel_packages_in_image_manifest)} of {num(fp.packages_in_image_manifest)} packages in the {Math.round(num(fp.flash_image_bytes) / 1048576)} MiB flash image. {String(fp.limits ?? "")}</p>
             </div>
             <div className="card">
-              <div className="row" style={{ justifyContent: "space-between" }}><h3 className="h3">Memory at rest, after the soak</h3><Chip kind="ok">measured</Chip></div>
+              <div className="row" style={{ justifyContent: "space-between" }}><h3 className="h3">Memory at rest, after the soak</h3><Chip kind="warn">s17, collected by hand, superseded by the s19 table below</Chip></div>
               {ram.mem_total_kb ? (<>
                 <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-1px", marginTop: 10 }}>{Math.round(num(ram.mem_available_kb) / num(ram.mem_total_kb) * 100)} % free</div>
                 <div className="small muted">{fmt(num(ram.mem_available_kb))} of {fmt(num(ram.mem_total_kb))} kB available on the emulated 1 GB BMC</div>
@@ -132,17 +132,19 @@ export default function Soak() {
       {f19 && (() => {
         const im = (f19.images ?? {}) as Record<string, Doc>;
         const cols: [string, string][] = [["stock", "Stock OpenBMC (no Sentinel)"], ["default", "Sentinel, default image"], ["hardened", "Sentinel, hardened image"]];
-        const idle: Record<string, [string, string]> = { default: ["874,704", "≈ 71 %"], hardened: ["878,176", "≈ 71 %"] };
+        const ii = ((d?.idle_s19 as Doc | null | undefined)?.images ?? {}) as Record<string, Doc>;
+        const idleRam = (k: string) => ii[k] ? fmt(num(ii[k].mem_available_kb)) : "not saved";
+        const idleCpu = (k: string) => ii[k] ? `≈ ${Math.round(num(ii[k].cpu_busy_percent_mean))} %` : "not saved";
         return (
           <Section eyebrow="Footprint · measured 2 Nov 2026 (images s19)" title="Default, hardened and stock side by side" testid="footprint-s19">
             <div className="card scrollx"><table><thead><tr><th></th>{cols.map(([k, t]) => <th key={k}>{t}</th>)}</tr></thead><tbody>
               <tr><td>Packages</td>{cols.map(([k]) => <td key={k} className="mono">{fmt(num(im[k]?.packages))}</td>)}</tr>
               <tr><td>Installed size (KiB, from buildhistory)</td>{cols.map(([k]) => <td key={k} className="mono">{fmt(num(im[k]?.installed_kib))}</td>)}</tr>
               <tr><td>Sentinel packages (KiB)</td>{cols.map(([k]) => <td key={k} className="mono">{fmt(num(im[k]?.sentinel_kib))}{k !== "stock" ? ` (${String(im[k]?.sentinel_share_percent)} %)` : ""}</td>)}</tr>
-              <tr><td>Memory available at idle (kB)</td><td className="faint">not measured</td><td className="mono">{idle.default[0]}</td><td className="mono">{idle.hardened[0]}</td></tr>
-              <tr><td>CPU busy at idle (emulator)</td><td className="faint">not measured</td><td className="mono">{idle.default[1]}</td><td className="mono">{idle.hardened[1]}</td></tr>
+              <tr><td>Memory available at idle (kB)</td><td className="faint">not measured</td><td className="mono">{idleRam("default")}</td><td className="mono">{idleRam("hardened")}</td></tr>
+              <tr><td>CPU busy at idle (emulator)</td><td className="faint">not measured</td><td className="mono">{idleCpu("default")}</td><td className="mono">{idleCpu("hardened")}</td></tr>
             </tbody></table></div>
-            <p className="small muted" style={{ marginTop: 12 }}>Everything our build adds over the stock image comes to {fmt(num((f19.default_vs_stock as Doc | undefined)?.extra_installed_kib))} KiB across {String((f19.default_vs_stock as Doc | undefined)?.extra_packages)} more packages (Sentinel packages, TPM tools and kernel options). The CPU figure is emulator time, good for comparing the two images, not a hardware number. Idle RAM and CPU: 10 minutes idle, one boot per image, raw files in evidence/P09/footprint/idle-s19.</p>
+            <p className="small muted" style={{ marginTop: 12 }}>Everything our build adds over the stock image comes to {fmt(num((f19.default_vs_stock as Doc | undefined)?.extra_installed_kib))} KiB across {String((f19.default_vs_stock as Doc | undefined)?.extra_packages)} more packages (Sentinel packages, TPM tools and kernel options). The CPU figure is emulator time, good for comparing the two images, not a hardware number. Idle RAM and CPU: 10 minutes idle, one boot per image, raw files and summary.json (made by bench/idle-summary.py) in evidence/P09/footprint/idle-s19.</p>
           </Section>
         );
       })()}

@@ -17,7 +17,7 @@ def test_facts_are_counted_from_files(tmp_path):
 def test_soak_is_null_until_a_real_run_exists():
     c = TestClient(create_app())
     d = c.get("/api/soak").json()
-    assert set(d) == {"soak", "footprint", "footprint_s19", "vex"}
+    assert set(d) == {"soak", "footprint", "footprint_s19", "idle_s19", "vex"}
 
 
 def test_speed_option_is_a_pause_before_each_step(monkeypatch):
