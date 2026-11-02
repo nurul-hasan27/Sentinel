@@ -31,3 +31,8 @@ Started 2026-11-02. Rule: a status changes only when a check ran.
 - Azure CLI first failed with a DNS error (management.azure.com not resolved: a laptop network blip); it worked on retry. The VM was already running.
 - The Mac's public address had moved again to 157.41.241.248, outside 157.41.228.0/23 (that range is 157.41.228.0 to 157.41.229.255). SSH: "Connection refused". Nothing was built. Deallocated (confirmed).
 - The carrier address changed three times in one day (228.20 → 228.143 → 229.127 → 241.248). A /32 or a /23 will not hold. Options for Nurul, not mine to change: a wider range (more addresses may reach SSH), or the VM's own sign-in route (Azure Bastion / serial console / `az ssh vm`, which does not depend on the source address), or keep running `az network nsg rule update ... --source-address-prefixes <current Mac IP>/32` each time.
+
+## Third attempt (2026-11-02, rule = 157.41.241.248/32, matches the Mac's ipify address)
+- VM started (up 4 min); inside the VM (via `az vm run-command`, no SSH) ssh.socket active and port 22 listening. NSG rule checked: Allow, port 22, source 157.41.241.248/32.
+- From the Mac: `ssh` "Connection refused" (8 retries over 2 min), `nc` "Operation timed out". Refused-and-timed-out together point to the Mac's outgoing path (carrier NAT / other address than ipify shows), not the firewall rule or sshd. Nothing built. Deallocated (confirmed). VM ≈0.15 h, ≈$0.03; Track B total ≈0.55 h ≈$0.11.
+- Way around that does not depend on the source address: run Track B's VM commands through `az vm run-command` (works now, no SSH) or `az ssh vm`. Not switched without Nurul's OK.
