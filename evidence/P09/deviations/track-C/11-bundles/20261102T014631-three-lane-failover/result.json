@@ -1,0 +1,36 @@
+{
+  "run_id": "20261102T014631-three-lane-failover",
+  "story": "three-lane-failover",
+  "ok": false,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 86.3,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": false,
+      "assertions": [
+        {
+          "name": "block ran",
+          "ok": false,
+          "detail": "RuntimeError: lane i2c via mctpi2c9: the BMC did not finish discovering the device (only 2 frames seen; see ssh.jsonl)"
+        }
+      ],
+      "outputs": {}
+    }
+  ]
+}
