@@ -48,6 +48,7 @@ test("new screens on the live server show the server's real data", async ({ page
   const soak = await (await request.get(B + "api/soak")).json();
 
   await page.goto(B + "#/");
+  await page.getByTestId("ov-blocks").scrollIntoViewIfNeeded();                   // the figure counts up when it scrolls into view
   await expect(page.getByTestId("ov-blocks")).toContainText(String(blocks.length));
   await expect(page.getByTestId("emulated-banner")).toContainText("EMULATED");
 
