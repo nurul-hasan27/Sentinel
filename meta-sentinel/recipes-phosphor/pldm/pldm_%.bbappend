@@ -16,6 +16,7 @@ SRC_URI:append = " \
     file://0005-sentinel-pdr-and-cper-ported.patch \
     file://0006-sentinel-93800-manual-activation-ported.patch \
     file://0007-sentinel-pre-condition-ported.patch \
+    file://0008-sentinel-fix-name-clash-in-ported-93800.patch \
     "
 
 EXTRA_OEMESON:append = " -Dfw-update-targets-json=/usr/share/sentinel/fw-update-targets.json"
