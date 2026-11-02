@@ -1,0 +1,176 @@
+
+Running 10 tests using 1 worker
+
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:45] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:45] "GET /assets/index-D8K8iteA.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:45] "GET /assets/index-uZ8-WdxZ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:46] "GET /assets/Overview-Dx8S_eme.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:46] "GET /assets/useData-CMlhGZcW.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:46] "GET /assets/overview-DIH1tske.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:46] "GET /data/blocks.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:46] "GET /data/stories.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:46] "GET /data/runs.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:46] "GET /data/soak.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/Composer-CF8-Gl1d.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/Evidence-C1VlCHQ_.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/Compare-CbKfdj6J.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/StoryRun-B4_0i5xC.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/BlindWindow-CYbQdgJz.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/ThermalChart-CP4zbLje.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/Rack-DJRxAKf8.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/BreakIt-DffqVtN5.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/StageA-D2ae7hzm.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/Soak-D_UCZ5Gk.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/WhatItTook-BCoElgih.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/Impact-C0v23oaA.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/DataContract-avefNLMQ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/Present-B9iqSDqp.js HTTP/1.1" 200 -
+  ✓   1 tests-static/static.spec.ts:13:1 › banner on every screen, including the replay-only note (2.7s)
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/index-D8K8iteA.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:47] "GET /assets/index-uZ8-WdxZ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:48] "GET /assets/Library-CVJYAywQ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:48] "GET /assets/useData-CMlhGZcW.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:48] "GET /assets/overview-DIH1tske.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:48] "GET /data/blocks.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:48] "GET /data/runs.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:48] "GET /data/stories.json HTTP/1.1" 200 -
+  ✓   2 tests-static/static.spec.ts:21:1 › scenarios: only curated stories, every run button disabled with the note (2.2s)
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:49] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:49] "GET /assets/index-D8K8iteA.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:49] "GET /assets/index-uZ8-WdxZ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:50] "GET /assets/Library-CVJYAywQ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:50] "GET /assets/useData-CMlhGZcW.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:50] "GET /assets/overview-DIH1tske.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:50] "GET /data/stories.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:50] "GET /data/runs.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:50] "GET /data/blocks.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:51] "GET /assets/Journey-DpyCVKWw.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:51] "GET /assets/ThermalChart-CP4zbLje.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:51] "GET /assets/Journey-DLioOiRN.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:52] "GET /data/nodes.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:43:52] "GET /data/runs/20261030T003001-bad-night-in-the-rack/trace.json HTTP/1.1" 200 -
+  ✓   3 tests-static/static.spec.ts:38:3 › replay plays the saved run: bad-night-in-the-rack (10.4s)
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:00] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:00] "GET /assets/index-D8K8iteA.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:00] "GET /assets/index-uZ8-WdxZ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:01] "GET /assets/Library-CVJYAywQ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:01] "GET /assets/overview-DIH1tske.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:01] "GET /assets/useData-CMlhGZcW.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:01] "GET /data/stories.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:01] "GET /data/runs.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:01] "GET /data/blocks.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:02] "GET /assets/Journey-DLioOiRN.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:02] "GET /assets/ThermalChart-CP4zbLje.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:02] "GET /assets/Journey-DpyCVKWw.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:02] "GET /data/nodes.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:02] "GET /data/runs/20261030T004635-flagship-update-under-fire/trace.json HTTP/1.1" 200 -
+  ✓   4 tests-static/static.spec.ts:38:3 › replay plays the saved run: flagship-update-under-fire (9.8s)
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:10] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:10] "GET /assets/index-D8K8iteA.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:10] "GET /assets/index-uZ8-WdxZ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:10] "GET /assets/Library-CVJYAywQ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:10] "GET /assets/overview-DIH1tske.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:10] "GET /assets/useData-CMlhGZcW.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:11] "GET /data/blocks.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:11] "GET /data/stories.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:11] "GET /data/runs.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:12] "GET /assets/Journey-DpyCVKWw.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:12] "GET /assets/Journey-DLioOiRN.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:12] "GET /assets/ThermalChart-CP4zbLje.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:12] "GET /data/nodes.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:12] "GET /data/runs/20261029T234423-e39b-standby-first-update/trace.json HTTP/1.1" 200 -
+  ✓   5 tests-static/static.spec.ts:38:3 › replay plays the saved run: e39b-standby-first-update (5.2s)
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:15] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:15] "GET /assets/index-D8K8iteA.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:15] "GET /assets/index-uZ8-WdxZ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:16] "GET /assets/Library-CVJYAywQ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:16] "GET /assets/useData-CMlhGZcW.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:16] "GET /assets/overview-DIH1tske.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:16] "GET /data/stories.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:16] "GET /data/blocks.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:16] "GET /data/runs.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:17] "GET /assets/Journey-DpyCVKWw.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:17] "GET /assets/Journey-DLioOiRN.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:17] "GET /assets/ThermalChart-CP4zbLje.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:17] "GET /data/nodes.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:17] "GET /data/runs/20261029T185030-e32b-hold-release-redfish/trace.json HTTP/1.1" 200 -
+  ✓   6 tests-static/static.spec.ts:38:3 › replay plays the saved run: e32b-hold-release-redfish (6.5s)
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:21] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:21] "GET /assets/index-uZ8-WdxZ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:21] "GET /assets/index-D8K8iteA.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:22] "GET /assets/Journey-DLioOiRN.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:22] "GET /assets/Journey-DpyCVKWw.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:22] "GET /assets/useData-CMlhGZcW.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:22] "GET /assets/ThermalChart-CP4zbLje.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:23] "GET /data/nodes.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:23] "GET /data/runs.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:23] "GET /data/stories.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:23] "GET /assets/Composer-CF8-Gl1d.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:24] "GET /data/blocks.json HTTP/1.1" 200 -
+  ✓   7 tests-static/static.spec.ts:54:1 › no live run: the live route refuses, the composer cannot save or run (2.4s)
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:24] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:24] "GET /assets/index-D8K8iteA.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:24] "GET /assets/index-uZ8-WdxZ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:25] "GET /assets/useData-CMlhGZcW.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:25] "GET /assets/Journey-DpyCVKWw.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:25] "GET /assets/Journey-DLioOiRN.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:25] "GET /assets/ThermalChart-CP4zbLje.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:25] "GET /data/nodes.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:25] "GET /data/runs.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:25] "GET /data/stories.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:25] "GET /data/runs/20261030T010134-flagship-rack-day/trace.json HTTP/1.1" 200 -
+  ✓   8 tests-static/static.spec.ts:70:1 › source drawer opens without any server (4.4s)
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:28] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:28] "GET /assets/index-uZ8-WdxZ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:28] "GET /assets/index-D8K8iteA.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /assets/useData-CMlhGZcW.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /assets/Evidence-C1VlCHQ_.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] code 404, message File not found
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261030T010134-flagship-rack-day/ledger.json HTTP/1.1" 404 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261030T003001-bad-night-in-the-rack/ledger.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] code 404, message File not found
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261029T234423-e39b-standby-first-update/ledger.json HTTP/1.1" 404 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261030T004635-flagship-update-under-fire/ledger.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261030T003001-bad-night-in-the-rack/trace.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261029T185030-e32b-hold-release-redfish/ledger.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261029T184227-e42-tpm-ledger-key/ledger.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261029T183403-e42-tpm-ledger-key/ledger.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261029T182156-e31e-staged-update-survives-bmc-reboot/ledger.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] code 404, message File not found
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] code 404, message File not found
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261027T233330-e25-bmc-failover/ledger.json HTTP/1.1" 404 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] code 404, message File not found
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] code 404, message File not found
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261027T170125-e26-surge-capping/ledger.json HTTP/1.1" 404 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261026T140139-e37-bmc-restart-classic/ledger.json HTTP/1.1" 404 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261026T140757-e38-bmc-restart-prepared/ledger.json HTTP/1.1" 404 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261020T232647-forged-part-refused/ledger.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:29] "GET /data/runs/20261020T232534-forged-part-refused/ledger.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:30] "GET /assets/BreakIt-DffqVtN5.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:31] "GET /data/runs/20261020T232647-forged-part-refused/trace.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:31] "GET /data/nodes.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:31] "GET /data/runs/20261020T232534-forged-part-refused/trace.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:31] "GET /assets/Soak-D_UCZ5Gk.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:31] "GET /data/soak.json HTTP/1.1" 200 -
+  ✓   9 tests-static/static.spec.ts:78:1 › evidence, break-it, soak/footprint/CVE show saved evidence, nothing planned or invented (3.7s)
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:32] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:32] "GET /assets/index-uZ8-WdxZ.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:32] "GET /assets/index-D8K8iteA.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:33] "GET /assets/StageA-D2ae7hzm.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:33] "GET /assets/useData-CMlhGZcW.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:33] "GET /assets/StoryRun-B4_0i5xC.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:33] "GET /data/runs.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:33] "GET /data/runs/20261029T234423-e39b-standby-first-update/trace.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:34] "GET /data/runs/20261029T185030-e32b-hold-release-redfish/trace.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:35] "GET /assets/Rack-DJRxAKf8.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:35] "GET /assets/ThermalChart-CP4zbLje.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:35] "GET /assets/BlindWindow-CYbQdgJz.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:35] "GET /assets/Compare-CbKfdj6J.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:35] "GET /data/runs/20261020T232647-forged-part-refused/trace.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [02/Nov/2026 13:44:35] "GET /data/runs/20261020T232534-forged-part-refused/trace.json HTTP/1.1" 200 -
+  ✓  10 tests-static/static.spec.ts:95:1 › bug vs fix, blind window, rack, peer, tpm and hold-release screens have saved runs to show (3.8s)
+
+  10 passed (52.5s)
+exit 0

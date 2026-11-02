@@ -172,3 +172,11 @@ Block READMEs; ADRs (TPM key design, pending-activation marker, Redfish identity
 8. **Stages:** approve the whole plan with a stop and your per-item acceptance after each of A, B and C (recommended), or approve Stage A only now?
 9. **Timeboxes:** stall hunt and TPM bring-up get 3 attempts each, then I report instead of grinding; OK?
 10. **Console polish scope:** presenter mode, `run --speed`, composer polish and the four remaining screens listed in PHASES.md/BACKLOG; anything you want added or dropped?
+
+## Amendment 2026-11-02 (Nurul's decisions in chat; recorded here because they change the approved plan)
+- **Soak (row "Soak", deviation 22):** the 22 h soak of 2026-10-30/31 stays the record; no new soak with injected restarts only. Its growth check FAILED and is accepted as a finding (DECISIONS-2026-10-31.md).
+- **Flagship "rack day" (B2, deviation 28):** two BMCs, not three.
+- **Stage C kit (deviation 35):** keeps the operator's own off/on commands (ADR 0052); test_ac_cycles and lib/pdu are not reused.
+- **Deviation 36:** closed as impossible by design (no software on the BMC can tell the emulator from a board); the kit refuses by flag, loopback and operator declaration.
+- **Downloads approved:** OpenMetrics validator source (14) and DMTF Redfish-Service-Validator (37).
+Everything else in deviations 11, 13-15, 17, 18, 23, 24, 27, 29-33 and 37 was worked as planned, with the open parts listed in DEVIATIONS.md (update 2026-11-02). Nothing was marked complete without a saved log.

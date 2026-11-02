@@ -1,0 +1,511 @@
+PARTIAL RUN: --ignore=emulators/accelerator/tests/test_mctp.py (needs pymctp 0.4.0, not installed after the .venv rebuild)
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+................FFF................................s.................... [ 31%]
+........................................................................ [ 41%]
+.s...................................................................... [ 52%]
+........................................................................ [ 62%]
+........................................................................ [ 73%]
+...........FFFFFF....................................................... [ 83%]
+........................................................................ [ 94%]
+.......................................                                  [100%]
+=================================== FAILURES ===================================
+_________ test_good_package_carries_a_valid_image_and_the_header_uuid __________
+
+    def test_good_package_carries_a_valid_image_and_the_header_uuid():
+>       p = P.make("1.1.0")
+            ^^^^^^^^^^^^^^^
+
+orchestrator/tests/test_lifecycle_packages.py:13: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+version = '1.1.0', form = 'good', staged = False, force = False, python = None
+payload_kib = 16
+
+    def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None, payload_kib: int = 16) -> Package:
+        """form: good | corrupt (image fails its own integrity check) | bad-firmware (valid, but measures wrongly) | hangs (valid and attests, then stops responding 5 s after it starts) | bad-package-crc is not offered:
+        the BMC's own parser already rejects those (P06 E18).  staged=True builds an image that needs a device reset and asks for that method."""
+        _emulators_on_path()
+        from accelerator import banks
+        xor = BAD_XOR if form == "bad-firmware" else GOOD_XOR.get(version, 0x20)
+        img = banks.build_image(version, meas_xor=xor, payload_size=payload_kib * 1024, needs_reset=staged, hangs=(form == "hangs"))
+        if form == "corrupt":
+            b = bytearray(img); b[120] ^= 0xFF; img = bytes(b)            # still the right size and header; the trailing digest no longer matches
+        meta = {
+            "PackageHeaderInformation": {"PackageHeaderIdentifier": "F018878CCB7D49439800A02F059ACA02", "PackageHeaderFormatVersion": 1,
+                                         "PackageReleaseDateTime": "2026-10-22 00:00:00", "PackageVersionString": f"sentinel-accelerator-{version}"},
+            "FirmwareDeviceIdentificationArea": [{"DeviceUpdateOptionFlags": [], "ComponentImageSetVersionString": version, "ApplicableComponents": [0],
+                                                  "Descriptors": [{"DescriptorType": 2, "DescriptorData": DEVICE_UUID.hex().upper()}]}],
+            "ComponentImageInformationArea": [{"ComponentClassification": 10, "ComponentIdentifier": 1, "ComponentComparisonStamp": f"0x{stamp_of(version):08X}",
+                                               "ComponentOptions": ([0] if force else []) + [1],
+                                               "RequestedComponentActivationMethod": [METHOD["medium-reset" if staged else "automatic"]],
+                                               "ComponentVersionString": version}],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); (d / "meta.json").write_text(json.dumps(meta)); (d / "fw.bin").write_bytes(img)
+            py = python or str(ROOT / ".venv/bin/python")
+            r = subprocess.run([py, str(TOOL), str(d / "pkg.bin"), str(d / "meta.json"), str(d / "fw.bin")], capture_output=True, text=True)
+            if r.returncode != 0 or not (d / "pkg.bin").exists():
+>               raise RuntimeError(f"package tool failed: {r.stdout[-300:]} {r.stderr[-300:]}")
+E               RuntimeError: package tool failed:  Traceback (most recent call last):
+E                 File "/Users/nurulhasan/Developer/Sentinel/bench/.cache/pldm-src/tools/fw-update/pldm_fwup_pkg_creator.py", line 15, in <module>
+E                   from bitarray import bitarray
+E               ModuleNotFoundError: No module named 'bitarray'
+
+orchestrator/sentinel/lifecycle/packages.py:65: RuntimeError
+________________________ test_forms_differ_as_intended _________________________
+
+    def test_forms_differ_as_intended():
+>       good, bad, corrupt, staged = P.make("1.1.0"), P.make("1.1.0", "bad-firmware"), P.make("1.1.0", "corrupt"), P.make("1.1.0", staged=True)
+                                     ^^^^^^^^^^^^^^^
+
+orchestrator/tests/test_lifecycle_packages.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+version = '1.1.0', form = 'good', staged = False, force = False, python = None
+payload_kib = 16
+
+    def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None, payload_kib: int = 16) -> Package:
+        """form: good | corrupt (image fails its own integrity check) | bad-firmware (valid, but measures wrongly) | hangs (valid and attests, then stops responding 5 s after it starts) | bad-package-crc is not offered:
+        the BMC's own parser already rejects those (P06 E18).  staged=True builds an image that needs a device reset and asks for that method."""
+        _emulators_on_path()
+        from accelerator import banks
+        xor = BAD_XOR if form == "bad-firmware" else GOOD_XOR.get(version, 0x20)
+        img = banks.build_image(version, meas_xor=xor, payload_size=payload_kib * 1024, needs_reset=staged, hangs=(form == "hangs"))
+        if form == "corrupt":
+            b = bytearray(img); b[120] ^= 0xFF; img = bytes(b)            # still the right size and header; the trailing digest no longer matches
+        meta = {
+            "PackageHeaderInformation": {"PackageHeaderIdentifier": "F018878CCB7D49439800A02F059ACA02", "PackageHeaderFormatVersion": 1,
+                                         "PackageReleaseDateTime": "2026-10-22 00:00:00", "PackageVersionString": f"sentinel-accelerator-{version}"},
+            "FirmwareDeviceIdentificationArea": [{"DeviceUpdateOptionFlags": [], "ComponentImageSetVersionString": version, "ApplicableComponents": [0],
+                                                  "Descriptors": [{"DescriptorType": 2, "DescriptorData": DEVICE_UUID.hex().upper()}]}],
+            "ComponentImageInformationArea": [{"ComponentClassification": 10, "ComponentIdentifier": 1, "ComponentComparisonStamp": f"0x{stamp_of(version):08X}",
+                                               "ComponentOptions": ([0] if force else []) + [1],
+                                               "RequestedComponentActivationMethod": [METHOD["medium-reset" if staged else "automatic"]],
+                                               "ComponentVersionString": version}],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); (d / "meta.json").write_text(json.dumps(meta)); (d / "fw.bin").write_bytes(img)
+            py = python or str(ROOT / ".venv/bin/python")
+            r = subprocess.run([py, str(TOOL), str(d / "pkg.bin"), str(d / "meta.json"), str(d / "fw.bin")], capture_output=True, text=True)
+            if r.returncode != 0 or not (d / "pkg.bin").exists():
+>               raise RuntimeError(f"package tool failed: {r.stdout[-300:]} {r.stderr[-300:]}")
+E               RuntimeError: package tool failed:  Traceback (most recent call last):
+E                 File "/Users/nurulhasan/Developer/Sentinel/bench/.cache/pldm-src/tools/fw-update/pldm_fwup_pkg_creator.py", line 15, in <module>
+E                   from bitarray import bitarray
+E               ModuleNotFoundError: No module named 'bitarray'
+
+orchestrator/sentinel/lifecycle/packages.py:65: RuntimeError
+__________________ test_rollback_package_is_older_and_forced ___________________
+
+    def test_rollback_package_is_older_and_forced():
+>       old = P.make("1.0.0", force=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+orchestrator/tests/test_lifecycle_packages.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+version = '1.0.0', form = 'good', staged = False, force = True, python = None
+payload_kib = 16
+
+    def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None, payload_kib: int = 16) -> Package:
+        """form: good | corrupt (image fails its own integrity check) | bad-firmware (valid, but measures wrongly) | hangs (valid and attests, then stops responding 5 s after it starts) | bad-package-crc is not offered:
+        the BMC's own parser already rejects those (P06 E18).  staged=True builds an image that needs a device reset and asks for that method."""
+        _emulators_on_path()
+        from accelerator import banks
+        xor = BAD_XOR if form == "bad-firmware" else GOOD_XOR.get(version, 0x20)
+        img = banks.build_image(version, meas_xor=xor, payload_size=payload_kib * 1024, needs_reset=staged, hangs=(form == "hangs"))
+        if form == "corrupt":
+            b = bytearray(img); b[120] ^= 0xFF; img = bytes(b)            # still the right size and header; the trailing digest no longer matches
+        meta = {
+            "PackageHeaderInformation": {"PackageHeaderIdentifier": "F018878CCB7D49439800A02F059ACA02", "PackageHeaderFormatVersion": 1,
+                                         "PackageReleaseDateTime": "2026-10-22 00:00:00", "PackageVersionString": f"sentinel-accelerator-{version}"},
+            "FirmwareDeviceIdentificationArea": [{"DeviceUpdateOptionFlags": [], "ComponentImageSetVersionString": version, "ApplicableComponents": [0],
+                                                  "Descriptors": [{"DescriptorType": 2, "DescriptorData": DEVICE_UUID.hex().upper()}]}],
+            "ComponentImageInformationArea": [{"ComponentClassification": 10, "ComponentIdentifier": 1, "ComponentComparisonStamp": f"0x{stamp_of(version):08X}",
+                                               "ComponentOptions": ([0] if force else []) + [1],
+                                               "RequestedComponentActivationMethod": [METHOD["medium-reset" if staged else "automatic"]],
+                                               "ComponentVersionString": version}],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); (d / "meta.json").write_text(json.dumps(meta)); (d / "fw.bin").write_bytes(img)
+            py = python or str(ROOT / ".venv/bin/python")
+            r = subprocess.run([py, str(TOOL), str(d / "pkg.bin"), str(d / "meta.json"), str(d / "fw.bin")], capture_output=True, text=True)
+            if r.returncode != 0 or not (d / "pkg.bin").exists():
+>               raise RuntimeError(f"package tool failed: {r.stdout[-300:]} {r.stderr[-300:]}")
+E               RuntimeError: package tool failed:  Traceback (most recent call last):
+E                 File "/Users/nurulhasan/Developer/Sentinel/bench/.cache/pldm-src/tools/fw-update/pldm_fwup_pkg_creator.py", line 15, in <module>
+E                   from bitarray import bitarray
+E               ModuleNotFoundError: No module named 'bitarray'
+
+orchestrator/sentinel/lifecycle/packages.py:65: RuntimeError
+________ test_uploads_new_and_rollback_packages_and_reports_activation _________
+
+    def test_uploads_new_and_rollback_packages_and_reports_activation():
+        b = FakeBench([{"index": 1, "type": "update_activated", "body": {}}, {"index": 2, "type": "verdict", "body": {"kind": "attestation", "recommendation": "trusted"}}])
+>       ctx, a = run(b, {**P, "expect_outcome": "activated"})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:33: in run
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+blocks/lifecycle/stage-update/block.py:12: in run
+    new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+version = '1.1.0', form = 'good', staged = False, force = False, python = None
+payload_kib = 16
+
+    def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None, payload_kib: int = 16) -> Package:
+        """form: good | corrupt (image fails its own integrity check) | bad-firmware (valid, but measures wrongly) | hangs (valid and attests, then stops responding 5 s after it starts) | bad-package-crc is not offered:
+        the BMC's own parser already rejects those (P06 E18).  staged=True builds an image that needs a device reset and asks for that method."""
+        _emulators_on_path()
+        from accelerator import banks
+        xor = BAD_XOR if form == "bad-firmware" else GOOD_XOR.get(version, 0x20)
+        img = banks.build_image(version, meas_xor=xor, payload_size=payload_kib * 1024, needs_reset=staged, hangs=(form == "hangs"))
+        if form == "corrupt":
+            b = bytearray(img); b[120] ^= 0xFF; img = bytes(b)            # still the right size and header; the trailing digest no longer matches
+        meta = {
+            "PackageHeaderInformation": {"PackageHeaderIdentifier": "F018878CCB7D49439800A02F059ACA02", "PackageHeaderFormatVersion": 1,
+                                         "PackageReleaseDateTime": "2026-10-22 00:00:00", "PackageVersionString": f"sentinel-accelerator-{version}"},
+            "FirmwareDeviceIdentificationArea": [{"DeviceUpdateOptionFlags": [], "ComponentImageSetVersionString": version, "ApplicableComponents": [0],
+                                                  "Descriptors": [{"DescriptorType": 2, "DescriptorData": DEVICE_UUID.hex().upper()}]}],
+            "ComponentImageInformationArea": [{"ComponentClassification": 10, "ComponentIdentifier": 1, "ComponentComparisonStamp": f"0x{stamp_of(version):08X}",
+                                               "ComponentOptions": ([0] if force else []) + [1],
+                                               "RequestedComponentActivationMethod": [METHOD["medium-reset" if staged else "automatic"]],
+                                               "ComponentVersionString": version}],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); (d / "meta.json").write_text(json.dumps(meta)); (d / "fw.bin").write_bytes(img)
+            py = python or str(ROOT / ".venv/bin/python")
+            r = subprocess.run([py, str(TOOL), str(d / "pkg.bin"), str(d / "meta.json"), str(d / "fw.bin")], capture_output=True, text=True)
+            if r.returncode != 0 or not (d / "pkg.bin").exists():
+>               raise RuntimeError(f"package tool failed: {r.stdout[-300:]} {r.stderr[-300:]}")
+E               RuntimeError: package tool failed:  Traceback (most recent call last):
+E                 File "/Users/nurulhasan/Developer/Sentinel/bench/.cache/pldm-src/tools/fw-update/pldm_fwup_pkg_creator.py", line 15, in <module>
+E                   from bitarray import bitarray
+E               ModuleNotFoundError: No module named 'bitarray'
+
+orchestrator/sentinel/lifecycle/packages.py:65: RuntimeError
+___________ test_staged_uses_on_reset_and_gate_refusal_is_recognised ___________
+
+    def test_staged_uses_on_reset_and_gate_refusal_is_recognised():
+        b = FakeBench([{"index": 1, "type": "update_failed", "body": {"stage": "gate", "verdict": "defer"}}])
+>       ctx, a = run(b, {**P, "staged": True, "expect_outcome": "refused_gate"})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:33: in run
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+blocks/lifecycle/stage-update/block.py:12: in run
+    new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+version = '1.1.0', form = 'good', staged = True, force = False, python = None
+payload_kib = 16
+
+    def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None, payload_kib: int = 16) -> Package:
+        """form: good | corrupt (image fails its own integrity check) | bad-firmware (valid, but measures wrongly) | hangs (valid and attests, then stops responding 5 s after it starts) | bad-package-crc is not offered:
+        the BMC's own parser already rejects those (P06 E18).  staged=True builds an image that needs a device reset and asks for that method."""
+        _emulators_on_path()
+        from accelerator import banks
+        xor = BAD_XOR if form == "bad-firmware" else GOOD_XOR.get(version, 0x20)
+        img = banks.build_image(version, meas_xor=xor, payload_size=payload_kib * 1024, needs_reset=staged, hangs=(form == "hangs"))
+        if form == "corrupt":
+            b = bytearray(img); b[120] ^= 0xFF; img = bytes(b)            # still the right size and header; the trailing digest no longer matches
+        meta = {
+            "PackageHeaderInformation": {"PackageHeaderIdentifier": "F018878CCB7D49439800A02F059ACA02", "PackageHeaderFormatVersion": 1,
+                                         "PackageReleaseDateTime": "2026-10-22 00:00:00", "PackageVersionString": f"sentinel-accelerator-{version}"},
+            "FirmwareDeviceIdentificationArea": [{"DeviceUpdateOptionFlags": [], "ComponentImageSetVersionString": version, "ApplicableComponents": [0],
+                                                  "Descriptors": [{"DescriptorType": 2, "DescriptorData": DEVICE_UUID.hex().upper()}]}],
+            "ComponentImageInformationArea": [{"ComponentClassification": 10, "ComponentIdentifier": 1, "ComponentComparisonStamp": f"0x{stamp_of(version):08X}",
+                                               "ComponentOptions": ([0] if force else []) + [1],
+                                               "RequestedComponentActivationMethod": [METHOD["medium-reset" if staged else "automatic"]],
+                                               "ComponentVersionString": version}],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); (d / "meta.json").write_text(json.dumps(meta)); (d / "fw.bin").write_bytes(img)
+            py = python or str(ROOT / ".venv/bin/python")
+            r = subprocess.run([py, str(TOOL), str(d / "pkg.bin"), str(d / "meta.json"), str(d / "fw.bin")], capture_output=True, text=True)
+            if r.returncode != 0 or not (d / "pkg.bin").exists():
+>               raise RuntimeError(f"package tool failed: {r.stdout[-300:]} {r.stderr[-300:]}")
+E               RuntimeError: package tool failed:  Traceback (most recent call last):
+E                 File "/Users/nurulhasan/Developer/Sentinel/bench/.cache/pldm-src/tools/fw-update/pldm_fwup_pkg_creator.py", line 15, in <module>
+E                   from bitarray import bitarray
+E               ModuleNotFoundError: No module named 'bitarray'
+
+orchestrator/sentinel/lifecycle/packages.py:65: RuntimeError
+______________ test_timeout_is_reported_and_fails_the_expectation ______________
+
+    def test_timeout_is_reported_and_fails_the_expectation():
+        b = FakeBench([])
+>       ctx, a = run(b, {**P, "wait_s": 1, "expect_outcome": "activated"})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:33: in run
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+blocks/lifecycle/stage-update/block.py:12: in run
+    new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+version = '1.1.0', form = 'good', staged = False, force = False, python = None
+payload_kib = 16
+
+    def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None, payload_kib: int = 16) -> Package:
+        """form: good | corrupt (image fails its own integrity check) | bad-firmware (valid, but measures wrongly) | hangs (valid and attests, then stops responding 5 s after it starts) | bad-package-crc is not offered:
+        the BMC's own parser already rejects those (P06 E18).  staged=True builds an image that needs a device reset and asks for that method."""
+        _emulators_on_path()
+        from accelerator import banks
+        xor = BAD_XOR if form == "bad-firmware" else GOOD_XOR.get(version, 0x20)
+        img = banks.build_image(version, meas_xor=xor, payload_size=payload_kib * 1024, needs_reset=staged, hangs=(form == "hangs"))
+        if form == "corrupt":
+            b = bytearray(img); b[120] ^= 0xFF; img = bytes(b)            # still the right size and header; the trailing digest no longer matches
+        meta = {
+            "PackageHeaderInformation": {"PackageHeaderIdentifier": "F018878CCB7D49439800A02F059ACA02", "PackageHeaderFormatVersion": 1,
+                                         "PackageReleaseDateTime": "2026-10-22 00:00:00", "PackageVersionString": f"sentinel-accelerator-{version}"},
+            "FirmwareDeviceIdentificationArea": [{"DeviceUpdateOptionFlags": [], "ComponentImageSetVersionString": version, "ApplicableComponents": [0],
+                                                  "Descriptors": [{"DescriptorType": 2, "DescriptorData": DEVICE_UUID.hex().upper()}]}],
+            "ComponentImageInformationArea": [{"ComponentClassification": 10, "ComponentIdentifier": 1, "ComponentComparisonStamp": f"0x{stamp_of(version):08X}",
+                                               "ComponentOptions": ([0] if force else []) + [1],
+                                               "RequestedComponentActivationMethod": [METHOD["medium-reset" if staged else "automatic"]],
+                                               "ComponentVersionString": version}],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); (d / "meta.json").write_text(json.dumps(meta)); (d / "fw.bin").write_bytes(img)
+            py = python or str(ROOT / ".venv/bin/python")
+            r = subprocess.run([py, str(TOOL), str(d / "pkg.bin"), str(d / "meta.json"), str(d / "fw.bin")], capture_output=True, text=True)
+            if r.returncode != 0 or not (d / "pkg.bin").exists():
+>               raise RuntimeError(f"package tool failed: {r.stdout[-300:]} {r.stderr[-300:]}")
+E               RuntimeError: package tool failed:  Traceback (most recent call last):
+E                 File "/Users/nurulhasan/Developer/Sentinel/bench/.cache/pldm-src/tools/fw-update/pldm_fwup_pkg_creator.py", line 15, in <module>
+E                   from bitarray import bitarray
+E               ModuleNotFoundError: No module named 'bitarray'
+
+orchestrator/sentinel/lifecycle/packages.py:65: RuntimeError
+_ test_release_forms_are_published_wrongly_on_purpose_and_a_release_refusal_is_recognised _
+
+    def test_release_forms_are_published_wrongly_on_purpose_and_a_release_refusal_is_recognised():
+        b = FakeBench([{"index": 1, "type": "update_failed", "body": {"stage": "release", "reason": "unsigned"}}])
+>       ctx, a = run(b, {**P, "release": "unsigned", "expect_outcome": "refused_release"})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:33: in run
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+blocks/lifecycle/stage-update/block.py:12: in run
+    new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+version = '1.1.0', form = 'good', staged = False, force = False, python = None
+payload_kib = 16
+
+    def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None, payload_kib: int = 16) -> Package:
+        """form: good | corrupt (image fails its own integrity check) | bad-firmware (valid, but measures wrongly) | hangs (valid and attests, then stops responding 5 s after it starts) | bad-package-crc is not offered:
+        the BMC's own parser already rejects those (P06 E18).  staged=True builds an image that needs a device reset and asks for that method."""
+        _emulators_on_path()
+        from accelerator import banks
+        xor = BAD_XOR if form == "bad-firmware" else GOOD_XOR.get(version, 0x20)
+        img = banks.build_image(version, meas_xor=xor, payload_size=payload_kib * 1024, needs_reset=staged, hangs=(form == "hangs"))
+        if form == "corrupt":
+            b = bytearray(img); b[120] ^= 0xFF; img = bytes(b)            # still the right size and header; the trailing digest no longer matches
+        meta = {
+            "PackageHeaderInformation": {"PackageHeaderIdentifier": "F018878CCB7D49439800A02F059ACA02", "PackageHeaderFormatVersion": 1,
+                                         "PackageReleaseDateTime": "2026-10-22 00:00:00", "PackageVersionString": f"sentinel-accelerator-{version}"},
+            "FirmwareDeviceIdentificationArea": [{"DeviceUpdateOptionFlags": [], "ComponentImageSetVersionString": version, "ApplicableComponents": [0],
+                                                  "Descriptors": [{"DescriptorType": 2, "DescriptorData": DEVICE_UUID.hex().upper()}]}],
+            "ComponentImageInformationArea": [{"ComponentClassification": 10, "ComponentIdentifier": 1, "ComponentComparisonStamp": f"0x{stamp_of(version):08X}",
+                                               "ComponentOptions": ([0] if force else []) + [1],
+                                               "RequestedComponentActivationMethod": [METHOD["medium-reset" if staged else "automatic"]],
+                                               "ComponentVersionString": version}],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); (d / "meta.json").write_text(json.dumps(meta)); (d / "fw.bin").write_bytes(img)
+            py = python or str(ROOT / ".venv/bin/python")
+            r = subprocess.run([py, str(TOOL), str(d / "pkg.bin"), str(d / "meta.json"), str(d / "fw.bin")], capture_output=True, text=True)
+            if r.returncode != 0 or not (d / "pkg.bin").exists():
+>               raise RuntimeError(f"package tool failed: {r.stdout[-300:]} {r.stderr[-300:]}")
+E               RuntimeError: package tool failed:  Traceback (most recent call last):
+E                 File "/Users/nurulhasan/Developer/Sentinel/bench/.cache/pldm-src/tools/fw-update/pldm_fwup_pkg_creator.py", line 15, in <module>
+E                   from bitarray import bitarray
+E               ModuleNotFoundError: No module named 'bitarray'
+
+orchestrator/sentinel/lifecycle/packages.py:65: RuntimeError
+___________ test_a_modified_package_is_not_the_file_that_was_signed ____________
+
+    def test_a_modified_package_is_not_the_file_that_was_signed():
+        import hashlib
+        b = FakeBench([{"index": 1, "type": "update_failed", "body": {"stage": "release", "reason": "unlisted"}}])
+>       run(b, {**P, "release": "modified-package", "expect_outcome": "refused_release"})
+
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:33: in run
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+blocks/lifecycle/stage-update/block.py:12: in run
+    new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+version = '1.1.0', form = 'good', staged = False, force = False, python = None
+payload_kib = 16
+
+    def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None, payload_kib: int = 16) -> Package:
+        """form: good | corrupt (image fails its own integrity check) | bad-firmware (valid, but measures wrongly) | hangs (valid and attests, then stops responding 5 s after it starts) | bad-package-crc is not offered:
+        the BMC's own parser already rejects those (P06 E18).  staged=True builds an image that needs a device reset and asks for that method."""
+        _emulators_on_path()
+        from accelerator import banks
+        xor = BAD_XOR if form == "bad-firmware" else GOOD_XOR.get(version, 0x20)
+        img = banks.build_image(version, meas_xor=xor, payload_size=payload_kib * 1024, needs_reset=staged, hangs=(form == "hangs"))
+        if form == "corrupt":
+            b = bytearray(img); b[120] ^= 0xFF; img = bytes(b)            # still the right size and header; the trailing digest no longer matches
+        meta = {
+            "PackageHeaderInformation": {"PackageHeaderIdentifier": "F018878CCB7D49439800A02F059ACA02", "PackageHeaderFormatVersion": 1,
+                                         "PackageReleaseDateTime": "2026-10-22 00:00:00", "PackageVersionString": f"sentinel-accelerator-{version}"},
+            "FirmwareDeviceIdentificationArea": [{"DeviceUpdateOptionFlags": [], "ComponentImageSetVersionString": version, "ApplicableComponents": [0],
+                                                  "Descriptors": [{"DescriptorType": 2, "DescriptorData": DEVICE_UUID.hex().upper()}]}],
+            "ComponentImageInformationArea": [{"ComponentClassification": 10, "ComponentIdentifier": 1, "ComponentComparisonStamp": f"0x{stamp_of(version):08X}",
+                                               "ComponentOptions": ([0] if force else []) + [1],
+                                               "RequestedComponentActivationMethod": [METHOD["medium-reset" if staged else "automatic"]],
+                                               "ComponentVersionString": version}],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); (d / "meta.json").write_text(json.dumps(meta)); (d / "fw.bin").write_bytes(img)
+            py = python or str(ROOT / ".venv/bin/python")
+            r = subprocess.run([py, str(TOOL), str(d / "pkg.bin"), str(d / "meta.json"), str(d / "fw.bin")], capture_output=True, text=True)
+            if r.returncode != 0 or not (d / "pkg.bin").exists():
+>               raise RuntimeError(f"package tool failed: {r.stdout[-300:]} {r.stderr[-300:]}")
+E               RuntimeError: package tool failed:  Traceback (most recent call last):
+E                 File "/Users/nurulhasan/Developer/Sentinel/bench/.cache/pldm-src/tools/fw-update/pldm_fwup_pkg_creator.py", line 15, in <module>
+E                   from bitarray import bitarray
+E               ModuleNotFoundError: No module named 'bitarray'
+
+orchestrator/sentinel/lifecycle/packages.py:65: RuntimeError
+_____________________ test_release_none_publishes_nothing ______________________
+
+    def test_release_none_publishes_nothing():
+        b = FakeBench([{"index": 1, "type": "update_failed", "body": {"stage": "release", "reason": "bad-list"}}])
+>       run(b, {**P, "release": "none", "expect_outcome": "refused_release"})
+
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+blocks/lifecycle/stage-update/tests/test_stage_update_block.py:33: in run
+    blk = blockmod.Impl(); ctx.outputs = asyncio.run(blk.run(ctx, params)); return ctx, asyncio.run(blk.verify(ctx, params))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+blocks/lifecycle/stage-update/block.py:12: in run
+    new = P.make(p["version"], p["form"], staged=p["staged"], force=p["force"], payload_kib=p["payload_kib"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+version = '1.1.0', form = 'good', staged = False, force = False, python = None
+payload_kib = 16
+
+    def make(version: str = "1.1.0", form: str = "good", staged: bool = False, force: bool = False, python: str | None = None, payload_kib: int = 16) -> Package:
+        """form: good | corrupt (image fails its own integrity check) | bad-firmware (valid, but measures wrongly) | hangs (valid and attests, then stops responding 5 s after it starts) | bad-package-crc is not offered:
+        the BMC's own parser already rejects those (P06 E18).  staged=True builds an image that needs a device reset and asks for that method."""
+        _emulators_on_path()
+        from accelerator import banks
+        xor = BAD_XOR if form == "bad-firmware" else GOOD_XOR.get(version, 0x20)
+        img = banks.build_image(version, meas_xor=xor, payload_size=payload_kib * 1024, needs_reset=staged, hangs=(form == "hangs"))
+        if form == "corrupt":
+            b = bytearray(img); b[120] ^= 0xFF; img = bytes(b)            # still the right size and header; the trailing digest no longer matches
+        meta = {
+            "PackageHeaderInformation": {"PackageHeaderIdentifier": "F018878CCB7D49439800A02F059ACA02", "PackageHeaderFormatVersion": 1,
+                                         "PackageReleaseDateTime": "2026-10-22 00:00:00", "PackageVersionString": f"sentinel-accelerator-{version}"},
+            "FirmwareDeviceIdentificationArea": [{"DeviceUpdateOptionFlags": [], "ComponentImageSetVersionString": version, "ApplicableComponents": [0],
+                                                  "Descriptors": [{"DescriptorType": 2, "DescriptorData": DEVICE_UUID.hex().upper()}]}],
+            "ComponentImageInformationArea": [{"ComponentClassification": 10, "ComponentIdentifier": 1, "ComponentComparisonStamp": f"0x{stamp_of(version):08X}",
+                                               "ComponentOptions": ([0] if force else []) + [1],
+                                               "RequestedComponentActivationMethod": [METHOD["medium-reset" if staged else "automatic"]],
+                                               "ComponentVersionString": version}],
+        }
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); (d / "meta.json").write_text(json.dumps(meta)); (d / "fw.bin").write_bytes(img)
+            py = python or str(ROOT / ".venv/bin/python")
+            r = subprocess.run([py, str(TOOL), str(d / "pkg.bin"), str(d / "meta.json"), str(d / "fw.bin")], capture_output=True, text=True)
+            if r.returncode != 0 or not (d / "pkg.bin").exists():
+>               raise RuntimeError(f"package tool failed: {r.stdout[-300:]} {r.stderr[-300:]}")
+E               RuntimeError: package tool failed:  Traceback (most recent call last):
+E                 File "/Users/nurulhasan/Developer/Sentinel/bench/.cache/pldm-src/tools/fw-update/pldm_fwup_pkg_creator.py", line 15, in <module>
+E                   from bitarray import bitarray
+E               ModuleNotFoundError: No module named 'bitarray'
+
+orchestrator/sentinel/lifecycle/packages.py:65: RuntimeError
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /Users/nurulhasan/Developer/Sentinel/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] orchestrator/tests/test_live_hello.py:10: live bench test (SENTINEL_LIVE=1)
+SKIPPED [1] orchestrator/tests/test_tui_live.py:13: live bench test (SENTINEL_LIVE=1)
+9 failed, 676 passed, 2 skipped, 1 warning in 236.93s (0:03:56)
+exit 1
