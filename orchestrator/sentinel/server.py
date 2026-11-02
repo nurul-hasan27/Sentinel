@@ -144,6 +144,9 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
         for k, f in (("soak", "soak/summary.json"), ("footprint", "footprint/footprint.json"), ("footprint_s19", "footprint/footprint-s19.json"), ("vex", "vex/summary.json")):
             p = ROOT / "evidence" / "P09" / f
             out[k] = json.loads(p.read_text()) if p.exists() else None
+        # idle RAM and CPU of the s19 images, computed from the saved raw files by bench/idle-summary.py
+        ip = ROOT / "evidence" / "P09" / "footprint" / "idle-s19" / "summary.json"
+        out["idle_s19"] = json.loads(ip.read_text()) if ip.exists() else None
         return out
 
     @app.get("/api/proof")
