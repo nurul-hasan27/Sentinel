@@ -1,0 +1,401 @@
+{
+  "run_id": "20261030T010134-flagship-rack-day",
+  "story": "flagship-rack-day",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 67.0,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "facility/cdu",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "cooling unit answers and is healthy",
+          "ok": true,
+          "detail": "health OK"
+        },
+        {
+          "name": "valve starts open",
+          "ok": true,
+          "detail": "valve at 100 %"
+        }
+      ],
+      "outputs": {
+        "cdu_port": 8070,
+        "pumps": 2,
+        "valve_setpoint": 100,
+        "health": "OK"
+      }
+    },
+    {
+      "step": 3,
+      "block": "facility/power-model",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the power model answers",
+          "ok": true,
+          "detail": "budget 1000.0 W"
+        },
+        {
+          "name": "it starts under budget with no cap",
+          "ok": true,
+          "detail": "600.0 W, cap None"
+        }
+      ],
+      "outputs": {
+        "power_port": 8072,
+        "budget_w": 1000.0,
+        "power_w": 600.0,
+        "cap_w": null
+      }
+    },
+    {
+      "step": 5,
+      "block": "facility/power-surge",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the rack went over budget before the cap",
+          "ok": true,
+          "detail": "peak 1300.0 W of 1000.0 W"
+        },
+        {
+          "name": "the cap was set and read back",
+          "ok": true,
+          "detail": "cap 950.0 W"
+        },
+        {
+          "name": "back under budget within 10 s of going over",
+          "ok": true,
+          "detail": "4.23 s"
+        },
+        {
+          "name": "the draw stays under budget afterwards",
+          "ok": true,
+          "detail": "observed up to 30 s"
+        },
+        {
+          "name": "the ledger shows report, verdict and cap step",
+          "ok": true,
+          "detail": "chain ['facility_received', 'verdict', 'actuation']"
+        }
+      ],
+      "outputs": {
+        "peak_w": 1300.0,
+        "first_over_s": 1.4,
+        "under_after_s": 4.23,
+        "stays_under": true,
+        "budget_w": 1000.0,
+        "cap_w": 950.0,
+        "cap_step_ok": true,
+        "escalated": false,
+        "ledger_chain": [
+          "facility_received",
+          "verdict",
+          "actuation"
+        ],
+        "cap_removed_s": null,
+        "energy_j": 29741.0
+      }
+    },
+    {
+      "step": 7,
+      "block": "observe/metrics-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the reference OpenMetrics parser accepts the page and it ends with # EOF",
+          "ok": true,
+          "detail": "21 families"
+        },
+        {
+          "name": "content type is OpenMetrics text",
+          "ok": true,
+          "detail": "application/openmetrics-text; version=1.0.0; charset=utf-8"
+        },
+        {
+          "name": "all expected families are present",
+          "ok": true,
+          "detail": "missing []"
+        },
+        {
+          "name": "the page is reachable on the BMC itself only",
+          "ok": true,
+          "detail": "listening: loopback"
+        },
+        {
+          "name": "the ledger size on the page matches the ledger file (within 20 lines)",
+          "ok": true,
+          "detail": "page 10, file 10"
+        },
+        {
+          "name": "open holds on the page equal the Coordinator's own list",
+          "ok": true,
+          "detail": "page 0, Coordinator 0"
+        }
+      ],
+      "outputs": {
+        "families": [
+          "sentinel_actuations",
+          "sentinel_cdu_reachable",
+          "sentinel_decisions",
+          "sentinel_escalations",
+          "sentinel_exporter_scrape_duration_seconds",
+          "sentinel_facility_reports",
+          "sentinel_hold_open",
+          "sentinel_holds_open",
+          "sentinel_ledger_entries",
+          "sentinel_ledger_entry",
+          "sentinel_ledger_unreadable_lines",
+          "sentinel_peer_takeovers",
+          "sentinel_power_budget_watts",
+          "sentinel_power_cap_watts",
+          "sentinel_power_demand_watts",
+          "sentinel_power_energy_joules",
+          "sentinel_power_model_reachable",
+          "sentinel_power_watts",
+          "sentinel_pump_ok",
+          "sentinel_valve_setpoint_percent",
+          "sentinel_witness_state"
+        ],
+        "samples": {
+          "sentinel_ledger_entries": 10,
+          "sentinel_ledger_unreadable_lines": 0,
+          "sentinel_ledger_entry_total{type=\"actuation\"}": 1,
+          "sentinel_ledger_entry_total{type=\"cdu_reachable\"}": 1,
+          "sentinel_ledger_entry_total{type=\"cdu_unreachable\"}": 1,
+          "sentinel_ledger_entry_total{type=\"daemon_started\"}": 1,
+          "sentinel_ledger_entry_total{type=\"facility_received\"}": 1,
+          "sentinel_ledger_entry_total{type=\"power_reachable\"}": 1,
+          "sentinel_ledger_entry_total{type=\"power_unreachable\"}": 1,
+          "sentinel_ledger_entry_total{type=\"refvals_loaded\"}": 2,
+          "sentinel_ledger_entry_total{type=\"verdict\"}": 1,
+          "sentinel_holds_open": 0,
+          "sentinel_facility_reports_total{kind=\"power\",level=\"critical\",state=\"asserted\"}": 1,
+          "sentinel_actuations_total{ok=\"true\",step=\"set_power_cap\"}": 1,
+          "sentinel_escalations_total": 0,
+          "sentinel_peer_takeovers_total": 0,
+          "sentinel_witness_state{state=\"none\"}": 1,
+          "sentinel_witness_state{state=\"ok\"}": 0,
+          "sentinel_witness_state{state=\"unreachable\"}": 0,
+          "sentinel_witness_state{state=\"alarm\"}": 0,
+          "sentinel_cdu_reachable": 1,
+          "sentinel_pump_ok{pump=\"1\"}": 1,
+          "sentinel_pump_ok{pump=\"2\"}": 1,
+          "sentinel_valve_setpoint_percent": 100,
+          "sentinel_power_model_reachable": 1,
+          "sentinel_power_watts": 950,
+          "sentinel_power_demand_watts": 1300,
+          "sentinel_power_budget_watts": 1000,
+          "sentinel_power_cap_watts": 950,
+          "sentinel_power_energy_joules_total": 31424,
+          "sentinel_exporter_scrape_duration_seconds": 0.472925
+        },
+        "content_type": "application/openmetrics-text; version=1.0.0; charset=utf-8",
+        "has_eof": true,
+        "bind": "loopback",
+        "holds_metric": 0,
+        "holds_bmc": 0,
+        "ledger_metric": 10,
+        "ledger_file": 10,
+        "energy_joules": 31424,
+        "power_watts": 950
+      }
+    },
+    {
+      "step": 8,
+      "block": "observe/carbon-report",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the result is labelled as an estimate with a source",
+          "ok": true,
+          "detail": "NESO, Britain's Electricity Explained 2024 review"
+        },
+        {
+          "name": "carbon equals energy times intensity",
+          "ok": true,
+          "detail": "0.008729 kWh x 125 g/kWh = 1.0911 g"
+        },
+        {
+          "name": "the day projection for 1000 W is 24 kWh times the intensity",
+          "ok": true,
+          "detail": "3000 g"
+        }
+      ],
+      "outputs": {
+        "energy_kwh": 0.008728888888888888,
+        "g_co2e": 1.0911111111111111,
+        "g_co2_per_kwh": 125,
+        "region": "Great Britain",
+        "year": 2024,
+        "source": "NESO, Britain's Electricity Explained 2024 review",
+        "label": "estimate: operational part only (E x I), public annual average, emulated energy",
+        "projection_g_co2e_1kw_24h": 3000.0
+      }
+    },
+    {
+      "step": 10,
+      "block": "scale/peer-pair",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "one BMC is Active and the other Passive",
+          "ok": true,
+          "detail": "BMC 1 active, BMC 2 passive"
+        },
+        {
+          "name": "the Passive's ledger copy has caught up",
+          "ok": true,
+          "detail": "3 of 3 lines"
+        }
+      ],
+      "outputs": {
+        "active": 1,
+        "passive": 2,
+        "redfish_s": 108,
+        "formed_s": 15.4,
+        "copy_size": 3,
+        "ledger_size": 3
+      }
+    },
+    {
+      "step": 11,
+      "block": "scale/peer-leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC answered with a response rule",
+          "ok": true,
+          "detail": "isolate-and-power-off / leak-critical"
+        },
+        {
+          "name": "a leak hold is open",
+          "ok": true,
+          "detail": "holds ['leak-critical']"
+        },
+        {
+          "name": "the partner's copy caught up",
+          "ok": true,
+          "detail": "0.6 s"
+        }
+      ],
+      "outputs": {
+        "instance": 1,
+        "answer_s": 0.74,
+        "rule": "leak-critical",
+        "recommendation": "isolate-and-power-off",
+        "holds": [
+          "leak-critical"
+        ],
+        "copied_s": 0.6
+      }
+    },
+    {
+      "step": 13,
+      "block": "fault/kill-bmc",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC is now killed",
+          "ok": true,
+          "detail": "state killed"
+        }
+      ],
+      "outputs": {
+        "instance": 1,
+        "mode": "kill",
+        "state": "killed"
+      }
+    },
+    {
+      "step": 14,
+      "block": "scale/failover-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the partner took over within 20 s",
+          "ok": true,
+          "detail": "takeover after 17.9 s"
+        },
+        {
+          "name": "a failover warning came before the takeover",
+          "ok": true,
+          "detail": "warning after 6.0 s"
+        },
+        {
+          "name": "hold 'leak-critical' is open on the new BMC in charge",
+          "ok": true,
+          "detail": "holds ['leak-critical']"
+        },
+        {
+          "name": "the new BMC wrote takeover and inherited-hold entries",
+          "ok": true,
+          "detail": "1 takeover, 1 inherited"
+        }
+      ],
+      "outputs": {
+        "new_active": 2,
+        "old_active": 1,
+        "imminent_after_s": 6.0,
+        "takeover_s": 17.9,
+        "holds": [
+          "leak-critical"
+        ],
+        "inherited_entries": 1,
+        "takeover_entries": 1,
+        "demote_s": null,
+        "dual_active_s": null,
+        "old_role_after": null
+      }
+    },
+    {
+      "step": 16,
+      "block": "scale/peer-leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC answered with a response rule",
+          "ok": true,
+          "detail": "isolate-and-power-off / leak-critical"
+        },
+        {
+          "name": "a leak hold is open",
+          "ok": true,
+          "detail": "holds ['leak-critical']"
+        },
+        {
+          "name": "answered within 10 s",
+          "ok": true,
+          "detail": "0.69 s"
+        }
+      ],
+      "outputs": {
+        "instance": 2,
+        "answer_s": 0.69,
+        "rule": "leak-critical",
+        "recommendation": "isolate-and-power-off",
+        "holds": [
+          "leak-critical"
+        ],
+        "copied_s": null
+      }
+    }
+  ]
+}

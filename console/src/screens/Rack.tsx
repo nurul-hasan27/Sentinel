@@ -22,7 +22,7 @@ const LIMIT_S = 20;
 
 /** The failover rows, read from the E25 trace: who did what and how long it took. */
 function failoverRows(ev: TraceEvent[]) {
-  const scale = ev.filter((e) => e.plane === "scale" && e.source.probe !== "orchestrator");
+  const scale = ev.filter((e) => e.plane === "scale" && !/^step \d+ started$|^(passed|failed)$/.test(e.result));   // the pair blocks record results under the orchestrator probe; only the runner bookkeeping is left out
   const out: { who: string; t: Tone; title: string; detail: string; s: number | null; label: string }[] = [];
   for (const e of scale) {
     if (e.title_plain.startsWith("The pair is formed")) out.push({ who: "PAIR", t: "sca", title: "The pair is formed", detail: `BMC 1 in charge; BMC 2 keeps a copy of its ledger (${e.result.split("; ")[1] ?? ""}).`, s: num(e.result, /^([\d.]+) s/), label: "" });
