@@ -1,0 +1,8 @@
+/srv/sentinel/build/evb-ast2600/tmp/buildstats/20261102015708/phosphor-insecure-signing-key-native-1.0-r1/do_generate_vex
+/srv/sentinel/build/evb-ast2600/tmp/buildstats/20261102015708/phosphor-image-signing-1.0-r1/do_generate_vex
+/srv/sentinel/build/evb-ast2600/tmp/buildstats/20261102013954/attr-2.6.0-r0/do_generate_vex
+/srv/sentinel/build/evb-ast2600/tmp/buildstats/20261102013954/debianutils-native-5.24-r0/do_generate_vex
+/srv/sentinel/build/evb-ast2600/tmp/buildstats/20261102013954/sentinel-trust-0.1-r0/do_generate_vex
+/srv/sentinel/build/evb-ast2600/tmp/buildstats/20261102013954/gettext-minimal-native-1.0-r0/do_generate_vex
+/srv/sentinel/build/evb-ast2600/tmp/buildstats/20261102013954/gperf-native-3.3-r0/do_generate_vex
+/srv/sentinel/build/evb-ast2600/tmp/buildstats/20261102013954/openssl-4.0.2-r0/do_generate_vex

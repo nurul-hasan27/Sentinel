@@ -10,7 +10,7 @@ Reads the build's own list of installed package sizes (Yocto buildhistory, saved
 ## Parameters
 | Name | Type | Default | Effect |
 |---|---|---|---|
-| buildhistory_dir | string | evidence/P09/footprint/buildhistory-s19/default | folder copied from the VM build (`buildhistory/images/<machine>/<libc>/<image>`) |
+| buildhistory_dir | string | evidence/P09/footprint/buildhistory-s19/default/buildhistory-image | folder copied from the VM build (`buildhistory/images/<machine>/<libc>/<image>`) |
 | image | string | evb-ast2600-p09-s19 | label only |
 | prefix | string | sentinel- | package name prefix counted as Sentinel |
 
@@ -27,6 +27,7 @@ Reuses oe-core `buildhistory.bbclass`; the parser is new (a few lines).
 `tests/test_footprint_block.py` (fixture in a temp folder). A real run needs the saved buildhistory folder from a VM build.
 
 ## Known limits
+Emulated image, not real hardware: the build is the same one the emulated BMC runs; no real board was measured.
 Installed sizes are uncompressed; the flash image is compressed (squashfs/xz). Not a delta against a stock image by itself.
 
 ## History

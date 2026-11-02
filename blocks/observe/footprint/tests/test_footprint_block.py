@@ -31,3 +31,13 @@ def test_missing_folder_is_an_error(tmp_path):
         run(tmp_path / "nope"); assert False
     except RuntimeError as e:
         assert "no buildhistory" in str(e)
+
+
+def test_real_saved_buildhistory_of_the_s19_default_image():
+    """Reads the build files saved from the VM (evidence/P09/footprint); skipped where the evidence is absent."""
+    import pytest
+    d = Path(__file__).resolve().parents[4] / "evidence/P09/footprint/buildhistory-s19/default/buildhistory-image"
+    if not (d / "installed-package-sizes.txt").exists():
+        pytest.skip("saved buildhistory not present")
+    ctx, a = run(d)
+    assert ctx.outputs["packages"] > 200 and "sentinel-daemons" in ctx.outputs["sentinel_packages"] and all(x.ok for x in a)

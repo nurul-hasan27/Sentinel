@@ -1,0 +1,13 @@
+DISTRO = openbmc-phosphor
+DISTRO_VERSION = nodistro.0
+USER_CLASSES = buildstats
+IMAGE_CLASSES = qemuboot image-artifact-names image_types_phosphor phosphor-rootfs-postcommands create-spdx-image-3.0 license_image
+IMAGE_FEATURES = allow-root-login obmc-bmc-state-mgmt obmc-bmcweb obmc-chassis-mgmt obmc-chassis-state-mgmt obmc-console obmc-debug-collector obmc-devtools obmc-dmtf-pmci obmc-dmtf-spdm obmc-fan-control obmc-fan-mgmt obmc-flash-mgmt obmc-health-monitor obmc-host-ctl obmc-host-ipmi obmc-host-state-mgmt obmc-ikvm obmc-inventory obmc-leds obmc-logging-mgmt obmc-net-ipmi obmc-network-mgmt obmc-remote-logging-mgmt obmc-sensors obmc-settings-mgmt obmc-software obmc-system-mgmt obmc-telemetry obmc-tpm obmc-user-mgmt obmc-user-mgmt-ldap obmc-webui ssh-server-dropbear
+IMAGE_LINGUAS = 
+IMAGE_INSTALL = packagegroup-core-boot packagegroup-base-extended packagegroup-obmc-apps-extras libnss-systemd pldm pldmtool mctpd sentinel-mctp-lanes sentinel-daemons sentinel-trust spdm sentinel-facility sentinel-lifecycle sentinel-keystore entity-manager dbus-sensors
+BAD_RECOMMENDATIONS = udev-hwdb shared-mime-info systemd-mime e2fsprogs-e2fsck
+NO_RECOMMENDATIONS = 
+PACKAGE_EXCLUDE = 
+ROOTFS_POSTPROCESS_COMMAND =  set_user_group enable_ldap_nsswitch remove_etc_version ; set_pam_login_environment ; sentinel_expire_root; sentinel_pam_no_ipmi;  sentinel_golden_config;  update_root_user_groups zap_empty_root_password   ssh_allow_root_login    rootfs_update_timestamp   write_image_test_data  set_systemd_default_target systemd_sysusers_check systemd_handle_machine_id empty_var_volatile  tidy_shadowutils_files add_empty_root_password_note rootfs_reproducible 
+IMAGE_POSTPROCESS_COMMAND =  buildhistory_get_imageinfo
+IMAGESIZE = 117324
