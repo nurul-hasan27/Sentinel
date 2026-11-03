@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Background, Controls, MarkerType, ReactFlow, type Edge, type Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { api, openStream, type Waiting } from "../api";
+import TransportStrip, { type Transport } from "../bench/TransportStrip";
 import ThermalChart from "./ThermalChart";
 import { Chip, Dot, ErrorBox, Skeleton, Spinner, planeTone, tone } from "../ui/kit";
 import { useData } from "../ui/useData";
@@ -189,6 +190,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
   const [nextBusy, setNextBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [transport, setTransport] = useState<Transport>(() => ({ t0: Date.now() }));
   const logRef = useRef<HTMLDivElement>(null);
   const nodes = useData<Record<string, NodeInfo>>("nodes", api.nodes).data ?? {};
   const runs = useData("runs", api.runs).data;
@@ -197,9 +199,10 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
   useEffect(() => {
     const buf: TraceEvent[] = [];
     let raf = 0;
+    setTransport({ t0: Date.now() });
     // batch bursts of events into one render per frame (replays deliver many events quickly)
-    const flush = () => { raf = 0; setEvents([...buf]); };
-    const close = openStream(mode, runId, (e) => { buf.push(e); if (!raf) raf = requestAnimationFrame(flush); }, (err) => { if (raf) cancelAnimationFrame(raf); setEvents([...buf]); setDone(err); }, setWaiting);
+    const flush = () => { raf = 0; setEvents([...buf]); const now = Date.now(); setTransport((t) => ({ ...t, first: t.first ?? now, last: now })); };
+    const close = openStream(mode, runId, (e) => { buf.push(e); if (!raf) raf = requestAnimationFrame(flush); }, (err) => { if (raf) cancelAnimationFrame(raf); setEvents([...buf]); setDone(err); const now = Date.now(); setTransport((t) => ({ ...t, ended: now })); }, setWaiting);
     return () => { if (raf) cancelAnimationFrame(raf); close(); };
   }, [mode, runId]);
   useEffect(() => { if (waiting) setNextBusy(false); }, [waiting]);
@@ -325,6 +328,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
           </button>
         </div>
       </section>
+      {live && <TransportStrip t={transport} events={n} done={done} />}
 
       {/* ---------- what the system did (panels assembled from the trace) ---------- */}
       {(events.length > 0) && (

@@ -85,3 +85,43 @@ test("busy bench: run button says so", async ({ page }) => {
   await expect(page.getByTestId("live-run-btn")).toBeDisabled();
   await expect(page.getByTestId("live-run-btn")).toContainText("busy");
 });
+
+// ---- the live run player: the path strip follows what really happened (WebSocket is mocked with events from a saved fixture run)
+import { readFileSync } from "node:fs";
+const FIX = "tests/fixture-runs/20261020T153210-e27-ledger-tamper/trace.jsonl";
+const fixtureEvents = () => readFileSync(FIX, "utf8").trim().split("\n").slice(0, 6).map((l) => JSON.parse(l));
+
+test("live run strip: accepted -> running -> finished, all four boxes lit", async ({ page }) => {
+  await page.routeWebSocket(/\/ws\/run\//, (ws) => {
+    for (const e of fixtureEvents()) ws.send(JSON.stringify({ type: "event", event: e }));
+    setTimeout(() => ws.send(JSON.stringify({ type: "done", error: null })), 300);
+  });
+  await page.goto(B + "#/run/live/mock-live-1");
+  await expect(page.getByTestId("mode-badge")).toHaveText("LIVE");
+  await expect(page.getByTestId("transport-strip")).toBeVisible();
+  await expect(page.getByTestId("transport-runner")).toHaveAttribute("data-phase", "ok");
+  for (const id of ["browser", "cloud", "bmc"]) await expect(page.getByTestId(`transport-${id}`)).toHaveAttribute("data-phase", "ok");
+});
+
+test("live run strip: connection lost mid-run is shown as lost, not as running forever", async ({ page }) => {
+  await page.routeWebSocket(/\/ws\/run\//, (ws) => {
+    for (const e of fixtureEvents().slice(0, 3)) ws.send(JSON.stringify({ type: "event", event: e }));
+    setTimeout(() => ws.close(), 300);
+  });
+  await page.goto(B + "#/run/live/mock-live-2");
+  await expect(page.getByTestId("stream-error")).toContainText("connection lost");
+  await expect(page.getByTestId("transport-runner")).toHaveAttribute("data-phase", "bad");
+  await expect(page.getByTestId("transport-runner")).toContainText("Contact lost");
+});
+
+test("live run strip: no answer at all (bench asleep) shows the cloud box red", async ({ page }) => {
+  await page.routeWebSocket(/\/ws\/run\//, (ws) => { ws.close(); });
+  await page.goto(B + "#/run/live/mock-live-3");
+  await expect(page.getByTestId("transport-cloud")).toHaveAttribute("data-phase", "bad");
+});
+
+test("replay does not show the live path strip", async ({ page }) => {
+  await page.goto(B + "#/run/replay/hello-fixture");
+  await expect(page.getByTestId("hop").first()).toBeVisible();
+  await expect(page.getByTestId("transport-strip")).toHaveCount(0);
+});

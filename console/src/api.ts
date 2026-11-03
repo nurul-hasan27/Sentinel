@@ -61,16 +61,20 @@ export function openStream(mode: Mode, runId: string, onEvent: (e: TraceEvent) =
   if (STATIC) return staticStream(mode, runId, onEvent, onDone);
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${location.host}/ws/${mode === "live" ? "run" : "replay"}/${runId}`);
+  let finished = false, closing = false;
+  const end = (err: string | null) => { if (finished) return; finished = true; onDone(err); };
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data);
     if (d.type === "event") onEvent(d.event);
     else if (d.type === "waiting") onWaiting?.({ step: d.step, label: d.label });
     else if (d.type === "resumed") onWaiting?.(null);
-    else if (d.type === "done") onDone(d.error);
-    else if (d.type === "error") onDone(d.message);
+    else if (d.type === "done") end(d.error);
+    else if (d.type === "error") end(d.message);
   };
-  ws.onerror = () => onDone("connection error");
-  return () => ws.close();
+  ws.onerror = () => end("connection error");
+  // P10: a connection that closes before "done" is a dropped run (the cloud bench may have gone to sleep), not a run that is still going
+  ws.onclose = () => { if (!closing) end("connection lost: the bench closed the connection before the run finished"); };
+  return () => { closing = true; ws.close(); };
 }
 
 /** Plays the saved trace at the same pace the server replay uses (50 ms per event). */
