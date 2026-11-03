@@ -16,6 +16,7 @@ sudo apt-get install -y -qq python3-venv python3-pip qemu-system-arm
 sudo mkdir -p /etc/sentinel-demo
 [ -f /etc/sentinel-demo/users ] || { echo "no logins yet: run make-user.py (see docs/DEMO-LIVE-SERVER.md) and copy the file to /etc/sentinel-demo/users"; exit 1; }
 sudo chmod 600 /etc/sentinel-demo/users; sudo chown nurul /etc/sentinel-demo/users
+mkdir -p /srv/sentinel-demo/home
 sudo cp scripts/demo-server/sentinel-demo.service /etc/systemd/system/
 sudo systemctl daemon-reload
 if [ "${1:-}" = "--with-caddy" ]; then

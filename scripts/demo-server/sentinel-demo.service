@@ -14,6 +14,8 @@ Environment=SENTINEL_IMAGE_DEFAULT=evb-ast2600-p10
 Environment=SENTINEL_IMAGE_HARDENED=evb-ast2600-p10-hardened
 Environment=SENTINEL_IMAGE_NAME=evb-ast2600-p10
 EnvironmentFile=-/srv/sentinel-demo/build.env
+# ProtectHome=true makes /home answer "permission denied", which the SSH library (asyncssh) does not accept when it looks for default keys: give it an empty home that does exist.
+Environment=HOME=/srv/sentinel-demo/home
 ExecStart=/srv/sentinel-demo/repo/.venv/bin/sentinel serve --host 127.0.0.1 --port 8765
 Restart=on-failure
 # Hardening: the console only needs its own folder
