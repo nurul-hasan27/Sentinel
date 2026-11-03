@@ -1,0 +1,3085 @@
+{
+ "events": [
+  {
+   "block_id": "system/bmc-boot",
+   "detail_eng": "Starts QEMU -M ast2600-evb with the built OpenBMC image, attaches serial/QMP probes, waits for Redfish ServiceRoot 200, then opens SSH journal and D-Bus probes. Emulated, not real hardware.",
+   "from": "operator",
+   "kind": "send",
+   "plain": "Starts the emulated BMC and waits until its web interface answers.",
+   "plane": "system",
+   "result": "step 1 started",
+   "seq": 0,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:1"
+   },
+   "status": "ok",
+   "step": 1,
+   "t_ms": 439,
+   "title_plain": "Switch the BMC on and wait until it is ready",
+   "to": "qemu-host"
+  },
+  {
+   "block_id": "system/bmc-boot",
+   "detail_eng": null,
+   "from": "operator",
+   "kind": "send",
+   "plain": "We press the power button on the emulated BMC.",
+   "plane": "system",
+   "result": "QEMU launched",
+   "seq": 1,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "bmc-boot:start"
+   },
+   "status": "ok",
+   "step": 1,
+   "t_ms": 440,
+   "title_plain": "Starting the emulated BMC",
+   "to": "qemu-host"
+  },
+  {
+   "block_id": "observe/redfish-events",
+   "detail_eng": "GET /redfish/v1/EventService/SSE with Accept: text/event-stream -> HTTP 200.",
+   "from": "operator",
+   "kind": "process",
+   "plain": "We asked the BMC to push its events to us the moment they happen.",
+   "plane": "observe",
+   "result": "HTTP 200",
+   "seq": 2,
+   "source": {
+    "probe": "redfish",
+    "ref": "sse:open"
+   },
+   "status": "ok",
+   "step": 1,
+   "t_ms": 63297,
+   "title_plain": "Subscribed to the BMC's live event stream",
+   "to": "bmcweb"
+  },
+  {
+   "block_id": "observe/redfish-events",
+   "detail_eng": "Redfish SSE event payload: { \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"2\", \"EventTimestamp\": \"2026-11-02T14:53:16+00:00\", \"Message\": \"Unknown Board with serial number Unknown was installed.\", \"MessageArgs\": [ \"Unknown\", \"Board\", \"Unknown\" ], \"MessageId\": \"OpenBMC.0.5.InventoryAdded\", \"Severity\": \"OK\" } ], \"Id\": \"3\", \"Name\": \"Event Log\" }",
+   "from": "bmcweb",
+   "kind": "result",
+   "plain": "The BMC announced an event on its live stream.",
+   "plane": "observe",
+   "result": "{ \"@odata.type\": \"#Event.v1_4_0.Event\", \"Events\": [ { \"Context\": \"\", \"EventId\": \"2\", \"EventTimestamp\": \"2026-11-02T14:53:16+00:00\", \"Message\": \"Unknown Board with serial number Unknown was installed.\", \"MessageArgs\": [ \"Unknown\", \"Board\", \"Unknown\" ], \"MessageId\": \"OpenBMC.0.5.InventoryAdded\", \"Severity\": \"OK\" } ], \"Id\": \"3\", \"Name\": \"Event Log\" }",
+   "seq": 3,
+   "source": {
+    "probe": "redfish",
+    "ref": "sse:3"
+   },
+   "status": "ok",
+   "step": 1,
+   "t_ms": 65036,
+   "title_plain": "The BMC pushed an event",
+   "to": "operator"
+  },
+  {
+   "block_id": "system/bmc-boot",
+   "detail_eng": null,
+   "from": "qemu-host",
+   "kind": "result",
+   "metrics": {
+    "outputs": {
+     "boot_seconds": 75.2,
+     "redfish_ready": true
+    }
+   },
+   "plain": null,
+   "plane": "system",
+   "result": "passed",
+   "seq": 4,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:1"
+   },
+   "status": "ok",
+   "step": 1,
+   "t_ms": 75621,
+   "title_plain": "Switch the BMC on and wait until it is ready",
+   "to": "operator"
+  },
+  {
+   "block_id": "trust/provision-anchors",
+   "detail_eng": "Reads /etc/sentinel/trust over SSH (dev only): anchors/*.der (SHA-256 each), provisioning.pub, and the Coordinator's ledger entries refvals_loaded / refvals_rejected. Provisioning itself happens at image build time (meta-sentinel sentinel-trust); a production system would provision per device over a secure channel.",
+   "from": "operator",
+   "kind": "send",
+   "plain": "Lists the trust anchors (the only certificate authorities the BMC will accept), the signed known-good firmware values, and the key that signs those values.",
+   "plane": "trust",
+   "result": "step 2 started",
+   "seq": 5,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:2"
+   },
+   "status": "ok",
+   "step": 2,
+   "t_ms": 75623,
+   "title_plain": "Show what the BMC has been told to trust",
+   "to": "trust-store"
+  },
+  {
+   "block_id": "trust/provision-anchors",
+   "detail_eng": "anchors: 63edf8c86bfb4982  test-dmtf-sample-ca.der; provisioning key 96636c3919f41cbc; refvals sha256 5e8489e696e12983",
+   "from": "trust-store",
+   "kind": "result",
+   "plain": "The BMC will accept only devices whose certificate chain leads to one of these authorities, and will compare firmware fingerprints with the signed known-good values.",
+   "plane": "trust",
+   "result": "1 trust anchor(s); reference values loaded",
+   "seq": 6,
+   "source": {
+    "probe": "ssh",
+    "ref": "ssh.jsonl:trust-store"
+   },
+   "status": "ok",
+   "step": 2,
+   "t_ms": 75907,
+   "title_plain": "The BMC's provisioned trust",
+   "to": "operator"
+  },
+  {
+   "block_id": "trust/provision-anchors",
+   "detail_eng": null,
+   "from": "trust-store",
+   "kind": "result",
+   "metrics": {
+    "outputs": {
+     "provisioning_key": "96636c3919f41cbc",
+     "refvals_loaded": true,
+     "refvals_sha256": "5e8489e696e12983"
+    }
+   },
+   "plain": null,
+   "plane": "trust",
+   "result": "passed",
+   "seq": 7,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:2"
+   },
+   "status": "ok",
+   "step": 2,
+   "t_ms": 75907,
+   "title_plain": "Show what the BMC has been told to trust",
+   "to": "operator"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "Starts DMTF's spdm_responder_emu with the identity's test certificates (emulators/spdm/identities.py), bridges MCTP message type 5 from the serial lane to it (emulators/accelerator/spdm_bridge.py), brings up the BMC side of the lane, and waits until the BMC's spdmd sends its first SPDM request. The BMC (not this block) then verifies the device: VCA, certificate chain against the provisioned anchor, CHALLENGE, measurements. Test certificates only; emulated, not real hardware.",
+   "from": "operator",
+   "kind": "send",
+   "plain": "Plugs one or two pretend devices into the BMC. Each one answers the BMC's identity questions in its own way: genuine, a copied certificate without the secret key, tampered firmware, an unknown maker, or a device that never answers.",
+   "plane": "trust",
+   "result": "step 3 started",
+   "seq": 8,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:3"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 75908,
+   "title_plain": "Attach an emulated device that can prove (or fake) who it is",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "signal/accelerator",
+   "detail_eng": null,
+   "fields": [
+    {
+     "byte_range": [
+      0,
+      0
+     ],
+     "name": "serial.flag_start",
+     "value": "0x7e"
+    },
+    {
+     "byte_range": [
+      1,
+      1
+     ],
+     "name": "serial.revision",
+     "value": 1
+    },
+    {
+     "byte_range": [
+      2,
+      2
+     ],
+     "name": "serial.length",
+     "value": 7
+    },
+    {
+     "byte_range": [
+      10,
+      11
+     ],
+     "name": "serial.fcs",
+     "value": "0x4ca1"
+    },
+    {
+     "byte_range": [
+      10,
+      11
+     ],
+     "name": "serial.fcs_ok",
+     "value": true
+    },
+    {
+     "byte_range": [
+      12,
+      12
+     ],
+     "name": "serial.flag_end",
+     "value": "0x7e"
+    },
+    {
+     "byte_range": [
+      4,
+      4
+     ],
+     "name": "mctp.dest_eid",
+     "value": 0
+    },
+    {
+     "byte_range": [
+      5,
+      5
+     ],
+     "name": "mctp.src_eid",
+     "value": 8
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.som",
+     "value": true
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.eom",
+     "value": true
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.seq",
+     "value": 0
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.tag_owner",
+     "value": true
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.tag",
+     "value": 0
+    },
+    {
+     "byte_range": [
+      7,
+      7
+     ],
+     "name": "mctp.msg_type",
+     "value": "0x00"
+    }
+   ],
+   "from": "lane-a",
+   "has_bytes": true,
+   "kind": "result",
+   "plain": "Introductions between the BMC and the accelerator: who are you, what can you do.",
+   "plane": "signal",
+   "result": "3-byte MCTP control message",
+   "seq": 9,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:1"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 79437,
+   "title_plain": "BMC asks the accelerator on serial-a",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "signal/accelerator",
+   "detail_eng": null,
+   "fields": [
+    {
+     "byte_range": [
+      0,
+      0
+     ],
+     "name": "serial.flag_start",
+     "value": "0x7e"
+    },
+    {
+     "byte_range": [
+      1,
+      1
+     ],
+     "name": "serial.revision",
+     "value": 1
+    },
+    {
+     "byte_range": [
+      2,
+      2
+     ],
+     "name": "serial.length",
+     "value": 11
+    },
+    {
+     "byte_range": [
+      14,
+      15
+     ],
+     "name": "serial.fcs",
+     "value": "0x1e03"
+    },
+    {
+     "byte_range": [
+      14,
+      15
+     ],
+     "name": "serial.fcs_ok",
+     "value": true
+    },
+    {
+     "byte_range": [
+      16,
+      16
+     ],
+     "name": "serial.flag_end",
+     "value": "0x7e"
+    },
+    {
+     "byte_range": [
+      4,
+      4
+     ],
+     "name": "mctp.dest_eid",
+     "value": 8
+    },
+    {
+     "byte_range": [
+      5,
+      5
+     ],
+     "name": "mctp.src_eid",
+     "value": 9
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.som",
+     "value": true
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.eom",
+     "value": true
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.seq",
+     "value": 0
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.tag_owner",
+     "value": false
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.tag",
+     "value": 0
+    },
+    {
+     "byte_range": [
+      7,
+      7
+     ],
+     "name": "mctp.msg_type",
+     "value": "0x00"
+    }
+   ],
+   "from": "emu-gpu",
+   "has_bytes": true,
+   "kind": "send",
+   "plain": "Introductions between the BMC and the accelerator: who are you, what can you do.",
+   "plane": "signal",
+   "result": "7-byte MCTP control message",
+   "seq": 10,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:2"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 79439,
+   "title_plain": "Accelerator answers the BMC on serial-a",
+   "to": "lane-a"
+  },
+  {
+   "block_id": "signal/accelerator",
+   "detail_eng": null,
+   "fields": [
+    {
+     "byte_range": [
+      0,
+      0
+     ],
+     "name": "serial.flag_start",
+     "value": "0x7e"
+    },
+    {
+     "byte_range": [
+      1,
+      1
+     ],
+     "name": "serial.revision",
+     "value": 1
+    },
+    {
+     "byte_range": [
+      2,
+      2
+     ],
+     "name": "serial.length",
+     "value": 9
+    },
+    {
+     "byte_range": [
+      12,
+      13
+     ],
+     "name": "serial.fcs",
+     "value": "0xd1aa"
+    },
+    {
+     "byte_range": [
+      12,
+      13
+     ],
+     "name": "serial.fcs_ok",
+     "value": true
+    },
+    {
+     "byte_range": [
+      14,
+      14
+     ],
+     "name": "serial.flag_end",
+     "value": "0x7e"
+    },
+    {
+     "byte_range": [
+      4,
+      4
+     ],
+     "name": "mctp.dest_eid",
+     "value": 0
+    },
+    {
+     "byte_range": [
+      5,
+      5
+     ],
+     "name": "mctp.src_eid",
+     "value": 8
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.som",
+     "value": true
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.eom",
+     "value": true
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.seq",
+     "value": 0
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.tag_owner",
+     "value": true
+    },
+    {
+     "byte_range": [
+      6,
+      6
+     ],
+     "name": "mctp.tag",
+     "value": 0
+    },
+    {
+     "byte_range": [
+      7,
+      7
+     ],
+     "name": "mctp.msg_type",
+     "value": "0x00"
+    }
+   ],
+   "from": "lane-a",
+   "has_bytes": true,
+   "kind": "result",
+   "plain": "Introductions between the BMC and the accelerator: who are you, what can you do.",
+   "plane": "signal",
+   "result": "5-byte MCTP control message",
+   "seq": 11,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:3"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 79444,
+   "title_plain": "BMC asks the accelerator on serial-a",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "signal/accelerator",
+   "detail_eng": "sentinel-mctp-auto.service: link up, local EID 8, mctpd SetupEndpoint; seen here as the MCTP SetEndpointID the device received.",
+   "from": "mctpd",
+   "kind": "process",
+   "plain": "The BMC found the device and gave it an address without anyone logging in: the lane starts at boot.",
+   "plane": "signal",
+   "result": "EID 9",
+   "seq": 12,
+   "source": {
+    "probe": "emulator",
+    "ref": "auto-lane:serial-a"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 79745,
+   "title_plain": "The BMC set up the device's endpoint on serial-a by itself",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.0 message (code 0x84) in MCTP message type 5 on serial-a.",
+   "from": "lane-a",
+   "has_bytes": true,
+   "kind": "send",
+   "plain": "The BMC starts the conversation: which SPDM versions do you speak?",
+   "plane": "trust",
+   "result": "SPDM GET_VERSION, 4 bytes",
+   "seq": 13,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:9"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 80028,
+   "title_plain": "The BMC asks the device: GET_VERSION",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.0 message (code 0x04) in MCTP message type 5 on serial-a.",
+   "from": "emu-gpu",
+   "has_bytes": true,
+   "kind": "result",
+   "plain": "",
+   "plane": "trust",
+   "result": "SPDM VERSION, 16 bytes",
+   "seq": 14,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:10"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 80033,
+   "title_plain": "The device answers: VERSION",
+   "to": "lane-a"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.1 message (code 0xe1) in MCTP message type 5 on serial-a.",
+   "from": "lane-a",
+   "has_bytes": true,
+   "kind": "send",
+   "plain": "The BMC asks what the device can do.",
+   "plane": "trust",
+   "result": "SPDM GET_CAPABILITIES, 12 bytes",
+   "seq": 15,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:14"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 80105,
+   "title_plain": "The BMC asks the device: GET_CAPABILITIES",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.1 message (code 0x61) in MCTP message type 5 on serial-a.",
+   "from": "emu-gpu",
+   "has_bytes": true,
+   "kind": "result",
+   "plain": "",
+   "plane": "trust",
+   "result": "SPDM CAPABILITIES, 12 bytes",
+   "seq": 16,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:15"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 80107,
+   "title_plain": "The device answers: CAPABILITIES",
+   "to": "lane-a"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.1 message (code 0xe3) in MCTP message type 5 on serial-a.",
+   "from": "lane-a",
+   "has_bytes": true,
+   "kind": "send",
+   "plain": "They agree on the cryptography to use.",
+   "plane": "trust",
+   "result": "SPDM NEGOTIATE_ALGORITHMS, 32 bytes",
+   "seq": 17,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:18"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 80125,
+   "title_plain": "The BMC asks the device: NEGOTIATE_ALGORITHMS",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.1 message (code 0x63) in MCTP message type 5 on serial-a.",
+   "from": "emu-gpu",
+   "has_bytes": true,
+   "kind": "result",
+   "plain": "",
+   "plane": "trust",
+   "result": "SPDM ALGORITHMS, 36 bytes",
+   "seq": 18,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:19"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 80150,
+   "title_plain": "The device answers: ALGORITHMS",
+   "to": "lane-a"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.1 message (code 0x81) in MCTP message type 5 on serial-a.",
+   "from": "lane-a",
+   "has_bytes": true,
+   "kind": "send",
+   "plain": "The BMC asks for fingerprints of the device's certificates.",
+   "plane": "trust",
+   "result": "SPDM GET_DIGESTS, 4 bytes",
+   "seq": 19,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:22"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 80153,
+   "title_plain": "The BMC asks the device: GET_DIGESTS",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.1 message (code 0x01) in MCTP message type 5 on serial-a.",
+   "from": "emu-gpu",
+   "has_bytes": true,
+   "kind": "result",
+   "plain": "",
+   "plane": "trust",
+   "result": "SPDM DIGESTS, 100 bytes",
+   "seq": 20,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:24"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 80156,
+   "title_plain": "The device answers: DIGESTS",
+   "to": "lane-a"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": null,
+   "from": "emu-gpu",
+   "kind": "process",
+   "plain": "The pretend device is plugged in. Next the BMC introduces itself and starts asking who the device is.",
+   "plane": "trust",
+   "result": "genuine on serial-a",
+   "seq": 21,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "trust-device:attached"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 80246,
+   "title_plain": "Device(s) attached",
+   "to": "lane-a"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": null,
+   "from": "emu-gpu",
+   "kind": "result",
+   "metrics": {
+    "outputs": {
+     "firmware": "1.0.0"
+    }
+   },
+   "plain": null,
+   "plane": "trust",
+   "result": "passed",
+   "seq": 22,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:3"
+   },
+   "status": "ok",
+   "step": 3,
+   "t_ms": 80246,
+   "title_plain": "Attach an emulated device that can prove (or fake) who it is",
+   "to": "operator"
+  },
+  {
+   "block_id": "trust/attestation-verdict",
+   "detail_eng": "Polls the evidence ledger over SSH for attestation_received / verdict / hold_set entries written by the Coordinator (which fed on spdmd's ComponentIntegrity IdentityAuthentication status and signed measurements, compared with signed reference values). The failed step is taken from spdmd's own journal lines (they name the step: certificate not anchored, challenge failed, VCA failed, transport not initialised); the wire (a CHALLENGE_AUTH answer seen or not) is only the fallback when the journal says nothing. expect_verdict none = no verdict arrived (the unfixed BMC cannot judge).",
+   "from": "operator",
+   "kind": "send",
+   "plain": "Waits for the Safety Coordinator's conclusion about an attached device (trusted, rejected or quarantined), shows why in plain words, and works out from the real wire traffic exactly which identity step the device failed at.",
+   "plane": "trust",
+   "result": "step 4 started",
+   "seq": 23,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:4"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 80248,
+   "title_plain": "Read the BMC's verdict on a device, and at which step it was refused",
+   "to": "spdmd"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.1 message (code 0x82) in MCTP message type 5 on serial-a.",
+   "from": "lane-a",
+   "has_bytes": true,
+   "kind": "send",
+   "plain": "The BMC asks for the device's certificate chain, to check who made it.",
+   "plane": "trust",
+   "result": "SPDM GET_CERTIFICATE, 8 bytes",
+   "seq": 24,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:27"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 80251,
+   "title_plain": "The BMC asks the device: GET_CERTIFICATE",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.1 message (code 0x02) in MCTP message type 5 on serial-a.",
+   "from": "emu-gpu",
+   "has_bytes": true,
+   "kind": "result",
+   "plain": "The device sends its certificate chain.",
+   "plane": "trust",
+   "result": "SPDM CERTIFICATE, 1032 bytes",
+   "seq": 25,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:44"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 80255,
+   "title_plain": "The device answers: CERTIFICATE",
+   "to": "lane-a"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.1 message (code 0x83) in MCTP message type 5 on serial-a.",
+   "from": "lane-a",
+   "has_bytes": true,
+   "kind": "send",
+   "plain": "The BMC sends a fresh random number and asks the device to sign it: only the real device can.",
+   "plane": "trust",
+   "result": "SPDM CHALLENGE, 36 bytes",
+   "seq": 26,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:64"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 80458,
+   "title_plain": "The BMC asks the device: CHALLENGE",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.1 message (code 0x03) in MCTP message type 5 on serial-a.",
+   "from": "emu-gpu",
+   "has_bytes": true,
+   "kind": "result",
+   "plain": "The device signed the fresh random number.",
+   "plane": "trust",
+   "result": "SPDM CHALLENGE_AUTH, 182 bytes",
+   "seq": 27,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:69"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 80464,
+   "title_plain": "The device answers: CHALLENGE_AUTH",
+   "to": "lane-a"
+  },
+  {
+   "block_id": "signal/accelerator",
+   "detail_eng": "pldmd: new MCTP endpoint, network 1, EID 9.",
+   "from": "pldmd",
+   "kind": "process",
+   "plain": "The BMC's PLDM service noticed a new device on the management network and starts talking to it.",
+   "plane": "signal",
+   "result": "EID 9 discovered",
+   "seq": 28,
+   "source": {
+    "probe": "journal",
+    "ref": "journal:s=6829e890a31046a4993fd7d5cea023e6;i=376;b=1335d46a42de46fd92393ba27f062ccd;m=3ae38bf;t=65f4c4f6aea1a;x=3f93bde7b9363705"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 80546,
+   "title_plain": "The BMC found the accelerator",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "signal/accelerator",
+   "detail_eng": "pldmd: PLDM type 2 command 81 supported by terminus 32.",
+   "from": "pldmd",
+   "kind": "process",
+   "plain": "The BMC asked the device which commands it understands.",
+   "plane": "signal",
+   "result": "type 2 cmd 81 supported",
+   "seq": 29,
+   "source": {
+    "probe": "journal",
+    "ref": "journal:s=6829e890a31046a4993fd7d5cea023e6;i=37c;b=1335d46a42de46fd92393ba27f062ccd;m=3b3c0d0;t=65f4c4f707227;x=e1e78430b6a51453"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 80574,
+   "title_plain": "The BMC learned what the accelerator can do",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "signal/accelerator",
+   "detail_eng": "pldmd: PLDM type 2 command 80 supported by terminus 32.",
+   "from": "pldmd",
+   "kind": "process",
+   "plain": "The BMC asked the device which commands it understands.",
+   "plane": "signal",
+   "result": "type 2 cmd 80 supported",
+   "seq": 30,
+   "source": {
+    "probe": "journal",
+    "ref": "journal:s=6829e890a31046a4993fd7d5cea023e6;i=37d;b=1335d46a42de46fd92393ba27f062ccd;m=3b3c7c1;t=65f4c4f70791e;x=35cab79d4756ba61"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 80575,
+   "title_plain": "The BMC learned what the accelerator can do",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.1 message (code 0xe0) in MCTP message type 5 on serial-a.",
+   "from": "lane-a",
+   "has_bytes": true,
+   "kind": "send",
+   "plain": "The BMC asks for measurements (fingerprints) of the device's firmware.",
+   "plane": "trust",
+   "result": "SPDM GET_MEASUREMENTS, 4 bytes",
+   "seq": 31,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:110"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 80703,
+   "title_plain": "The BMC asks the device: GET_MEASUREMENTS",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "trust/attach-device",
+   "detail_eng": "SPDM 1.1 message (code 0x60) in MCTP message type 5 on serial-a.",
+   "from": "emu-gpu",
+   "has_bytes": true,
+   "kind": "result",
+   "plain": "The device reports measurements of its firmware, signed.",
+   "plane": "trust",
+   "result": "SPDM MEASUREMENTS, 570 bytes",
+   "seq": 32,
+   "source": {
+    "probe": "wire",
+    "ref": "wire.jsonl:119"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 80707,
+   "title_plain": "The device answers: MEASUREMENTS",
+   "to": "lane-a"
+  },
+  {
+   "block_id": "signal/accelerator",
+   "detail_eng": "pldmd: PLDM type 2 command 4 supported by terminus 32.",
+   "from": "pldmd",
+   "kind": "process",
+   "plain": "The BMC asked the device which commands it understands.",
+   "plane": "signal",
+   "result": "type 2 cmd 4 supported",
+   "seq": 33,
+   "source": {
+    "probe": "journal",
+    "ref": "journal:s=6829e890a31046a4993fd7d5cea023e6;i=380;b=1335d46a42de46fd92393ba27f062ccd;m=3b49703;t=65f4c4f714861;x=d7e4a6181f998ef7"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 80837,
+   "title_plain": "The BMC learned what the accelerator can do",
+   "to": "emu-gpu"
+  },
+  {
+   "block_id": "trust/attestation-verdict",
+   "detail_eng": "rule attest-trusted; identity=success; measurements=match; refvals 77d7fc9206b6",
+   "from": "appraiser",
+   "kind": "decision",
+   "plain": "1_9 proved who it is and its firmware fingerprints match the signed known-good values.",
+   "plane": "trust",
+   "result": "1_9 proved who it is and its firmware fingerprints match the signed known-good values.",
+   "seq": 34,
+   "source": {
+    "probe": "ssh",
+    "ref": "ssh.jsonl:attest-verdict:6"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 82234,
+   "title_plain": "BMC verdict on 1_9: TRUSTED",
+   "to": "ledger"
+  },
+  {
+   "block_id": "trust/attestation-verdict",
+   "detail_eng": null,
+   "from": "spdmd",
+   "kind": "result",
+   "metrics": {
+    "outputs": {
+     "failed_step": "",
+     "ledger_index": 6,
+     "rule": "attest-trusted"
+    }
+   },
+   "plain": null,
+   "plane": "trust",
+   "result": "passed",
+   "seq": 35,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:4"
+   },
+   "status": "ok",
+   "step": 4,
+   "t_ms": 82234,
+   "title_plain": "Read the BMC's verdict on a device, and at which step it was refused",
+   "to": "operator"
+  },
+  {
+   "block_id": "core/pause",
+   "detail_eng": null,
+   "from": "operator",
+   "kind": "process",
+   "plain": "The device runs firmware 1.0.0 and is trusted. Now the operator sends 1.1.0.",
+   "plane": "core",
+   "result": "The device runs firmware 1.0.0 and is trusted. Now the operator sends 1.1.0.",
+   "seq": 36,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:5"
+   },
+   "status": "ok",
+   "step": 5,
+   "t_ms": 82234,
+   "title_plain": "Presenter pause",
+   "to": "operator"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "Builds a PLDM firmware update package with pldm's own tool (header format 1, UUID + OpenBMC.Name descriptors, one component) plus a forced rollback package for the version now running; stores both on the BMC (/var/lib/sentinel/packages); starts the update through the pldmd D-Bus API (Software.Update.StartUpdate on the component object, ApplyTime Immediate or OnReset). The pre-update unit sentinel-update-gate asks the Coordinator (firmware.activate, or firmware.stage for OnReset); pldmd then runs UpdateComponent / RequestFirmwareData / TransferComplete / VerifyComplete / ApplyComplete against the emulated device (libpldm firmware-device responder, two banks). Staged = the image needs a device reset (Gerrit 93800, unmerged: PROTOTYPE). The outcome is read from the signed ledger (update_staged / update_activated / update_failed).",
+   "from": "operator",
+   "kind": "send",
+   "plain": "The operator hands a firmware package to the BMC. The BMC first asks the Safety Coordinator whether an update may start, then sends the new firmware to the device, which checks it and stores it in its spare bank. A staged package waits there until the device is reset.",
+   "plane": "lifecycle",
+   "result": "step 6 started",
+   "seq": 37,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:6"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 82237,
+   "title_plain": "Send new firmware to the accelerator (one step, or staged first)",
+   "to": "operator"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "package form good, staged=False, apply time Immediate; rollback package for 1.0.0 (force flag set), sha256 421f0ce286c2",
+   "from": "operator",
+   "kind": "send",
+   "plain": "A signed-by-us test package is copied to the BMC. A copy of the package that restores the current firmware is stored next to it, in case the new one has to be undone.",
+   "plane": "lifecycle",
+   "result": "16581 bytes, sha256 0644fa4530bc",
+   "seq": 38,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "stage-update:package:0644fa4530bc"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 82430,
+   "title_plain": "The operator hands firmware 1.1.0 to the BMC",
+   "to": "package-store"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "release form signed: {\"form\": \"signed\", \"published\": true, \"entries\": [{\"version\": \"1.1.0\", \"sha256\": \"0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8\", \"image_sha256\": \"a65495773f3b0cd07184c97655e768aa568adc8d194d812f9c502afc329babc5\"}, {\"version\": \"1.0.0\", \"sha256\": \"421f0ce286c223298d407faaa4580ace4b",
+   "from": "release-signer",
+   "kind": "send",
+   "plain": "Before anything is sent to the device, the BMC checks that this exact file is on a list signed by the release signer. Here the signer publishes that list.",
+   "plane": "lifecycle",
+   "result": "2 entries, signed=True",
+   "seq": 39,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "stage-update:release-list"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 82578,
+   "title_plain": "The release signer publishes the list of installable packages (signed)",
+   "to": "package-store"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "busctl call xyz.openbmc_project.PLDM <component> xyz.openbmc_project.Software.Update StartUpdate hs <fd> ApplyTime.Immediate",
+   "from": "operator",
+   "kind": "send",
+   "plain": "The update agent (pldmd) accepted the package and will now run its before-the-update check, then send the firmware.",
+   "plane": "lifecycle",
+   "result": "o \"/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_5354\"",
+   "seq": 40,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "stage-update:StartUpdate"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 84592,
+   "title_plain": "The BMC's update agent has the package",
+   "to": "pldm-fwupdate"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "emulators/accelerator (emulated device, not real hardware): {\"kind\": \"permit-received\", \"text\": \"a activate permit was accepted for the next start-up\", \"permit_kind\": \"activate\"}",
+   "from": "fw-device",
+   "kind": "process",
+   "plain": "The Safety Coordinator's signed, single-use permit arrived; the device will use it at its next start-up.",
+   "plane": "lifecycle",
+   "result": "a activate permit was accepted for the next start-up",
+   "seq": 41,
+   "source": {
+    "probe": "emulator",
+    "ref": "fw:1"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 86274,
+   "title_plain": "The accelerator accepts an activation permit",
+   "to": "bank-a"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "emulators/accelerator (emulated device, not real hardware): {\"kind\": \"update-start\", \"text\": \"receiving 1.1.0 (16448 bytes) into bank B\", \"version\": \"1.1.0\", \"size\": 16448}",
+   "from": "fw-device",
+   "kind": "process",
+   "plain": "The device accepted the update and is copying the new image into the bank that is not running.",
+   "plane": "lifecycle",
+   "result": "receiving 1.1.0 (16448 bytes) into bank B",
+   "seq": 42,
+   "source": {
+    "probe": "emulator",
+    "ref": "fw:2"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 86727,
+   "title_plain": "The accelerator starts receiving a firmware image",
+   "to": "bank-a"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "pldmd fw-update: UpdateComponent accepted, EID 9, version 1.1.0.",
+   "from": "pldm-fwupdate",
+   "kind": "process",
+   "plain": "The BMC's update agent offered firmware 1.1.0; the device said it can take it.",
+   "plane": "lifecycle",
+   "result": "1.1.0 accepted",
+   "seq": 43,
+   "source": {
+    "probe": "journal",
+    "ref": "journal:s=6829e890a31046a4993fd7d5cea023e6;i=38c;b=1335d46a42de46fd92393ba27f062ccd;m=401fa13;t=65f4c4fbeab6c;x=cc4219b0ccea1769"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 86870,
+   "title_plain": "The accelerator accepts the update",
+   "to": "fw-device"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "emulators/accelerator (emulated device, not real hardware): {\"kind\": \"staged\", \"text\": \"image 1.1.0 stored in bank B\", \"bank\": \"B\"}",
+   "from": "fw-device",
+   "kind": "process",
+   "plain": "The image passed its checks and sits in the other bank. The device still runs the old firmware.",
+   "plane": "lifecycle",
+   "result": "image 1.1.0 stored in bank B",
+   "seq": 44,
+   "source": {
+    "probe": "emulator",
+    "ref": "fw:3"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 125624,
+   "title_plain": "New firmware is stored in the spare bank",
+   "to": "bank-a"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "pldmd fw-update: TransferComplete, EID 9, version 1.1.0.",
+   "from": "pldm-fwupdate",
+   "kind": "process",
+   "plain": "All of the new firmware went over the cable to the device.",
+   "plane": "lifecycle",
+   "result": "sent",
+   "seq": 45,
+   "source": {
+    "probe": "journal",
+    "ref": "journal:s=6829e890a31046a4993fd7d5cea023e6;i=407;b=1335d46a42de46fd92393ba27f062ccd;m=5ee016d;t=65f4c5214845f;x=d647a4fa36229cd8"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 125642,
+   "title_plain": "The firmware image was sent",
+   "to": "fw-device"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "pldmd fw-update: VerifyComplete, EID 9, version 1.1.0.",
+   "from": "fw-device",
+   "kind": "result",
+   "plain": "The device ran its own integrity check on the new firmware and reports success.",
+   "plane": "lifecycle",
+   "result": "verified",
+   "seq": 46,
+   "source": {
+    "probe": "journal",
+    "ref": "journal:s=6829e890a31046a4993fd7d5cea023e6;i=408;b=1335d46a42de46fd92393ba27f062ccd;m=5f02c09;t=65f4c5216aeff;x=c21b989c166fb031"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 125642,
+   "title_plain": "The device checked the image and it is good",
+   "to": "pldm-fwupdate"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "emulators/accelerator (emulated device, not real hardware): {\"kind\": \"permit-used\", \"text\": \"the activate permit allowed the switch\", \"permit_kind\": \"activate\"}",
+   "from": "fw-device",
+   "kind": "process",
+   "plain": "The device started the stored image because a valid permit was waiting. The permit is now used up.",
+   "plane": "lifecycle",
+   "result": "the activate permit allowed the switch",
+   "seq": 47,
+   "source": {
+    "probe": "emulator",
+    "ref": "fw:4"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 126104,
+   "title_plain": "The permit allowed the switch to the stored firmware",
+   "to": "bank-b"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "emulators/accelerator (emulated device, not real hardware): {\"kind\": \"reboot\", \"text\": \"device restarted (activation requested by the update agent); running 1.1.0 from bank B\", \"dark_s\": 3.0, \"from\": \"1.0.0\", \"to\": \"1.1.0\", \"active\": \"B\", \"healed\": false, \"switched\": true}",
+   "from": "fw-device",
+   "kind": "process",
+   "plain": "The device is restarting. For a moment it answers nothing; then it starts the bank that holds the chosen firmware.",
+   "plane": "lifecycle",
+   "result": "device restarted (activation requested by the update agent); running 1.1.0 from bank B",
+   "seq": 48,
+   "source": {
+    "probe": "emulator",
+    "ref": "fw:5"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 126105,
+   "title_plain": "The accelerator restarts",
+   "to": "bank-b"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "pldmd fw-update: ApplyComplete, EID 9, version 1.1.0.",
+   "from": "fw-device",
+   "kind": "result",
+   "plain": "The new firmware is written into the device's spare bank.",
+   "plane": "lifecycle",
+   "result": "stored",
+   "seq": 49,
+   "source": {
+    "probe": "journal",
+    "ref": "journal:s=6829e890a31046a4993fd7d5cea023e6;i=409;b=1335d46a42de46fd92393ba27f062ccd;m=5f24efd;t=65f4c5218d1f0;x=3346468741d3e29d"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 126172,
+   "title_plain": "The device stored the new firmware",
+   "to": "pldm-fwupdate"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "emulators/accelerator (emulated device, not real hardware): {\"kind\": \"ready\", \"text\": \"device answering again on 1.1.0\", \"version\": \"1.1.0\", \"dark_measured_s\": 3.001}",
+   "from": "fw-device",
+   "kind": "process",
+   "plain": "The device is back and reports the firmware it now runs.",
+   "plane": "lifecycle",
+   "result": "device answering again on 1.1.0",
+   "seq": 50,
+   "source": {
+    "probe": "emulator",
+    "ref": "fw:6"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 129105,
+   "title_plain": "The accelerator answers again",
+   "to": "bank-b"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": null,
+   "from": "operator",
+   "kind": "result",
+   "metrics": {
+    "outputs": {
+     "apply_time": "Immediate",
+     "outcome": "activated",
+     "previous_version": "1.0.0",
+     "transfer_s": 38.9,
+     "wall_s": 56.5
+    }
+   },
+   "plain": null,
+   "plane": "lifecycle",
+   "result": "passed",
+   "seq": 51,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:6"
+   },
+   "status": "ok",
+   "step": 6,
+   "t_ms": 139475,
+   "title_plain": "Send new firmware to the accelerator (one step, or staged first)",
+   "to": "operator"
+  },
+  {
+   "block_id": "lifecycle/post-update-attest",
+   "detail_eng": "Reads the signed ledger after the update started: attestation_received (matched_firmware_version, measurements match|mismatch, mismatched blocks) and the attestation verdict (trusted|quarantine) that follow the post-update unit's restart of spdmd and ForgetAttestation. Known-good sets: /etc/sentinel/trust/refvals.json (1.0.0) and refvals.d/*.json, each signed with the provisioning key. The comparison is made by the Coordinator on the BMC; this block only reads it.",
+   "from": "operator",
+   "kind": "send",
+   "plain": "After the device restarts on the new firmware, the BMC must start a fresh trust session and compare what the device now measures with the signed known-good values for the version we installed. This reads what the BMC concluded.",
+   "plane": "lifecycle",
+   "result": "step 7 started",
+   "seq": 52,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:7"
+   },
+   "status": "ok",
+   "step": 7,
+   "t_ms": 139477,
+   "title_plain": "Check that the new firmware proved itself after the update",
+   "to": "update-attest"
+  },
+  {
+   "block_id": "lifecycle/post-update-attest",
+   "detail_eng": null,
+   "from": "update-attest",
+   "kind": "result",
+   "metrics": {
+    "outputs": {
+     "matched_version": "1.1.0",
+     "measurements": "match",
+     "verdict": "trusted"
+    }
+   },
+   "plain": null,
+   "plane": "lifecycle",
+   "result": "passed",
+   "seq": 53,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:7"
+   },
+   "status": "ok",
+   "step": 7,
+   "t_ms": 139568,
+   "title_plain": "Check that the new firmware proved itself after the update",
+   "to": "operator"
+  },
+  {
+   "block_id": "lifecycle/rollback-check",
+   "detail_eng": "Reads the signed ledger for update_confirmed or update_rolled_back after the update started, and the device's real state (bank, version) from the emulator. The window itself runs on the BMC (sentinel-update-window: device answers PLDM GetTID, last attestation trusted for the expected version, no new hold; two bad polls in a row = unhealthy). Rollback re-sends the stored rollback package (force flag) through the same update agent; the gate asks firmware.rollback.",
+   "from": "operator",
+   "kind": "send",
+   "plain": "After new firmware starts, the BMC watches the device for a set time. If it stays healthy the update is confirmed. If it hangs, fails its trust check or raises a serious error, the BMC puts the previous firmware back by itself, checks that this worked, and sets a hold so a person looks before the next update.",
+   "plane": "lifecycle",
+   "result": "step 8 started",
+   "seq": 54,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:8"
+   },
+   "status": "ok",
+   "step": 8,
+   "t_ms": 139569,
+   "title_plain": "Watch the health window: confirm the update, or see it rolled back",
+   "to": "health-window"
+  },
+  {
+   "block_id": "lifecycle/post-update-attest",
+   "detail_eng": "sentinel-update-attest: 1_9 runs 1.1.0 and matches the signed known-good values",
+   "from": "update-attest",
+   "kind": "result",
+   "plain": "After the restart the device was checked again from scratch, and its fingerprints match the signed known-good values for the version we installed.",
+   "plane": "lifecycle",
+   "result": "trusted",
+   "seq": 55,
+   "source": {
+    "probe": "journal",
+    "ref": "journal:s=6829e890a31046a4993fd7d5cea023e6;i=41d;b=1335d46a42de46fd92393ba27f062ccd;m=6d0f256;t=65f4c52f77541;x=27694f3809709924"
+   },
+   "status": "ok",
+   "step": 8,
+   "t_ms": 143646,
+   "title_plain": "The new firmware proved itself",
+   "to": "coord"
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "detail_eng": "pldmd fw-update: total 47651.153391ms.",
+   "from": "pldm-fwupdate",
+   "kind": "result",
+   "plain": "How long the transfer itself took (emulated timing).",
+   "plane": "lifecycle",
+   "result": "47651.153391ms",
+   "seq": 56,
+   "source": {
+    "probe": "journal",
+    "ref": "journal:s=6829e890a31046a4993fd7d5cea023e6;i=421;b=1335d46a42de46fd92393ba27f062ccd;m=6d6cedb;t=65f4c52fd51d0;x=d274c7671324181d"
+   },
+   "status": "ok",
+   "step": 8,
+   "t_ms": 144112,
+   "title_plain": "The update agent finished its transfer",
+   "to": "operator"
+  },
+  {
+   "block_id": "lifecycle/rollback-check",
+   "detail_eng": "sentinel-update-window: confirmed 1.1.0, window 30 s",
+   "from": "health-window",
+   "kind": "result",
+   "plain": "The new firmware 1.1.0 stayed healthy for the whole 30-second window.",
+   "plane": "lifecycle",
+   "result": "confirmed 1.1.0",
+   "seq": 57,
+   "source": {
+    "probe": "journal",
+    "ref": "journal:s=6829e890a31046a4993fd7d5cea023e6;i=49f;b=1335d46a42de46fd92393ba27f062ccd;m=8785d82;t=65f4c552fc677;x=ce98ac7e65599cc"
+   },
+   "status": "ok",
+   "step": 8,
+   "t_ms": 177208,
+   "title_plain": "The update is confirmed",
+   "to": "coord"
+  },
+  {
+   "block_id": "lifecycle/rollback-check",
+   "detail_eng": null,
+   "from": "health-window",
+   "kind": "result",
+   "metrics": {
+    "outputs": {
+     "active_bank": "B",
+     "outcome": "confirmed",
+     "time_to_settle_s": 37.7,
+     "version": "1.1.0",
+     "window_s": 30
+    }
+   },
+   "plain": null,
+   "plane": "lifecycle",
+   "result": "passed",
+   "seq": 58,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:8"
+   },
+   "status": "ok",
+   "step": 8,
+   "t_ms": 177239,
+   "title_plain": "Watch the health window: confirm the update, or see it rolled back",
+   "to": "operator"
+  },
+  {
+   "block_id": "lifecycle/dark-time",
+   "detail_eng": "target device: from the emulated device's events since the update started: transfer time, maintenance window (one-step: update start to ready on the new firmware; staged: reset to ready), device dark time (silent to answering). target bmc: polls Redfish and SSH from the host every 0.5 s around `systemctl reboot` or `systemctl soft-reboot` and reports last-answer-before to first-answer-after. Emulated timings (QEMU TCG on a laptop); they show the method and the ratio, not hardware numbers.",
+   "from": "operator",
+   "kind": "send",
+   "plain": "For a firmware update: how long the device had to be taken out of service, and how long it was silent. For the BMC itself: how long its web interface and its shell were unreachable during a full reboot compared with a 'soft' reboot that keeps the kernel.",
+   "plane": "lifecycle",
+   "result": "step 9 started",
+   "seq": 59,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:9"
+   },
+   "status": "ok",
+   "step": 9,
+   "t_ms": 177275,
+   "title_plain": "Measure how long something is out of service",
+   "to": "fw-device"
+  },
+  {
+   "block_id": "lifecycle/dark-time",
+   "detail_eng": "{'kind': 'one-step', 'transfer_s': 38.9, 'window_s': 42.38, 'device_dark_s': 3.001}",
+   "from": "fw-device",
+   "kind": "result",
+   "plain": "The device was committed to the update from the first byte until it answered on the new firmware.",
+   "plane": "lifecycle",
+   "result": "window 42.38 s, device silent 3.001 s",
+   "seq": 60,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "dark-time:device"
+   },
+   "status": "ok",
+   "step": 9,
+   "t_ms": 177276,
+   "title_plain": "Out-of-service time of a one-step update",
+   "to": "operator"
+  },
+  {
+   "block_id": "lifecycle/dark-time",
+   "detail_eng": null,
+   "from": "fw-device",
+   "kind": "result",
+   "metrics": {
+    "outputs": {
+     "device_dark_s": 3.001,
+     "kind": "one-step",
+     "note": "emulated timings",
+     "runs": 1,
+     "target": "device",
+     "transfer_s": 38.9,
+     "window_s": 42.38
+    }
+   },
+   "plain": null,
+   "plane": "lifecycle",
+   "result": "passed",
+   "seq": 61,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:9"
+   },
+   "status": "ok",
+   "step": 9,
+   "t_ms": 177276,
+   "title_plain": "Measure how long something is out of service",
+   "to": "operator"
+  },
+  {
+   "block_id": "core/ledger-verify",
+   "detail_eng": "Asks the Coordinator for a fresh signed checkpoint (D-Bus Checkpoint), reads /var/lib/sentinel/ledger.jsonl and the public key over SSH, and verifies with orchestrator/sentinel/ledger_verify.py (independent of the C++ writer): index continuity, prev_hash links, entry hashes, RFC 9162 Merkle root vs every signed C2SP checkpoint (Ed25519). The first successful check pins a witness (entry hashes) in the run folder; later checks compare against it, which also detects truncation and consistent rewrites.",
+   "from": "operator",
+   "kind": "send",
+   "plain": "Copies the BMC's evidence ledger to the laptop and checks it with a separate program: every fingerprint, every link between entries, and the signed checkpoints. If something was changed it names the exact entry.",
+   "plane": "core",
+   "result": "step 10 started",
+   "seq": 62,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:10"
+   },
+   "status": "ok",
+   "step": 10,
+   "t_ms": 177278,
+   "title_plain": "Check the evidence ledger has not been tampered with",
+   "to": "ledger"
+  },
+  {
+   "block_id": "core/ledger-verify",
+   "detail_eng": "(files read over SSH, checked on this computer) verifier: hash chain + RFC 9162 Merkle root + Ed25519 signed checkpoints; first check, witness pinned",
+   "from": "verifier",
+   "kind": "result",
+   "plain": "Every fingerprint, link and signed checkpoint checks out: nothing was changed.",
+   "plane": "core",
+   "result": "LEDGER OK: 15 entries, 1 signed checkpoint(s) verified, root 11ca9c446b1b3ba2…",
+   "seq": 63,
+   "source": {
+    "probe": "ssh",
+    "ref": "ssh.jsonl:ledger-verify:15"
+   },
+   "status": "ok",
+   "step": 10,
+   "t_ms": 177601,
+   "title_plain": "Ledger verified",
+   "to": "operator"
+  },
+  {
+   "block_id": "core/ledger-verify",
+   "detail_eng": null,
+   "from": "ledger",
+   "kind": "result",
+   "metrics": {
+    "outputs": {
+     "checkpoints_ok": 1,
+     "entries": 15,
+     "ok": true,
+     "reason": "",
+     "root": "11ca9c446b1b3ba22073a6d9488d6726dc3bc34523018e5766fdafe137e9d889"
+    }
+   },
+   "plain": null,
+   "plane": "core",
+   "result": "passed",
+   "seq": 64,
+   "source": {
+    "probe": "orchestrator",
+    "ref": "step:10"
+   },
+   "status": "ok",
+   "step": 10,
+   "t_ms": 177601,
+   "title_plain": "Check the evidence ledger has not been tampered with",
+   "to": "operator"
+  }
+ ],
+ "files": {
+  "logs": [
+   "logs/summary.plain.md",
+   "logs/summary.engineering.md",
+   "logs/journal-by-unit/"
+  ],
+  "raw": [
+   "env.json",
+   "journal.jsonl",
+   "ledger.jsonl",
+   "ledger.pub",
+   "ledger.witness.json",
+   "result.json",
+   "serial-a.pcap",
+   "ssh.jsonl",
+   "summary.md",
+   "terminal.cast",
+   "trace.jsonl"
+  ]
+ },
+ "flow": {
+  "edges": [
+   {
+    "count": 2,
+    "first_seq": 0,
+    "from": "operator",
+    "steps": [
+     1
+    ],
+    "to": "qemu-host"
+   },
+   {
+    "count": 1,
+    "first_seq": 2,
+    "from": "operator",
+    "steps": [
+     1
+    ],
+    "to": "bmcweb"
+   },
+   {
+    "count": 1,
+    "first_seq": 3,
+    "from": "bmcweb",
+    "steps": [
+     1
+    ],
+    "to": "operator"
+   },
+   {
+    "count": 1,
+    "first_seq": 4,
+    "from": "qemu-host",
+    "steps": [
+     1
+    ],
+    "to": "operator"
+   },
+   {
+    "count": 1,
+    "first_seq": 5,
+    "from": "operator",
+    "steps": [
+     2
+    ],
+    "to": "trust-store"
+   },
+   {
+    "count": 2,
+    "first_seq": 6,
+    "from": "trust-store",
+    "steps": [
+     2
+    ],
+    "to": "operator"
+   },
+   {
+    "count": 1,
+    "first_seq": 8,
+    "from": "operator",
+    "steps": [
+     3
+    ],
+    "to": "emu-gpu"
+   },
+   {
+    "count": 9,
+    "first_seq": 9,
+    "from": "lane-a",
+    "steps": [
+     3,
+     4
+    ],
+    "to": "emu-gpu"
+   },
+   {
+    "count": 9,
+    "first_seq": 10,
+    "from": "emu-gpu",
+    "steps": [
+     3,
+     4
+    ],
+    "to": "lane-a"
+   },
+   {
+    "count": 1,
+    "first_seq": 12,
+    "from": "mctpd",
+    "steps": [
+     3
+    ],
+    "to": "emu-gpu"
+   },
+   {
+    "count": 1,
+    "first_seq": 22,
+    "from": "emu-gpu",
+    "steps": [
+     3
+    ],
+    "to": "operator"
+   },
+   {
+    "count": 1,
+    "first_seq": 23,
+    "from": "operator",
+    "steps": [
+     4
+    ],
+    "to": "spdmd"
+   },
+   {
+    "count": 4,
+    "first_seq": 28,
+    "from": "pldmd",
+    "steps": [
+     4
+    ],
+    "to": "emu-gpu"
+   },
+   {
+    "count": 1,
+    "first_seq": 34,
+    "from": "appraiser",
+    "steps": [
+     4
+    ],
+    "to": "ledger"
+   },
+   {
+    "count": 1,
+    "first_seq": 35,
+    "from": "spdmd",
+    "steps": [
+     4
+    ],
+    "to": "operator"
+   },
+   {
+    "count": 3,
+    "first_seq": 36,
+    "from": "operator",
+    "steps": [
+     5,
+     6
+    ],
+    "to": "operator"
+   },
+   {
+    "count": 1,
+    "first_seq": 38,
+    "from": "operator",
+    "steps": [
+     6
+    ],
+    "to": "package-store"
+   },
+   {
+    "count": 1,
+    "first_seq": 39,
+    "from": "release-signer",
+    "steps": [
+     6
+    ],
+    "to": "package-store"
+   },
+   {
+    "count": 1,
+    "first_seq": 40,
+    "from": "operator",
+    "steps": [
+     6
+    ],
+    "to": "pldm-fwupdate"
+   },
+   {
+    "count": 3,
+    "first_seq": 41,
+    "from": "fw-device",
+    "steps": [
+     6
+    ],
+    "to": "bank-a"
+   },
+   {
+    "count": 2,
+    "first_seq": 43,
+    "from": "pldm-fwupdate",
+    "steps": [
+     6
+    ],
+    "to": "fw-device"
+   },
+   {
+    "count": 2,
+    "first_seq": 46,
+    "from": "fw-device",
+    "steps": [
+     6
+    ],
+    "to": "pldm-fwupdate"
+   },
+   {
+    "count": 3,
+    "first_seq": 47,
+    "from": "fw-device",
+    "steps": [
+     6
+    ],
+    "to": "bank-b"
+   },
+   {
+    "count": 1,
+    "first_seq": 52,
+    "from": "operator",
+    "steps": [
+     7
+    ],
+    "to": "update-attest"
+   },
+   {
+    "count": 1,
+    "first_seq": 53,
+    "from": "update-attest",
+    "steps": [
+     7
+    ],
+    "to": "operator"
+   },
+   {
+    "count": 1,
+    "first_seq": 54,
+    "from": "operator",
+    "steps": [
+     8
+    ],
+    "to": "health-window"
+   },
+   {
+    "count": 1,
+    "first_seq": 55,
+    "from": "update-attest",
+    "steps": [
+     8
+    ],
+    "to": "coord"
+   },
+   {
+    "count": 1,
+    "first_seq": 56,
+    "from": "pldm-fwupdate",
+    "steps": [
+     8
+    ],
+    "to": "operator"
+   },
+   {
+    "count": 1,
+    "first_seq": 57,
+    "from": "health-window",
+    "steps": [
+     8
+    ],
+    "to": "coord"
+   },
+   {
+    "count": 1,
+    "first_seq": 58,
+    "from": "health-window",
+    "steps": [
+     8
+    ],
+    "to": "operator"
+   },
+   {
+    "count": 1,
+    "first_seq": 59,
+    "from": "operator",
+    "steps": [
+     9
+    ],
+    "to": "fw-device"
+   },
+   {
+    "count": 2,
+    "first_seq": 60,
+    "from": "fw-device",
+    "steps": [
+     9
+    ],
+    "to": "operator"
+   },
+   {
+    "count": 1,
+    "first_seq": 62,
+    "from": "operator",
+    "steps": [
+     10
+    ],
+    "to": "ledger"
+   },
+   {
+    "count": 1,
+    "first_seq": 63,
+    "from": "verifier",
+    "steps": [
+     10
+    ],
+    "to": "operator"
+   },
+   {
+    "count": 1,
+    "first_seq": 64,
+    "from": "ledger",
+    "steps": [
+     10
+    ],
+    "to": "operator"
+   }
+  ],
+  "nodes": [
+   {
+    "icon": "scale",
+    "id": "appraiser",
+    "label": "Appraiser (in the Safety Coordinator)",
+    "plane": "trust",
+    "where": "bmc"
+   },
+   {
+    "icon": "hard-drive",
+    "id": "bank-a",
+    "label": "Firmware bank A (emulated)",
+    "plane": "lifecycle",
+    "where": "host"
+   },
+   {
+    "icon": "hard-drive",
+    "id": "bank-b",
+    "label": "Firmware bank B (emulated)",
+    "plane": "lifecycle",
+    "where": "host"
+   },
+   {
+    "icon": "cpu",
+    "id": "bmc-linux",
+    "label": "BMC Linux kernel",
+    "plane": "system",
+    "where": "bmc"
+   },
+   {
+    "icon": "terminal",
+    "id": "bmc-ssh",
+    "label": "BMC shell (SSH, dev only)",
+    "plane": "system",
+    "where": "bmc"
+   },
+   {
+    "icon": "layers",
+    "id": "bmc-systemd",
+    "label": "BMC services (systemd)",
+    "plane": "system",
+    "where": "bmc"
+   },
+   {
+    "icon": "power",
+    "id": "bmc-uboot",
+    "label": "BMC boot loader (U-Boot)",
+    "plane": "system",
+    "where": "bmc"
+   },
+   {
+    "icon": "globe",
+    "id": "bmcweb",
+    "label": "bmcweb (Redfish)",
+    "plane": "core",
+    "where": "bmc"
+   },
+   {
+    "icon": "shield-check",
+    "id": "coord",
+    "label": "Safety Coordinator",
+    "plane": "core",
+    "where": "bmc"
+   },
+   {
+    "icon": "cpu",
+    "id": "emu-gpu",
+    "label": "Accelerator (emulated)",
+    "plane": "signal",
+    "where": "host"
+   },
+   {
+    "icon": "cpu",
+    "id": "fw-device",
+    "label": "Accelerator firmware device (PLDM type 5, emulated)",
+    "plane": "lifecycle",
+    "where": "host"
+   },
+   {
+    "icon": "heart-pulse",
+    "id": "health-window",
+    "label": "Health window",
+    "plane": "lifecycle",
+    "where": "bmc"
+   },
+   {
+    "icon": "cable",
+    "id": "lane-a",
+    "label": "Lane A · MCTP serial",
+    "plane": "signal",
+    "where": "host"
+   },
+   {
+    "icon": "cable",
+    "id": "lane-b",
+    "label": "Lane B · MCTP serial (second link)",
+    "plane": "signal",
+    "where": "host"
+   },
+   {
+    "icon": "link",
+    "id": "ledger",
+    "label": "Evidence ledger",
+    "plane": "core",
+    "where": "bmc"
+   },
+   {
+    "icon": "network",
+    "id": "mctpd",
+    "label": "mctpd + kernel MCTP",
+    "plane": "signal",
+    "where": "bmc"
+   },
+   {
+    "icon": "monitor",
+    "id": "operator",
+    "label": "Operator / console",
+    "plane": "core",
+    "where": "external"
+   },
+   {
+    "icon": "archive",
+    "id": "package-store",
+    "label": "Package store (BMC)",
+    "plane": "lifecycle",
+    "where": "bmc"
+   },
+   {
+    "icon": "download",
+    "id": "pldm-fwupdate",
+    "label": "Update agent (pldmd fw-update)",
+    "plane": "lifecycle",
+    "where": "bmc"
+   },
+   {
+    "icon": "package",
+    "id": "pldmd",
+    "label": "pldmd (platform-mc)",
+    "plane": "signal",
+    "where": "bmc"
+   },
+   {
+    "icon": "server",
+    "id": "qemu-host",
+    "label": "QEMU host (emulator)",
+    "plane": "system",
+    "where": "host"
+   },
+   {
+    "icon": "file-check",
+    "id": "refvals",
+    "label": "Signed known-good firmware values",
+    "plane": "trust",
+    "where": "bmc"
+   },
+   {
+    "icon": "key",
+    "id": "release-signer",
+    "label": "Release signer (signs the list of installable packages)",
+    "plane": "lifecycle",
+    "where": "external"
+   },
+   {
+    "icon": "shield-check",
+    "id": "spdmd",
+    "label": "SPDM daemon (spdmd)",
+    "plane": "trust",
+    "where": "bmc"
+   },
+   {
+    "icon": "key",
+    "id": "trust-store",
+    "label": "Provisioned trust anchors",
+    "plane": "trust",
+    "where": "bmc"
+   },
+   {
+    "icon": "badge-check",
+    "id": "update-attest",
+    "label": "Post-update check (fresh trust session)",
+    "plane": "lifecycle",
+    "where": "bmc"
+   },
+   {
+    "icon": "shield-check",
+    "id": "update-gate",
+    "label": "Update gate (asks the Coordinator)",
+    "plane": "lifecycle",
+    "where": "bmc"
+   },
+   {
+    "icon": "shield-check",
+    "id": "verifier",
+    "label": "Independent ledger verifier (laptop)",
+    "plane": "core",
+    "where": "external"
+   }
+  ]
+ },
+ "label": "emulated, not real hardware",
+ "metrics": [
+  {
+   "block_id": "system/bmc-boot",
+   "metrics": {
+    "outputs": {
+     "boot_seconds": 75.2,
+     "redfish_ready": true
+    }
+   },
+   "seq": 4,
+   "step": 1
+  },
+  {
+   "block_id": "trust/provision-anchors",
+   "metrics": {
+    "outputs": {
+     "provisioning_key": "96636c3919f41cbc",
+     "refvals_loaded": true,
+     "refvals_sha256": "5e8489e696e12983"
+    }
+   },
+   "seq": 7,
+   "step": 2
+  },
+  {
+   "block_id": "trust/attach-device",
+   "metrics": {
+    "outputs": {
+     "firmware": "1.0.0"
+    }
+   },
+   "seq": 22,
+   "step": 3
+  },
+  {
+   "block_id": "trust/attestation-verdict",
+   "metrics": {
+    "outputs": {
+     "failed_step": "",
+     "ledger_index": 6,
+     "rule": "attest-trusted"
+    }
+   },
+   "seq": 35,
+   "step": 4
+  },
+  {
+   "block_id": "lifecycle/stage-update",
+   "metrics": {
+    "outputs": {
+     "apply_time": "Immediate",
+     "outcome": "activated",
+     "previous_version": "1.0.0",
+     "transfer_s": 38.9,
+     "wall_s": 56.5
+    }
+   },
+   "seq": 51,
+   "step": 6
+  },
+  {
+   "block_id": "lifecycle/post-update-attest",
+   "metrics": {
+    "outputs": {
+     "matched_version": "1.1.0",
+     "measurements": "match",
+     "verdict": "trusted"
+    }
+   },
+   "seq": 53,
+   "step": 7
+  },
+  {
+   "block_id": "lifecycle/rollback-check",
+   "metrics": {
+    "outputs": {
+     "active_bank": "B",
+     "outcome": "confirmed",
+     "time_to_settle_s": 37.7,
+     "version": "1.1.0",
+     "window_s": 30
+    }
+   },
+   "seq": 58,
+   "step": 8
+  },
+  {
+   "block_id": "lifecycle/dark-time",
+   "metrics": {
+    "outputs": {
+     "device_dark_s": 3.001,
+     "kind": "one-step",
+     "note": "emulated timings",
+     "runs": 1,
+     "target": "device",
+     "transfer_s": 38.9,
+     "window_s": 42.38
+    }
+   },
+   "seq": 61,
+   "step": 9
+  },
+  {
+   "block_id": "core/ledger-verify",
+   "metrics": {
+    "outputs": {
+     "checkpoints_ok": 1,
+     "entries": 15,
+     "ok": true,
+     "reason": "",
+     "root": "11ca9c446b1b3ba22073a6d9488d6726dc3bc34523018e5766fdafe137e9d889"
+    }
+   },
+   "seq": 64,
+   "step": 10
+  }
+ ],
+ "run": {
+  "attempt": 1,
+  "audience_note": "The BMC updates the emulated accelerator's firmware from 1.0.0 to 1.1.0 in one go: the gate asks the Coordinator first, the image goes into the spare bank and is checked by the device, the device restarts on it, the trust plane checks it again with the signed values for 1.1.0, and after a healthy window the update is confirmed. Emulated device, test keys; not real hardware.",
+  "duration_s": 177.6,
+  "emulated": true,
+  "ended": "2026-11-02T14:55:13.310Z",
+  "error": null,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "88abba95ff0a007fa2e532a037aeb7a24e91392f"
+  },
+  "host": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "id": "20261102T145215-e20b-update-one-pass",
+  "image": {
+   "name": null,
+   "note": "default image",
+   "sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983"
+  },
+  "ok": true,
+  "qemu": "QEMU emulator version 11.1.2 (Homebrew)",
+  "started": "2026-11-02T14:52:16.151Z",
+  "story": "e20b-update-one-pass",
+  "title": "E20b · A one-step firmware update: send, check, switch, prove, confirm"
+ },
+ "schema": "sentinel.record/v1",
+ "steps": [
+  {
+   "analogy": "Like turning on the building's night-guard desk and waiting until someone picks up the phone.",
+   "assertions": [
+    {
+     "detail": "",
+     "name": "redfish ready",
+     "ok": true
+    }
+   ],
+   "block_id": "system/bmc-boot",
+   "event_seqs": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "features": [
+    "C1"
+   ],
+   "kind": "block",
+   "n": 1,
+   "nodes": [
+    "bmc-linux",
+    "bmc-systemd",
+    "bmc-uboot",
+    "bmcweb",
+    "operator",
+    "qemu-host"
+   ],
+   "ok": true,
+   "outputs": {
+    "boot_seconds": 75.2,
+    "redfish_ready": true
+   },
+   "plane": "system",
+   "probes": [
+    "emulator",
+    "qmp",
+    "journal",
+    "dbus",
+    "redfish"
+   ],
+   "status": "built",
+   "summary_eng": "Starts QEMU -M ast2600-evb with the built OpenBMC image, attaches serial/QMP probes, waits for Redfish ServiceRoot 200, then opens SSH journal and D-Bus probes. Emulated, not real hardware.",
+   "summary_plain": "Starts the emulated BMC and waits until its web interface answers.",
+   "t_end_ms": 75621,
+   "t_start_ms": 439,
+   "title_plain": "Switch the BMC on and wait until it is ready",
+   "with": {
+    "image": "${image}",
+    "lanes": "serial"
+   }
+  },
+  {
+   "analogy": "Like checking the guard's list of accepted badge issuers before the visitors arrive.",
+   "assertions": [
+    {
+     "detail": "",
+     "name": "at least one trust anchor is provisioned",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "signed reference values are loaded",
+     "ok": true
+    }
+   ],
+   "block_id": "trust/provision-anchors",
+   "event_seqs": [
+    5,
+    6,
+    7
+   ],
+   "features": [
+    "T3",
+    "T4"
+   ],
+   "kind": "block",
+   "n": 2,
+   "nodes": [
+    "bmc-ssh",
+    "coord",
+    "operator",
+    "refvals",
+    "trust-store"
+   ],
+   "ok": true,
+   "outputs": {
+    "anchors": [
+     "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+    ],
+    "provisioning_key": "96636c3919f41cbc",
+    "refvals_loaded": true,
+    "refvals_sha256": "5e8489e696e12983"
+   },
+   "plane": "trust",
+   "probes": [
+    "ssh"
+   ],
+   "status": "built",
+   "summary_eng": "Reads /etc/sentinel/trust over SSH (dev only): anchors/*.der (SHA-256 each), provisioning.pub, and the Coordinator's ledger entries refvals_loaded / refvals_rejected. Provisioning itself happens at image build time (meta-sentinel sentinel-trust); a production system would provision per device over a secure channel.",
+   "summary_plain": "Lists the trust anchors (the only certificate authorities the BMC will accept), the signed known-good firmware values, and the key that signs those values.",
+   "t_end_ms": 75907,
+   "t_start_ms": 75623,
+   "title_plain": "Show what the BMC has been told to trust",
+   "with": {
+    "expect": "provisioned"
+   }
+  },
+  {
+   "analogy": "Like a visitor arriving at a secure building: some carry a real badge, some a photocopied badge, some a real badge but a changed uniform.",
+   "assertions": [
+    {
+     "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?",
+     "name": "the BMC started asking identity questions",
+     "ok": true
+    }
+   ],
+   "block_id": "trust/attach-device",
+   "event_seqs": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "features": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "kind": "block",
+   "n": 3,
+   "nodes": [
+    "emu-gpu",
+    "lane-a",
+    "lane-b",
+    "mctpd",
+    "operator",
+    "spdmd"
+   ],
+   "ok": true,
+   "outputs": {
+    "devices": [
+     {
+      "identity": "genuine",
+      "lane": "serial-a"
+     }
+    ],
+    "firmware": "1.0.0",
+    "lane_map": {
+     "serial-a": {
+      "eid": 9,
+      "iface": "set up by the BMC itself (sentinel-mctp-auto)"
+     }
+    },
+    "spdm_requests": {
+     "serial-a": 4
+    }
+   },
+   "plane": "trust",
+   "probes": [
+    "wire",
+    "emulator",
+    "journal"
+   ],
+   "status": "built",
+   "summary_eng": "Starts DMTF's spdm_responder_emu with the identity's test certificates (emulators/spdm/identities.py), bridges MCTP message type 5 from the serial lane to it (emulators/accelerator/spdm_bridge.py), brings up the BMC side of the lane, and waits until the BMC's spdmd sends its first SPDM request. The BMC (not this block) then verifies the device: VCA, certificate chain against the provisioned anchor, CHALLENGE, measurements. Test certificates only; emulated, not real hardware.",
+   "summary_plain": "Plugs one or two pretend devices into the BMC. Each one answers the BMC's identity questions in its own way: genuine, a copied certificate without the secret key, tampered firmware, an unknown maker, or a device that never answers.",
+   "t_end_ms": 80246,
+   "t_start_ms": 75908,
+   "title_plain": "Attach an emulated device that can prove (or fake) who it is",
+   "with": {
+    "firmware": "1.0.0",
+    "firmware_xfer": 64,
+    "identity": "genuine"
+   }
+  },
+  {
+   "analogy": "Like asking the guard: did the visitor get in, and if not, at which checkpoint were they stopped?",
+   "assertions": [
+    {
+     "detail": "got 1",
+     "name": "1 verdict(s) arrived",
+     "ok": true
+    },
+    {
+     "detail": "verdicts: ['trusted']",
+     "name": "verdict is trusted",
+     "ok": true
+    }
+   ],
+   "block_id": "trust/attestation-verdict",
+   "event_seqs": [
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "features": [
+    "T1",
+    "T4",
+    "T5"
+   ],
+   "kind": "block",
+   "n": 4,
+   "nodes": [
+    "appraiser",
+    "coord",
+    "emu-gpu",
+    "lane-a",
+    "ledger",
+    "operator",
+    "pldmd",
+    "spdmd"
+   ],
+   "ok": true,
+   "outputs": {
+    "failed_step": "",
+    "hold": null,
+    "journal_hit": null,
+    "ledger_index": 6,
+    "mismatched_blocks": [],
+    "rule": "attest-trusted",
+    "verdicts": [
+     {
+      "device": "1_9",
+      "identity": "success",
+      "measurements": "match",
+      "rule": "attest-trusted",
+      "verdict": "trusted"
+     }
+    ]
+   },
+   "plane": "trust",
+   "probes": [
+    "ssh",
+    "wire",
+    "journal"
+   ],
+   "status": "built",
+   "summary_eng": "Polls the evidence ledger over SSH for attestation_received / verdict / hold_set entries written by the Coordinator (which fed on spdmd's ComponentIntegrity IdentityAuthentication status and signed measurements, compared with signed reference values). The failed step is taken from spdmd's own journal lines (they name the step: certificate not anchored, challenge failed, VCA failed, transport not initialised); the wire (a CHALLENGE_AUTH answer seen or not) is only the fallback when the journal says nothing. expect_verdict none = no verdict arrived (the unfixed BMC cannot judge).",
+   "summary_plain": "Waits for the Safety Coordinator's conclusion about an attached device (trusted, rejected or quarantined), shows why in plain words, and works out from the real wire traffic exactly which identity step the device failed at.",
+   "t_end_ms": 82234,
+   "t_start_ms": 80248,
+   "title_plain": "Read the BMC's verdict on a device, and at which step it was refused",
+   "with": {
+    "expect_verdict": "trusted"
+   }
+  },
+  {
+   "analogy": null,
+   "assertions": [],
+   "block_id": null,
+   "event_seqs": [
+    36
+   ],
+   "features": [],
+   "kind": "pause",
+   "n": 5,
+   "nodes": [
+    "operator"
+   ],
+   "ok": null,
+   "outputs": {},
+   "pause_text": "The device runs firmware 1.0.0 and is trusted. Now the operator sends 1.1.0.",
+   "plane": null,
+   "probes": [],
+   "status": null,
+   "summary_eng": null,
+   "summary_plain": null,
+   "t_end_ms": 82234,
+   "t_start_ms": 82234,
+   "title_plain": null,
+   "with": null
+  },
+  {
+   "analogy": "Like a hospital pharmacy that first asks the ward 'is it a good moment?', then delivers the new medicine to the ward fridge. A staged delivery stays in the fridge until the nurse decides to use it.",
+   "assertions": [
+    {
+     "detail": "got 'activated'; ledger entries [8, 10]; device events ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']",
+     "name": "update outcome is activated",
+     "ok": true
+    },
+    {
+     "detail": "device events: ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']",
+     "name": "the device received and verified the image",
+     "ok": true
+    }
+   ],
+   "block_id": "lifecycle/stage-update",
+   "event_seqs": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+   ],
+   "features": [
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "kind": "block",
+   "n": 6,
+   "nodes": [
+    "bank-a",
+    "bank-b",
+    "coord",
+    "fw-device",
+    "ledger",
+    "operator",
+    "package-store",
+    "pldm-fwupdate",
+    "release-signer",
+    "update-gate"
+   ],
+   "ok": true,
+   "outputs": {
+    "apply_time": "Immediate",
+    "device_events": [
+     "permit-received",
+     "update-start",
+     "staged",
+     "permit-used",
+     "reboot",
+     "ready"
+    ],
+    "ledger_indexes": [
+     8,
+     10
+    ],
+    "outcome": "activated",
+    "package": {
+     "bytes": 16581,
+     "form": "good",
+     "sha256": "0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8",
+     "staged": false,
+     "version": "1.1.0"
+    },
+    "previous_version": "1.0.0",
+    "rollback_package": {
+     "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d",
+     "version": "1.0.0"
+    },
+    "transfer_s": 38.9,
+    "wall_s": 56.5
+   },
+   "plane": "lifecycle",
+   "probes": [
+    "ssh",
+    "journal",
+    "wire",
+    "emulator"
+   ],
+   "status": "prototype",
+   "summary_eng": "Builds a PLDM firmware update package with pldm's own tool (header format 1, UUID + OpenBMC.Name descriptors, one component) plus a forced rollback package for the version now running; stores both on the BMC (/var/lib/sentinel/packages); starts the update through the pldmd D-Bus API (Software.Update.StartUpdate on the component object, ApplyTime Immediate or OnReset). The pre-update unit sentinel-update-gate asks the Coordinator (firmware.activate, or firmware.stage for OnReset); pldmd then runs UpdateComponent / RequestFirmwareData / TransferComplete / VerifyComplete / ApplyComplete against the emulated device (libpldm firmware-device responder, two banks). Staged = the image needs a device reset (Gerrit 93800, unmerged: PROTOTYPE). The outcome is read from the signed ledger (update_staged / update_activated / update_failed).",
+   "summary_plain": "The operator hands a firmware package to the BMC. The BMC first asks the Safety Coordinator whether an update may start, then sends the new firmware to the device, which checks it and stores it in its spare bank. A staged package waits there until the device is reset.",
+   "t_end_ms": 139475,
+   "t_start_ms": 82237,
+   "title_plain": "Send new firmware to the accelerator (one step, or staged first)",
+   "with": {
+    "expect_outcome": "activated",
+    "version": "1.1.0"
+   }
+  },
+  {
+   "analogy": "Like a new employee showing their ID again on day one, in the new uniform: the guard checks it against the list for the new role, not the old one.",
+   "assertions": [
+    {
+     "detail": "verdict 'trusted', measurements 'match'",
+     "name": "the new firmware was judged trusted",
+     "ok": true
+    },
+    {
+     "detail": "matched '1.1.0'",
+     "name": "its measurements match the known-good values of version 1.1.0",
+     "ok": true
+    }
+   ],
+   "block_id": "lifecycle/post-update-attest",
+   "event_seqs": [
+    52,
+    53
+   ],
+   "features": [
+    "L5",
+    "T5"
+   ],
+   "kind": "block",
+   "n": 7,
+   "nodes": [
+    "coord",
+    "ledger",
+    "operator",
+    "spdmd",
+    "update-attest"
+   ],
+   "ok": true,
+   "outputs": {
+    "ledger_indexes": [
+     11,
+     12
+    ],
+    "matched_version": "1.1.0",
+    "measurements": "match",
+    "mismatched_blocks": [],
+    "verdict": "trusted"
+   },
+   "plane": "lifecycle",
+   "probes": [
+    "ssh",
+    "journal"
+   ],
+   "status": "built",
+   "summary_eng": "Reads the signed ledger after the update started: attestation_received (matched_firmware_version, measurements match|mismatch, mismatched blocks) and the attestation verdict (trusted|quarantine) that follow the post-update unit's restart of spdmd and ForgetAttestation. Known-good sets: /etc/sentinel/trust/refvals.json (1.0.0) and refvals.d/*.json, each signed with the provisioning key. The comparison is made by the Coordinator on the BMC; this block only reads it.",
+   "summary_plain": "After the device restarts on the new firmware, the BMC must start a fresh trust session and compare what the device now measures with the signed known-good values for the version we installed. This reads what the BMC concluded.",
+   "t_end_ms": 139568,
+   "t_start_ms": 139477,
+   "title_plain": "Check that the new firmware proved itself after the update",
+   "with": {
+    "expect": "trusted",
+    "expect_version": "1.1.0"
+   }
+  },
+  {
+   "analogy": "Like a trial period for a new hire: if they do well, they stay; if something goes wrong in the first weeks, the old arrangement is restored and a manager is told.",
+   "assertions": [
+    {
+     "detail": "outcome 'confirmed'; update records [10, 13]",
+     "name": "the update was confirmed",
+     "ok": true
+    },
+    {
+     "detail": "device runs 1.1.0 from bank B",
+     "name": "the device runs 1.1.0",
+     "ok": true
+    }
+   ],
+   "block_id": "lifecycle/rollback-check",
+   "event_seqs": [
+    54,
+    55,
+    56,
+    57,
+    58
+   ],
+   "features": [
+    "L4"
+   ],
+   "kind": "block",
+   "n": 8,
+   "nodes": [
+    "bank-a",
+    "bank-b",
+    "coord",
+    "fw-device",
+    "health-window",
+    "ledger",
+    "operator",
+    "pldm-fwupdate",
+    "update-attest"
+   ],
+   "ok": true,
+   "outputs": {
+    "active_bank": "B",
+    "holds": [],
+    "ledger_indexes": [
+     10,
+     13
+    ],
+    "outcome": "confirmed",
+    "time_to_settle_s": 37.7,
+    "version": "1.1.0",
+    "window_s": 30
+   },
+   "plane": "lifecycle",
+   "probes": [
+    "ssh",
+    "journal",
+    "emulator"
+   ],
+   "status": "built",
+   "summary_eng": "Reads the signed ledger for update_confirmed or update_rolled_back after the update started, and the device's real state (bank, version) from the emulator. The window itself runs on the BMC (sentinel-update-window: device answers PLDM GetTID, last attestation trusted for the expected version, no new hold; two bad polls in a row = unhealthy). Rollback re-sends the stored rollback package (force flag) through the same update agent; the gate asks firmware.rollback.",
+   "summary_plain": "After new firmware starts, the BMC watches the device for a set time. If it stays healthy the update is confirmed. If it hangs, fails its trust check or raises a serious error, the BMC puts the previous firmware back by itself, checks that this worked, and sets a hold so a person looks before the next update.",
+   "t_end_ms": 177239,
+   "t_start_ms": 139569,
+   "title_plain": "Watch the health window: confirm the update, or see it rolled back",
+   "with": {
+    "expect": "confirmed",
+    "expect_version": "1.1.0"
+   }
+  },
+  {
+   "analogy": "Like timing how long a shop's door is locked: the whole renovation, or only the moment the new sign is swapped in.",
+   "assertions": [
+    {
+     "detail": "{'target': 'device', 'kind': 'one-step', 'transfer_s': 38.9, 'window_s': 42.38, 'device_dark_s': 3.001, 'method': None, 'runs': 1, 'redfish_dark_s': None, 'ssh_dark_s': None, 'median_redfish_dark_s': None, 'note': 'emulated timings'}",
+     "name": "a window and a silent time were measured",
+     "ok": true
+    }
+   ],
+   "block_id": "lifecycle/dark-time",
+   "event_seqs": [
+    59,
+    60,
+    61
+   ],
+   "features": [
+    "L2",
+    "L7"
+   ],
+   "kind": "block",
+   "n": 9,
+   "nodes": [
+    "bmc-ssh",
+    "bmc-systemd",
+    "bmcweb",
+    "fw-device",
+    "operator"
+   ],
+   "ok": true,
+   "outputs": {
+    "device_dark_s": 3.001,
+    "kind": "one-step",
+    "median_redfish_dark_s": null,
+    "method": null,
+    "note": "emulated timings",
+    "redfish_dark_s": null,
+    "runs": 1,
+    "ssh_dark_s": null,
+    "target": "device",
+    "transfer_s": 38.9,
+    "window_s": 42.38
+   },
+   "plane": "lifecycle",
+   "probes": [
+    "emulator",
+    "redfish",
+    "ssh"
+   ],
+   "status": "built",
+   "summary_eng": "target device: from the emulated device's events since the update started: transfer time, maintenance window (one-step: update start to ready on the new firmware; staged: reset to ready), device dark time (silent to answering). target bmc: polls Redfish and SSH from the host every 0.5 s around `systemctl reboot` or `systemctl soft-reboot` and reports last-answer-before to first-answer-after. Emulated timings (QEMU TCG on a laptop); they show the method and the ratio, not hardware numbers.",
+   "summary_plain": "For a firmware update: how long the device had to be taken out of service, and how long it was silent. For the BMC itself: how long its web interface and its shell were unreachable during a full reboot compared with a 'soft' reboot that keeps the kernel.",
+   "t_end_ms": 177276,
+   "t_start_ms": 177275,
+   "title_plain": "Measure how long something is out of service",
+   "with": {
+    "target": "device"
+   }
+  },
+  {
+   "analogy": "Like an auditor who re-adds the whole ledger with their own calculator and compares it with the totals the clerk signed.",
+   "assertions": [
+    {
+     "detail": "ledger broken at entry None: ",
+     "name": "ledger verifies",
+     "ok": true
+    }
+   ],
+   "block_id": "core/ledger-verify",
+   "event_seqs": [
+    62,
+    63,
+    64
+   ],
+   "features": [
+    "C3"
+   ],
+   "kind": "block",
+   "n": 10,
+   "nodes": [
+    "ledger",
+    "operator",
+    "verifier"
+   ],
+   "ok": true,
+   "outputs": {
+    "checkpoints_ok": 1,
+    "entries": 15,
+    "first_bad_index": null,
+    "ok": true,
+    "reason": "",
+    "root": "11ca9c446b1b3ba22073a6d9488d6726dc3bc34523018e5766fdafe137e9d889"
+   },
+   "plane": "core",
+   "probes": [
+    "ssh"
+   ],
+   "status": "built",
+   "summary_eng": "Asks the Coordinator for a fresh signed checkpoint (D-Bus Checkpoint), reads /var/lib/sentinel/ledger.jsonl and the public key over SSH, and verifies with orchestrator/sentinel/ledger_verify.py (independent of the C++ writer): index continuity, prev_hash links, entry hashes, RFC 9162 Merkle root vs every signed C2SP checkpoint (Ed25519). The first successful check pins a witness (entry hashes) in the run folder; later checks compare against it, which also detects truncation and consistent rewrites.",
+   "summary_plain": "Copies the BMC's evidence ledger to the laptop and checks it with a separate program: every fingerprint, every link between entries, and the signed checkpoints. If something was changed it names the exact entry.",
+   "t_end_ms": 177601,
+   "t_start_ms": 177278,
+   "title_plain": "Check the evidence ledger has not been tampered with",
+   "with": {
+    "expect": "ok"
+   }
+  }
+ ],
+ "story": {
+  "file": "stories/e20b-update-one-pass.yaml",
+  "id": "e20b-update-one-pass",
+  "sha256": "6da2fad9c3dce00c2d091e294be80969d2439fcd38e6100f9928fb93e42b4082",
+  "steps": [
+   {
+    "block": "system/bmc-boot",
+    "expect": [],
+    "kind": "block",
+    "n": 1,
+    "with": {
+     "image": "${image}",
+     "lanes": "serial"
+    }
+   },
+   {
+    "block": "trust/provision-anchors",
+    "expect": [],
+    "kind": "block",
+    "n": 2,
+    "with": {
+     "expect": "provisioned"
+    }
+   },
+   {
+    "block": "trust/attach-device",
+    "expect": [],
+    "kind": "block",
+    "n": 3,
+    "with": {
+     "firmware": "1.0.0",
+     "firmware_xfer": 64,
+     "identity": "genuine"
+    }
+   },
+   {
+    "block": "trust/attestation-verdict",
+    "expect": [],
+    "kind": "block",
+    "n": 4,
+    "with": {
+     "expect_verdict": "trusted"
+    }
+   },
+   {
+    "kind": "pause",
+    "n": 5,
+    "text": "The device runs firmware 1.0.0 and is trusted. Now the operator sends 1.1.0."
+   },
+   {
+    "block": "lifecycle/stage-update",
+    "expect": [],
+    "kind": "block",
+    "n": 6,
+    "with": {
+     "expect_outcome": "activated",
+     "version": "1.1.0"
+    }
+   },
+   {
+    "block": "lifecycle/post-update-attest",
+    "expect": [],
+    "kind": "block",
+    "n": 7,
+    "with": {
+     "expect": "trusted",
+     "expect_version": "1.1.0"
+    }
+   },
+   {
+    "block": "lifecycle/rollback-check",
+    "expect": [],
+    "kind": "block",
+    "n": 8,
+    "with": {
+     "expect": "confirmed",
+     "expect_version": "1.1.0"
+    }
+   },
+   {
+    "block": "lifecycle/dark-time",
+    "expect": [],
+    "kind": "block",
+    "n": 9,
+    "with": {
+     "target": "device"
+    }
+   },
+   {
+    "block": "core/ledger-verify",
+    "expect": [],
+    "kind": "block",
+    "n": 10,
+    "with": {
+     "expect": "ok"
+    }
+   }
+  ],
+  "vars": {
+   "image": "default"
+  }
+ }
+}

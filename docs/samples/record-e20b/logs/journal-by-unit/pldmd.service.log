@@ -1,0 +1,21 @@
+pldmd[280]: Adding Endpoint networkId '1' and EID '9' UUID 'eb83bf42-8a16-ee05-52c3-1cc96875c95d'
+pldmd[280]: No associated subtree found for path /au/com/codeconstruct/mctp1/networks/1/endpoints/9/configured_by
+pldmd[280]: No inventory path found for EID 9
+pldmd[280]: No inventory path found for EID 9
+pldmd[280]: PLDM type 2 command 81 is supported by terminus 32
+pldmd[280]: PLDM type 2 command 80 is supported by terminus 32
+pldmd[280]: Unsupported PDR with type 1 handle 1
+pldmd[280]: Terminus ID 32: Created Inventory path /xyz/openbmc_project/inventory/system/board/Terminus_32.
+pldmd[280]: PLDM type 2 command 4 is supported by terminus 32
+pldmd[280]: Successfully initialized platform manager
+pldmd[280]: Component at endpoint ID '9' with version '1.1.0' can be updated
+pldmd[280]: invalid total size when updating progress: eid 9
+pldmd[280]: invalid total size when updating progress: eid 9
+pldmd[280]: invalid total size when updating progress: eid 9
+pldmd[280]: Component endpoint ID '9' and version '1.1.0' transfer complete.
+pldmd[280]: Component endpoint ID '9' and version '1.1.0' verification complete.
+pldmd[280]: Component endpoint ID '9' with '1.1.0' apply complete.
+pldmd[280]: Firmware update time: 47651.153391ms
+pldmd[280]: Endpoint ID 9 does not support QueryDownstreamDevices
+pldmd[280]: No inventory path found for EID 9
+pldmd[280]: No inventory path found for EID 9

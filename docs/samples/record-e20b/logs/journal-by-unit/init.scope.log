@@ -1,0 +1,29 @@
+systemd[1]: Created slice Slice /system/sentinel-update-gate.
+systemd[1]: Starting Sentinel update gate (asks the Safety Coordinator before a firmware update starts)...
+systemd[1]: Started Sentinel update task watcher.
+systemd[1]: sentinel-update-gate@boardName\x3dPLDM_Device\x2capplyTime\x3dImmediate\x2csha256\x3d0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8\x2cpkgversion\x3dsentinel\x2daccelerator\x2d1.1.0\x2csize\x3d16581\x2cactivation\x3d1.service: Deactivated successfully.
+systemd[1]: Finished Sentinel update gate (asks the Safety Coordinator before a firmware update starts).
+systemd[1]: sentinel-update-gate@boardName\x3dPLDM_Device\x2capplyTime\x3dImmediate\x2csha256\x3d0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8\x2cpkgversion\x3dsentinel\x2daccelerator\x2d1.1.0\x2csize\x3d16581\x2cactivation\x3d1.service: Consumed 1.006s CPU time over 1.738s wall clock time.
+systemd[1]: systemd-hostnamed.service: Deactivated successfully.
+systemd[1]: systemd-timedated.service: Deactivated successfully.
+systemd[1]: Created slice Slice /system/sentinel-update-attest.
+systemd[1]: Starting Sentinel post-update check (fresh trust session, then known-good comparison)...
+systemd[1]: Stopping Phosphor SPDM Daemon...
+systemd[1]: spdmd.service: Deactivated successfully.
+systemd[1]: Stopped Phosphor SPDM Daemon.
+systemd[1]: Starting Phosphor SPDM Daemon...
+systemd[1]: Started Phosphor SPDM Daemon.
+systemd[1]: sentinel-update-attest@boardName\x3dPLDM_Device\x2capplyTime\x3dImmediate\x2csha256\x3d0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8\x2cpkgversion\x3dsentinel\x2daccelerator\x2d1.1.0\x2csize\x3d16581\x2cactivation\x3d1.service: Deactivated successfully.
+systemd[1]: Finished Sentinel post-update check (fresh trust session, then known-good comparison).
+systemd[1]: sentinel-update-attest@boardName\x3dPLDM_Device\x2capplyTime\x3dImmediate\x2csha256\x3d0644fa4530bc206d3e78d2022c151fbd2d1bbe27153c77f71f0aaab4a8acd3f8\x2cpkgversion\x3dsentinel\x2daccelerator\x2d1.1.0\x2csize\x3d16581\x2cactivation\x3d1.service: Consumed 1.626s CPU time over 14.565s wall clock time.
+systemd[1]: Started Sentinel update health window.
+systemd[1]: sentinel-update-task-1793631218.service: Deactivated successfully.
+systemd[1]: sentinel-update-task-1793631218.service: Consumed 7.842s CPU time over 49.830s wall clock time.
+systemd[1]: xyz.openbmc_project.LED.GroupManager.service: start operation timed out. Terminating.
+systemd[1]: xyz.openbmc_project.LED.GroupManager.service: Failed with result 'timeout'.
+systemd[1]: Failed to start Phosphor LED Group Management Daemon.
+systemd[1]: Starting Wait for /xyz/openbmc_project/led/groups...
+systemd[1]: xyz.openbmc_project.LED.GroupManager.service: Scheduled restart job, restart counter is at 1.
+systemd[1]: Starting Phosphor LED Group Management Daemon...
+systemd[1]: sentinel-update-window-1793631274.service: Deactivated successfully.
+systemd[1]: sentinel-update-window-1793631274.service: Consumed 4.885s CPU time over 27.023s wall clock time.

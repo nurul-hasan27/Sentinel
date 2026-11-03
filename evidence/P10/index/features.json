@@ -1,0 +1,1125 @@
+[
+ {
+  "blocks": [
+   "fault/kill-bmc",
+   "scale/rack-holds",
+   "scale/rack-view",
+   "scale/satellite"
+  ],
+  "id": "A1",
+  "stories": [
+   "e24-rack-aggregation",
+   "e24b-satellite-restart-and-holds",
+   "e25-bmc-failover",
+   "e25b-split-brain",
+   "e39b-standby-first-update",
+   "flagship-rack-day",
+   "flagship-update-under-fire"
+  ]
+ },
+ {
+  "blocks": [
+   "facility/thermal-plant",
+   "fault/kill-bmc",
+   "lifecycle/bmc-recover",
+   "lifecycle/standby-first-update",
+   "scale/failover-check",
+   "scale/hold-watch",
+   "scale/peer-leak",
+   "scale/peer-pair"
+  ],
+  "id": "A2",
+  "stories": [
+   "e24-rack-aggregation",
+   "e24b-satellite-restart-and-holds",
+   "e25-bmc-failover",
+   "e25b-split-brain",
+   "e34-bmc-recover",
+   "e34b-bmc-recover-kernel",
+   "e34c-bmc-good-image-kept",
+   "e37-bmc-restart-classic",
+   "e38-bmc-restart-prepared",
+   "e39-bmc-bad-image-prepared",
+   "e39b-standby-first-update",
+   "flagship-rack-day",
+   "flagship-update-under-fire"
+  ]
+ },
+ {
+  "blocks": [
+   "observe/soak-record"
+  ],
+  "id": "B4",
+  "stories": [
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "system/bmc-boot",
+   "system/bmc-reboot"
+  ],
+  "id": "C1",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e01-lane-a",
+   "e02-lane-cut",
+   "e03-switch-time",
+   "e04-amd-cper-redfish",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "e05c-hold-blocks-reboot",
+   "e05d-hold-survives-restart",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e10-two-endpoints",
+   "e10b-silent-device",
+   "e10u-two-endpoints-bind-bug",
+   "e12-leak-tray",
+   "e12b-leak-drip-pan",
+   "e13-pump-fail",
+   "e14-leak-during-update",
+   "e15-route-sweep",
+   "e15b-route-sweep-hardened",
+   "e16-ipmi-default-key",
+   "e16b-ipmi-hardened",
+   "e17-posture-default",
+   "e17-posture-hardened",
+   "e17a-first-login-default",
+   "e17a-first-login-hardened",
+   "e18-bad-image-default",
+   "e18-bad-image-hardened",
+   "e18b-default-unsigned",
+   "e18c-default-wrongkey",
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e23b-heal",
+   "e23c-dark-time",
+   "e24-rack-aggregation",
+   "e24b-satellite-restart-and-holds",
+   "e26-surge-capping",
+   "e27-ledger-tamper",
+   "e27b-ledger-delete",
+   "e27c-ledger-truncate",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e32-hold-release",
+   "e32b-hold-release-redfish",
+   "e32b-hold-release-redfish-hardened",
+   "e33-ledger-witness",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e35c-hardened-heal",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "e37-bmc-restart-classic",
+   "e38-bmc-restart-prepared",
+   "e39-bmc-bad-image-prepared",
+   "e40-metrics-and-carbon",
+   "e40b-metrics-vs-redfish",
+   "e40b-metrics-vs-redfish-hardened",
+   "e41-lane-recovery",
+   "e41b-lane-reset-rediscovery",
+   "e41b-lane-reset-rediscovery-hardened",
+   "e42-tpm-ledger-key",
+   "e42-tpm-ledger-key-hardened",
+   "flagship-rack-day",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "hbm-error-cable-cut",
+   "hbm-error-to-verdict",
+   "hello-bmc",
+   "lane-i2c",
+   "lane-usb",
+   "path-switch",
+   "reboot-check",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3",
+   "three-lane-failover"
+  ]
+ },
+ {
+  "blocks": [
+   "core/coordinator-decision",
+   "core/enforcement-check",
+   "core/hold-release-redfish",
+   "fault/restart-coordinator",
+   "trust/quarantine-check"
+  ],
+  "id": "C2",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "e05c-hold-blocks-reboot",
+   "e05d-hold-survives-restart",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e12-leak-tray",
+   "e12b-leak-drip-pan",
+   "e13-pump-fail",
+   "e14-leak-during-update",
+   "e21-update-blocked-by-leak",
+   "e22b-update-bad-firmware",
+   "e23b-heal",
+   "e27-ledger-tamper",
+   "e27b-ledger-delete",
+   "e27c-ledger-truncate",
+   "e32-hold-release",
+   "e32b-hold-release-redfish",
+   "e32b-hold-release-redfish-hardened",
+   "e35b-hardened-bad-firmware",
+   "e35c-hardened-heal",
+   "e42-tpm-ledger-key",
+   "e42-tpm-ledger-key-hardened",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "hbm-error-to-verdict",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "core/hold-release",
+   "core/hold-release-redfish",
+   "core/ledger-verify",
+   "core/witness-check",
+   "fault/ledger-tamper",
+   "fault/restart-coordinator",
+   "trust/tpm-key-check"
+  ],
+  "id": "C3",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "e05c-hold-blocks-reboot",
+   "e05d-hold-survives-restart",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e10-two-endpoints",
+   "e10b-silent-device",
+   "e12-leak-tray",
+   "e12b-leak-drip-pan",
+   "e13-pump-fail",
+   "e14-leak-during-update",
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e23b-heal",
+   "e27-ledger-tamper",
+   "e27b-ledger-delete",
+   "e27c-ledger-truncate",
+   "e30-release-refused",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e32-hold-release",
+   "e32b-hold-release-redfish",
+   "e32b-hold-release-redfish-hardened",
+   "e33-ledger-witness",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e35c-hardened-heal",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "e42-tpm-ledger-key",
+   "e42-tpm-ledger-key-hardened",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "hbm-error-to-verdict",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "observe/hold",
+   "observe/redfish-events",
+   "observe/redfish-get",
+   "observe/redfish-test-event",
+   "observe/sensor-read"
+  ],
+  "id": "C4",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e04-amd-cper-redfish",
+   "e05-fatal-drain",
+   "e12-leak-tray",
+   "e13-pump-fail",
+   "e34-bmc-recover",
+   "e34b-bmc-recover-kernel",
+   "e34c-bmc-good-image-kept",
+   "e39-bmc-bad-image-prepared",
+   "e41-lane-recovery",
+   "e41b-lane-reset-rediscovery",
+   "e41b-lane-reset-rediscovery-hardened",
+   "hello-bmc",
+   "reboot-check"
+  ]
+ },
+ {
+  "blocks": [
+   "scale/peer-leak"
+  ],
+  "id": "C5",
+  "stories": [
+   "e25-bmc-failover",
+   "e25b-split-brain",
+   "e39b-standby-first-update",
+   "flagship-rack-day",
+   "flagship-update-under-fire"
+  ]
+ },
+ {
+  "blocks": [
+   "facility/leak",
+   "facility/leak-state"
+  ],
+  "id": "F1",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e12-leak-tray",
+   "e12b-leak-drip-pan",
+   "e13-pump-fail",
+   "e14-leak-during-update",
+   "e21-update-blocked-by-leak",
+   "e30a-update-path-probe",
+   "e32-hold-release",
+   "e32b-hold-release-redfish",
+   "e32b-hold-release-redfish-hardened",
+   "e40-metrics-and-carbon",
+   "e42-tpm-ledger-key",
+   "e42-tpm-ledger-key-hardened",
+   "flagship-update-under-fire"
+  ]
+ },
+ {
+  "blocks": [
+   "facility/thermal-plant",
+   "lifecycle/bmc-self-update"
+  ],
+  "id": "F2",
+  "stories": [
+   "e37-bmc-restart-classic",
+   "e38-bmc-restart-prepared",
+   "e39-bmc-bad-image-prepared"
+  ]
+ },
+ {
+  "blocks": [
+   "facility/cdu",
+   "facility/pump-fail"
+  ],
+  "id": "F3",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e12-leak-tray",
+   "e12b-leak-drip-pan",
+   "e13-pump-fail",
+   "e14-leak-during-update",
+   "e21-update-blocked-by-leak",
+   "e30a-update-path-probe",
+   "e32-hold-release",
+   "e32b-hold-release-redfish",
+   "e32b-hold-release-redfish-hardened",
+   "e33-ledger-witness",
+   "e37-bmc-restart-classic",
+   "e38-bmc-restart-prepared",
+   "e39-bmc-bad-image-prepared",
+   "e40-metrics-and-carbon",
+   "e40b-metrics-vs-redfish",
+   "e40b-metrics-vs-redfish-hardened",
+   "e42-tpm-ledger-key",
+   "e42-tpm-ledger-key-hardened",
+   "flagship-rack-day",
+   "flagship-update-under-fire"
+  ]
+ },
+ {
+  "blocks": [
+   "facility/leak-state",
+   "scale/rack-holds"
+  ],
+  "id": "F4",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e12-leak-tray",
+   "e12b-leak-drip-pan",
+   "e13-pump-fail",
+   "e14-leak-during-update",
+   "e21-update-blocked-by-leak",
+   "e24b-satellite-restart-and-holds",
+   "e30a-update-path-probe",
+   "e32-hold-release",
+   "e32b-hold-release-redfish",
+   "e32b-hold-release-redfish-hardened",
+   "e42-tpm-ledger-key",
+   "e42-tpm-ledger-key-hardened",
+   "flagship-update-under-fire"
+  ]
+ },
+ {
+  "blocks": [
+   "facility/power-model",
+   "observe/metrics-check",
+   "observe/metrics-vs-redfish"
+  ],
+  "id": "F5",
+  "stories": [
+   "e26-surge-capping",
+   "e40-metrics-and-carbon",
+   "e40b-metrics-vs-redfish",
+   "e40b-metrics-vs-redfish-hardened",
+   "flagship-rack-day"
+  ]
+ },
+ {
+  "blocks": [
+   "facility/power-model",
+   "facility/power-surge",
+   "observe/metrics-vs-redfish"
+  ],
+  "id": "F6",
+  "stories": [
+   "e26-surge-capping",
+   "e40-metrics-and-carbon",
+   "e40b-metrics-vs-redfish",
+   "e40b-metrics-vs-redfish-hardened",
+   "flagship-rack-day"
+  ]
+ },
+ {
+  "blocks": [
+   "facility/power-model",
+   "observe/carbon-report"
+  ],
+  "id": "F7",
+  "stories": [
+   "e26-surge-capping",
+   "e40-metrics-and-carbon",
+   "e40b-metrics-vs-redfish",
+   "e40b-metrics-vs-redfish-hardened",
+   "flagship-rack-day"
+  ]
+ },
+ {
+  "blocks": [
+   "shield/probe-routes"
+  ],
+  "id": "H1",
+  "stories": [
+   "e15-route-sweep",
+   "e15b-route-sweep-hardened"
+  ]
+ },
+ {
+  "blocks": [
+   "shield/rakp-default-key"
+  ],
+  "id": "H2",
+  "stories": [
+   "e16-ipmi-default-key",
+   "e16b-ipmi-hardened"
+  ]
+ },
+ {
+  "blocks": [
+   "shield/first-login"
+  ],
+  "id": "H3",
+  "stories": [
+   "e15b-route-sweep-hardened",
+   "e16b-ipmi-hardened",
+   "e17-posture-hardened",
+   "e17a-first-login-default",
+   "e17a-first-login-hardened",
+   "e18-bad-image-hardened",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e32b-hold-release-redfish-hardened",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e35c-hardened-heal",
+   "e40b-metrics-vs-redfish-hardened",
+   "e41b-lane-reset-rediscovery-hardened",
+   "e42-tpm-ledger-key-hardened"
+  ]
+ },
+ {
+  "blocks": [
+   "shield/exposure",
+   "shield/posture"
+  ],
+  "id": "H4",
+  "stories": [
+   "e17-posture-default",
+   "e17-posture-hardened"
+  ]
+ },
+ {
+  "blocks": [
+   "shield/posture",
+   "shield/rakp-default-key"
+  ],
+  "id": "H5",
+  "stories": [
+   "e16-ipmi-default-key",
+   "e16b-ipmi-hardened",
+   "e17-posture-default",
+   "e17-posture-hardened"
+  ]
+ },
+ {
+  "blocks": [
+   "shield/bad-image"
+  ],
+  "id": "H6",
+  "stories": [
+   "e18-bad-image-default",
+   "e18-bad-image-hardened",
+   "e18b-default-unsigned",
+   "e18c-default-wrongkey"
+  ]
+ },
+ {
+  "blocks": [
+   "shield/cve-watch"
+  ],
+  "id": "H7",
+  "stories": [
+   "e19-cve-watch"
+  ]
+ },
+ {
+  "blocks": [
+   "fault/corrupt-image",
+   "lifecycle/device-state",
+   "lifecycle/stage-update",
+   "lifecycle/update-path-probe"
+  ],
+  "id": "L1",
+  "stories": [
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "lifecycle/activate",
+   "lifecycle/dark-time",
+   "lifecycle/device-state",
+   "lifecycle/pending-activation-check",
+   "lifecycle/reset-path",
+   "lifecycle/stage-update",
+   "lifecycle/update-path-probe"
+  ],
+  "id": "L2",
+  "stories": [
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e23c-dark-time",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "fault/corrupt-image",
+   "lifecycle/activate",
+   "lifecycle/reset-path",
+   "lifecycle/stage-update"
+  ],
+  "id": "L3",
+  "stories": [
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "lifecycle/pending-activation-check",
+   "lifecycle/rollback-check"
+  ],
+  "id": "L4",
+  "stories": [
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "lifecycle/post-update-attest"
+  ],
+  "id": "L5",
+  "stories": [
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e22b-update-bad-firmware",
+   "e23-health-window",
+   "e30-release-refused",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "core/hold-release",
+   "core/witness-check",
+   "fault/corrupt-image",
+   "lifecycle/bmc-recover",
+   "lifecycle/bmc-self-update",
+   "lifecycle/heal-check"
+  ],
+  "id": "L6",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e22-corrupt-image",
+   "e22c-running-bank-heal",
+   "e23b-heal",
+   "e31d-reset-damaged-bank",
+   "e32-hold-release",
+   "e33-ledger-witness",
+   "e34-bmc-recover",
+   "e34b-bmc-recover-kernel",
+   "e34c-bmc-good-image-kept",
+   "e35c-hardened-heal",
+   "e37-bmc-restart-classic",
+   "e38-bmc-restart-prepared",
+   "e39-bmc-bad-image-prepared"
+  ]
+ },
+ {
+  "blocks": [
+   "lifecycle/dark-time",
+   "lifecycle/standby-first-update",
+   "observe/footprint"
+  ],
+  "id": "L7",
+  "stories": [
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e23c-dark-time",
+   "e35a-hardened-update-one-pass",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "e39b-standby-first-update",
+   "flagship-update-under-fire"
+  ]
+ },
+ {
+  "blocks": [
+   "signal/lane-watch"
+  ],
+  "id": "S2",
+  "stories": [
+   "e41b-lane-reset-rediscovery",
+   "e41b-lane-reset-rediscovery-hardened"
+  ]
+ },
+ {
+  "blocks": [
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored"
+  ],
+  "id": "S3",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e01-lane-a",
+   "e02-lane-cut",
+   "e03-switch-time",
+   "e04-amd-cper-redfish",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "e05c-hold-blocks-reboot",
+   "e05d-hold-survives-restart",
+   "e27-ledger-tamper",
+   "e27b-ledger-delete",
+   "e27c-ledger-truncate",
+   "e41-lane-recovery",
+   "e41b-lane-reset-rediscovery",
+   "e41b-lane-reset-rediscovery-hardened",
+   "hbm-error-cable-cut",
+   "hbm-error-to-verdict",
+   "lane-i2c",
+   "lane-usb",
+   "path-switch",
+   "three-lane-failover"
+  ]
+ },
+ {
+  "blocks": [
+   "signal/accelerator",
+   "signal/cper-replay"
+  ],
+  "id": "S4",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e01-lane-a",
+   "e02-lane-cut",
+   "e03-switch-time",
+   "e04-amd-cper-redfish",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "e05c-hold-blocks-reboot",
+   "e05d-hold-survives-restart",
+   "e27-ledger-tamper",
+   "e27b-ledger-delete",
+   "e27c-ledger-truncate",
+   "e41-lane-recovery",
+   "e41b-lane-reset-rediscovery",
+   "e41b-lane-reset-rediscovery-hardened",
+   "hbm-error-cable-cut",
+   "hbm-error-to-verdict",
+   "lane-i2c",
+   "lane-usb",
+   "path-switch",
+   "three-lane-failover"
+  ]
+ },
+ {
+  "blocks": [
+   "fault/cut-lane",
+   "fault/restore-lane",
+   "fault/unplug-accelerator",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/lane-watch"
+  ],
+  "id": "S5",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e01-lane-a",
+   "e02-lane-cut",
+   "e03-switch-time",
+   "e04-amd-cper-redfish",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "e05c-hold-blocks-reboot",
+   "e05d-hold-survives-restart",
+   "e27-ledger-tamper",
+   "e27b-ledger-delete",
+   "e27c-ledger-truncate",
+   "e41-lane-recovery",
+   "e41b-lane-reset-rediscovery",
+   "e41b-lane-reset-rediscovery-hardened",
+   "hbm-error-cable-cut",
+   "hbm-error-to-verdict",
+   "lane-i2c",
+   "lane-usb",
+   "path-switch",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3",
+   "three-lane-failover"
+  ]
+ },
+ {
+  "blocks": [
+   "signal/cper-in-redfish"
+  ],
+  "id": "S6",
+  "stories": [
+   "e04-amd-cper-redfish",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "hbm-error-to-verdict"
+  ]
+ },
+ {
+  "blocks": [
+   "observe/redfish-events",
+   "signal/cper-in-redfish"
+  ],
+  "id": "S7",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e04-amd-cper-redfish",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "e12-leak-tray",
+   "e13-pump-fail",
+   "hbm-error-to-verdict"
+  ]
+ },
+ {
+  "blocks": [
+   "trust/attach-device",
+   "trust/attestation-verdict"
+  ],
+  "id": "T1",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e10-two-endpoints",
+   "e10b-silent-device",
+   "e10u-two-endpoints-bind-bug",
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "trust/attach-device"
+  ],
+  "id": "T2",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e10-two-endpoints",
+   "e10b-silent-device",
+   "e10u-two-endpoints-bind-bug",
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "trust/attach-device",
+   "trust/provision-anchors",
+   "trust/tpm-key-check"
+  ],
+  "id": "T3",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e10-two-endpoints",
+   "e10b-silent-device",
+   "e10u-two-endpoints-bind-bug",
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "e42-tpm-ledger-key",
+   "e42-tpm-ledger-key-hardened",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "id": "T4",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e10-two-endpoints",
+   "e10b-silent-device",
+   "e10u-two-endpoints-bind-bug",
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "lifecycle/post-update-attest",
+   "trust/attestation-verdict",
+   "trust/quarantine-check"
+  ],
+  "id": "T5",
+  "stories": [
+   "bad-night-in-the-rack",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e10-two-endpoints",
+   "e10b-silent-device",
+   "e10u-two-endpoints-bind-bug",
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ]
+ },
+ {
+  "blocks": [
+   "trust/component-integrity-in-redfish"
+  ],
+  "id": "T6",
+  "stories": [
+   "e06-genuine-device"
+  ]
+ },
+ {
+  "blocks": [
+   "trust/pqc-device-check"
+  ],
+  "id": "T7",
+  "stories": [
+   "e11-pqc-device"
+  ]
+ }
+]

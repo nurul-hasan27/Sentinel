@@ -1,0 +1,5616 @@
+[
+ {
+  "analogy": "Like asking the duty manager: what did you make of that alarm, and may I proceed with the planned maintenance?",
+  "features": [
+   "C2"
+  ],
+  "id": "core/coordinator-decision",
+  "kind": "check",
+  "nodes": [
+   "coord",
+   "ledger"
+  ],
+  "outputs": [
+   "recommendation",
+   "rule",
+   "hold",
+   "verdict",
+   "decision_rule",
+   "ledger_index",
+   "holds_now"
+  ],
+  "params": {
+   "action": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_closed": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_hold": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_holds_now": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_no_hold": {
+    "default": false,
+    "type": "boolean"
+   },
+   "expect_recommendation": {
+    "default": "",
+    "enum": [
+     "",
+     "drain",
+     "watch",
+     "log-only"
+    ],
+    "type": "string"
+   },
+   "expect_verdict": {
+    "default": "",
+    "enum": [
+     "",
+     "allow",
+     "defer",
+     "deny"
+    ],
+    "type": "string"
+   },
+   "release_hold": {
+    "default": "",
+    "type": "string"
+   },
+   "released_by": {
+    "default": "operator",
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 20,
+    "minimum": 1,
+    "type": "integer"
+   }
+  },
+  "plane": "core",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "coordinator.decided"
+  ],
+  "readme": "blocks/core/coordinator-decision/README.md",
+  "requires": [],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Polls the evidence ledger for the Coordinator's `verdict` and `hold_set` entries about the latest CPER record, then (optionally) calls D-Bus xyz.openbmc_project.Sentinel.Coordinator1.Decide(action) and, if asked, Release(hold). Decision engine = built; enforcement of the answer by real firmware/power components = planned (P05/P07).",
+  "summary_plain": "Reads what the Coordinator concluded about the latest error report (its recommendation and any hold) and optionally asks it whether an action may go ahead right now.",
+  "title_plain": "Ask the Safety Coordinator what it concluded or decided",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "e05c-hold-blocks-reboot",
+   "e05d-hold-survives-restart",
+   "e12-leak-tray",
+   "e12b-leak-drip-pan",
+   "e13-pump-fail",
+   "e14-leak-during-update",
+   "e21-update-blocked-by-leak",
+   "e22b-update-bad-firmware",
+   "e23b-heal",
+   "e27-ledger-tamper",
+   "e27b-ledger-delete",
+   "e27c-ledger-truncate",
+   "e32-hold-release",
+   "e32b-hold-release-redfish-hardened",
+   "e32b-hold-release-redfish",
+   "e35b-hardened-bad-firmware",
+   "e35c-hardened-heal",
+   "e42-tpm-ledger-key-hardened",
+   "e42-tpm-ledger-key",
+   "flagship-update-under-fire",
+   "hbm-error-to-verdict",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like pressing the lift button while the duty manager has put the lift out of service: the lift itself must refuse, not just a sign saying so.",
+  "features": [
+   "C2"
+  ],
+  "id": "core/enforcement-check",
+  "kind": "check",
+  "nodes": [
+   "bmcweb",
+   "coord",
+   "ledger"
+  ],
+  "outputs": [
+   "http_status",
+   "blocked",
+   "ledger_decision"
+  ],
+  "params": {
+   "expect": {
+    "default": "blocked",
+    "enum": [
+     "blocked",
+     "allowed"
+    ],
+    "type": "string"
+   }
+  },
+  "plane": "core",
+  "probes": [
+   "redfish",
+   "ssh"
+  ],
+  "provides": [
+   "enforcement.checked"
+  ],
+  "readme": "blocks/core/enforcement-check/README.md",
+  "requires": [
+   "coordinator.decided"
+  ],
+  "reuse": [
+   "phosphor-state-manager (patched",
+   "patches/phosphor-state-manager)"
+  ],
+  "status": "prototype",
+  "summary_eng": "POSTs ComputerSystem.Reset (GracefulRestart) to bmcweb. With the carried phosphor-state-manager patch (feature sentinel-coordinator-gate) the host-state manager calls Coordinator Decide('host.power_cycle') before acting and throws Unavailable on defer/deny. Enforcement covers host reboot and chassis power cycle only; firmware activation enforcement belongs to the update service (P07). Fails open if the Coordinator is down.",
+  "summary_plain": "Asks the BMC (through its standard web interface) to restart the host and shows whether it was refused because the Safety Coordinator has a hold, or allowed.",
+  "title_plain": "Try a risky action and see whether the BMC itself refuses it",
+  "used_by": [
+   "e05c-hold-blocks-reboot"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a safe that needs two different keyholders to turn their keys at the same time: shouting 'I am the manager' opens nothing.",
+  "features": [
+   "C3",
+   "L6"
+  ],
+  "id": "core/hold-release",
+  "kind": "stimulus",
+  "nodes": [
+   "operator",
+   "coord",
+   "ledger"
+  ],
+  "outputs": [
+   "hold",
+   "form",
+   "released",
+   "reason",
+   "detail",
+   "approvers",
+   "holds_after"
+  ],
+  "params": {
+   "expect": {
+    "default": "released",
+    "enum": [
+     "released",
+     "refused"
+    ],
+    "type": "string"
+   },
+   "expect_reason": {
+    "default": "",
+    "type": "string"
+   },
+   "form": {
+    "default": "valid",
+    "enum": [
+     "valid",
+     "no-approvals",
+     "typed-name",
+     "one-approval",
+     "same-person",
+     "wrong-roles",
+     "wrong-hold",
+     "expired",
+     "reuse-last"
+    ],
+    "type": "string"
+   },
+   "hold": {
+    "default": "leak-critical",
+    "type": "string"
+   }
+  },
+  "plane": "core",
+  "probes": [
+   "ssh",
+   "dbus"
+  ],
+  "provides": [
+   "hold.release.tried"
+  ],
+  "readme": "blocks/core/hold-release/README.md",
+  "requires": [],
+  "reuse": [
+   "Ed25519 (OpenSSL / cryptography)"
+  ],
+  "status": "prototype",
+  "summary_eng": "Calls the Coordinator method ReleaseHold(hold, approvals) with approvals built on the Mac from the test people's private keys (sentinel.lifecycle.approvals). Forms: valid, no-approvals (the approvers cannot be reached), typed-name (the old Release(hold, who) method, which no longer exists), one-approval, same-person, wrong-roles, wrong-hold (signed for another hold), expired, reuse-last (the previous successful approvals sent again). The roster (sentinel.approvers/v1) is signed by the provisioning key and read again at every call; replay protection is rebuilt from the ledger. No break-glass path exists (ADR 0036). Test keys; the people's keys are on the Mac only.",
+  "summary_plain": "A safety hold (for example after a leak) must only be lifted by accountable people. The Coordinator accepts a release only when two different people, in the roles the signed roster asks for, have each signed 'I release this hold'. A typed-in name, one person twice, the wrong roles, an old or expired signature, or no signatures at all, change nothing. The ledger names the people by their keys.",
+  "title_plain": "Try to release a safety hold: wrongly in several ways, then correctly with two people's signatures",
+  "used_by": [
+   "e32-hold-release"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a vault that opens only when two different staff badges are swiped at the reader; shouting 'it's me, the manager' at the door does nothing, and neither does reaching into the lock from the back room.",
+  "features": [
+   "C2",
+   "C3"
+  ],
+  "id": "core/hold-release-redfish",
+  "kind": "stimulus",
+  "nodes": [
+   "operator",
+   "bmcweb",
+   "coord",
+   "ledger"
+  ],
+  "outputs": [
+   "action",
+   "user",
+   "http",
+   "released",
+   "reason",
+   "approved_by",
+   "users_created",
+   "ledger_approvers"
+  ],
+  "params": {
+   "action": {
+    "default": "approve",
+    "enum": [
+     "create-users",
+     "approve",
+     "direct"
+    ],
+    "type": "string"
+   },
+   "expect_approvers": {
+    "default": [],
+    "type": "array"
+   },
+   "expect_http": {
+    "default": 200,
+    "type": "integer"
+   },
+   "expect_reason": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_released": {
+    "default": false,
+    "type": "boolean"
+   },
+   "hold": {
+    "default": "leak-critical",
+    "type": "string"
+   },
+   "user": {
+    "default": "alice",
+    "type": "string"
+   }
+  },
+  "plane": "core",
+  "probes": [
+   "ssh",
+   "redfish"
+  ],
+  "provides": [
+   "hold.release.tried"
+  ],
+  "readme": "blocks/core/hold-release-redfish/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": [
+   "bmcweb AccountService and role privileges",
+   "Sentinel Coordinator (P07a)"
+  ],
+  "status": "prototype",
+  "summary_eng": "action=create-users makes Redfish accounts (AccountService, as root). action=approve POSTs /redfish/v1/Managers/bmc/Actions/Oem/Sentinel.ReleaseHold/ {Hold} as the given user (HTTP basic) and reads Released/Reason. action=direct calls Coordinator ApproveHoldRelease over SSH as root (caller unit is not bmcweb.service). EMULATED BMC; identity is a label against a hostile root (bmcweb runs as root).",
+  "summary_plain": "A safety hold can be released by two different people who are logged in to the BMC's web interface with an Operator or Administrator account. The BMC takes the name and role from the login, not from anything typed into the request. A read-only account is refused, the same person twice counts once, and someone with a root shell on the BMC who calls the Coordinator directly is refused because the call must come from the web service. Every step is written in the evidence ledger with the name and role.",
+  "title_plain": "Release a safety hold by logging in: two different people, not a typed name",
+  "used_by": [
+   "e32b-hold-release-redfish-hardened",
+   "e32b-hold-release-redfish"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like an auditor who re-adds the whole ledger with their own calculator and compares it with the totals the clerk signed.",
+  "features": [
+   "C3"
+  ],
+  "id": "core/ledger-verify",
+  "kind": "check",
+  "nodes": [
+   "ledger",
+   "verifier"
+  ],
+  "outputs": [
+   "ok",
+   "entries",
+   "first_bad_index",
+   "reason",
+   "checkpoints_ok",
+   "root"
+  ],
+  "params": {
+   "checkpoint": {
+    "default": true,
+    "type": "boolean"
+   },
+   "expect": {
+    "default": "ok",
+    "enum": [
+     "ok",
+     "broken"
+    ],
+    "type": "string"
+   },
+   "expect_index": {
+    "default": -1,
+    "minimum": -1,
+    "type": "integer"
+   }
+  },
+  "plane": "core",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "ledger.verified"
+  ],
+  "readme": "blocks/core/ledger-verify/README.md",
+  "requires": [
+   "coordinator.decided"
+  ],
+  "reuse": [
+   "RFC 9162 hashing",
+   "C2SP signed-note",
+   "cryptography (Ed25519)"
+  ],
+  "status": "built",
+  "summary_eng": "Asks the Coordinator for a fresh signed checkpoint (D-Bus Checkpoint), reads /var/lib/sentinel/ledger.jsonl and the public key over SSH, and verifies with orchestrator/sentinel/ledger_verify.py (independent of the C++ writer): index continuity, prev_hash links, entry hashes, RFC 9162 Merkle root vs every signed C2SP checkpoint (Ed25519). The first successful check pins a witness (entry hashes) in the run folder; later checks compare against it, which also detects truncation and consistent rewrites.",
+  "summary_plain": "Copies the BMC's evidence ledger to the laptop and checks it with a separate program: every fingerprint, every link between entries, and the signed checkpoints. If something was changed it names the exact entry.",
+  "title_plain": "Check the evidence ledger has not been tampered with",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "e05c-hold-blocks-reboot",
+   "e05d-hold-survives-restart",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e10-two-endpoints",
+   "e10b-silent-device",
+   "e12-leak-tray",
+   "e12b-leak-drip-pan",
+   "e13-pump-fail",
+   "e14-leak-during-update",
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e23b-heal",
+   "e27-ledger-tamper",
+   "e27b-ledger-delete",
+   "e27c-ledger-truncate",
+   "e30-release-refused",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e32-hold-release",
+   "e32b-hold-release-redfish-hardened",
+   "e32b-hold-release-redfish",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e35c-hardened-heal",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "e42-tpm-ledger-key-hardened",
+   "e42-tpm-ledger-key",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "hbm-error-to-verdict",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a bank that sends a copy of every page of the ledger to the head office: tearing out pages at the branch does not erase them, and head office notices the missing ones.",
+  "features": [
+   "C3",
+   "L6"
+  ],
+  "id": "core/witness-check",
+  "kind": "fault",
+  "nodes": [
+   "operator",
+   "coord",
+   "ledger",
+   "witness"
+  ],
+  "outputs": [
+   "action",
+   "seconds_to_match",
+   "copy_verifies",
+   "copy_entries",
+   "witness_size",
+   "ledger_size",
+   "alarms",
+   "silent",
+   "tamper",
+   "matched"
+  ],
+  "params": {
+   "action": {
+    "default": "start",
+    "enum": [
+     "start",
+     "restart",
+     "stop",
+     "delete-ledger",
+     "delete-ledger-and-key",
+     "truncate",
+     "acknowledge"
+    ],
+    "type": "string"
+   },
+   "expect": {
+    "default": "ok",
+    "type": "string"
+   },
+   "silence_s": {
+    "default": 25,
+    "minimum": 5,
+    "type": "integer"
+   },
+   "wait_s": {
+    "default": 90,
+    "minimum": 5,
+    "type": "integer"
+   }
+  },
+  "plane": "core",
+  "probes": [
+   "ssh",
+   "emulator"
+  ],
+  "provides": [
+   "witness.checked"
+  ],
+  "readme": "blocks/core/witness-check/README.md",
+  "requires": [],
+  "reuse": [
+   "C2SP signed notes (checkpoints)",
+   "RFC 9162 Merkle tree"
+  ],
+  "status": "prototype",
+  "summary_eng": "action start: starts the witness emulator on this machine (pinning the Coordinator's ledger public key), writes /etc/sentinel/witness.conf on the BMC and waits until the witness holds the whole ledger. delete-ledger: root stops sentinel-coordinator, removes ledger.jsonl and its checkpoint, starts it (same key, empty history). delete-ledger-and-key: also removes ledger.key (a new key). truncate: removes the last 10 lines. stop: stops the Coordinator and the healer restarts it (silence). restart: a plain restart (the same ledger continues). Then polls the witness for the expected outcome: ok (confirmed, no alarm), silent, or tamper:<kind> (rollback, history-rewritten, bad-signature, ...). The witness keeps its own copy of the ledger up to the last confirmed line. Emulated witness on the Mac; not real hardware; keys are test keys.",
+  "summary_plain": "Every few seconds the BMC sends its ledger and a signed checkpoint to a witness that is a separate machine. If someone with root on the BMC deletes the ledger, cuts off its end, swaps its signing key or switches the Coordinator off, the witness still holds the old copy and says so. A normal restart, where the same ledger continues, raises no alarm.",
+  "title_plain": "Attack the BMC's evidence ledger and see whether the independent witness notices",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e33-ledger-witness"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like putting a training dummy next to the fire alarm: it reacts the way the real one would, but nothing real can be harmed.",
+  "features": [
+   "F3"
+  ],
+  "id": "facility/cdu",
+  "kind": "device",
+  "nodes": [
+   "cdu-sim",
+   "valve",
+   "pump",
+   "operator"
+  ],
+  "outputs": [
+   "cdu_port",
+   "pumps",
+   "valve_setpoint"
+  ],
+  "params": {
+   "port": {
+    "default": 8070,
+    "minimum": 1024,
+    "type": "integer"
+   },
+   "pumps": {
+    "default": 2,
+    "minimum": 1,
+    "type": "integer"
+   }
+  },
+  "plane": "facility",
+  "probes": [
+   "emulator"
+  ],
+  "provides": [
+   "cdu.attached"
+  ],
+  "readme": "blocks/facility/cdu/README.md",
+  "requires": [],
+  "reuse": null,
+  "status": "prototype",
+  "summary_eng": "Starts emulators/cdu on this host (default port 8070, reached by the BMC at 10.0.2.2:8070): a Redfish tree shaped like the DMTF public-cooling-unit mockup (CoolingUnit, Pumps, LeakDetection, a valve as Control) with a valve/pump/leak state machine. SIMULATOR (ADR 0022).",
+  "summary_plain": "Starts a pretend water-cooling cabinet (a CDU) with pumps and a valve that the BMC can talk to. It is a simulator, not real hardware.",
+  "title_plain": "Attach the pretend cooling unit",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e12-leak-tray",
+   "e12b-leak-drip-pan",
+   "e13-pump-fail",
+   "e14-leak-during-update",
+   "e21-update-blocked-by-leak",
+   "e30a-update-path-probe",
+   "e32-hold-release",
+   "e32b-hold-release-redfish-hardened",
+   "e32b-hold-release-redfish",
+   "e33-ledger-witness",
+   "e37-bmc-restart-classic",
+   "e38-bmc-restart-prepared",
+   "e39-bmc-bad-image-prepared",
+   "e40-metrics-and-carbon",
+   "e40b-metrics-vs-redfish-hardened",
+   "e40b-metrics-vs-redfish",
+   "e42-tpm-ledger-key-hardened",
+   "e42-tpm-ledger-key",
+   "flagship-rack-day",
+   "flagship-update-under-fire"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like spilling a glass of water on the sensor strip under the server: you only do the spilling, the alarm system reacts by itself.",
+  "features": [
+   "F1"
+  ],
+  "id": "facility/leak",
+  "kind": "stimulus",
+  "nodes": [
+   "operator",
+   "gpio-leak",
+   "leakdetector"
+  ],
+  "outputs": [
+   "gpio_property",
+   "line_state"
+  ],
+  "params": {
+   "action": {
+    "default": "assert",
+    "enum": [
+     "assert",
+     "clear"
+    ],
+    "type": "string"
+   },
+   "location": {
+    "default": "tray",
+    "enum": [
+     "tray",
+     "manifold",
+     "drip_pan"
+    ],
+    "type": "string"
+   },
+   "settle_s": {
+    "default": 30,
+    "minimum": 0,
+    "type": "integer"
+   }
+  },
+  "plane": "facility",
+  "probes": [
+   "qmp",
+   "journal"
+  ],
+  "provides": [
+   "leak.injected"
+  ],
+  "readme": "blocks/facility/leak/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "QMP qom-set on /machine/soc/gpio (tray = gpioV4, manifold = gpioV5, drip_pan = gpioV6; GPIO lines LEAK_TRAY / LEAK_MANIFOLD / LEAK_DRIP_PAN, DTS gpio-line-names). The BMC's dbus-sensors leakdetector sees the edge via libgpiod; nothing is written into the BMC by us. ADR 0019.",
+  "summary_plain": "Switches a leak sensor line on (or off again) on the emulated board. The BMC's own leak-detection program notices it, just as it would on real hardware.",
+  "title_plain": "Make a leak sensor trip",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e12-leak-tray",
+   "e12b-leak-drip-pan",
+   "e14-leak-during-update",
+   "e21-update-blocked-by-leak",
+   "e30a-update-path-probe",
+   "e32-hold-release",
+   "e32b-hold-release-redfish-hardened",
+   "e32b-hold-release-redfish",
+   "e40-metrics-and-carbon",
+   "e42-tpm-ledger-key-hardened",
+   "e42-tpm-ledger-key",
+   "flagship-update-under-fire"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like reading the duty log after an alarm: what grade did they give it, which steps did they take, in what order, and who confirmed each one?",
+  "features": [
+   "F1",
+   "F4"
+  ],
+  "id": "facility/leak-state",
+  "kind": "check",
+  "nodes": [
+   "coord",
+   "ledger",
+   "valve",
+   "cdu-sim",
+   "chassis-state"
+  ],
+  "outputs": [
+   "redfish_detector_state",
+   "redfish_note",
+   "grade",
+   "rule",
+   "recommendation",
+   "steps",
+   "hold",
+   "released",
+   "valve_setpoint",
+   "escalated",
+   "ledger_indexes"
+  ],
+  "params": {
+   "expect_detector_state": {
+    "default": "",
+    "enum": [
+     "",
+     "OK",
+     "Warning",
+     "Critical"
+    ],
+    "type": "string"
+   },
+   "expect_grade": {
+    "default": -1,
+    "maximum": 2,
+    "minimum": -1,
+    "type": "integer"
+   },
+   "expect_hold": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_no_hold": {
+    "default": false,
+    "type": "boolean"
+   },
+   "expect_power_off_requested": {
+    "default": false,
+    "type": "boolean"
+   },
+   "expect_released": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_rule": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_valve": {
+    "default": "",
+    "enum": [
+     "",
+     "open",
+     "closed"
+    ],
+    "type": "string"
+   },
+   "name": {
+    "default": "",
+    "type": "string"
+   },
+   "state": {
+    "default": "asserted",
+    "enum": [
+     "asserted",
+     "deasserted"
+    ],
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 40,
+    "minimum": 1,
+    "type": "integer"
+   }
+  },
+  "plane": "facility",
+  "probes": [
+   "ssh",
+   "emulator"
+  ],
+  "provides": [
+   "response.checked"
+  ],
+  "readme": "blocks/facility/leak-state/README.md",
+  "requires": [
+   "cdu.attached"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Polls the signed evidence ledger over SSH for facility_received / verdict(kind=facility) / actuation / hold_set / escalation / hold_released entries after the block started; shows each as a trace event. The valve is confirmed from the cooling-unit simulator's own state (read-back), not from the Coordinator's word. Optionally reads the Redfish LeakDetector resource (bmcweb change 94207, unmerged: PROTOTYPE) and compares its DetectorState. Power-off is a request to the real chassis state manager; its effect on the emulated host is not claimed.",
+  "summary_plain": "Reads what the Safety Coordinator did about the latest leak or pump report: how serious it judged it (grade), whether the valve was closed and confirmed, whether it set a hold and asked for a power-off.",
+  "title_plain": "Check how the system answered the leak or pump problem",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e12-leak-tray",
+   "e12b-leak-drip-pan",
+   "e13-pump-fail",
+   "e14-leak-during-update",
+   "e21-update-blocked-by-leak",
+   "e30a-update-path-probe",
+   "e32-hold-release",
+   "e32b-hold-release-redfish-hardened",
+   "e32b-hold-release-redfish",
+   "e42-tpm-ledger-key-hardened",
+   "e42-tpm-ledger-key",
+   "flagship-update-under-fire"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a training dummy for the power system: it draws what it is told to draw and obeys a limiter, so the BMC's reactions can be watched.",
+  "features": [
+   "F6",
+   "F5",
+   "F7"
+  ],
+  "id": "facility/power-model",
+  "kind": "device",
+  "nodes": [
+   "operator",
+   "power-model"
+  ],
+  "outputs": [
+   "power_port",
+   "budget_w",
+   "power_w",
+   "cap_w"
+  ],
+  "params": {
+   "budget_w": {
+    "default": 1000,
+    "minimum": 100,
+    "type": "number"
+   },
+   "load_pct": {
+    "default": 60,
+    "maximum": 200,
+    "minimum": 0,
+    "type": "number"
+   },
+   "port": {
+    "default": 8072,
+    "maximum": 65535,
+    "minimum": 1024,
+    "type": "integer"
+   }
+  },
+  "plane": "facility",
+  "probes": [
+   "emulator"
+  ],
+  "provides": [
+   "power.model"
+  ],
+  "readme": "blocks/facility/power-model/README.md",
+  "requires": [],
+  "reuse": [
+   "DMTF Redfish Power schema shape (public)"
+  ],
+  "status": "prototype",
+  "summary_eng": "Starts emulators/power (Redfish Power shape, PowerControl[0]) on 0.0.0.0:<port>; the BMC reaches it at 10.0.2.2:<port>. Sets the budget and the starting load share. A MODEL: fixed slew limit of 500 W/s when a cap pulls the draw down, energy by integration.",
+  "summary_plain": "A fake electricity meter and limiter for one rack is started next to the emulated BMC: a workload that draws power, a power budget, a cap the BMC can set, and an energy counter. It is a model with fixed numbers, not real hardware.",
+  "title_plain": "Attach a pretend rack power meter and limiter",
+  "used_by": [
+   "e26-surge-capping",
+   "e40-metrics-and-carbon",
+   "e40b-metrics-vs-redfish-hardened",
+   "e40b-metrics-vs-redfish",
+   "flagship-rack-day"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a circuit-breaker's polite cousin: when the rack asks for too much current it is told 'no more than this', and when the demand is gone the limit is lifted again.",
+  "features": [
+   "F6"
+  ],
+  "id": "facility/power-surge",
+  "kind": "fault",
+  "nodes": [
+   "operator",
+   "power-model",
+   "bmc",
+   "coordinator"
+  ],
+  "outputs": [
+   "peak_w",
+   "budget_w",
+   "first_over_s",
+   "under_after_s",
+   "stays_under",
+   "cap_w",
+   "cap_step_ok",
+   "escalated",
+   "ledger_chain",
+   "cap_removed_s",
+   "energy_j"
+  ],
+  "params": {
+   "back_to_pct": {
+    "default": 60,
+    "maximum": 100,
+    "minimum": 0,
+    "type": "number"
+   },
+   "cap_fail": {
+    "default": false,
+    "type": "boolean"
+   },
+   "load_pct": {
+    "default": 130,
+    "maximum": 300,
+    "minimum": 0,
+    "type": "number"
+   },
+   "max_under_s": {
+    "default": 10,
+    "minimum": 1,
+    "type": "number"
+   },
+   "observe_s": {
+    "default": 70,
+    "minimum": 10,
+    "type": "integer"
+   },
+   "ramp_s": {
+    "default": 2,
+    "minimum": 0,
+    "type": "number"
+   },
+   "release": {
+    "default": true,
+    "type": "boolean"
+   },
+   "release_wait_s": {
+    "default": 90,
+    "minimum": 10,
+    "type": "integer"
+   },
+   "stay_under_s": {
+    "default": 60,
+    "minimum": 0,
+    "type": "number"
+   }
+  },
+  "plane": "facility",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "power.surge.handled"
+  ],
+  "readme": "blocks/facility/power-surge/README.md",
+  "requires": [
+   "power.model",
+   "bmc.running"
+  ],
+  "reuse": [
+   "Sentinel Coordinator facility response (P05)",
+   "thermal-plant measurement style (P07a)"
+  ],
+  "status": "prototype",
+  "summary_eng": "Sets the model's workload (rack.set_load: load_pct over ramp_s), watches the model's own 0.25 s series for observe_s, then reads the Coordinator's ledger lines written since the start over SSH (facility_received/verdict/actuation/escalation). Measures: first sample over budget, time to first sample at or under budget, whether every later sample stays under, peak, cap value, and (release) time until the model reports no cap after the load is set back. MODEL, not real hardware.",
+  "summary_plain": "The pretend rack suddenly wants more power than its budget (for example 60 % to 130 % within 2 seconds). The BMC must notice, set a power cap just under the budget, and confirm by reading it back. The bench measures how long the rack was over budget, whether it stays under, and what the BMC wrote in its evidence ledger. With 'cap_fail' the limiter ignores the cap, and the BMC must record the failure and raise an escalation. Afterwards the load returns to normal and the cap must be removed.",
+  "title_plain": "A power surge hits the rack: does the BMC cap it back under budget?",
+  "used_by": [
+   "e26-surge-capping",
+   "e40-metrics-and-carbon",
+   "e40b-metrics-vs-redfish-hardened",
+   "e40b-metrics-vs-redfish",
+   "flagship-rack-day"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like pulling the plug on one of two circulation pumps and watching the control room react.",
+  "features": [
+   "F3"
+  ],
+  "id": "facility/pump-fail",
+  "kind": "fault",
+  "nodes": [
+   "cdu-sim",
+   "pump"
+  ],
+  "outputs": [
+   "pump",
+   "pump_health",
+   "flow_lpm"
+  ],
+  "params": {
+   "mode": {
+    "default": "fail",
+    "enum": [
+     "fail",
+     "restore"
+    ],
+    "type": "string"
+   },
+   "pump": {
+    "default": "2",
+    "type": "string"
+   }
+  },
+  "plane": "facility",
+  "probes": [
+   "emulator"
+  ],
+  "provides": [
+   "pump.failed"
+  ],
+  "readme": "blocks/facility/pump-fail/README.md",
+  "requires": [
+   "cdu.attached"
+  ],
+  "reuse": null,
+  "status": "prototype",
+  "summary_eng": "Calls the CDU simulator's state machine (fail_pump / restore_pump); the Coordinator polls the unit's Pumps over Redfish and reports PumpFailed (Environmental.1.1) and the graded response. SIMULATOR (ADR 0022).",
+  "summary_plain": "Makes one pump of the pretend cooling unit stop working, or run again. The BMC notices it by asking the cooling unit.",
+  "title_plain": "Break (or repair) a cooling pump",
+  "used_by": [
+   "e13-pump-fail"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a flight simulator for the cooling: it cannot tell you what the real aircraft does, only whether the pilot's checklist works.",
+  "features": [
+   "F2",
+   "A2"
+  ],
+  "id": "facility/thermal-plant",
+  "kind": "stimulus",
+  "nodes": [
+   "operator",
+   "thermal-plant",
+   "host-emu"
+  ],
+  "outputs": [
+   "temp_c",
+   "max_temp_c",
+   "fan_duty_effective",
+   "host_tripped",
+   "work_done_s",
+   "alarms",
+   "model"
+  ],
+  "params": {
+   "action": {
+    "default": "start",
+    "enum": [
+     "start",
+     "read",
+     "set-pumps"
+    ],
+    "type": "string"
+   },
+   "board_on_bmc_loss": {
+    "default": "stop",
+    "enum": [
+     "stop",
+     "hold",
+     "full"
+    ],
+    "type": "string"
+   },
+   "max_temp_below": {
+    "default": 0,
+    "type": "number"
+   },
+   "port": {
+    "default": 8072,
+    "type": "integer"
+   },
+   "pumps_ok": {
+    "default": 1.0,
+    "maximum": 1,
+    "minimum": 0,
+    "type": "number"
+   },
+   "work_still_running": {
+    "default": false,
+    "type": "boolean"
+   }
+  },
+  "plane": "facility",
+  "probes": [
+   "emulator"
+  ],
+  "provides": [
+   "thermal.model"
+  ],
+  "readme": "blocks/facility/thermal-plant/README.md",
+  "requires": [],
+  "reuse": [],
+  "status": "prototype",
+  "summary_eng": "action start: starts emulators/thermal (ThermalPlant + HostEmu + HTTP service on 0.0.0.0:<port>, the BMC sees it as 10.0.2.2:<port>); the host probes the BMC's Redfish ServiceRoot every step to know whether the BMC answers. Model: start 40 C, +0.5 C/s with fans stopped, settles at 55 C with full fans, host trips at 70 C; board_on_bmc_loss (stop|hold|full) says what the fans do while the BMC is gone (UNKNOWN for the real board). action read: reports the state. action set-pumps: fraction of pumps running. Verifies optional bounds (max_temp_below, work_still_running).",
+  "summary_plain": "A small model of a cooled rack and its host. It lets a test show what would happen to the machine while the BMC is restarting and nobody is watching the fans. It is a model we wrote, not a real machine; what real fans do while a real BMC resets is not known.",
+  "title_plain": "Start or read the pretend rack: how hot it is, whether the host's work is still running, and what the host's watchdog says",
+  "used_by": [
+   "e37-bmc-restart-classic",
+   "e38-bmc-restart-prepared",
+   "e39-bmc-bad-image-prepared"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a courier dropping the parcel, the fridge failing overnight, the main shelf collapsing, or a power cut during delivery.",
+  "features": [
+   "L1",
+   "L3",
+   "L6"
+  ],
+  "id": "fault/corrupt-image",
+  "kind": "fault",
+  "nodes": [
+   "operator",
+   "fw-device",
+   "bank-a",
+   "bank-b"
+  ],
+  "outputs": [
+   "where",
+   "armed",
+   "applied_to_bank",
+   "running_version",
+   "pending"
+  ],
+  "params": {
+   "after_chunks": {
+    "default": 10,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "dark_s": {
+    "default": 3.0,
+    "minimum": 0.5,
+    "type": "number"
+   },
+   "offset": {
+    "default": 4000,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "where": {
+    "default": "transfer",
+    "enum": [
+     "transfer",
+     "spare-bank",
+     "running-bank",
+     "power-loss"
+    ],
+    "type": "string"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "emulator"
+  ],
+  "provides": [
+   "image.corrupted"
+  ],
+  "readme": "blocks/fault/corrupt-image/README.md",
+  "requires": [
+   "device.attached"
+  ],
+  "reuse": [],
+  "status": "built",
+  "summary_eng": "Arms or applies a fault in the emulated device (emulators/accelerator): flip_at (one bit of the next image is flipped at an offset), spare / running bank damaged at rest (banks.corrupt), or power cut after N data chunks (the libpldm update state is lost, the device restarts dark). The device's own checks (image digest at verify and at boot) and the BMC's reaction are observed by the other blocks. The fault itself is an orchestrator action; every consequence comes from the device events and the BMC's journal and ledger.",
+  "summary_plain": "Four ways firmware goes wrong inside the accelerator: one bit flips while the image travels, the stored copy in the spare bank is damaged, the running bank is damaged, or the power fails half way through an update. Each is injected into the emulated device; what the device and the BMC do about it is the test.",
+  "title_plain": "Damage the firmware image: in flight, in the spare bank, in the running bank, or by a power cut",
+  "used_by": [
+   "e22-corrupt-image",
+   "e22c-running-bank-heal",
+   "e31d-reset-damaged-bank"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like cutting one of the two phone lines to the night guard.",
+  "features": [
+   "S5"
+  ],
+  "id": "fault/cut-lane",
+  "kind": "fault",
+  "nodes": [
+   "emu-gpu",
+   "lane-a",
+   "lane-b",
+   "lane-i2c",
+   "lane-usb"
+  ],
+  "outputs": [
+   "cut_lane"
+  ],
+  "params": {
+   "lane": {
+    "default": "serial-a",
+    "enum": [
+     "serial-a",
+     "serial-b",
+     "i2c",
+     "i2c-b",
+     "usb"
+    ],
+    "type": "string"
+   }
+  },
+  "plane": "signal",
+  "probes": [
+   "emulator"
+  ],
+  "provides": [
+   "lane.cut"
+  ],
+  "readme": "blocks/fault/cut-lane/README.md",
+  "requires": [
+   "device.accelerator"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Sets the cut flag on the emulator's Lane object: frames are still produced and captured by the wire probe (marked LOST) but are never written to the QEMU chardev socket, and incoming bytes are discarded.",
+  "summary_plain": "Breaks one lane between the accelerator and the BMC: bytes sent on it simply vanish.",
+  "title_plain": "Cut a cable",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e02-lane-cut",
+   "e03-switch-time",
+   "e41-lane-recovery",
+   "e41b-lane-reset-rediscovery-hardened",
+   "e41b-lane-reset-rediscovery",
+   "hbm-error-cable-cut",
+   "path-switch",
+   "three-lane-failover"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like switching off one floor's lights, either for a moment or for good, to see whether the building notices.",
+  "features": [
+   "A1",
+   "A2"
+  ],
+  "id": "fault/kill-bmc",
+  "kind": "fault",
+  "nodes": [
+   "operator",
+   "bmc1",
+   "bmc2",
+   "bmc3"
+  ],
+  "outputs": [
+   "instance",
+   "mode",
+   "state"
+  ],
+  "params": {
+   "instance": {
+    "default": 1,
+    "maximum": 9,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "mode": {
+    "default": "pause",
+    "enum": [
+     "pause",
+     "resume",
+     "kill"
+    ],
+    "type": "string"
+   }
+  },
+  "plane": "scale",
+  "probes": [
+   "qmp"
+  ],
+  "provides": [
+   "bmc.faulted"
+  ],
+  "readme": "blocks/fault/kill-bmc/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": [
+   "QEMU QMP"
+  ],
+  "status": "prototype",
+  "summary_eng": "mode pause: QMP `stop` on the instance's QEMU (all guest activity stops, state kept); resume: QMP `cont`; kill: SIGKILL of the instance's QEMU process (memory state lost; this emulator runs with a snapshot overlay, so nothing persists). instance 0 (the main BMC) is allowed only for pause, resume and kill when the story has no further need of it; the main bench's connections are not closed.",
+  "summary_plain": "Makes one emulated BMC stop answering the way a hung or dead BMC would: frozen (it keeps its memory and continues when released), or killed (its process is gone). Used to see what the rest of the rack does. Emulated; a real BMC can fail in many other ways.",
+  "title_plain": "Freeze, kill or revive one of the emulated BMCs",
+  "used_by": [
+   "e24-rack-aggregation",
+   "e24b-satellite-restart-and-holds",
+   "e25-bmc-failover",
+   "e25b-split-brain",
+   "e39b-standby-first-update",
+   "flagship-rack-day",
+   "flagship-update-under-fire"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like someone quietly altering one page of the guard's logbook.",
+  "features": [
+   "C3"
+  ],
+  "id": "fault/ledger-tamper",
+  "kind": "fault",
+  "nodes": [
+   "ledger",
+   "bmc-ssh"
+  ],
+  "outputs": [
+   "mode",
+   "index",
+   "entries_before",
+   "entries_after"
+  ],
+  "params": {
+   "index": {
+    "default": 1,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "mode": {
+    "default": "edit_entry",
+    "enum": [
+     "edit_entry",
+     "delete_entry",
+     "truncate"
+    ],
+    "type": "string"
+   }
+  },
+  "plane": "core",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "ledger.tampered"
+  ],
+  "readme": "blocks/fault/ledger-tamper/README.md",
+  "requires": [
+   "ledger.verified"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Over SSH (dev only) edits the stored ledger file: edit_entry changes the timestamp year inside entry <index>; delete_entry removes it; truncate keeps only the first <index> entries. The running daemon is not told.",
+  "summary_plain": "Secretly changes one line of the BMC's evidence ledger file, the way an intruder might.",
+  "title_plain": "Tamper with the evidence ledger",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e27-ledger-tamper",
+   "e27b-ledger-delete",
+   "e27c-ledger-truncate",
+   "forged-part-refused",
+   "hbm-error-to-verdict"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like the duty manager going off shift and a new one arriving: do they still know the lift is out of service?",
+  "features": [
+   "C2",
+   "C3"
+  ],
+  "id": "fault/restart-coordinator",
+  "kind": "fault",
+  "nodes": [
+   "coord",
+   "ledger",
+   "bmc-ssh"
+  ],
+  "outputs": [
+   "holds_after",
+   "key_mode",
+   "restarted_entries",
+   "ledger_ok_after"
+  ],
+  "params": {
+   "wait_s": {
+    "default": 20,
+    "minimum": 1,
+    "type": "integer"
+   }
+  },
+  "plane": "core",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "coordinator.restarted"
+  ],
+  "readme": "blocks/fault/restart-coordinator/README.md",
+  "requires": [
+   "coordinator.decided"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "systemctl restart sentinel-coordinator over SSH (dev only); then Holds via D-Bus, the ledger tail (daemon_started entries_on_start) and stat of /var/lib/sentinel/ledger.key (mode must be 600).",
+  "summary_plain": "Stops and starts the Safety Coordinator service on the BMC, then reports what it remembers: which holds are still open and how the signing key file is protected.",
+  "title_plain": "Restart the Safety Coordinator (as after a crash or an update)",
+  "used_by": [
+   "e05d-hold-survives-restart"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like splicing the phone line back together.",
+  "features": [
+   "S5"
+  ],
+  "id": "fault/restore-lane",
+  "kind": "fault",
+  "nodes": [
+   "emu-gpu",
+   "lane-a",
+   "lane-b",
+   "lane-i2c",
+   "lane-usb"
+  ],
+  "outputs": [
+   "restored_lane"
+  ],
+  "params": {
+   "forget_eid": {
+    "default": false,
+    "type": "boolean"
+   },
+   "lane": {
+    "default": "serial-a",
+    "enum": [
+     "serial-a",
+     "serial-b",
+     "i2c",
+     "i2c-b",
+     "usb"
+    ],
+    "type": "string"
+   }
+  },
+  "plane": "signal",
+  "probes": [
+   "emulator"
+  ],
+  "provides": [
+   "lane.restored"
+  ],
+  "readme": "blocks/fault/restore-lane/README.md",
+  "requires": [
+   "lane.cut"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Clears the cut flag on the emulator Lane and tells the lane manager the lane is eligible again (it keeps using the current lane until that fails).",
+  "summary_plain": "Repairs a cut lane so traffic can use it again.",
+  "title_plain": "Reconnect a cable",
+  "used_by": [
+   "e03-switch-time",
+   "e41-lane-recovery",
+   "e41b-lane-reset-rediscovery-hardened",
+   "e41b-lane-reset-rediscovery"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like pulling a card out of a slot before putting another one in.",
+  "features": [
+   "S5"
+  ],
+  "id": "fault/unplug-accelerator",
+  "kind": "fault",
+  "nodes": [
+   "emu-gpu",
+   "lane-a",
+   "lane-b"
+  ],
+  "outputs": [
+   "unplugged"
+  ],
+  "params": {},
+  "plane": "signal",
+  "probes": [
+   "emulator"
+  ],
+  "provides": [
+   "device.unplugged"
+  ],
+  "readme": "blocks/fault/unplug-accelerator/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Closes the emulator's lane connections and wire captures (LocalBench.stop_accelerator). The BMC side keeps whatever it learned until it is restarted.",
+  "summary_plain": "Disconnects the pretend accelerator from the BMC completely, so a different part can be plugged in afterwards.",
+  "title_plain": "Unplug the accelerator",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like switching a hospital over to a new records system: only at a quiet moment, and only when the duty manager says go.",
+  "features": [
+   "L2",
+   "L3"
+  ],
+  "id": "lifecycle/activate",
+  "kind": "system",
+  "nodes": [
+   "operator",
+   "update-gate",
+   "coord",
+   "fw-device",
+   "bank-a",
+   "bank-b"
+  ],
+  "outputs": [
+   "exit_code",
+   "reset",
+   "version_before",
+   "version_after",
+   "dark_s",
+   "device_events"
+  ],
+  "params": {
+   "expect": {
+    "default": "reset",
+    "enum": [
+     "reset",
+     "refused",
+     "stays",
+     "heals"
+    ],
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 90,
+    "minimum": 5,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "ssh",
+   "journal",
+   "qmp",
+   "emulator"
+  ],
+  "provides": [
+   "update.activated"
+  ],
+  "readme": "blocks/lifecycle/activate/README.md",
+  "requires": [
+   "update.started"
+  ],
+  "reuse": [
+   "libgpiod tools (gpioset)",
+   "QEMU Aspeed GPIO model (qom-get)"
+  ],
+  "status": "prototype",
+  "summary_eng": "Runs sentinel-device-reset on the BMC: Coordinator Decide(firmware.activate) -> on allow, drives GPIO output gpioV7 (libgpiod) for 2 s. The bench reads the emulated GPIO data register (group U-X, bit 15) over the QMP monitor and restarts the pretend device, which boots the pending bank. Exit code 3 = refused (decision and update_failed recorded). The pin is the emulation of the device's reset line; on real hardware it would hold the device in reset.",
+  "summary_plain": "Staged firmware waits in the spare bank until the device restarts. The BMC asks the Safety Coordinator whether activation is allowed right now (no leak, no open hold, device not quarantined); only then does it raise the device's reset line, and the device restarts on the new firmware.",
+  "title_plain": "Activate the staged firmware (the BMC resets the device, if the Coordinator allows)",
+  "used_by": [
+   "e20-update-staged",
+   "e21-update-blocked-by-leak",
+   "e22-corrupt-image",
+   "e22c-running-bank-heal",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a lighthouse with a spare lamp: if the main lamp does not light within five minutes, the keeper switches to the spare and notes how long the sea was dark.",
+  "features": [
+   "L6",
+   "A2"
+  ],
+  "id": "lifecycle/bmc-recover",
+  "kind": "system",
+  "nodes": [
+   "operator",
+   "qemu-host",
+   "bmc",
+   "bank-a"
+  ],
+  "outputs": [
+   "corrupt",
+   "used_fallback",
+   "primary_wait_s",
+   "total_s",
+   "redfish_ready"
+  ],
+  "params": {
+   "corrupt": {
+    "default": "zero-boot",
+    "enum": [
+     "none",
+     "zero-boot",
+     "zero-kernel"
+    ],
+    "type": "string"
+   },
+   "good_image": {
+    "default": "current",
+    "type": "string"
+   },
+   "lanes": {
+    "default": "serial",
+    "enum": [
+     "off",
+     "serial",
+     "all"
+    ],
+    "type": "string"
+   },
+   "limit_s": {
+    "default": 600,
+    "minimum": 120,
+    "type": "integer"
+   },
+   "prepare": {
+    "default": false,
+    "type": "boolean"
+   },
+   "timeout_s": {
+    "default": 300,
+    "minimum": 60,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "qmp",
+   "serial",
+   "redfish"
+  ],
+  "provides": [
+   "bmc.running",
+   "bmc.recovered"
+  ],
+  "readme": "blocks/lifecycle/bmc-recover/README.md",
+  "requires": [],
+  "reuse": [
+   "QEMU ast2600-evb"
+  ],
+  "status": "prototype",
+  "summary_eng": "Builds image A from the good image by damaging it (zero-boot: the first 2 MiB, U-Boot and its environment; zero-kernel: 2 MiB at 0x100000, the kernel FIT; none: untouched), starts QEMU -M ast2600-evb on A, waits timeout_s (default 300 s, about three normal boots) for Redfish ServiceRoot 200; on expiry stops QEMU, starts it on image B (the good image) and waits again. Reports used_fallback, primary_wait_s, total_s (from the first power-on to Redfish answering from B) and checks total_s <= limit_s (default 600). BENCH-EMULATED: a bench-side watchdog relaunches QEMU; it is NOT a real BMC watchdog, boot-source switch, secure boot or flash recovery, and it does not test the OpenBMC update manager (blocked by D-014).",
+  "summary_plain": "If a BMC update leaves a damaged image, the BMC must come back from the other copy. Real hardware does this with a hardware watchdog and a second flash chip or partition; QEMU cannot, so here the bench plays the watchdog: it starts the BMC from image A, waits up to a fixed time for the web interface to answer, and if it never does, starts it from image B. The time to recover is measured.",
+  "title_plain": "Start the BMC from a damaged image and let the bench's watchdog fall back to the good one",
+  "used_by": [
+   "e34-bmc-recover",
+   "e34b-bmc-recover-kernel",
+   "e34c-bmc-good-image-kept",
+   "e39-bmc-bad-image-prepared"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a night watchman who must swap shifts: the prepared swap leaves the heating on a safe setting, writes down where the log was, and the new watchman reads everything that happened in between.",
+  "features": [
+   "L6",
+   "F2"
+  ],
+  "id": "lifecycle/bmc-self-update",
+  "kind": "system",
+  "nodes": [
+   "operator",
+   "bmc",
+   "thermal-plant",
+   "host-emu",
+   "cdu-sim",
+   "coord"
+  ],
+  "outputs": [
+   "blind_window_model_s",
+   "prepared",
+   "prepare_verdict",
+   "rack_armed",
+   "redfish_dark_s",
+   "ssh_dark_s",
+   "max_temp_c",
+   "host_tripped",
+   "limit_reached",
+   "work_done_s",
+   "alarms",
+   "alarm_after_s",
+   "leak_injected",
+   "leak_seq",
+   "caught_up",
+   "caught_up_events",
+   "leak_response_s",
+   "hold_set",
+   "events_lost",
+   "power_off_delivered",
+   "power_off_tries",
+   "persistent_events",
+   "answered_events",
+   "model"
+  ],
+  "params": {
+   "leak_at_s": {
+    "default": 20,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "prepare": {
+    "default": true,
+    "type": "boolean"
+   },
+   "reason": {
+    "default": "bmc-update",
+    "type": "string"
+   },
+   "settle_s": {
+    "default": 60,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "timeout_s": {
+    "default": 400,
+    "minimum": 60,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "qmp",
+   "redfish",
+   "ssh",
+   "emulator"
+  ],
+  "provides": [
+   "bmc.restarted",
+   "timing.measured"
+  ],
+  "readme": "blocks/lifecycle/bmc-self-update/README.md",
+  "requires": [
+   "bmc.running",
+   "thermal.model"
+  ],
+  "reuse": [
+   "systemctl reboot"
+  ],
+  "status": "prototype",
+  "summary_eng": "Optionally calls Coordinator PrepareBlindWindow(reason) (asks bmc.restart through the rules; on allow stores the cooling-unit event cursor and arms the thermal service: safe duty + host watchdog), then runs `systemctl reboot` over SSH (the same image restarts; no image is replaced - see DEVIATIONS), polls Redfish and SSH from the host every 0.5 s, optionally injects a critical leak into the cooling-unit simulator leak_at_s seconds after the restart command, and after the BMC is back waits for the Coordinator's blind_window_caught_up ledger entry. Reads the plant (max temperature, host trip, watchdog alarms) and the ledger (daemon_started, hold_set, blind_window_*). BENCH-EMULATED: model rack, guest reboot, TCG timing.",
+  "summary_plain": "When the BMC updates itself it must restart, and for about two minutes nobody watches the fans, the pumps or the leak sensors. This block restarts the emulated BMC, with or without the Coordinator's preparation, and measures the blind window: how hot the pretend rack gets, whether the host's watchdog notices, and whether a leak that starts during the window is found and answered afterwards. The rack is a model and the restart is a reboot of the same image: this is NOT a test of the real update manager and NOT hardware.",
+  "title_plain": "Restart the BMC the way a BMC self-update would, and measure what happens while nobody is watching the rack",
+  "used_by": [
+   "e37-bmc-restart-classic",
+   "e38-bmc-restart-prepared"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like timing how long a shop's door is locked: the whole renovation, or only the moment the new sign is swapped in.",
+  "features": [
+   "L2",
+   "L7"
+  ],
+  "id": "lifecycle/dark-time",
+  "kind": "observe",
+  "nodes": [
+   "fw-device",
+   "bmc-systemd",
+   "bmcweb",
+   "bmc-ssh"
+  ],
+  "outputs": [
+   "target",
+   "kind",
+   "transfer_s",
+   "window_s",
+   "device_dark_s",
+   "method",
+   "runs",
+   "redfish_dark_s",
+   "ssh_dark_s",
+   "median_redfish_dark_s",
+   "note"
+  ],
+  "params": {
+   "method": {
+    "default": "reboot",
+    "enum": [
+     "reboot",
+     "soft-reboot"
+    ],
+    "type": "string"
+   },
+   "runs": {
+    "default": 1,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "target": {
+    "default": "device",
+    "enum": [
+     "device",
+     "bmc"
+    ],
+    "type": "string"
+   },
+   "timeout_s": {
+    "default": 300,
+    "minimum": 30,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "emulator",
+   "redfish",
+   "ssh"
+  ],
+  "provides": [
+   "timing.measured"
+  ],
+  "readme": "blocks/lifecycle/dark-time/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": [
+   "systemd soft-reboot (v254+)"
+  ],
+  "status": "built",
+  "summary_eng": "target device: from the emulated device's events since the update started: transfer time, maintenance window (one-step: update start to ready on the new firmware; staged: reset to ready), device dark time (silent to answering). target bmc: polls Redfish and SSH from the host every 0.5 s around `systemctl reboot` or `systemctl soft-reboot` and reports last-answer-before to first-answer-after. Emulated timings (QEMU TCG on a laptop); they show the method and the ratio, not hardware numbers.",
+  "summary_plain": "For a firmware update: how long the device had to be taken out of service, and how long it was silent. For the BMC itself: how long its web interface and its shell were unreachable during a full reboot compared with a 'soft' reboot that keeps the kernel.",
+  "title_plain": "Measure how long something is out of service",
+  "used_by": [
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e23c-dark-time",
+   "e35a-hardened-update-one-pass",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like checking both the label on the shelf and what the stock-keeper's list says.",
+  "features": [
+   "L1",
+   "L2"
+  ],
+  "id": "lifecycle/device-state",
+  "kind": "observe",
+  "nodes": [
+   "fw-device",
+   "bank-a",
+   "bank-b",
+   "pldm-fwupdate"
+  ],
+  "outputs": [
+   "version",
+   "active_bank",
+   "banks",
+   "pending",
+   "bmc_alive",
+   "bmc_version",
+   "record_seen"
+  ],
+  "params": {
+   "alive_wait_s": {
+    "default": 0,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "expect_alive": {
+    "default": true,
+    "type": "boolean"
+   },
+   "expect_bmc_version": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_pending": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_record": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_version": {
+    "default": "",
+    "type": "string"
+   },
+   "record_wait_s": {
+    "default": 60,
+    "minimum": 1,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "ssh",
+   "emulator"
+  ],
+  "provides": [],
+  "readme": "blocks/lifecycle/device-state/README.md",
+  "requires": [
+   "device.attached"
+  ],
+  "reuse": [
+   "pldmtool"
+  ],
+  "status": "built",
+  "summary_eng": "Device side: the emulated device's bank table (active bank, versions in A and B, pending). BMC side: pldmtool fw_update GetFirmwareParameters and base GetTID to the device over MCTP (ssh, dev only). Two independent views of the same fact.",
+  "summary_plain": "Shows which firmware the device is running, what waits in its spare bank, and the version the BMC itself reads from the device over the management link.",
+  "title_plain": "Look at the accelerator's two banks and what the BMC sees",
+  "used_by": [
+   "e20-update-staged",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e35b-hardened-bad-firmware"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a building that notices a dead lamp or a bent door frame, fixes it from the spare parts room, and writes it in the maintenance log.",
+  "features": [
+   "L6"
+  ],
+  "id": "lifecycle/heal-check",
+  "kind": "fault",
+  "nodes": [
+   "heal",
+   "coord",
+   "ledger"
+  ],
+  "outputs": [
+   "target",
+   "recovered",
+   "recovery_s",
+   "record_types",
+   "ledger_before",
+   "ledger_after",
+   "file"
+  ],
+  "params": {
+   "target": {
+    "default": "rules-file",
+    "enum": [
+     "coordinator-killed",
+     "coordinator-stopped",
+     "rules-file",
+     "trust-file"
+    ],
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 60,
+    "minimum": 10,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "ssh",
+   "journal"
+  ],
+  "provides": [
+   "bmc.healed"
+  ],
+  "readme": "blocks/lifecycle/heal-check/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": [
+   "systemd Restart=",
+   "libgpiod-independent shell service"
+  ],
+  "status": "prototype",
+  "summary_eng": "Targets: coordinator-killed (SIGKILL; systemd Restart=on-failure brings it back), coordinator-stopped (clean stop; sentinel-heal restarts it and records service_healed), rules-file / trust-file (file damaged; sentinel-heal compares SHA-256 with the golden manifest, restores from /usr/share/sentinel/golden, restarts the Coordinator and records config_restored with fingerprints only). The ledger itself is never repaired: its hash chain must still verify. Prototype: scope is Sentinel's own services and files, not the BMC image.",
+  "summary_plain": "Kills or stops the Safety Coordinator, or damages one of Sentinel's configuration files, and checks that the BMC repairs itself: the service comes back, the damaged file is restored from a read-only golden copy, and each repair is written into the evidence ledger.",
+  "title_plain": "Break something on the BMC and watch it repair itself",
+  "used_by": [
+   "e23b-heal",
+   "e35c-hardened-heal"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a sticky note on the duty desk: 'new system goes live tonight, check it afterwards'. It must still be there after the lights go out and back on.",
+  "features": [
+   "L2",
+   "L4"
+  ],
+  "id": "lifecycle/pending-activation-check",
+  "kind": "check",
+  "nodes": [
+   "operator",
+   "update-gate",
+   "coord",
+   "bmc-linux"
+  ],
+  "outputs": [
+   "marker",
+   "marker_version",
+   "resumed_entries"
+  ],
+  "params": {
+   "expect_marker": {
+    "default": "any",
+    "enum": [
+     "present",
+     "absent",
+     "any"
+    ],
+    "type": "string"
+   },
+   "expect_resumed": {
+    "default": "any",
+    "enum": [
+     "yes",
+     "no",
+     "any"
+    ],
+    "type": "string"
+   },
+   "expect_version": {
+    "default": "",
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 30,
+    "minimum": 0,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "activation.noted"
+  ],
+  "readme": "blocks/lifecycle/pending-activation-check/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": [
+   "Sentinel update gate and health window (P07)"
+  ],
+  "status": "prototype",
+  "summary_eng": "Reads /var/lib/sentinel/packages/pending-activation.json (P09, ADR 0045) and counts ledger entries update_wait_resumed over SSH; optionally waits (wait_s) for the expected state.",
+  "summary_plain": "After a staged update the BMC waits for the device to be switched to the new firmware. This looks at the BMC's note about that wait (a small file that survives a reboot) and at the evidence ledger, so a story can check that the note exists before the reboot, that the BMC started waiting again after the reboot, and that the note is gone once the update has been checked and confirmed.",
+  "title_plain": "Does the BMC remember that a staged update is waiting, even across its own reboot?",
+  "used_by": [
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e31e-staged-update-survives-bmc-reboot",
+   "flagship-update-under-fire"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a new employee showing their ID again on day one, in the new uniform: the guard checks it against the list for the new role, not the old one.",
+  "features": [
+   "L5",
+   "T5"
+  ],
+  "id": "lifecycle/post-update-attest",
+  "kind": "check",
+  "nodes": [
+   "update-attest",
+   "spdmd",
+   "coord",
+   "ledger"
+  ],
+  "outputs": [
+   "verdict",
+   "measurements",
+   "matched_version",
+   "mismatched_blocks",
+   "ledger_indexes"
+  ],
+  "params": {
+   "expect": {
+    "default": "trusted",
+    "enum": [
+     "trusted",
+     "quarantine",
+     "any"
+    ],
+    "type": "string"
+   },
+   "expect_version": {
+    "default": "",
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 150,
+    "minimum": 5,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "ssh",
+   "journal"
+  ],
+  "provides": [
+   "update.attested"
+  ],
+  "readme": "blocks/lifecycle/post-update-attest/README.md",
+  "requires": [
+   "update.started"
+  ],
+  "reuse": [
+   "spdmd (SPDM requester)",
+   "Coordinator attestation rules"
+  ],
+  "status": "built",
+  "summary_eng": "Reads the signed ledger after the update started: attestation_received (matched_firmware_version, measurements match|mismatch, mismatched blocks) and the attestation verdict (trusted|quarantine) that follow the post-update unit's restart of spdmd and ForgetAttestation. Known-good sets: /etc/sentinel/trust/refvals.json (1.0.0) and refvals.d/*.json, each signed with the provisioning key. The comparison is made by the Coordinator on the BMC; this block only reads it.",
+  "summary_plain": "After the device restarts on the new firmware, the BMC must start a fresh trust session and compare what the device now measures with the signed known-good values for the version we installed. This reads what the BMC concluded.",
+  "title_plain": "Check that the new firmware proved itself after the update",
+  "used_by": [
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e22b-update-bad-firmware",
+   "e23-health-window",
+   "e30-release-refused",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like someone switching the power off and on in a ward: the lights come back, but the new records system does not start unless the duty manager's signed card is in the slot.",
+  "features": [
+   "L2",
+   "L3"
+  ],
+  "id": "lifecycle/reset-path",
+  "kind": "fault",
+  "nodes": [
+   "operator",
+   "fw-device",
+   "bank-a",
+   "bank-b"
+  ],
+  "outputs": [
+   "path",
+   "version_before",
+   "version_after",
+   "pending_before",
+   "pending_after",
+   "device_events"
+  ],
+  "params": {
+   "expect": {
+    "default": "stays",
+    "enum": [
+     "stays",
+     "recovery",
+     "switches"
+    ],
+    "type": "string"
+   },
+   "path": {
+    "default": "gpio-forced",
+    "enum": [
+     "gpio-forced",
+     "power-cycle"
+    ],
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 90,
+    "minimum": 10,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "ssh",
+   "qmp",
+   "emulator"
+  ],
+  "provides": [
+   "reset.tried"
+  ],
+  "readme": "blocks/lifecycle/reset-path/README.md",
+  "requires": [
+   "update.started"
+  ],
+  "reuse": [
+   "libgpiod tools (gpioset)"
+  ],
+  "status": "prototype",
+  "summary_eng": "path gpio-forced: root on the BMC runs pulse_reset (gpioset on line 175, the same pin sentinel-device-reset uses) without asking the Coordinator; the bench's reset-line watcher restarts the emulated device with activate_pending=True. path power-cycle: the bench calls Accelerator.power_cycle() (a restart not caused by the BMC). In both cases the device (banks.boot with permit_pub set) starts a stored image only if a valid, unused permit was handed over; without one it emits permit-missing and keeps the running bank; a damaged running bank next to an unstarted stored image gives heal-refused and recovery mode. Emulated device we wrote: a design demonstration, not a vendor feature.",
+  "summary_plain": "A stored firmware image should only start after the Safety Coordinator has said yes and handed the device a permit. This block restarts the device in ways that skip that step: someone with root on the BMC pulls the reset line directly, or the device is power-cycled from outside the BMC. The device restarts, but the stored image must stay where it is.",
+  "title_plain": "Restart the accelerator by a route the safety check never sees, and see whether the stored firmware starts",
+  "used_by": [
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31d-reset-damaged-bank"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a trial period for a new hire: if they do well, they stay; if something goes wrong in the first weeks, the old arrangement is restored and a manager is told.",
+  "features": [
+   "L4"
+  ],
+  "id": "lifecycle/rollback-check",
+  "kind": "check",
+  "nodes": [
+   "health-window",
+   "coord",
+   "pldm-fwupdate",
+   "fw-device",
+   "bank-a",
+   "bank-b",
+   "ledger"
+  ],
+  "outputs": [
+   "outcome",
+   "version",
+   "active_bank",
+   "window_s",
+   "time_to_settle_s",
+   "holds",
+   "ledger_indexes"
+  ],
+  "params": {
+   "expect": {
+    "default": "confirmed",
+    "enum": [
+     "confirmed",
+     "rolled_back"
+    ],
+    "type": "string"
+   },
+   "expect_hold": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_version": {
+    "default": "",
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 300,
+    "minimum": 10,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "ssh",
+   "journal",
+   "emulator"
+  ],
+  "provides": [
+   "update.settled"
+  ],
+  "readme": "blocks/lifecycle/rollback-check/README.md",
+  "requires": [
+   "update.started"
+  ],
+  "reuse": [
+   "pldm fw-update (rollback goes through the same agent)"
+  ],
+  "status": "built",
+  "summary_eng": "Reads the signed ledger for update_confirmed or update_rolled_back after the update started, and the device's real state (bank, version) from the emulator. The window itself runs on the BMC (sentinel-update-window: device answers PLDM GetTID, last attestation trusted for the expected version, no new hold; two bad polls in a row = unhealthy). Rollback re-sends the stored rollback package (force flag) through the same update agent; the gate asks firmware.rollback.",
+  "summary_plain": "After new firmware starts, the BMC watches the device for a set time. If it stays healthy the update is confirmed. If it hangs, fails its trust check or raises a serious error, the BMC puts the previous firmware back by itself, checks that this worked, and sets a hold so a person looks before the next update.",
+  "title_plain": "Watch the health window: confirm the update, or see it rolled back",
+  "used_by": [
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a hospital pharmacy that first asks the ward 'is it a good moment?', then delivers the new medicine to the ward fridge. A staged delivery stays in the fridge until the nurse decides to use it.",
+  "features": [
+   "L1",
+   "L2",
+   "L3"
+  ],
+  "id": "lifecycle/stage-update",
+  "kind": "stimulus",
+  "nodes": [
+   "operator",
+   "release-signer",
+   "package-store",
+   "pldm-fwupdate",
+   "update-gate",
+   "coord",
+   "fw-device",
+   "bank-a",
+   "bank-b",
+   "ledger"
+  ],
+  "outputs": [
+   "outcome",
+   "package",
+   "rollback_package",
+   "previous_version",
+   "transfer_s",
+   "device_events",
+   "ledger_indexes",
+   "apply_time"
+  ],
+  "params": {
+   "expect_outcome": {
+    "default": "",
+    "enum": [
+     "",
+     "activated",
+     "staged",
+     "refused_gate",
+     "refused_release",
+     "failed"
+    ],
+    "type": "string"
+   },
+   "force": {
+    "default": false,
+    "type": "boolean"
+   },
+   "form": {
+    "default": "good",
+    "enum": [
+     "good",
+     "corrupt",
+     "bad-firmware",
+     "hangs"
+    ],
+    "type": "string"
+   },
+   "payload_kib": {
+    "default": 16,
+    "maximum": 512,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "release": {
+    "default": "signed",
+    "enum": [
+     "signed",
+     "unsigned",
+     "wrong-key",
+     "expired",
+     "revoked",
+     "modified-package",
+     "below-minimum",
+     "changed-list",
+     "none"
+    ],
+    "type": "string"
+   },
+   "staged": {
+    "default": false,
+    "type": "boolean"
+   },
+   "version": {
+    "default": "1.1.0",
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 180,
+    "minimum": 10,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "ssh",
+   "journal",
+   "wire",
+   "emulator"
+  ],
+  "provides": [
+   "update.started"
+  ],
+  "readme": "blocks/lifecycle/stage-update/README.md",
+  "requires": [
+   "device.attached"
+  ],
+  "reuse": [
+   "pldm fw-update (update agent)",
+   "libpldm firmware device (pldm_fd)",
+   "pldm_fwup_pkg_creator.py",
+   "pldm Gerrit 93800 (carried)"
+  ],
+  "status": "prototype",
+  "summary_eng": "Builds a PLDM firmware update package with pldm's own tool (header format 1, UUID + OpenBMC.Name descriptors, one component) plus a forced rollback package for the version now running; stores both on the BMC (/var/lib/sentinel/packages); starts the update through the pldmd D-Bus API (Software.Update.StartUpdate on the component object, ApplyTime Immediate or OnReset). The pre-update unit sentinel-update-gate asks the Coordinator (firmware.activate, or firmware.stage for OnReset); pldmd then runs UpdateComponent / RequestFirmwareData / TransferComplete / VerifyComplete / ApplyComplete against the emulated device (libpldm firmware-device responder, two banks). Staged = the image needs a device reset (Gerrit 93800, unmerged: PROTOTYPE). The outcome is read from the signed ledger (update_staged / update_activated / update_failed).",
+  "summary_plain": "The operator hands a firmware package to the BMC. The BMC first asks the Safety Coordinator whether an update may start, then sends the new firmware to the device, which checks it and stores it in its spare bank. A staged package waits there until the device is reset.",
+  "title_plain": "Send new firmware to the accelerator (one step, or staged first)",
+  "used_by": [
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like replacing the co-pilot's seat while the pilot keeps flying, checking the new seat works, and only then swapping places.",
+  "features": [
+   "L7",
+   "A2"
+  ],
+  "id": "lifecycle/standby-first-update",
+  "kind": "system",
+  "nodes": [
+   "operator",
+   "bmc1",
+   "bmc2",
+   "qemu-host"
+  ],
+  "outputs": [
+   "instance",
+   "version_before",
+   "version_after",
+   "role",
+   "copy_size",
+   "ledger_size",
+   "rejoin_s"
+  ],
+  "params": {
+   "expect_version_change": {
+    "default": true,
+    "type": "boolean"
+   },
+   "image": {
+    "default": "current",
+    "type": "string"
+   },
+   "instance": {
+    "default": 2,
+    "maximum": 9,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "partner": {
+    "default": 1,
+    "maximum": 9,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "timeout_s": {
+    "default": 420,
+    "minimum": 60,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "ssh",
+   "qmp"
+  ],
+  "provides": [
+   "standby.updated"
+  ],
+  "readme": "blocks/lifecycle/standby-first-update/README.md",
+  "requires": [
+   "peer.pair"
+  ],
+  "reuse": [
+   "Sentinel peer service (P08)",
+   "bench QEMU relaunch (as E34/E39)"
+  ],
+  "status": "prototype",
+  "summary_eng": "Kills the instance's QEMU (if running), starts it again with `image`, waits for Redfish/SSH, writes /etc/sentinel/peer.conf (role=passive, partner = the other instance), restarts sentinel-peer, and polls /peer/state until role=passive and copy_size >= the partner's ledger_size. Reads /etc/os-release VERSION_ID before and after. EMULATED: a relaunch with another image file stands in for a BMC firmware update; the real update manager is not exercised (decision D-014).",
+  "summary_plain": "With two BMCs in a pair, the safe order is: update the one that is not in charge, check that it is healthy and has caught up with the other's evidence, and only then let the first one go. This swaps the chosen BMC to the new firmware image (the bench restarts the emulated BMC with the other image file; this is not the real BMC update procedure), tells it to rejoin as the waiting partner, and waits until it holds a checked copy of the partner's ledger.",
+  "title_plain": "Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair",
+  "used_by": [
+   "e39b-standby-first-update",
+   "flagship-update-under-fire"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like trying the side doors of a hospital pharmacy after the front desk has said 'not now'.",
+  "features": [
+   "L1",
+   "L2"
+  ],
+  "id": "lifecycle/update-path-probe",
+  "kind": "fault",
+  "nodes": [
+   "operator",
+   "pldm-fwupdate",
+   "update-gate",
+   "coord",
+   "fw-device",
+   "ledger"
+  ],
+  "outputs": [
+   "path",
+   "reached_device",
+   "device_events",
+   "ledger_types",
+   "command_output"
+  ],
+  "params": {
+   "expect": {
+    "default": "",
+    "enum": [
+     "",
+     "blocked",
+     "reached"
+    ],
+    "type": "string"
+   },
+   "path": {
+    "default": "item-dbus",
+    "enum": [
+     "item-dbus",
+     "legacy-dbus",
+     "redfish-no-targets",
+     "redfish-targets",
+     "race-activation",
+     "no-targets-json",
+     "pldmtool-direct"
+    ],
+    "type": "string"
+   },
+   "release": {
+    "default": "signed",
+    "enum": [
+     "signed",
+     "none"
+    ],
+    "type": "string"
+   },
+   "version": {
+    "default": "1.1.0",
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 40,
+    "minimum": 5,
+    "type": "integer"
+   }
+  },
+  "plane": "lifecycle",
+  "probes": [
+   "ssh",
+   "journal",
+   "emulator",
+   "redfish"
+  ],
+  "provides": [
+   "update.path.probed"
+  ],
+  "readme": "blocks/lifecycle/update-path-probe/README.md",
+  "requires": [
+   "device.attached"
+  ],
+  "reuse": [
+   "pldm fw-update (update agent)",
+   "pldmtool",
+   "bmcweb UpdateService"
+  ],
+  "status": "prototype",
+  "summary_eng": "With a closed hold (the story opens leak-critical first), each path is attempted once: item-dbus (control, lifecycle.sh start_update), legacy-dbus (busctl StartUpdate on /xyz/openbmc_project/software/pldm), redfish-no-targets / redfish-targets (multipart POST /redfish/v1/UpdateService/update-multipart), race-activation (set RequestedActivation=Active on the item object while the pre-update unit runs), no-targets-json (the targets file is moved away, pldmd restarted, then item-dbus; restored afterwards), pldmtool-direct (RequestUpdate from a root shell). Reported: bytes_reached_device (update-start in the device events), ledger entries since, command output.",
+  "summary_plain": "The update normally goes through one door where the BMC asks the Safety Coordinator first. This block tries the other doors (a second update object, a web upload without a target, setting the activation while the check runs, a missing configuration file, a direct PLDM command) while the Coordinator would say no, and reports whether any firmware byte reached the device.",
+  "title_plain": "Try to start a firmware update by a route other than the normal one, and see whether the safety check stops it",
+  "used_by": [
+   "e30a-update-path-probe"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like converting the litres on a fuel receipt to kilograms of CO2 with the standard factor printed in the guide.",
+  "features": [
+   "F7"
+  ],
+  "id": "observe/carbon-report",
+  "kind": "check",
+  "nodes": [
+   "operator"
+  ],
+  "outputs": [
+   "energy_kwh",
+   "g_co2e",
+   "g_co2_per_kwh",
+   "region",
+   "year",
+   "source",
+   "label",
+   "projection_g_co2e_1kw_24h"
+  ],
+  "params": {
+   "energy_joules": {
+    "default": -1,
+    "minimum": -1,
+    "type": "number"
+   },
+   "region": {
+    "default": "GB-2024",
+    "type": "string"
+   }
+  },
+  "plane": "observe",
+  "probes": [],
+  "provides": [
+   "carbon.estimated"
+  ],
+  "readme": "blocks/observe/carbon-report/README.md",
+  "requires": [],
+  "reuse": [
+   "Software Carbon Intensity (Green Software Foundation) operational formula",
+   "NESO and US EPA public figures"
+  ],
+  "status": "prototype",
+  "summary_eng": "E x I (operational part of SCI). E = sentinel_power_energy_joules_total from observe/metrics-check (or the energy_joules param) / 3.6e6 kWh; I from docs/data/grid-intensity.json (region, year, source, retrieval date). Also project(1000 W, 24 h). Embodied carbon, time-of-day intensity and cooling plant losses are not included.",
+  "summary_plain": "Takes the energy the (emulated) rack used, as the BMC's metrics page reports it, and multiplies it by how much CO2 an average kilowatt-hour of a chosen country's grid emits (a public yearly average). It shows the result as an ESTIMATE with its source, and also a projection of what a 1000 W rack would emit in a day. Emulated energy and a yearly average: a rough figure, not a measurement.",
+  "title_plain": "Turn the rack's energy into a carbon estimate",
+  "used_by": [
+   "e40-metrics-and-carbon",
+   "flagship-rack-day"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like reading the packing list of a moving truck to see how many boxes are yours.",
+  "features": [
+   "L7"
+  ],
+  "id": "observe/footprint",
+  "kind": "check",
+  "nodes": [
+   "operator"
+  ],
+  "outputs": [
+   "image",
+   "packages",
+   "installed_kib",
+   "sentinel_kib",
+   "sentinel_share_percent",
+   "image_size_kib",
+   "source",
+   "sentinel_packages",
+   "largest"
+  ],
+  "params": {
+   "buildhistory_dir": {
+    "default": "evidence/P09/footprint/buildhistory-s19/default/buildhistory-image",
+    "type": "string"
+   },
+   "image": {
+    "default": "evb-ast2600-p09-s19",
+    "type": "string"
+   },
+   "prefix": {
+    "default": "sentinel-",
+    "type": "string"
+   }
+  },
+  "plane": "observe",
+  "probes": [],
+  "provides": [
+   "footprint.recorded"
+  ],
+  "readme": "blocks/observe/footprint/README.md",
+  "requires": [],
+  "reuse": [
+   "oe-core buildhistory.bbclass"
+  ],
+  "status": "prototype",
+  "summary_eng": "Parses buildhistory images/<machine>/<libc>/<image>/installed-package-sizes.txt ('N KiB pkg') and image-info.txt (IMAGESIZE); sums packages whose name starts with the prefix (default sentinel-). No BMC needed; the build is on the VM.",
+  "summary_plain": "Reads the build's own list of installed package sizes (Yocto buildhistory, saved with the evidence) and reports the total, the Sentinel packages and their share. Nothing is typed in; installed sizes are uncompressed, the flash image is compressed.",
+  "title_plain": "Measure how much of the BMC image is Sentinel's",
+  "used_by": [],
+  "version": 1
+ },
+ {
+  "analogy": "Like a presenter saying 'give me a minute' and leaving the stage lights on.",
+  "features": [
+   "C4"
+  ],
+  "id": "observe/hold",
+  "kind": "observe",
+  "nodes": [
+   "operator"
+  ],
+  "outputs": [
+   "held_s"
+  ],
+  "params": {
+   "seconds": {
+    "default": 60,
+    "maximum": 3600,
+    "minimum": 1,
+    "type": "integer"
+   }
+  },
+  "plane": "observe",
+  "probes": [],
+  "provides": [
+   "time.passed"
+  ],
+  "readme": "blocks/observe/hold/README.md",
+  "requires": [],
+  "reuse": [],
+  "status": "built",
+  "summary_eng": "Sleeps seconds (default 60, up to 3600) in small steps; emits one event at the start and one at the end. Nothing is changed on the BMC. Emulated, not real hardware.",
+  "summary_plain": "Keeps the story still for a set number of seconds, with the emulated BMC and everything else left running. Used in demos to let people look at the screen or log in to the BMC, and in investigations.",
+  "title_plain": "Wait here for a while so someone can look around",
+  "used_by": [
+   "e41-lane-recovery",
+   "e41b-lane-reset-rediscovery-hardened",
+   "e41b-lane-reset-rediscovery"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a meter reader who copies the dials in the standard form, and a supervisor who checks the form against the dials and checks the meter box is locked.",
+  "features": [
+   "F5"
+  ],
+  "id": "observe/metrics-check",
+  "kind": "check",
+  "nodes": [
+   "operator",
+   "bmc",
+   "exporter"
+  ],
+  "outputs": [
+   "checks",
+   "families",
+   "samples",
+   "content_type",
+   "has_eof",
+   "bind",
+   "holds_metric",
+   "holds_bmc",
+   "ledger_metric",
+   "ledger_file",
+   "energy_joules",
+   "power_watts"
+  ],
+  "params": {
+   "compare_holds": {
+    "default": true,
+    "type": "boolean"
+   },
+   "expect_bind": {
+    "default": "loopback",
+    "enum": [
+     "loopback",
+     "any"
+    ],
+    "type": "string"
+   },
+   "expect_families": {
+    "default": [
+     "sentinel_ledger_entries",
+     "sentinel_decisions",
+     "sentinel_holds_open",
+     "sentinel_witness_state",
+     "sentinel_cdu_reachable",
+     "sentinel_power_model_reachable",
+     "sentinel_exporter_scrape_duration_seconds"
+    ],
+    "type": "array"
+   },
+   "validators": {
+    "default": [
+     "prometheus_client",
+     "promtool"
+    ],
+    "type": "array"
+   }
+  },
+  "plane": "observe",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "metrics.checked"
+  ],
+  "readme": "blocks/observe/metrics-check/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": [
+   "OpenMetrics 1.0 text format",
+   "prometheus_client reference parser (bench only)",
+   "promtool check metrics (Prometheus",
+   "Apache-2.0)",
+   "prometheus/OpenMetrics validator (Apache-2.0",
+   "bench/build-om-validator.sh)"
+  ],
+  "status": "prototype",
+  "summary_eng": "Over SSH makes an HTTP/1.1 GET of http://127.0.0.1:9101/metrics on the main BMC with bash's /dev/tcp (the image has no wget or curl); parses the body with prometheus_client.openmetrics.parser (the reference OpenMetrics parser, installed on the bench only); checks the trailing '# EOF', the content type, the expected metric families, and that sentinel_holds_open equals the Coordinator's Holds list and sentinel_ledger_entries is within a few lines of the ledger file; checks with /proc/net/tcp that port 9101 listens on 127.0.0.1 only (expect_bind loopback). Returns the parsed samples for later blocks (carbon-report).",
+  "summary_plain": "The BMC serves a plain-text page of numbers (decisions made, safety holds open, ledger size, witness state, cooling unit, rack power and energy) in the format that monitoring tools such as Prometheus read. This block fetches that page from inside the BMC, lets the official parser read it, and compares a few numbers with what the BMC itself says. It also checks that the page is only reachable on the BMC itself (loopback) unless the story says otherwise.",
+  "title_plain": "Read the BMC's page of numbers the way a monitoring tool does, and check it",
+  "used_by": [
+   "e40-metrics-and-carbon",
+   "e40b-metrics-vs-redfish-hardened",
+   "e40b-metrics-vs-redfish",
+   "flagship-rack-day"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like checking that the wall display in the control room and the printed daily report show the same reading.",
+  "features": [
+   "F5",
+   "F6"
+  ],
+  "id": "observe/metrics-vs-redfish",
+  "kind": "check",
+  "nodes": [
+   "operator",
+   "exporter",
+   "power-sensors",
+   "bmcweb"
+  ],
+  "outputs": [
+   "redfish_watts",
+   "metrics_watts",
+   "diff_w",
+   "tolerance_w",
+   "set_point_w",
+   "power_limit_mode",
+   "energy_page_j",
+   "energy_model_before_j",
+   "energy_model_after_j"
+  ],
+  "params": {
+   "abs_tol_w": {
+    "default": 15,
+    "minimum": 0,
+    "type": "number"
+   },
+   "chassis": {
+    "default": "chassis",
+    "type": "string"
+   },
+   "check_energy": {
+    "default": true,
+    "type": "boolean"
+   },
+   "expect_cap_w": {
+    "default": 0,
+    "type": "number"
+   },
+   "tolerance_pct": {
+    "default": 5,
+    "minimum": 0,
+    "type": "number"
+   },
+   "wait_s": {
+    "default": 60,
+    "minimum": 5,
+    "type": "integer"
+   }
+  },
+  "plane": "observe",
+  "probes": [
+   "ssh",
+   "redfish"
+  ],
+  "provides": [
+   "metrics.matches"
+  ],
+  "readme": "blocks/observe/metrics-vs-redfish/README.md",
+  "requires": [
+   "metrics.checked",
+   "power.model"
+  ],
+  "reuse": [
+   "bmcweb EnvironmentMetrics (PowerWatts",
+   "PowerLimitWatts)",
+   "OpenBMC Sensor.Value / Sensor.Purpose / Control.Power.Cap"
+  ],
+  "status": "prototype",
+  "summary_eng": "Writes /etc/sentinel/power-sensors.conf and starts sentinel-power-sensors (D-Bus Sensor.Value with Sensor.Purpose TotalPower, Control.Power.Cap, Inventory.Item.Chassis). Polls GET /redfish/v1/Chassis/<id>/EnvironmentMetrics until PowerWatts.Reading is present, compares it with sentinel_power_watts left by observe/metrics-check in this run (tolerance_pct or abs_tol_w, whichever is larger) and PowerLimitWatts.SetPoint with the cap the model reports. Energy (P09 deviation 13): scrapes the page again between two direct reads of the model's energy counter; sentinel_power_energy_joules_total must lie in [before - tolerance_pct, after + tolerance_pct] (Redfish publishes no energy). MODEL power, EMULATED BMC.",
+  "summary_plain": "The BMC reports the model rack's power in two places: the monitoring page (OpenMetrics) and the standard Redfish interface (EnvironmentMetrics: current power and the power limit). This switches on the BMC's power sensors, reads Redfish, and checks that the two agree within a small margin and that the power limit Redfish shows is the cap the BMC set.",
+  "title_plain": "Do the monitoring page and the BMC's Redfish interface tell the same power story?",
+  "used_by": [
+   "e40b-metrics-vs-redfish-hardened",
+   "e40b-metrics-vs-redfish"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like listening for the building's PA system to announce 'water leak in the tray' after you triggered the sensor, and noting how long the announcement took.",
+  "features": [
+   "S7",
+   "C4"
+  ],
+  "id": "observe/redfish-events",
+  "kind": "check",
+  "nodes": [
+   "bmcweb",
+   "redfish-events",
+   "operator"
+  ],
+  "outputs": [
+   "events_seen",
+   "latency_s",
+   "first_event"
+  ],
+  "params": {
+   "anchor": {
+    "default": "",
+    "type": "string"
+   },
+   "message_id": {
+    "default": "LeakDetectedCritical",
+    "type": "string"
+   },
+   "min_count": {
+    "default": 1,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "wait_s": {
+    "default": 15,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "within_s": {
+    "default": 5,
+    "minimum": 0,
+    "type": "integer"
+   }
+  },
+  "plane": "observe",
+  "probes": [
+   "redfish"
+  ],
+  "provides": [
+   "events.read"
+  ],
+  "readme": "blocks/observe/redfish-events/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "prototype",
+  "summary_eng": "The Redfish EventService SSE stream (GET /redfish/v1/EventService/SSE) is opened at boot by the bench. This block waits for an SSE event whose MessageId contains the given text, optionally measuring the time from an earlier trace event (the anchor). Source of the events: journal entries with REDFISH_MESSAGE_ID -> rsyslog -> /var/log/redfish -> bmcweb (ADR 0021). Only message ids compiled into bmcweb's registries are delivered.",
+  "summary_plain": "Checks that the BMC pushed a specific, named event on its live event stream (not just wrote it into a log), and how soon after the cause.",
+  "title_plain": "Wait for the BMC's live announcement of an event",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e04-amd-cper-redfish",
+   "e05-fatal-drain",
+   "e12-leak-tray",
+   "e13-pump-fail"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like phoning the front desk and asking a standard question.",
+  "features": [
+   "C4"
+  ],
+  "id": "observe/redfish-get",
+  "kind": "observe",
+  "nodes": [
+   "operator",
+   "bmcweb"
+  ],
+  "outputs": [
+   "http_status",
+   "latency_ms",
+   "name"
+  ],
+  "params": {
+   "uri": {
+    "default": "/redfish/v1",
+    "type": "string"
+   }
+  },
+  "plane": "observe",
+  "probes": [
+   "redfish"
+  ],
+  "provides": [
+   "redfish.response"
+  ],
+  "readme": "blocks/observe/redfish-get/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "HTTPS GET against bmcweb on the forwarded port with the image's dev credentials; the Redfish probe records the real request, status, latency and body.",
+  "summary_plain": "Fetches one page from the BMC's Redfish web interface and shows what came back.",
+  "title_plain": "Ask the BMC a question over its web interface",
+  "used_by": [
+   "e34-bmc-recover",
+   "e34b-bmc-recover-kernel",
+   "e34c-bmc-good-image-kept",
+   "e39-bmc-bad-image-prepared",
+   "hello-bmc",
+   "reboot-check"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like pressing the doorbell once to check the intercom works, not because anyone is at the door.",
+  "features": [
+   "C4"
+  ],
+  "id": "observe/redfish-test-event",
+  "kind": "stimulus",
+  "nodes": [
+   "operator",
+   "bmcweb"
+  ],
+  "outputs": [
+   "sse_received",
+   "sse_latency_ms"
+  ],
+  "params": {
+   "timeout_s": {
+    "default": 10,
+    "minimum": 1,
+    "type": "integer"
+   }
+  },
+  "plane": "observe",
+  "probes": [
+   "redfish"
+  ],
+  "provides": [
+   "redfish.events"
+  ],
+  "readme": "blocks/observe/redfish-test-event/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "POST EventService.SubmitTestEvent (Base.1.19.Success, labelled TEST) and wait for the matching Redfish SSE event on /redfish/v1/EventService/SSE (subscribed with Accept: text/event-stream). Not a fault, not a CPER.",
+  "summary_plain": "Sends a harmless, clearly labelled TEST message to the BMC and watches it come back on the BMC's live event stream.",
+  "title_plain": "Prove the BMC's live event stream works",
+  "used_by": [],
+  "version": 1
+ },
+ {
+  "analogy": "Like glancing at the dashboard gauges of the guard desk's computer.",
+  "features": [
+   "C4"
+  ],
+  "id": "observe/sensor-read",
+  "kind": "observe",
+  "nodes": [
+   "bmc-ssh",
+   "dbus"
+  ],
+  "outputs": [
+   "value"
+  ],
+  "params": {
+   "metric": {
+    "default": "memory/free",
+    "enum": [
+     "memory/free",
+     "memory/available",
+     "memory/total",
+     "cpu/total",
+     "cpu/user",
+     "cpu/kernel"
+    ],
+    "type": "string"
+   }
+  },
+  "plane": "observe",
+  "probes": [
+   "dbus"
+  ],
+  "provides": [
+   "sensor.value"
+  ],
+  "readme": "blocks/observe/sensor-read/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "busctl get-property over SSH on xyz.openbmc_project.HealthMon /xyz/openbmc_project/metric/bmc/<metric> Metric.Value. The stock evb-ast2600 image has no hardware sensors; these are the BMC's own metrics.",
+  "summary_plain": "Reads one live health number the BMC keeps about itself, such as free memory or processor load.",
+  "title_plain": "Read a health reading from the BMC",
+  "used_by": [
+   "hello-bmc"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a flight data recorder for the BMC's programs: boring until something goes wrong, and then the only thing that tells you when.",
+  "features": [
+   "B4"
+  ],
+  "id": "observe/soak-record",
+  "kind": "observe",
+  "nodes": [
+   "operator",
+   "bmc-systemd"
+  ],
+  "outputs": [
+   "samples",
+   "hours",
+   "restarts",
+   "oom_lines",
+   "journal_bytes",
+   "worst_growth_pct",
+   "growth_judged"
+  ],
+  "params": {
+   "action": {
+    "default": "start",
+    "enum": [
+     "start",
+     "stop",
+     "wait"
+    ],
+    "type": "string"
+   },
+   "allow_restarts": {
+    "default": "",
+    "type": "string"
+   },
+   "idle_s": {
+    "default": 300,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "interval_s": {
+    "default": 60,
+    "minimum": 10,
+    "type": "integer"
+   },
+   "journal_cap": {
+    "default": "auto",
+    "type": "string"
+   },
+   "max_growth_pct": {
+    "default": 5,
+    "minimum": 0,
+    "type": "number"
+   },
+   "min_hours_for_growth": {
+    "default": 4,
+    "minimum": 0,
+    "type": "number"
+   }
+  },
+  "plane": "observe",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "soak.recorded"
+  ],
+  "readme": "blocks/observe/soak-record/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": [
+   "systemd show properties",
+   "/proc smaps_rollup",
+   "journalctl --disk-usage"
+  ],
+  "status": "prototype",
+  "summary_eng": "action start: one sample at once, then a background task every interval_s over the bench's SSH: `systemctl show -p Id -p MainPID -p NRestarts` for every running service, /proc/<pid>/smaps_rollup Pss and fd count, /proc/meminfo, dmesg OOM lines, `journalctl --disk-usage`. Samples go to soak.jsonl in the run folder. action wait: sleeps idle_s seconds while the recorder keeps sampling (the BMC idles). action stop: final sample, summary in soak-summary.json (per service: first/last median PSS, growth, restarts above the first sample; OOM count; journal size). A BMC restart starts a new memory history: growth is judged inside one boot that lasted at least min_hours_for_growth hours (first 10 % of that boot's samples against the last 10 %), and, with 3 or more boots, from the first boot's start to the last boot's start. Per-connection units (dropbear@) are left out; restarts are counted inside each boot. EMULATED BMC (QEMU), emulated timing.",
+  "summary_plain": "Starts (or stops) a recorder that, every minute, asks the running emulated BMC how much memory each program uses, whether any program restarted, whether the system ran out of memory and how big the log is. At the end it writes a summary and says what grew, what restarted and what it could not judge.",
+  "title_plain": "Keep a long record of how the BMC's programs behave (memory, restarts, journal)",
+  "used_by": [
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like watching the co-pilot after the pilot has fainted: when does he say 'I have the controls', did he keep the checklist, and what happens when the pilot wakes up.",
+  "features": [
+   "A2"
+  ],
+  "id": "scale/failover-check",
+  "kind": "observe",
+  "nodes": [
+   "operator",
+   "bmc1",
+   "bmc2"
+  ],
+  "outputs": [
+   "new_active",
+   "old_active",
+   "imminent_after_s",
+   "takeover_s",
+   "holds",
+   "inherited_entries",
+   "takeover_entries",
+   "demote_s",
+   "dual_active_s",
+   "old_role_after"
+  ],
+  "params": {
+   "expect_holds": {
+    "default": [
+     "leak-critical"
+    ],
+    "type": "array"
+   },
+   "max_demote_s": {
+    "default": 10,
+    "minimum": 1,
+    "type": "number"
+   },
+   "max_dual_active_s": {
+    "default": 10,
+    "minimum": 0,
+    "type": "number"
+   },
+   "max_takeover_s": {
+    "default": 20,
+    "minimum": 1,
+    "type": "number"
+   },
+   "resume_old": {
+    "default": false,
+    "type": "boolean"
+   },
+   "watch_s": {
+    "default": 90,
+    "minimum": 20,
+    "type": "integer"
+   }
+  },
+  "plane": "scale",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "failover.checked"
+  ],
+  "readme": "blocks/scale/failover-check/README.md",
+  "requires": [
+   "peer.pair"
+  ],
+  "reuse": [
+   "OpenBMC State.BMC.Redundancy / Control.Failover names (merged); design ideas from the public RBMC design review 70233 (no code)"
+  ],
+  "status": "prototype",
+  "summary_eng": "Polls the partner's /peer/state (host port 8100+n) every 0.5 s from the moment the old Active was stopped (Satellite.stopped_at): first FailoverImminent, first role=active. Then reads Coordinator Holds over SSH and counts peer_takeover and hold_inherited entries in /var/lib/sentinel/ledger.jsonl. With resume_old: resumes the frozen BMC (QMP cont), polls both states every 0.5 s until the old one reports passive, and adds up the time both reported active. Timings are from the bench's clock; EMULATED.",
+  "summary_plain": "The bench has stopped the BMC that was in charge (killed or frozen). This block watches the partner: how long until it warns it will take over, how long until it is in charge, whether the leak hold that was open is still open on it, and whether its ledger says where the hold came from. In the split-brain variant it wakes the frozen BMC and measures how fast the old one steps down and for how long two BMCs both claimed to be in charge. Prototype, emulated, not IBM's product.",
+  "title_plain": "After the active BMC stopped: does the partner take over, keep the safety hold, and does the old one step down?",
+  "used_by": [
+   "e25-bmc-failover",
+   "e25b-split-brain",
+   "e39b-standby-first-update",
+   "flagship-rack-day",
+   "flagship-update-under-fire"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a second pair of eyes on the checklist the whole time two pilots swap seats.",
+  "features": [
+   "A2"
+  ],
+  "id": "scale/hold-watch",
+  "kind": "observe",
+  "nodes": [
+   "operator",
+   "bmc1",
+   "bmc2"
+  ],
+  "outputs": [
+   "mode",
+   "polls",
+   "polls_with_active",
+   "gap_polls",
+   "first_gap_t",
+   "instances_seen_active",
+   "longest_no_active_s",
+   "both_active_polls",
+   "takeover_seen",
+   "old_entries",
+   "missing_entries",
+   "copy_read"
+  ],
+  "params": {
+   "expect_holds": {
+    "default": [
+     "leak-critical"
+    ],
+    "type": "array"
+   },
+   "interval_s": {
+    "default": 1.0,
+    "minimum": 0.5,
+    "type": "number"
+   },
+   "max_no_active_s": {
+    "default": 25,
+    "minimum": 1,
+    "type": "number"
+   },
+   "max_s": {
+    "default": 1800,
+    "minimum": 30,
+    "type": "integer"
+   },
+   "mode": {
+    "default": "start",
+    "enum": [
+     "start",
+     "check"
+    ],
+    "type": "string"
+   }
+  },
+  "plane": "scale",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "holds.watched"
+  ],
+  "readme": "blocks/scale/hold-watch/README.md",
+  "requires": [
+   "peer.pair"
+  ],
+  "reuse": [
+   "our scale/peer-leak Holds parsing and sentinel-peer /peer/state"
+  ],
+  "status": "prototype",
+  "summary_eng": "mode=start: background task; every interval_s polls /peer/state of both pair instances; for the single instance with role=active reads Coordinator Holds and cat ledger.jsonl (entry hashes) over SSH (6 s timeout); on the first change of the active instance reads the new one's peer-ledger.jsonl and records which of the old active's last-seen hashes are missing. mode=check stops the task and asserts: takeover seen, 0 polls with an active lacking expect_holds, longest no-active window <= max_no_active_s, 0 missing entries, never two actives. Poll resolution about 1-2 s; entries written by the old BMC after its last poll cannot be seen. EMULATED.",
+  "summary_plain": "Started before a planned takeover, this asks whichever BMC is in charge, about every second, which safety holds are open, and keeps a copy of its evidence ledger. When the other BMC takes over, it checks that the new BMC's copy has every entry the old one had. At the end it reports every poll where a BMC was in charge without the hold, the longest time no BMC was in charge, and any lost entry. Prototype, emulated.",
+  "title_plain": "Watch a BMC pair through a takeover: is the safety hold open the whole time, and is no evidence entry lost?",
+  "used_by": [
+   "e39b-standby-first-update",
+   "flagship-update-under-fire"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like shouting 'water on the floor' to the pilot and timing how fast the cockpit reacts, then checking the co-pilot wrote it down too.",
+  "features": [
+   "A2",
+   "C5"
+  ],
+  "id": "scale/peer-leak",
+  "kind": "stimulus",
+  "nodes": [
+   "operator",
+   "bmc1",
+   "bmc2"
+  ],
+  "outputs": [
+   "instance",
+   "answer_s",
+   "rule",
+   "recommendation",
+   "holds",
+   "copied_s"
+  ],
+  "params": {
+   "instance": {
+    "default": 1,
+    "maximum": 9,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "level": {
+    "default": "critical",
+    "enum": [
+     "warning",
+     "critical"
+    ],
+    "type": "string"
+   },
+   "max_answer_s": {
+    "default": 0,
+    "minimum": 0,
+    "type": "number"
+   },
+   "name": {
+    "default": "rack-a",
+    "type": "string"
+   },
+   "state": {
+    "default": "asserted",
+    "enum": [
+     "asserted",
+     "deasserted"
+    ],
+    "type": "string"
+   },
+   "wait_copied": {
+    "default": true,
+    "type": "boolean"
+   }
+  },
+  "plane": "scale",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "leak.reported"
+  ],
+  "readme": "blocks/scale/peer-leak/README.md",
+  "requires": [],
+  "reuse": [
+   "Sentinel Coordinator ReportFacility (P05)"
+  ],
+  "status": "prototype",
+  "summary_eng": "Calls Sentinel.Coordinator1.ReportFacility(kind, name, level, state) on the chosen satellite over SSH (busctl), measures the call's duration, reads Holds, and (wait_copied) polls the partner's /peer/state until its ledger copy covers this BMC's ledger. EMULATED.",
+  "summary_plain": "A leak report is given to one chosen BMC of the pair. It answers with its safety response (close the valve, set a hold, ask for power-off) and the bench measures how long the answer took and which holds are open now. Optionally it waits until the partner's copy of the ledger contains the hold. The cooling-unit simulator is not part of this story, so the valve step is reported as failed and escalated; that is the expected recorded outcome here.",
+  "title_plain": "Tell one BMC of the pair that water was found, and see it answer",
+  "used_by": [
+   "e25-bmc-failover",
+   "e25b-split-brain",
+   "e39b-standby-first-update",
+   "flagship-rack-day",
+   "flagship-update-under-fire"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a pilot and a co-pilot: the co-pilot watches, keeps the same notes, and takes the controls only if the pilot stops answering.",
+  "features": [
+   "A2"
+  ],
+  "id": "scale/peer-pair",
+  "kind": "system",
+  "nodes": [
+   "operator",
+   "bmc1",
+   "bmc2"
+  ],
+  "outputs": [
+   "active",
+   "passive",
+   "redfish_s",
+   "formed_s",
+   "copy_size",
+   "ledger_size"
+  ],
+  "params": {
+   "active": {
+    "default": 1,
+    "maximum": 9,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "image": {
+    "default": "current",
+    "type": "string"
+   },
+   "imminent_ms": {
+    "default": 10000,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "missed_ms": {
+    "default": 5000,
+    "minimum": 1000,
+    "type": "integer"
+   },
+   "passive": {
+    "default": 2,
+    "maximum": 9,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "timeout_s": {
+    "default": 420,
+    "minimum": 60,
+    "type": "integer"
+   }
+  },
+  "plane": "scale",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "peer.pair",
+   "bmc.running",
+   "satellite.up"
+  ],
+  "readme": "blocks/scale/peer-pair/README.md",
+  "requires": [],
+  "reuse": [
+   "QEMU ast2600-evb",
+   "OpenBMC State.BMC.Redundancy interface names"
+  ],
+  "status": "prototype",
+  "summary_eng": "Starts QEMU instances `active` and `passive` (default 1 and 2) with an image that has sentinel-peer, writes /etc/sentinel/peer.conf on each (id, role, partner address 10.0.2.2:<8100+n>, timings), removes any old peer state and starts sentinel-peer. Waits until both report their role on the forwarded ports 8100+n (/peer/state) and the Passive's ledger copy has caught up with the Active's ledger. EMULATED: user-mode networking through the bench host; heartbeat is HTTP, not a dedicated link.",
+  "summary_plain": "Two emulated BMCs start next to each other. One is told it is in charge (Active), the other waits (Passive). They check on each other every second, and the one waiting keeps a checked copy of the other's evidence ledger. This is a prototype of a backup-BMC design, not IBM's product, and everything is emulated.",
+  "title_plain": "Start two emulated BMCs as a pair: one in charge, one waiting",
+  "used_by": [
+   "e25-bmc-failover",
+   "e25b-split-brain",
+   "e39b-standby-first-update",
+   "flagship-rack-day",
+   "flagship-update-under-fire"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like the head waiter being able to read the other floors' incident book from his own desk.",
+  "features": [
+   "A1",
+   "F4"
+  ],
+  "id": "scale/rack-holds",
+  "kind": "observe",
+  "nodes": [
+   "operator",
+   "bmcweb",
+   "bmc1",
+   "bmc2",
+   "coord"
+  ],
+  "outputs": [
+   "n",
+   "prefix",
+   "via_found",
+   "direct_found",
+   "via_s",
+   "holds_on_satellite",
+   "via_entries",
+   "direct_entries"
+  ],
+  "params": {
+   "location": {
+    "default": "tray",
+    "enum": [
+     "tray",
+     "manifold",
+     "drip_pan"
+    ],
+    "type": "string"
+   },
+   "message_id": {
+    "default": "LeakDetectedCritical",
+    "type": "string"
+   },
+   "n": {
+    "default": 1,
+    "maximum": 9,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "wait_s": {
+    "default": 90,
+    "minimum": 10,
+    "type": "integer"
+   }
+  },
+  "plane": "scale",
+  "probes": [
+   "redfish",
+   "ssh"
+  ],
+  "provides": [
+   "rack.holds.read"
+  ],
+  "readme": "blocks/scale/rack-holds/README.md",
+  "requires": [
+   "satellite.up",
+   "aggregation.registered"
+  ],
+  "reuse": [
+   "bmcweb aggregation (GET forwarding)",
+   "Sentinel Coordinator ReportFacility"
+  ],
+  "status": "prototype",
+  "summary_eng": "Drives the satellite's leak sensor line over its own QMP socket (/tmp/sentinel-<n>/qmp.sock, qom-set on the GPIO), so its leak detector logs the event and its Coordinator responds; then polls GET /redfish/v1/Systems/<prefix>_system/LogServices/EventLog/Entries on the main BMC (aggregation forwards GET only) for an entry whose MessageId contains the expected id, and compares with the satellite's own entries. Polling prefixed LogEntries only: no event or SSE forwarding.",
+  "summary_plain": "A leak is reported to one satellite BMC. The satellite closes its valve and sets a hold. This looks at the main BMC's rack view: the satellite's event log, read through the main BMC under the satellite's prefix, must show the leak event, and it must match what the satellite itself says. The main BMC does not forward events or take over the hold; it only lets a person see them in one place.",
+  "title_plain": "Can the main BMC show what a satellite's leak response did?",
+  "used_by": [
+   "e24b-satellite-restart-and-holds"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like asking the head waiter about the third floor and then walking up to check that he reported it correctly.",
+  "features": [
+   "A1"
+  ],
+  "id": "scale/rack-view",
+  "kind": "observe",
+  "nodes": [
+   "operator",
+   "bmcweb",
+   "bmc1",
+   "bmc2",
+   "bmc3"
+  ],
+  "outputs": [
+   "members",
+   "satellites",
+   "all_equal",
+   "unreachable_ok",
+   "local_ms",
+   "local_ok"
+  ],
+  "params": {
+   "compare_direct": {
+    "default": true,
+    "type": "boolean"
+   },
+   "expect_members": {
+    "default": 0,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "expect_unreachable": {
+    "default": "",
+    "type": "string"
+   },
+   "ignore_keys": {
+    "default": "DateTime,LastResetTime,@odata.etag",
+    "type": "string"
+   },
+   "local_max_s": {
+    "default": 10,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "max_fail_s": {
+    "default": 90,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "retries": {
+    "default": 3,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "via_timeout_s": {
+    "default": 60,
+    "minimum": 5,
+    "type": "integer"
+   }
+  },
+  "plane": "scale",
+  "probes": [
+   "redfish"
+  ],
+  "provides": [
+   "rack.viewed"
+  ],
+  "readme": "blocks/scale/rack-view/README.md",
+  "requires": [
+   "aggregation.registered"
+  ],
+  "reuse": [
+   "bmcweb Redfish aggregation"
+  ],
+  "status": "prototype",
+  "summary_eng": "GET /redfish/v1/Managers on the main BMC (members and prefixes); for each registered satellite GET /redfish/v1/Managers/<prefix>_bmc through the main BMC and /redfish/v1/Managers/bmc directly on the satellite (port 2443+10n), compares the JSON after removing the prefix (ignoring volatile keys), measures the time, and for satellites named in expect_unreachable requires a failure answer (any non-200 or a refused or timed-out connection) within max_fail_s (default 90 s: bmcweb's aggregator needs about 40 s to give up on a frozen satellite, measured in P08) and requires the main BMC's own manager to answer within local_max_s while the satellite is frozen. A bmcweb crash (the forwarded request gets no answer and the service restarts) counts as a failure and is reported as such.",
+  "summary_plain": "Asks the main BMC for its manager list and for each satellite's manager, and compares what it says about a satellite with what the satellite says about itself. A satellite that is frozen or gone must show up as unreachable quickly instead of hanging the answer. Everything is emulated.",
+  "title_plain": "Look at the whole rack through the main BMC and check it tells the truth",
+  "used_by": [
+   "e24-rack-aggregation",
+   "e24b-satellite-restart-and-holds"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a head waiter who is introduced to the waiters of the other floors: from then on guests can ask him about any floor, and he forwards the question.",
+  "features": [
+   "A1"
+  ],
+  "id": "scale/satellite",
+  "kind": "system",
+  "nodes": [
+   "operator",
+   "bmcweb",
+   "bmc1",
+   "bmc2",
+   "bmc3"
+  ],
+  "outputs": [
+   "n",
+   "listed_s",
+   "total_s",
+   "https_port",
+   "ssh_port",
+   "redfish_s",
+   "registered",
+   "source_id",
+   "prefix",
+   "members_before",
+   "members_after"
+  ],
+  "params": {
+   "image": {
+    "default": "current",
+    "type": "string"
+   },
+   "max_listed_s": {
+    "default": 0,
+    "minimum": 0,
+    "type": "number"
+   },
+   "max_total_s": {
+    "default": 0,
+    "minimum": 0,
+    "type": "number"
+   },
+   "n": {
+    "default": 1,
+    "maximum": 9,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "register": {
+    "default": true,
+    "type": "boolean"
+   },
+   "replace_source": {
+    "default": false,
+    "type": "boolean"
+   },
+   "timeout_s": {
+    "default": 420,
+    "minimum": 60,
+    "type": "integer"
+   }
+  },
+  "plane": "scale",
+  "probes": [
+   "redfish",
+   "ssh"
+  ],
+  "provides": [
+   "satellite.up",
+   "aggregation.registered"
+  ],
+  "readme": "blocks/scale/satellite/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": [
+   "bmcweb Redfish aggregation (AggregationSources REST route)",
+   "QEMU ast2600-evb"
+  ],
+  "status": "prototype",
+  "summary_eng": "Starts QEMU instance n (ports 2222+10n and 2443+10n) with the given image, waits for Redfish and SSH, sets the satellite's clock, and (register=true) makes the main BMC trust it: the satellite's self-signed server certificate goes into the main BMC's /etc/ssl/certs/authority as <subject-hash>.<index>, the host name testhost (the certificate's common name, which bmcweb checks) is aliased to 10.0.2.2 in /etc/hosts, then POST /redfish/v1/AggregationService/AggregationSources {HostName: https://testhost:<port>, UserName, Password}. Waits until the prefixed members show up in the main BMC's Managers collection and records the prefix. bmcweb's aggregation (meson option redfish-aggregation) keeps REST-added sources in memory only; a restart of the main bmcweb forgets them (run the block again). EMULATED: copies of one image, user-mode networking via the bench host.",
+  "summary_plain": "A rack has more than one BMC. This starts a second (or third) emulated BMC next to the main one, waits until it answers, and registers it with the main BMC, which then lists the satellite's chassis, system and manager next to its own under a short prefix. Everything is emulated: the BMCs are copies of the same image on this Mac, not real hardware.",
+  "title_plain": "Start another emulated BMC and let the main BMC take it into its rack view",
+  "used_by": [
+   "e24-rack-aggregation",
+   "e24b-satellite-restart-and-holds"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like handing the night guard a sealed parcel that is intact, torn, tampered with, unsealed or sealed with someone else's stamp, and seeing which ones he lets through.",
+  "features": [
+   "H6"
+  ],
+  "id": "shield/bad-image",
+  "kind": "stimulus",
+  "nodes": [
+   "operator",
+   "update-service",
+   "image-verifier",
+   "bmcweb"
+  ],
+  "outputs": [
+   "http_status",
+   "outcome",
+   "reason",
+   "healthy",
+   "inventory_added",
+   "manager_aborted"
+  ],
+  "params": {
+   "allow_manager_abort": {
+    "default": false,
+    "type": "boolean"
+   },
+   "expect": {
+    "default": "refused",
+    "enum": [
+     "accepted",
+     "refused"
+    ],
+    "type": "string"
+   },
+   "form": {
+    "default": "bitflip",
+    "enum": [
+     "good",
+     "truncated",
+     "bitflip",
+     "unsigned",
+     "wrongkey",
+     "garbage-manifest"
+    ],
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 25,
+    "minimum": 3,
+    "type": "integer"
+   }
+  },
+  "plane": "shield",
+  "probes": [
+   "redfish",
+   "journal"
+  ],
+  "provides": [
+   "image.offered"
+  ],
+  "readme": "blocks/shield/bad-image/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Builds a tiny tar (image-bmc, MANIFEST, publickey, .sig files; shield/packages.py) signed with the bench TEST key (or damaged in one way) and POSTs it to /redfish/v1/UpdateService/update-multipart with Targets=Managers/bmc and ApplyTime OnReset (staged, never applied). Outcome: refused (HTTP error, no new FirmwareInventory entry, or Activation Failed/Invalid) or accepted (new entry, Activation Active/Ready). Outcome is read from the update manager's own journal lines for this upload (signature failure, untar/manifest error, 'image ready') with the firmware inventory as cross-check. Health: Redfish answers and the update service is active again within 20 s; an abort of the update manager (seen on the default image after some accepted packages, private finding) is reported as its own finding. The default image checks nothing; the hardened image enforces signatures (patch) and trusts only the test key.",
+  "summary_plain": "Sends the BMC a small test firmware package that is good, cut in half, slightly corrupted, unsigned, signed with the wrong key, or has a garbage label, and checks whether the BMC accepts or refuses it and stays healthy. Nothing is flashed or activated.",
+  "title_plain": "Offer the BMC a damaged or untrustworthy firmware package",
+  "used_by": [
+   "e18-bad-image-default",
+   "e18-bad-image-hardened",
+   "e18b-default-unsigned",
+   "e18c-default-wrongkey"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like checking the manufacturer's recall list against the parts in your car, once a day, and only phoning you about recalls you have not heard of.",
+  "features": [
+   "H7"
+  ],
+  "id": "shield/cve-watch",
+  "kind": "observe",
+  "nodes": [
+   "cve-feed",
+   "operator"
+  ],
+  "outputs": [
+   "total",
+   "high",
+   "new",
+   "new_high",
+   "gone",
+   "cve_list_commit"
+  ],
+  "params": {
+   "expect_new": {
+    "default": "any",
+    "enum": [
+     "any",
+     "none",
+     "all"
+    ],
+    "type": "string"
+   },
+   "min_cvss": {
+    "default": 7.0,
+    "maximum": 10,
+    "minimum": 0,
+    "type": "number"
+   },
+   "offline": {
+    "default": false,
+    "type": "boolean"
+   },
+   "reset_state": {
+    "default": false,
+    "type": "boolean"
+   },
+   "sbom": {
+    "default": "hardened",
+    "enum": [
+     "hardened",
+     "p00"
+    ],
+    "type": "string"
+   },
+   "state": {
+    "default": "p06",
+    "type": "string"
+   }
+  },
+  "plane": "shield",
+  "probes": [
+   "orchestrator"
+  ],
+  "provides": [
+   "cve.watched"
+  ],
+  "readme": "blocks/shield/cve-watch/README.md",
+  "requires": [],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Runs Bootlin sbom-cve-check (SPDX 3 input, cvelistV5 shallow clone, status 'affected'/'under_investigation') via bench/cve-scan.sh and diffs the findings with a state file. Version matching is by CPE/version range: 'affected' means 'the advisory mentions this component and version', not 'exploitable here' (backports and unused code paths are not judged).",
+  "summary_plain": "Compares the image's parts list (its SBOM) with the public CVE List and reports only the advisories that are new since the last run, so a daily check speaks up only when something changed.",
+  "title_plain": "Which known security advisories mention parts of this image, and which are new?",
+  "used_by": [
+   "e19-cve-watch"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like walking round a building at night and trying every door against the plan: which are on the plan, which are not.",
+  "features": [
+   "H4"
+  ],
+  "id": "shield/exposure",
+  "kind": "check",
+  "nodes": [
+   "operator",
+   "bmcweb"
+  ],
+  "outputs": [
+   "listening",
+   "undocumented",
+   "documented_closed",
+   "transient"
+  ],
+  "params": {
+   "documented": {
+    "default": "22/tcp,443/tcp,2200/tcp,623/udp,5355/udp,5355/tcp,427/udp,427/tcp",
+    "type": "string"
+   },
+   "expect_undocumented": {
+    "default": "",
+    "type": "string"
+   },
+   "gap_s": {
+    "default": 4,
+    "minimum": 0,
+    "type": "number"
+   },
+   "samples": {
+    "default": 3,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "settle_s": {
+    "default": 90,
+    "minimum": 0,
+    "type": "integer"
+   }
+  },
+  "plane": "shield",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "exposure.checked"
+  ],
+  "readme": "blocks/shield/exposure/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Reads /proc/net/{tcp,tcp6,udp,udp6} over SSH (dev only), drops loopback-only sockets, and diffs against the ports listed in OpenBMC docs security/network-security-considerations.md (22, 443, 2200, 5355, 427, 623). Output: listening list, undocumented list, documented-but-closed list.",
+  "summary_plain": "Lists every network door (port) the BMC listens on from outside and compares the list with the doors OpenBMC's own security notes say it opens, so unexpected or forgotten ones stand out.",
+  "title_plain": "Which network doors does the BMC leave open?",
+  "used_by": [
+   "e17-posture-default",
+   "e17-posture-hardened"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a new hotel key card that only opens the lobby until you set your own PIN at the desk.",
+  "features": [
+   "H3"
+  ],
+  "id": "shield/first-login",
+  "kind": "check",
+  "nodes": [
+   "operator",
+   "bmcweb"
+  ],
+  "outputs": [
+   "password_change_required",
+   "page_status_before",
+   "page_status_after",
+   "message_id",
+   "ssh_ok"
+  ],
+  "params": {
+   "change": {
+    "default": true,
+    "type": "boolean"
+   },
+   "expect_forced": {
+    "default": true,
+    "type": "boolean"
+   },
+   "new_password": {
+    "default": "Sentinel-P06-ok-2026",
+    "type": "string"
+   }
+  },
+  "plane": "shield",
+  "probes": [
+   "redfish"
+  ],
+  "provides": [
+   "password.checked"
+  ],
+  "readme": "blocks/shield/first-login/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "GET /redfish/v1/AccountService/Accounts/root with the factory password (PasswordChangeRequired), GET a normal page (bmcweb answers 403 PasswordChangeRequired for ConfigureSelf-only sessions), then (optionally) PATCH the Password on the account and repeat. The bench adopts the new password for the rest of the run and opens SSH afterwards. The default image does NOT expire root (finding); the hardened variant does (shadow last-change = 0, as 'passwd --expire root').",
+  "summary_plain": "Looks at what a first-time administrator sees with the factory password: is access refused until a new password is set, and does everything work normally afterwards?",
+  "title_plain": "Is the factory password forced to change at first login?",
+  "used_by": [
+   "e15b-route-sweep-hardened",
+   "e16b-ipmi-hardened",
+   "e17-posture-hardened",
+   "e17a-first-login-default",
+   "e17a-first-login-hardened",
+   "e18-bad-image-hardened",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e32b-hold-release-redfish-hardened",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e35c-hardened-heal",
+   "e40b-metrics-vs-redfish-hardened",
+   "e41b-lane-reset-rediscovery-hardened",
+   "e42-tpm-ledger-key-hardened"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a safety inspection checklist for a building: each item is pass or fail, each carries a weight, and each says which public guideline it comes from.",
+  "features": [
+   "H4",
+   "H5"
+  ],
+  "id": "shield/posture",
+  "kind": "check",
+  "nodes": [
+   "operator",
+   "posture-checker",
+   "bmcweb"
+  ],
+  "outputs": [
+   "score",
+   "passed",
+   "failed",
+   "items"
+  ],
+  "params": {
+   "expect_failed": {
+    "default": "",
+    "type": "string"
+   },
+   "image": {
+    "default": "default",
+    "enum": [
+     "default",
+     "hardened"
+    ],
+    "type": "string"
+   },
+   "max_score": {
+    "default": 100,
+    "maximum": 100,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "min_score": {
+    "default": 0,
+    "maximum": 100,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "settle_s": {
+    "default": 90,
+    "minimum": 0,
+    "type": "integer"
+   }
+  },
+  "plane": "shield",
+  "probes": [
+   "ssh",
+   "redfish"
+  ],
+  "provides": [
+   "posture.scored"
+  ],
+  "readme": "blocks/shield/posture/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Facts: live (Redfish NetworkProtocol / AccountService / five anonymous GETs, BMC socket table over SSH) and static (shield/secrets.py over the exported image rootfs). Ten items with weights summing to 100 (orchestrator/sentinel/shield/posture.py); unknown facts fail. Our checklist mapped to public guidance (CISA/NSA 'Harden BMCs' sheet, OpenBMC docs, NIST SP 800-193), not a certification.",
+  "summary_plain": "Asks ten yes/no questions about how well the BMC is locked down (IPMI off, factory password forced to change, firmware signatures, open doors, strangers refused ...), adds up a weighted score, and shows the evidence and the public source behind every question.",
+  "title_plain": "How locked-down is this BMC? A score with the reason for every point",
+  "used_by": [
+   "e17-posture-default",
+   "e17-posture-hardened"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a building inspector who tries every door with the visitor badge, the staff badge and the master key, and checks each door against the plan.",
+  "features": [
+   "H1"
+  ],
+  "id": "shield/probe-routes",
+  "kind": "check",
+  "nodes": [
+   "prober",
+   "route-table",
+   "bmcweb",
+   "operator"
+  ],
+  "outputs": [
+   "requests",
+   "open_routes",
+   "unexpected",
+   "explained",
+   "absent",
+   "writes_not_exercised",
+   "report"
+  ],
+  "params": {
+   "concurrency": {
+    "default": 4,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "max_open": {
+    "default": 0,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "max_unexpected": {
+    "default": 0,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "only": {
+    "default": "",
+    "type": "string"
+   }
+  },
+  "plane": "shield",
+  "probes": [
+   "redfish"
+  ],
+  "provides": [
+   "routes.probed"
+  ],
+  "readme": "blocks/shield/probe-routes/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Static: parses BMCWEB_ROUTE + .privileges() of the bmcweb source at the image's pin (with our patches) into a route table. Live: requests each route/method as Anonymous, ReadOnly, Operator, Administrator (test users created and removed through AccountService). Calls that should be refused may use any method (dummy id, invalid body); calls that should be allowed are made only for GET/HEAD (writes: not exercised). Findings: OPEN (refused call answered 2xx/3xx), wrong-status, over-restricted, no-answer. Signed-in 404s are counted but not findings (bmcweb authenticates before it routes). Docs: ADR 0024.",
+  "summary_plain": "Reads the BMC web server's own list of 'who may open which page' from its source code, then opens every page as each kind of user and lists every place where the running BMC does something different from what its code promises.",
+  "title_plain": "Try every web page as a stranger, a read-only user, an operator and an admin",
+  "used_by": [
+   "e15-route-sweep",
+   "e15b-route-sweep-hardened"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like checking whether the side door is unlocked and still uses the factory key everyone knows, then locking it and checking again, without ever trying the key.",
+  "features": [
+   "H2",
+   "H5"
+  ],
+  "id": "shield/rakp-default-key",
+  "kind": "check",
+  "nodes": [
+   "operator",
+   "ipmi-net",
+   "bmcweb"
+  ],
+  "outputs": [
+   "constant_found",
+   "port_open",
+   "port_open_after",
+   "fingerprint",
+   "redfish_state"
+  ],
+  "params": {
+   "expect_constant": {
+    "default": true,
+    "type": "boolean"
+   },
+   "expect_port_open": {
+    "default": true,
+    "type": "boolean"
+   },
+   "expect_port_open_after": {
+    "default": "",
+    "enum": [
+     "",
+     "open",
+     "closed"
+    ],
+    "type": "string"
+   },
+   "image": {
+    "default": "default",
+    "enum": [
+     "default",
+     "hardened"
+    ],
+    "type": "string"
+   },
+   "mitigate": {
+    "default": "none",
+    "enum": [
+     "none",
+     "stop-units"
+    ],
+    "type": "string"
+   }
+  },
+  "plane": "shield",
+  "probes": [
+   "ssh",
+   "redfish"
+  ],
+  "provides": [
+   "ipmi.checked"
+  ],
+  "readme": "blocks/shield/rakp-default-key/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Static: scans the image rootfs for the constant '0penBmc' in phosphor-net-ipmid (shield/secrets.py; reports where and a fingerprint, never the secret material). Live: reads UDP 623 from /proc/net over SSH. Optional mitigation 'stop-units': systemctl disable --now the phosphor-ipmi-net socket and service over SSH, then re-read. (The Redfish switch IPMI.ProtocolEnabled is READ-ONLY at our bmcweb pin, 'PropertyNotWritable', and srvcfg-manager publishes no per-service objects on this image: measured, evidence/P06.) No RAKP message is sent. The upstream fix is not ours to write (maintainer is on it); we detect and mitigate by configuration (ADR 0025).",
+  "summary_plain": "Looks for the factory-default secret that a known, still-unfixed weakness (CVE-2026-16141) is about, checks whether the IPMI-over-network door is open, and shows that stopping the IPMI service closes the door (the Redfish switch is read-only on this build). It looks only; it never sends an attack.",
+  "title_plain": "Is the IPMI-over-network door open, and does it carry the known weak default?",
+  "used_by": [
+   "e16-ipmi-default-key",
+   "e16b-ipmi-hardened"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like plugging a smoke detector into the building's alarm panel and waiting for the panel to say hello.",
+  "features": [
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "id": "signal/accelerator",
+  "kind": "device",
+  "nodes": [
+   "emu-gpu",
+   "lane-a",
+   "lane-b",
+   "lane-i2c",
+   "lane-usb",
+   "mctpd",
+   "pldmd"
+  ],
+  "outputs": [
+   "lanes",
+   "discovery_seen",
+   "requests_from_bmc"
+  ],
+  "params": {
+   "ack_timeout_s": {
+    "default": 2.0,
+    "minimum": 0.1,
+    "type": "number"
+   },
+   "discovery_timeout_s": {
+    "default": 90,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "primary_lane": {
+    "default": "serial-a",
+    "enum": [
+     "serial-a",
+     "serial-b",
+     "i2c",
+     "i2c-b",
+     "usb"
+    ],
+    "type": "string"
+   },
+   "require_discovery": {
+    "default": true,
+    "type": "boolean"
+   },
+   "retries": {
+    "default": 1,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "second_lane": {
+    "default": "serial-b",
+    "enum": [
+     "none",
+     "serial-a",
+     "serial-b",
+     "i2c",
+     "i2c-b",
+     "usb"
+    ],
+    "type": "string"
+   },
+   "third_lane": {
+    "default": "none",
+    "enum": [
+     "none",
+     "serial-a",
+     "serial-b",
+     "i2c",
+     "i2c-b",
+     "usb"
+    ],
+    "type": "string"
+   },
+   "vendor": {
+    "default": "amd",
+    "enum": [
+     "amd",
+     "generic"
+    ],
+    "type": "string"
+   }
+  },
+  "plane": "signal",
+  "probes": [
+   "wire",
+   "emulator",
+   "journal"
+  ],
+  "provides": [
+   "device.accelerator"
+  ],
+  "readme": "blocks/signal/accelerator/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": [
+   "Linux mctp-serial",
+   "mctpd",
+   "pldmd"
+  ],
+  "status": "built",
+  "summary_eng": "Starts the host-side MCTP endpoint with a PLDM terminus on the chosen lanes (serial: UART1/UART2 sockets; I²C and USB: the QEMU devices we added), brings up the BMC side (link, address, mctpd SetupEndpoint over SSH, dev only), installs the multi-lane manager, and waits until pldmd/mctpd have sent discovery requests (GetTID, GetPLDMTypes, ...). Emulated, not real hardware.",
+  "summary_plain": "Plugs a fake GPU-like accelerator into the BMC over one or two cables and waits until the BMC has introduced itself to it.",
+  "title_plain": "Attach an emulated accelerator to the BMC",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e01-lane-a",
+   "e02-lane-cut",
+   "e03-switch-time",
+   "e04-amd-cper-redfish",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "e05c-hold-blocks-reboot",
+   "e05d-hold-survives-restart",
+   "e27-ledger-tamper",
+   "e27b-ledger-delete",
+   "e27c-ledger-truncate",
+   "e41-lane-recovery",
+   "e41b-lane-reset-rediscovery-hardened",
+   "e41b-lane-reset-rediscovery",
+   "hbm-error-cable-cut",
+   "hbm-error-to-verdict",
+   "lane-i2c",
+   "lane-usb",
+   "path-switch",
+   "three-lane-failover"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like checking that the incident report in the filing cabinet matches the one the detector sent, and that the original page is stapled to it.",
+  "features": [
+   "S6",
+   "S7"
+  ],
+  "id": "signal/cper-in-redfish",
+  "kind": "check",
+  "nodes": [
+   "bmcweb",
+   "redfish-log",
+   "cper-file"
+  ],
+  "outputs": [
+   "entry_found",
+   "fields_compared",
+   "fields_match",
+   "raw_identical",
+   "severity",
+   "redfish_uri",
+   "raw_uri"
+  ],
+  "params": {
+   "record_id": {
+    "default": 0,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "wait_s": {
+    "default": 20,
+    "minimum": 1,
+    "type": "integer"
+   }
+  },
+  "plane": "signal",
+  "probes": [
+   "redfish"
+  ],
+  "provides": [
+   "redfish.logentry"
+  ],
+  "readme": "blocks/signal/cper-in-redfish/README.md",
+  "requires": [
+   "cper.sent"
+  ],
+  "reuse": [
+   "bmcweb LogEntry (Gerrit 93952",
+   "carried)",
+   "openbmc-test-automation 95198 (pattern)"
+  ],
+  "status": "built",
+  "summary_eng": "Finds the Redfish EventLog entry whose CPER.Oem.OpenBMC.header.recordID equals the record id we sent, compares CPER.Oem.SentinelAmd.Sections[0] (our AMD plugin) field by field with our independent Python decoder, then downloads the raw attachment from the related CPERRawLog entry and compares its SHA-256 with the record we sent.",
+  "summary_plain": "Looks the report up in the BMC's standard web interface and checks that every decoded field equals what we sent, and that the original bytes are available unchanged.",
+  "title_plain": "Check the error report shows up in Redfish, decoded, with the original kept",
+  "used_by": [
+   "e04-amd-cper-redfish",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "hbm-error-to-verdict"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a smoke detector calling the night guard, and phoning the second line if the first is dead.",
+  "features": [
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "id": "signal/cper-replay",
+  "kind": "stimulus",
+  "nodes": [
+   "emu-gpu",
+   "lane-a",
+   "lane-b",
+   "lane-i2c",
+   "lane-usb",
+   "mctpd",
+   "pldmd"
+  ],
+  "outputs": [
+   "sent",
+   "acked",
+   "unconfirmed",
+   "switched",
+   "active_lane",
+   "attempts",
+   "switch_ms",
+   "restored_lane",
+   "first_ack_after_restore_s"
+  ],
+  "params": {
+   "count": {
+    "default": 1,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "rate_hz": {
+    "default": 0,
+    "minimum": 0,
+    "type": "number"
+   },
+   "record": {
+    "default": "hbm_uncorrectable",
+    "enum": [
+     "hbm_uncorrectable",
+     "pcie_aer",
+     "cache_corrected"
+    ],
+    "type": "string"
+   },
+   "traffic_within_s": {
+    "default": 0,
+    "minimum": 0,
+    "type": "number"
+   }
+  },
+  "plane": "signal",
+  "probes": [
+   "wire",
+   "emulator"
+  ],
+  "provides": [
+   "cper.sent"
+  ],
+  "readme": "blocks/signal/cper-replay/README.md",
+  "requires": [
+   "device.accelerator"
+  ],
+  "reuse": [
+   "CPER layout (UEFI)",
+   "amd_cper.h (public)",
+   "PLDM DSP0248"
+  ],
+  "status": "built",
+  "summary_eng": "Builds a CPER record (UEFI Appendix N; AMD GPU non-standard section from the public amd_cper.h, or PCIe), wraps it in a PLDM PlatformEventMessage (event class 0x07), fragments it into 64-byte MCTP packets and sends it over the active lane via the lane manager (retry, then lane switch). Every frame is captured by the wire probe.",
+  "summary_plain": "The fake accelerator sends a standard hardware-error report to the BMC and waits for the BMC to confirm; if the cable fails it retries and switches to the other cable.",
+  "title_plain": "Make the accelerator report an error",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e01-lane-a",
+   "e02-lane-cut",
+   "e03-switch-time",
+   "e04-amd-cper-redfish",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "e05c-hold-blocks-reboot",
+   "e05d-hold-survives-restart",
+   "e27-ledger-tamper",
+   "e27b-ledger-delete",
+   "e27c-ledger-truncate",
+   "e41-lane-recovery",
+   "e41b-lane-reset-rediscovery-hardened",
+   "e41b-lane-reset-rediscovery",
+   "hbm-error-cable-cut",
+   "hbm-error-to-verdict",
+   "lane-i2c",
+   "lane-usb",
+   "path-switch",
+   "three-lane-failover"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like asking the night guard to show the logbook and checking each entry matches what the detector sent.",
+  "features": [
+   "S3"
+  ],
+  "id": "signal/cper-stored",
+  "kind": "check",
+  "nodes": [
+   "pldmd",
+   "cper-file"
+  ],
+  "outputs": [
+   "sent_unique",
+   "stored_files",
+   "stored_unique_matching",
+   "missing",
+   "duplicates"
+  ],
+  "params": {
+   "allow_duplicates": {
+    "default": true,
+    "type": "boolean"
+   },
+   "within_s": {
+    "default": 15,
+    "minimum": 1,
+    "type": "integer"
+   }
+  },
+  "plane": "signal",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "cper.stored"
+  ],
+  "readme": "blocks/signal/cper-stored/README.md",
+  "requires": [
+   "cper.sent"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Over SSH lists /var/cper (files written by pldmd platform-mc), hashes each file (sha256) and compares to the SHA-256 of every record sent. Counts missing and duplicate records separately.",
+  "summary_plain": "Looks inside the BMC and checks that every error report we sent is there, byte for byte.",
+  "title_plain": "Check the BMC stored every report",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e01-lane-a",
+   "e02-lane-cut",
+   "e03-switch-time",
+   "e41-lane-recovery",
+   "e41b-lane-reset-rediscovery-hardened",
+   "e41b-lane-reset-rediscovery",
+   "hbm-error-cable-cut",
+   "lane-i2c",
+   "lane-usb",
+   "path-switch",
+   "three-lane-failover"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a night guard who, finding a colleague's desk phone dead, redials the number from the staff list instead of waiting for someone to tell him.",
+  "features": [
+   "S5",
+   "S2"
+  ],
+  "id": "signal/lane-watch",
+  "kind": "system",
+  "nodes": [
+   "operator",
+   "mctpd",
+   "lane-active",
+   "bmc-linux"
+  ],
+  "outputs": [
+   "mode",
+   "recovered",
+   "outage_s",
+   "new_eid",
+   "failed_entries",
+   "seconds_to_recover"
+  ],
+  "params": {
+   "lane": {
+    "default": "i2c",
+    "enum": [
+     "i2c",
+     "i2c-b"
+    ],
+    "type": "string"
+   },
+   "max_outage_s": {
+    "default": 60,
+    "minimum": 1,
+    "type": "number"
+   },
+   "mode": {
+    "default": "start",
+    "enum": [
+     "start",
+     "check"
+    ],
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 90,
+    "minimum": 5,
+    "type": "integer"
+   }
+  },
+  "plane": "signal",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "lane.watched"
+  ],
+  "readme": "blocks/signal/lane-watch/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": [
+   "mctpd BusOwner1.SetupEndpoint and Endpoint1.Remove",
+   "pldmtool GetTID"
+  ],
+  "status": "prototype",
+  "summary_eng": "mode=start writes /etc/sentinel/lane-watch.conf ('<lane> <iface> <phys>') and starts sentinel-lane-watch (checks PLDM GetTID every 5 s; three misses: Endpoint1.Remove, SetupEndpoint, GetTID). mode=check polls the Coordinator ledger for a lane_recovered entry (and lane_recovery_failed) and returns outage_s and the new EID. Replaces the bench-side forget-and-ask-again workaround (P07a) for an I2C lane. EMULATED.",
+  "summary_plain": "Switches on a small watcher inside the BMC. If the accelerator on the cable stops answering (for example after a reset that made it forget its address), the BMC forgets the endpoint, sets it up again and writes down how long the outage was. 'start' switches it on; 'check' waits for the BMC's note that it recovered the lane.",
+  "title_plain": "Let the BMC watch a lane and set it up again by itself when the device stops answering",
+  "used_by": [
+   "e41b-lane-reset-rediscovery-hardened",
+   "e41b-lane-reset-rediscovery"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like turning on the building's night-guard desk and waiting until someone picks up the phone.",
+  "features": [
+   "C1"
+  ],
+  "id": "system/bmc-boot",
+  "kind": "system",
+  "nodes": [
+   "qemu-host",
+   "bmc-uboot",
+   "bmc-linux",
+   "bmc-systemd",
+   "bmcweb"
+  ],
+  "outputs": [
+   "boot_seconds",
+   "redfish_ready"
+  ],
+  "params": {
+   "execute_in_place": {
+    "default": "off",
+    "enum": [
+     "on",
+     "off"
+    ],
+    "type": "string"
+   },
+   "image": {
+    "default": "current",
+    "type": "string"
+   },
+   "lanes": {
+    "default": "off",
+    "enum": [
+     "off",
+     "serial",
+     "all"
+    ],
+    "type": "string"
+   },
+   "settle_s": {
+    "default": 0,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "ssh": {
+    "default": true,
+    "type": "boolean"
+   },
+   "timeout_s": {
+    "default": 300,
+    "minimum": 30,
+    "type": "integer"
+   },
+   "tpm": {
+    "default": false,
+    "type": "boolean"
+   }
+  },
+  "plane": "system",
+  "probes": [
+   "emulator",
+   "qmp",
+   "journal",
+   "dbus",
+   "redfish"
+  ],
+  "provides": [
+   "bmc.running"
+  ],
+  "readme": "blocks/system/bmc-boot/README.md",
+  "requires": [],
+  "reuse": [
+   "QEMU ast2600-evb",
+   "openbmc evb-ast2600 image"
+  ],
+  "status": "built",
+  "summary_eng": "Starts QEMU -M ast2600-evb with the built OpenBMC image, attaches serial/QMP probes, waits for Redfish ServiceRoot 200, then opens SSH journal and D-Bus probes. Emulated, not real hardware.",
+  "summary_plain": "Starts the emulated BMC and waits until its web interface answers.",
+  "title_plain": "Switch the BMC on and wait until it is ready",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e01-lane-a",
+   "e02-lane-cut",
+   "e03-switch-time",
+   "e04-amd-cper-redfish",
+   "e05-fatal-drain",
+   "e05b-corrected-no-hold",
+   "e05c-hold-blocks-reboot",
+   "e05d-hold-survives-restart",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e10-two-endpoints",
+   "e10b-silent-device",
+   "e10u-two-endpoints-bind-bug",
+   "e12-leak-tray",
+   "e12b-leak-drip-pan",
+   "e13-pump-fail",
+   "e14-leak-during-update",
+   "e15-route-sweep",
+   "e15b-route-sweep-hardened",
+   "e16-ipmi-default-key",
+   "e16b-ipmi-hardened",
+   "e17-posture-default",
+   "e17-posture-hardened",
+   "e17a-first-login-default",
+   "e17a-first-login-hardened",
+   "e18-bad-image-default",
+   "e18-bad-image-hardened",
+   "e18b-default-unsigned",
+   "e18c-default-wrongkey",
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e23b-heal",
+   "e23c-dark-time",
+   "e24-rack-aggregation",
+   "e24b-satellite-restart-and-holds",
+   "e26-surge-capping",
+   "e27-ledger-tamper",
+   "e27b-ledger-delete",
+   "e27c-ledger-truncate",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e32-hold-release",
+   "e32b-hold-release-redfish-hardened",
+   "e32b-hold-release-redfish",
+   "e33-ledger-witness",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e35c-hardened-heal",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "e37-bmc-restart-classic",
+   "e38-bmc-restart-prepared",
+   "e39-bmc-bad-image-prepared",
+   "e40-metrics-and-carbon",
+   "e40b-metrics-vs-redfish-hardened",
+   "e40b-metrics-vs-redfish",
+   "e41-lane-recovery",
+   "e41b-lane-reset-rediscovery-hardened",
+   "e41b-lane-reset-rediscovery",
+   "e42-tpm-ledger-key-hardened",
+   "e42-tpm-ledger-key",
+   "flagship-rack-day",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "hbm-error-cable-cut",
+   "hbm-error-to-verdict",
+   "hello-bmc",
+   "lane-i2c",
+   "lane-usb",
+   "path-switch",
+   "reboot-check",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3",
+   "three-lane-failover"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like power-cycling the guard desk's computer and waiting for it to come back.",
+  "features": [
+   "C1"
+  ],
+  "id": "system/bmc-reboot",
+  "kind": "system",
+  "nodes": [
+   "qemu-host",
+   "bmc-systemd",
+   "bmcweb"
+  ],
+  "outputs": [
+   "reboot_seconds"
+  ],
+  "params": {
+   "mode": {
+    "default": "graceful",
+    "enum": [
+     "graceful",
+     "hard"
+    ],
+    "type": "string"
+   },
+   "timeout_s": {
+    "default": 300,
+    "minimum": 30,
+    "type": "integer"
+   }
+  },
+  "plane": "system",
+  "probes": [
+   "emulator",
+   "qmp",
+   "journal",
+   "dbus",
+   "redfish"
+  ],
+  "provides": [
+   "bmc.running"
+  ],
+  "readme": "blocks/system/bmc-reboot/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "graceful: `systemctl reboot` over SSH; hard: QMP system_reset. Waits for Redfish to go down and return, then reopens SSH probes.",
+  "summary_plain": "Restarts the emulated BMC and waits until it answers again.",
+  "title_plain": "Restart the BMC",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e18-bad-image-default",
+   "e18-bad-image-hardened",
+   "e31c-reset-bmc-reboot",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e31e-staged-update-survives-bmc-reboot",
+   "flagship-update-under-fire",
+   "reboot-check",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like a visitor arriving at a secure building: some carry a real badge, some a photocopied badge, some a real badge but a changed uniform.",
+  "features": [
+   "T1",
+   "T2",
+   "T3"
+  ],
+  "id": "trust/attach-device",
+  "kind": "device",
+  "nodes": [
+   "emu-gpu",
+   "lane-a",
+   "lane-b",
+   "mctpd",
+   "spdmd"
+  ],
+  "outputs": [
+   "devices",
+   "spdm_requests",
+   "lane_map",
+   "firmware"
+  ],
+  "params": {
+   "expect_asks": {
+    "default": "yes",
+    "enum": [
+     "yes",
+     "no",
+     "first_only"
+    ],
+    "type": "string"
+   },
+   "firmware": {
+    "default": "",
+    "type": "string"
+   },
+   "firmware_dark_s": {
+    "default": 3.0,
+    "minimum": 0.5,
+    "type": "number"
+   },
+   "firmware_xfer": {
+    "default": 0,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "identity": {
+    "default": "genuine",
+    "enum": [
+     "genuine",
+     "stolen-cert",
+     "tampered-fw",
+     "unknown",
+     "silent"
+    ],
+    "type": "string"
+   },
+   "lane": {
+    "default": "serial-a",
+    "enum": [
+     "serial-a",
+     "serial-b"
+    ],
+    "type": "string"
+   },
+   "lane_rate_bps": {
+    "default": 0,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "second_identity": {
+    "default": "none",
+    "enum": [
+     "none",
+     "genuine",
+     "stolen-cert",
+     "tampered-fw",
+     "unknown",
+     "silent"
+    ],
+    "type": "string"
+   },
+   "second_lane": {
+    "default": "serial-b",
+    "enum": [
+     "serial-a",
+     "serial-b"
+    ],
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 90,
+    "minimum": 1,
+    "type": "integer"
+   }
+  },
+  "plane": "trust",
+  "probes": [
+   "wire",
+   "emulator",
+   "journal"
+  ],
+  "provides": [
+   "device.attached"
+  ],
+  "readme": "blocks/trust/attach-device/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": [
+   "DMTF spdm-emu responder",
+   "libspdm sample certificates",
+   "Linux mctp-serial",
+   "mctpd"
+  ],
+  "status": "built",
+  "summary_eng": "Starts DMTF's spdm_responder_emu with the identity's test certificates (emulators/spdm/identities.py), bridges MCTP message type 5 from the serial lane to it (emulators/accelerator/spdm_bridge.py), brings up the BMC side of the lane, and waits until the BMC's spdmd sends its first SPDM request. The BMC (not this block) then verifies the device: VCA, certificate chain against the provisioned anchor, CHALLENGE, measurements. Test certificates only; emulated, not real hardware.",
+  "summary_plain": "Plugs one or two pretend devices into the BMC. Each one answers the BMC's identity questions in its own way: genuine, a copied certificate without the secret key, tampered firmware, an unknown maker, or a device that never answers.",
+  "title_plain": "Attach an emulated device that can prove (or fake) who it is",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e10-two-endpoints",
+   "e10b-silent-device",
+   "e10u-two-endpoints-bind-bug",
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like asking the guard: did the visitor get in, and if not, at which checkpoint were they stopped?",
+  "features": [
+   "T1",
+   "T4",
+   "T5"
+  ],
+  "id": "trust/attestation-verdict",
+  "kind": "check",
+  "nodes": [
+   "spdmd",
+   "coord",
+   "ledger",
+   "appraiser"
+  ],
+  "outputs": [
+   "verdicts",
+   "failed_step",
+   "mismatched_blocks",
+   "hold",
+   "rule",
+   "ledger_index",
+   "journal_hit"
+  ],
+  "params": {
+   "expect_count": {
+    "default": 1,
+    "minimum": 0,
+    "type": "integer"
+   },
+   "expect_failed_step": {
+    "default": "",
+    "enum": [
+     "",
+     "GET_CERTIFICATE",
+     "CHALLENGE",
+     "VCA",
+     "TRANSPORT"
+    ],
+    "type": "string"
+   },
+   "expect_max_trusted": {
+    "default": -1,
+    "minimum": -1,
+    "type": "integer"
+   },
+   "expect_mismatched": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_verdict": {
+    "default": "",
+    "enum": [
+     "",
+     "trusted",
+     "rejected",
+     "quarantine",
+     "none"
+    ],
+    "type": "string"
+   },
+   "expect_verdict_set": {
+    "default": "",
+    "type": "string"
+   },
+   "expect_verdicts": {
+    "default": "",
+    "type": "string"
+   },
+   "journal_contains": {
+    "default": "",
+    "type": "string"
+   },
+   "wait_s": {
+    "default": 60,
+    "minimum": 1,
+    "type": "integer"
+   }
+  },
+  "plane": "trust",
+  "probes": [
+   "ssh",
+   "wire",
+   "journal"
+  ],
+  "provides": [
+   "verdict.read",
+   "coordinator.decided"
+  ],
+  "readme": "blocks/trust/attestation-verdict/README.md",
+  "requires": [
+   "device.attached"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Polls the evidence ledger over SSH for attestation_received / verdict / hold_set entries written by the Coordinator (which fed on spdmd's ComponentIntegrity IdentityAuthentication status and signed measurements, compared with signed reference values). The failed step is taken from spdmd's own journal lines (they name the step: certificate not anchored, challenge failed, VCA failed, transport not initialised); the wire (a CHALLENGE_AUTH answer seen or not) is only the fallback when the journal says nothing. expect_verdict none = no verdict arrived (the unfixed BMC cannot judge).",
+  "summary_plain": "Waits for the Safety Coordinator's conclusion about an attached device (trusted, rejected or quarantined), shows why in plain words, and works out from the real wire traffic exactly which identity step the device failed at.",
+  "title_plain": "Read the BMC's verdict on a device, and at which step it was refused",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e10-two-endpoints",
+   "e10b-silent-device",
+   "e10u-two-endpoints-bind-bug",
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like looking for the visitor in the building's official visitor register.",
+  "features": [
+   "T6"
+  ],
+  "id": "trust/component-integrity-in-redfish",
+  "kind": "check",
+  "nodes": [
+   "bmcweb",
+   "component-integrity",
+   "spdmd"
+  ],
+  "outputs": [
+   "available",
+   "members",
+   "statuses"
+  ],
+  "params": {
+   "expect_status": {
+    "default": "",
+    "type": "string"
+   },
+   "require": {
+    "default": false,
+    "type": "boolean"
+   }
+  },
+  "plane": "trust",
+  "probes": [
+   "redfish"
+  ],
+  "provides": [
+   "redfish.integrity"
+  ],
+  "readme": "blocks/trust/component-integrity-in-redfish/README.md",
+  "requires": [
+   "verdict.read"
+  ],
+  "reuse": null,
+  "status": "prototype",
+  "summary_eng": "GET /redfish/v1/ComponentIntegrity and each member (bmcweb change 88828, unmerged, carried as a patch). Reports ComponentIntegrityEnabled and the SPDM identity-authentication status. The upstream GET works end to end only when spdmd publishes the 'authenticating' association; if it is missing the block reports an empty collection honestly (require=false).",
+  "summary_plain": "Looks in the BMC's web interface for the standard 'component integrity' entry of the attached device and reports what it says about the device's identity check.",
+  "title_plain": "Look for the device in the BMC's standard ComponentIntegrity pages",
+  "used_by": [
+   "e06-genuine-device"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like testing the new type of badge on the manufacturer's own reader before the building's reader supports it.",
+  "features": [
+   "T7"
+  ],
+  "id": "trust/pqc-device-check",
+  "kind": "check",
+  "nodes": [
+   "emu-gpu",
+   "spdm-responder"
+  ],
+  "outputs": [
+   "algorithm",
+   "challenge_verified",
+   "chain_verified",
+   "through_bmc"
+  ],
+  "params": {
+   "identity": {
+    "default": "pqc",
+    "enum": [
+     "pqc"
+    ],
+    "type": "string"
+   }
+  },
+  "plane": "trust",
+  "probes": [
+   "emulator"
+  ],
+  "provides": [
+   "pqc.checked"
+  ],
+  "readme": "blocks/trust/pqc-device-check/README.md",
+  "requires": [],
+  "reuse": [
+   "DMTF spdm-emu",
+   "libspdm 4.0.0-rc3"
+  ],
+  "status": "prototype",
+  "summary_eng": "Starts spdm_responder_emu --ver 1.4 --pqc_asym ML_DSA_65 (libspdm 4.0.0-rc3 sample certificates) and DMTF's spdm_requester_emu on the Mac (emulators/spdm/identities.py probe). Reports the negotiated algorithm and the challenge signature result. Prototype: the BMC image's spdmd uses libspdm 3.8.2 and cannot negotiate ML-DSA; carrying the SPDM 1.4/PQC change (95216) needs four more unmerged changes (docs/phases/P04-trust/PATCH-FIT.md).",
+  "summary_plain": "Runs a post-quantum device (ML-DSA-65 signatures) against DMTF's own verifier and shows that the identity challenge is signed and verified with a post-quantum algorithm. This does NOT go through the BMC yet.",
+  "title_plain": "Check a device that signs with post-quantum cryptography (prototype)",
+  "used_by": [
+   "e11-pqc-device"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like checking the guard's list of accepted badge issuers before the visitors arrive.",
+  "features": [
+   "T3",
+   "T4"
+  ],
+  "id": "trust/provision-anchors",
+  "kind": "system",
+  "nodes": [
+   "trust-store",
+   "refvals",
+   "coord",
+   "bmc-ssh"
+  ],
+  "outputs": [
+   "anchors",
+   "provisioning_key",
+   "refvals_loaded",
+   "refvals_sha256"
+  ],
+  "params": {
+   "expect": {
+    "default": "provisioned",
+    "enum": [
+     "provisioned",
+     "none"
+    ],
+    "type": "string"
+   }
+  },
+  "plane": "trust",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "trust.anchors"
+  ],
+  "readme": "blocks/trust/provision-anchors/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Reads /etc/sentinel/trust over SSH (dev only): anchors/*.der (SHA-256 each), provisioning.pub, and the Coordinator's ledger entries refvals_loaded / refvals_rejected. Provisioning itself happens at image build time (meta-sentinel sentinel-trust); a production system would provision per device over a secure channel.",
+  "summary_plain": "Lists the trust anchors (the only certificate authorities the BMC will accept), the signed known-good firmware values, and the key that signs those values.",
+  "title_plain": "Show what the BMC has been told to trust",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "e10-two-endpoints",
+   "e10b-silent-device",
+   "e10u-two-endpoints-bind-bug",
+   "e20-update-staged",
+   "e20b-update-one-pass",
+   "e21-update-blocked-by-leak",
+   "e21b-update-blocked-quarantined",
+   "e22-corrupt-image",
+   "e22b-update-bad-firmware",
+   "e22c-running-bank-heal",
+   "e23-health-window",
+   "e30-release-refused",
+   "e30a-update-path-probe",
+   "e31a-reset-forced-line",
+   "e31b-reset-power-cycle",
+   "e31c-reset-bmc-reboot",
+   "e31d-reset-damaged-bank",
+   "e31e-staged-update-survives-bmc-reboot-hardened",
+   "e31e-staged-update-survives-bmc-reboot",
+   "e35a-hardened-update-one-pass",
+   "e35b-hardened-bad-firmware",
+   "e36a-timing-slow-link",
+   "e36b-timing-faster-link",
+   "e36c-timing-binding-1000",
+   "e36d-timing-binding-2000",
+   "flagship-update-under-fire",
+   "forged-part-refused",
+   "soak-segment-1",
+   "soak-segment-2",
+   "soak-segment-3"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like asking the guard: may this visitor go to the server room?",
+  "features": [
+   "C2",
+   "T5"
+  ],
+  "id": "trust/quarantine-check",
+  "kind": "check",
+  "nodes": [
+   "coord",
+   "ledger"
+  ],
+  "outputs": [
+   "device",
+   "verdict",
+   "rule",
+   "holds"
+  ],
+  "params": {
+   "action": {
+    "default": "device.use",
+    "enum": [
+     "device.use",
+     "firmware.activate"
+    ],
+    "type": "string"
+   },
+   "device": {
+    "default": "",
+    "type": "string"
+   },
+   "expect": {
+    "default": "deny",
+    "enum": [
+     "allow",
+     "deny"
+    ],
+    "type": "string"
+   },
+   "release_hold": {
+    "default": false,
+    "type": "boolean"
+   }
+  },
+  "plane": "trust",
+  "probes": [
+   "ssh"
+  ],
+  "provides": [
+   "quarantine.checked"
+  ],
+  "readme": "blocks/trust/quarantine-check/README.md",
+  "requires": [
+   "verdict.read"
+  ],
+  "reuse": null,
+  "status": "built",
+  "summary_eng": "Calls Coordinator1.Decide(action, {device}) over D-Bus (busctl via SSH). The action rules quarantine-blocks-use and quarantine-blocks-firmware deny when the hold device-untrusted:<device> is open. The device name is taken from the latest attestation verdict unless given.",
+  "summary_plain": "Asks the Safety Coordinator whether an action on the device (use it, update its firmware) may go ahead right now. A device that failed attestation is refused; a trusted one is not.",
+  "title_plain": "Ask whether a quarantined device may be used or updated",
+  "used_by": [
+   "bad-night-in-the-rack",
+   "e06-genuine-device",
+   "e07-stolen-cert",
+   "e08-tampered-fw",
+   "e09-unknown-cert",
+   "forged-part-refused"
+  ],
+  "version": 1
+ },
+ {
+  "analogy": "Like moving the stamp of the night guard from his desk drawer into a bank safe: still his stamp, but gone from the drawer, and if the safe is emptied he says so instead of cutting himself a new stamp.",
+  "features": [
+   "C3",
+   "T3"
+  ],
+  "id": "trust/tpm-key-check",
+  "kind": "check",
+  "nodes": [
+   "operator",
+   "tpm",
+   "coordinator",
+   "bmc-linux"
+  ],
+  "outputs": [
+   "mode",
+   "key_source",
+   "public_key",
+   "key_file_present",
+   "sealed_blobs",
+   "hold_open",
+   "unavailable_entry",
+   "permit_verdict",
+   "permit_now",
+   "permit_before_restart"
+  ],
+  "params": {
+   "mode": {
+    "default": "enable",
+    "enum": [
+     "enable",
+     "restart",
+     "tpm-clear",
+     "tpm-removed"
+    ],
+    "type": "string"
+   },
+   "permit": {
+    "default": false,
+    "type": "boolean"
+   },
+   "wait_s": {
+    "default": 90,
+    "minimum": 10,
+    "type": "integer"
+   }
+  },
+  "plane": "trust",
+  "probes": [
+   "ssh",
+   "dbus"
+  ],
+  "provides": [
+   "key.checked"
+  ],
+  "readme": "blocks/trust/tpm-key-check/README.md",
+  "requires": [
+   "bmc.running"
+  ],
+  "reuse": [
+   "QEMU tpm-tis-i2c + swtpm",
+   "OpenBMC tpm2 machine feature (tpm2-tools)"
+  ],
+  "status": "prototype",
+  "summary_eng": "mode=enable writes /etc/sentinel/keystore.conf (mode=tpm), starts sentinel-tpm-attach (registers the QEMU swtpm tpm-tis-i2c device), restarts the Coordinator and reads PublicKey/KeySource over D-Bus (expect tpm-migrated, same public key, no /var/lib/sentinel/ledger.key). mode=restart expects tpm-sealed and the same key. mode=tpm-clear runs tpm2_clear (owner seed changes), mode=tpm-removed deletes the i2c device; both expect key source none, an empty PublicKey, ledger entry ledger_key_unavailable, an open hold ledger-key-unavailable, no key file and the sealed blobs untouched. EMULATED TPM (swtpm): protects the key at rest, not against a running root process.",
+  "summary_plain": "The ledger's signing key normally lives in a file. Here it is moved into a (pretend) TPM chip: the file disappears, the same key is used after a restart, and the ledger stays verifiable. Then the chip is cleared or removed: the Coordinator must refuse to sign, say so in the ledger and keep a hold open. It must never quietly make a new key. The safety response to a leak still works without the key.",
+  "title_plain": "Is the evidence key kept in the TPM, and what happens when the TPM is gone?",
+  "used_by": [
+   "e42-tpm-ledger-key-hardened",
+   "e42-tpm-ledger-key"
+  ],
+  "version": 1
+ }
+]

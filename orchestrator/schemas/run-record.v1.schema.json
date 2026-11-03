@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sentinel.record/v1",
+  "title": "Sentinel run record v1 (P10)",
+  "description": "One run, organised for a user interface. Derived only from the raw files in the same folder by bench/export-record.py. Emulated, not real hardware.",
+  "type": "object",
+  "required": ["schema", "label", "run", "story", "steps", "events", "flow", "metrics", "files"],
+  "properties": {
+    "schema": {"const": "sentinel.record/v1"},
+    "label": {"type": "string"},
+    "run": {"type": "object", "required": ["id", "story", "ok", "attempt", "image", "git", "emulated", "duration_s"],
+            "properties": {"id": {"type": "string"}, "story": {"type": "string"}, "ok": {"type": "boolean"}, "attempt": {"type": "integer", "minimum": 1},
+                           "failed_step": {"type": ["integer", "null"]}, "emulated": {"const": true}, "duration_s": {"type": "number"},
+                           "image": {"type": "object", "required": ["sha256"], "properties": {"name": {"type": ["string", "null"]}, "sha256": {"type": ["string", "null"]}}},
+                           "git": {"type": "object", "properties": {"sha": {"type": ["string", "null"]}, "dirty": {}}}}},
+    "story": {"type": "object", "required": ["id", "file", "steps"], "properties": {"steps": {"type": "array", "items": {"type": "object", "required": ["n", "kind"]}}}},
+    "steps": {"type": "array", "items": {"type": "object", "required": ["n", "kind", "ok", "assertions", "outputs", "nodes", "event_seqs"],
+              "properties": {"n": {"type": "integer"}, "kind": {"enum": ["block", "pause", "parallel"]}, "block_id": {"type": ["string", "null"]},
+                             "title_plain": {"type": ["string", "null"]}, "summary_plain": {"type": ["string", "null"]}, "summary_eng": {"type": ["string", "null"]},
+                             "ok": {"type": ["boolean", "null"]}, "assertions": {"type": "array"}, "outputs": {"type": "object"}, "nodes": {"type": "array", "items": {"type": "string"}}}}},
+    "events": {"type": "array", "items": {"type": "object", "required": ["seq", "t_ms", "step", "kind", "status", "title_plain"],
+               "properties": {"seq": {"type": "integer"}, "t_ms": {"type": "number"}, "step": {"type": "integer"}, "plain": {"type": ["string", "null"]}, "detail_eng": {"type": ["string", "null"]}}}},
+    "flow": {"type": "object", "required": ["nodes", "edges"], "properties": {"nodes": {"type": "array", "items": {"type": "object", "required": ["id"]}},
+             "edges": {"type": "array", "items": {"type": "object", "required": ["from", "to", "count", "steps"]}}}},
+    "metrics": {"type": "array"},
+    "files": {"type": "object", "required": ["raw", "logs"]}
+  }
+}

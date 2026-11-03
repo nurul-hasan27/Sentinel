@@ -1,0 +1,502 @@
+{
+ "bad-night-in-the-rack": {
+  "older_run_id": "20261102T000630-bad-night-in-the-rack",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e01-lane-a": {
+  "older_run_id": "20261030T011525-e01-lane-a",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e02-lane-cut": {
+  "older_run_id": "20261030T012102-e02-lane-cut",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e03-switch-time": {
+  "older_run_id": "20261030T012402-e03-switch-time",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e04-amd-cper-redfish": {
+  "older_run_id": "20261030T012654-e04-amd-cper-redfish",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e05-fatal-drain": {
+  "older_run_id": "20261030T012818-e05-fatal-drain",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e05b-corrected-no-hold": {
+  "older_run_id": "20261030T012952-e05b-corrected-no-hold",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e05c-hold-blocks-reboot": {
+  "older_run_id": "20261030T013112-e05c-hold-blocks-reboot",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e05d-hold-survives-restart": {
+  "older_run_id": "20261029T201242-e05d-hold-survives-restart",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e06-genuine-device": {
+  "older_run_id": "20261030T013243-e06-genuine-device",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e07-stolen-cert": {
+  "older_run_id": "20261030T013410-e07-stolen-cert",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e08-tampered-fw": {
+  "older_run_id": "20261030T013537-e08-tampered-fw",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e09-unknown-cert": {
+  "older_run_id": "20261030T013709-e09-unknown-cert",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e10-two-endpoints": {
+  "older_run_id": "20261030T013838-e10-two-endpoints",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e10b-silent-device": {
+  "older_run_id": "20261030T014009-e10b-silent-device",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e10u-two-endpoints-bind-bug": {
+  "older_run_id": "20261030T014435-e10u-two-endpoints-bind-bug",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e11-pqc-device": {
+  "older_run_id": "20261030T014604-e11-pqc-device",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e12-leak-tray": {
+  "older_run_id": "20261029T200359-e12-leak-tray",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e12b-leak-drip-pan": {
+  "older_run_id": "20261030T014613-e12b-leak-drip-pan",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e13-pump-fail": {
+  "older_run_id": "20261030T014826-e13-pump-fail",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e14-leak-during-update": {
+  "older_run_id": "20261030T015042-e14-leak-during-update",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e15-route-sweep": {
+  "older_run_id": "20261030T015309-e15-route-sweep",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e15b-route-sweep-hardened": {
+  "older_run_id": "20261030T052800-e15b-route-sweep-hardened",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e16-ipmi-default-key": {
+  "older_run_id": "20261030T015811-e16-ipmi-default-key",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e16b-ipmi-hardened": {
+  "older_run_id": "20261030T053306-e16b-ipmi-hardened",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e17-posture-default": {
+  "older_run_id": "20261030T020006-e17-posture-default",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e17-posture-hardened": {
+  "older_run_id": "20261030T053427-e17-posture-hardened",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e17a-first-login-default": {
+  "older_run_id": "20261030T020307-e17a-first-login-default",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e17a-first-login-hardened": {
+  "older_run_id": "20261101T212500-e17a-first-login-hardened",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e18-bad-image-default": {
+  "older_run_id": "20261030T020422-e18-bad-image-default",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e18-bad-image-hardened": {
+  "older_run_id": "20261030T053835-e18-bad-image-hardened",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e18b-default-unsigned": {
+  "older_run_id": "20261030T021117-e18b-default-unsigned",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e18c-default-wrongkey": {
+  "older_run_id": "20261030T021239-e18c-default-wrongkey",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e19-cve-watch": {
+  "older_run_id": "20261030T021414-e19-cve-watch",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e20-update-staged": {
+  "older_run_id": "20261102T162029-e20-update-staged",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e20b-update-one-pass": {
+  "older_run_id": "20261102T161132-e20b-update-one-pass",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e21-update-blocked-by-leak": {
+  "older_run_id": "20261030T022025-e21-update-blocked-by-leak",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e21b-update-blocked-quarantined": {
+  "older_run_id": "20261030T022351-e21b-update-blocked-quarantined",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e22-corrupt-image": {
+  "older_run_id": "20261030T022523-e22-corrupt-image",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e22b-update-bad-firmware": {
+  "older_run_id": "20261030T022956-e22b-update-bad-firmware",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e22c-running-bank-heal": {
+  "older_run_id": "20261030T023446-e22c-running-bank-heal",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e23-health-window": {
+  "older_run_id": "20261030T023734-e23-health-window",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e23b-heal": {
+  "older_run_id": "20261030T024110-e23b-heal",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e23c-dark-time": {
+  "older_run_id": "20261030T024409-e23c-dark-time",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e24-rack-aggregation": {
+  "older_run_id": "20261029T201359-e24-rack-aggregation",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e24b-satellite-restart-and-holds": {
+  "older_run_id": "20261029T234004-e24b-satellite-restart-and-holds",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e25-bmc-failover": {
+  "older_run_id": "20261029T201933-e25-bmc-failover",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e25b-split-brain": {
+  "older_run_id": "20261030T025400-e25b-split-brain",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e26-surge-capping": {
+  "older_run_id": "20261029T202154-e26-surge-capping",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e27-ledger-tamper": {
+  "older_run_id": "20261030T025612-e27-ledger-tamper",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e27b-ledger-delete": {
+  "older_run_id": "20261030T025745-e27b-ledger-delete",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e27c-ledger-truncate": {
+  "older_run_id": "20261030T025911-e27c-ledger-truncate",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e30-release-refused": {
+  "older_run_id": "20261030T030032-e30-release-refused",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e30a-update-path-probe": {
+  "older_run_id": "20261030T030436-e30a-update-path-probe",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e31a-reset-forced-line": {
+  "older_run_id": "20261030T030704-e31a-reset-forced-line",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e31b-reset-power-cycle": {
+  "older_run_id": "20261030T031004-e31b-reset-power-cycle",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e31c-reset-bmc-reboot": {
+  "older_run_id": "20261030T031308-e31c-reset-bmc-reboot",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e31d-reset-damaged-bank": {
+  "older_run_id": "20261030T031611-e31d-reset-damaged-bank",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e31e-staged-update-survives-bmc-reboot": {
+  "older_run_id": "20261029T182956-e31e-staged-update-survives-bmc-reboot",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e31e-staged-update-survives-bmc-reboot-hardened": {
+  "older_run_id": "20261029T225534-e31e-staged-update-survives-bmc-reboot-hardened",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e32-hold-release": {
+  "older_run_id": "20261029T200709-e32-hold-release",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e32b-hold-release-redfish": {
+  "older_run_id": "20261101T232600-e32b-hold-release-redfish",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e32b-hold-release-redfish-hardened": {
+  "older_run_id": "20261102T070232-e32b-hold-release-redfish-hardened",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e33-ledger-witness": {
+  "older_run_id": "20261029T200941-e33-ledger-witness",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e34-bmc-recover": {
+  "older_run_id": "20261030T031815-e34-bmc-recover",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e34b-bmc-recover-kernel": {
+  "older_run_id": "20261030T032444-e34b-bmc-recover-kernel",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e34c-bmc-good-image-kept": {
+  "older_run_id": "20261030T033109-e34c-bmc-good-image-kept",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e35a-hardened-update-one-pass": {
+  "older_run_id": "20261030T054858-e35a-hardened-update-one-pass",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e35b-hardened-bad-firmware": {
+  "older_run_id": "20261030T055150-e35b-hardened-bad-firmware",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e35c-hardened-heal": {
+  "older_run_id": "20261030T055643-e35c-hardened-heal",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e36a-timing-slow-link": {
+  "older_run_id": "20261030T033224-e36a-timing-slow-link",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e36b-timing-faster-link": {
+  "older_run_id": "20261030T035232-e36b-timing-faster-link",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e36c-timing-binding-1000": {
+  "older_run_id": "20261030T040733-e36c-timing-binding-1000",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e36d-timing-binding-2000": {
+  "older_run_id": "20261030T043456-e36d-timing-binding-2000",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e37-bmc-restart-classic": {
+  "older_run_id": "20261030T045701-e37-bmc-restart-classic",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e38-bmc-restart-prepared": {
+  "older_run_id": "20261030T050104-e38-bmc-restart-prepared",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e39-bmc-bad-image-prepared": {
+  "older_run_id": "20261030T050359-e39-bmc-bad-image-prepared",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e39b-standby-first-update": {
+  "older_run_id": "20261102T072533-e39b-standby-first-update",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e40-metrics-and-carbon": {
+  "older_run_id": "20261029T202436-e40-metrics-and-carbon",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e40b-metrics-vs-redfish": {
+  "older_run_id": "20261101T230641-e40b-metrics-vs-redfish",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e40b-metrics-vs-redfish-hardened": {
+  "older_run_id": "20261101T230855-e40b-metrics-vs-redfish-hardened",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e41-lane-recovery": {
+  "older_run_id": "20261101T233359-e41-lane-recovery",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e41b-lane-reset-rediscovery": {
+  "older_run_id": "20261101T234123-e41b-lane-reset-rediscovery",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "e41b-lane-reset-rediscovery-hardened": {
+  "older_run_id": "20261102T070959-e41b-lane-reset-rediscovery-hardened",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e42-tpm-ledger-key": {
+  "older_run_id": "20261101T231821-e42-tpm-ledger-key",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "e42-tpm-ledger-key-hardened": {
+  "older_run_id": "20261102T065456-e42-tpm-ledger-key-hardened",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "flagship-rack-day": {
+  "older_run_id": "20261030T011009-flagship-rack-day",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "flagship-update-under-fire": {
+  "older_run_id": "20261102T002933-flagship-update-under-fire",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "forged-part-refused": {
+  "older_run_id": "20261030T051149-forged-part-refused",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "hbm-error-cable-cut": {
+  "older_run_id": "20261030T051318-hbm-error-cable-cut",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "hbm-error-to-verdict": {
+  "older_run_id": "20261030T051446-hbm-error-to-verdict",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "hello-bmc": {
+  "older_run_id": "20261101T211309-hello-bmc",
+  "p10_run_ids": [],
+  "status": "rerun-p10"
+ },
+ "lane-i2c": {
+  "older_run_id": "20261030T051730-lane-i2c",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "lane-usb": {
+  "older_run_id": "20261030T051954-lane-usb",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "path-switch": {
+  "older_run_id": "20261030T052217-path-switch",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "reboot-check": {
+  "older_run_id": "20261030T052410-reboot-check",
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "soak-segment-1": {
+  "older_run_id": null,
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "soak-segment-2": {
+  "older_run_id": null,
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "soak-segment-3": {
+  "older_run_id": null,
+  "p10_run_ids": [],
+  "status": "carried"
+ },
+ "three-lane-failover": {
+  "older_run_id": "20261102T015811-three-lane-failover",
+  "p10_run_ids": [],
+  "status": "carried"
+ }
+}

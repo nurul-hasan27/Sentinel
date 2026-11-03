@@ -1,0 +1,499 @@
+[
+ {
+  "icon": "cpu",
+  "id": "emu-gpu",
+  "label": "Accelerator (emulated)",
+  "plane": "signal",
+  "where": "host"
+ },
+ {
+  "icon": "cable",
+  "id": "lane-a",
+  "label": "Lane A · MCTP serial",
+  "plane": "signal",
+  "where": "host"
+ },
+ {
+  "icon": "usb",
+  "id": "lane-usb",
+  "label": "Lane · MCTP over USB",
+  "plane": "signal",
+  "where": "host"
+ },
+ {
+  "icon": "git-commit",
+  "id": "lane-i2c",
+  "label": "Lane · MCTP over I2C",
+  "plane": "signal",
+  "where": "host"
+ },
+ {
+  "icon": "network",
+  "id": "mctpd",
+  "label": "mctpd + kernel MCTP",
+  "plane": "signal",
+  "where": "bmc"
+ },
+ {
+  "icon": "package",
+  "id": "pldmd",
+  "label": "pldmd (platform-mc)",
+  "plane": "signal",
+  "where": "bmc"
+ },
+ {
+  "icon": "file-search",
+  "id": "cper-proc",
+  "label": "CPER Processor",
+  "plane": "signal",
+  "where": "bmc"
+ },
+ {
+  "icon": "shield-check",
+  "id": "coord",
+  "label": "Safety Coordinator",
+  "plane": "core",
+  "where": "bmc"
+ },
+ {
+  "icon": "link",
+  "id": "ledger",
+  "label": "Evidence ledger",
+  "plane": "core",
+  "where": "bmc"
+ },
+ {
+  "icon": "globe",
+  "id": "bmcweb",
+  "label": "bmcweb (Redfish)",
+  "plane": "core",
+  "where": "bmc"
+ },
+ {
+  "icon": "monitor",
+  "id": "operator",
+  "label": "Operator / console",
+  "plane": "core",
+  "where": "external"
+ },
+ {
+  "icon": "server",
+  "id": "qemu-host",
+  "label": "QEMU host (emulator)",
+  "plane": "system",
+  "where": "host"
+ },
+ {
+  "icon": "power",
+  "id": "bmc-uboot",
+  "label": "BMC boot loader (U-Boot)",
+  "plane": "system",
+  "where": "bmc"
+ },
+ {
+  "icon": "cpu",
+  "id": "bmc-linux",
+  "label": "BMC Linux kernel",
+  "plane": "system",
+  "where": "bmc"
+ },
+ {
+  "icon": "layers",
+  "id": "bmc-systemd",
+  "label": "BMC services (systemd)",
+  "plane": "system",
+  "where": "bmc"
+ },
+ {
+  "icon": "git-merge",
+  "id": "dbus",
+  "label": "D-Bus (BMC internal bus)",
+  "plane": "core",
+  "where": "bmc"
+ },
+ {
+  "icon": "scroll-text",
+  "id": "journal",
+  "label": "BMC journal (logs)",
+  "plane": "core",
+  "where": "bmc"
+ },
+ {
+  "icon": "terminal",
+  "id": "bmc-ssh",
+  "label": "BMC shell (SSH, dev only)",
+  "plane": "system",
+  "where": "bmc"
+ },
+ {
+  "icon": "cable",
+  "id": "lane-b",
+  "label": "Lane B · MCTP serial (second link)",
+  "plane": "signal",
+  "where": "host"
+ },
+ {
+  "icon": "file-text",
+  "id": "cper-file",
+  "label": "Stored CPER file (/var/cper)",
+  "plane": "signal",
+  "where": "bmc"
+ },
+ {
+  "icon": "shield-check",
+  "id": "verifier",
+  "label": "Independent ledger verifier (laptop)",
+  "plane": "core",
+  "where": "external"
+ },
+ {
+  "icon": "scroll-text",
+  "id": "redfish-log",
+  "label": "Redfish log entry",
+  "plane": "core",
+  "where": "bmc"
+ },
+ {
+  "icon": "puzzle",
+  "id": "cper-plugin",
+  "label": "AMD CPER decoder plugin",
+  "plane": "signal",
+  "where": "bmc"
+ },
+ {
+  "icon": "shield-check",
+  "id": "spdmd",
+  "label": "SPDM daemon (spdmd)",
+  "plane": "trust",
+  "where": "bmc"
+ },
+ {
+  "icon": "cpu",
+  "id": "spdm-responder",
+  "label": "Pretend device's SPDM brain (DMTF spdm-emu)",
+  "plane": "trust",
+  "where": "host"
+ },
+ {
+  "icon": "key",
+  "id": "trust-store",
+  "label": "Provisioned trust anchors",
+  "plane": "trust",
+  "where": "bmc"
+ },
+ {
+  "icon": "file-check",
+  "id": "refvals",
+  "label": "Signed known-good firmware values",
+  "plane": "trust",
+  "where": "bmc"
+ },
+ {
+  "icon": "scale",
+  "id": "appraiser",
+  "label": "Appraiser (in the Safety Coordinator)",
+  "plane": "trust",
+  "where": "bmc"
+ },
+ {
+  "icon": "globe",
+  "id": "component-integrity",
+  "label": "Redfish ComponentIntegrity",
+  "plane": "trust",
+  "where": "bmc"
+ },
+ {
+  "icon": "droplets",
+  "id": "gpio-leak",
+  "label": "Leak sensor line (GPIO input)",
+  "plane": "facility",
+  "where": "bmc"
+ },
+ {
+  "icon": "radar",
+  "id": "leakdetector",
+  "label": "Leak detector daemon (dbus-sensors)",
+  "plane": "facility",
+  "where": "bmc"
+ },
+ {
+  "icon": "play",
+  "id": "leak-handler",
+  "label": "Leak handler unit (systemd)",
+  "plane": "facility",
+  "where": "bmc"
+ },
+ {
+  "icon": "thermometer-snowflake",
+  "id": "cdu-sim",
+  "label": "Cooling unit (CDU) - SIMULATOR",
+  "plane": "facility",
+  "where": "host"
+ },
+ {
+  "icon": "toggle-right",
+  "id": "valve",
+  "label": "Cooling valve (simulator)",
+  "plane": "facility",
+  "where": "host"
+ },
+ {
+  "icon": "fan",
+  "id": "pump",
+  "label": "Cooling pump (simulator)",
+  "plane": "facility",
+  "where": "host"
+ },
+ {
+  "icon": "radio",
+  "id": "redfish-events",
+  "label": "Redfish event stream (SSE)",
+  "plane": "observe",
+  "where": "bmc"
+ },
+ {
+  "icon": "power",
+  "id": "chassis-state",
+  "label": "Chassis state manager",
+  "plane": "facility",
+  "where": "bmc"
+ },
+ {
+  "icon": "scan-search",
+  "id": "prober",
+  "label": "Auth-boundary prober",
+  "plane": "shield",
+  "where": "host"
+ },
+ {
+  "icon": "table",
+  "id": "route-table",
+  "label": "bmcweb route and privilege table",
+  "plane": "shield",
+  "where": "host"
+ },
+ {
+  "icon": "network",
+  "id": "ipmi-net",
+  "label": "IPMI over LAN (phosphor-net-ipmid)",
+  "plane": "shield",
+  "where": "bmc"
+ },
+ {
+  "icon": "gauge",
+  "id": "posture-checker",
+  "label": "Posture checker",
+  "plane": "shield",
+  "where": "host"
+ },
+ {
+  "icon": "upload",
+  "id": "update-service",
+  "label": "Redfish UpdateService",
+  "plane": "shield",
+  "where": "bmc"
+ },
+ {
+  "icon": "file-check",
+  "id": "image-verifier",
+  "label": "Image verifier (code-mgmt)",
+  "plane": "shield",
+  "where": "bmc"
+ },
+ {
+  "icon": "database",
+  "id": "cve-feed",
+  "label": "CVE list (cvelistV5, local copy)",
+  "plane": "shield",
+  "where": "host"
+ },
+ {
+  "icon": "cpu",
+  "id": "fw-device",
+  "label": "Accelerator firmware device (PLDM type 5, emulated)",
+  "plane": "lifecycle",
+  "where": "host"
+ },
+ {
+  "icon": "hard-drive",
+  "id": "bank-a",
+  "label": "Firmware bank A (emulated)",
+  "plane": "lifecycle",
+  "where": "host"
+ },
+ {
+  "icon": "hard-drive",
+  "id": "bank-b",
+  "label": "Firmware bank B (emulated)",
+  "plane": "lifecycle",
+  "where": "host"
+ },
+ {
+  "icon": "download",
+  "id": "pldm-fwupdate",
+  "label": "Update agent (pldmd fw-update)",
+  "plane": "lifecycle",
+  "where": "bmc"
+ },
+ {
+  "icon": "shield-check",
+  "id": "update-gate",
+  "label": "Update gate (asks the Coordinator)",
+  "plane": "lifecycle",
+  "where": "bmc"
+ },
+ {
+  "icon": "key",
+  "id": "release-signer",
+  "label": "Release signer (signs the list of installable packages)",
+  "plane": "lifecycle",
+  "where": "external"
+ },
+ {
+  "icon": "thermometer",
+  "id": "thermal-plant",
+  "label": "Thermal model (rack temperature, a model of ours)",
+  "plane": "facility",
+  "where": "external"
+ },
+ {
+  "icon": "server",
+  "id": "host-emu",
+  "label": "Pretend host (workload, thermal trip, watchdog)",
+  "plane": "facility",
+  "where": "external"
+ },
+ {
+  "icon": "eye",
+  "id": "witness",
+  "label": "Off-box ledger witness",
+  "plane": "core",
+  "where": "external"
+ },
+ {
+  "icon": "badge-check",
+  "id": "update-attest",
+  "label": "Post-update check (fresh trust session)",
+  "plane": "lifecycle",
+  "where": "bmc"
+ },
+ {
+  "icon": "heart-pulse",
+  "id": "health-window",
+  "label": "Health window",
+  "plane": "lifecycle",
+  "where": "bmc"
+ },
+ {
+  "icon": "archive",
+  "id": "package-store",
+  "label": "Package store (BMC)",
+  "plane": "lifecycle",
+  "where": "bmc"
+ },
+ {
+  "icon": "wrench",
+  "id": "heal",
+  "label": "Self-healing",
+  "plane": "lifecycle",
+  "where": "bmc"
+ },
+ {
+  "icon": "server",
+  "id": "bmc1",
+  "label": "Emulated BMC 1 (satellite or peer)",
+  "plane": "scale",
+  "where": "bmc"
+ },
+ {
+  "icon": "server",
+  "id": "bmc2",
+  "label": "Emulated BMC 2 (satellite or peer)",
+  "plane": "scale",
+  "where": "bmc"
+ },
+ {
+  "icon": "server",
+  "id": "bmc3",
+  "label": "Emulated BMC 3 (satellite)",
+  "plane": "scale",
+  "where": "bmc"
+ },
+ {
+  "icon": "zap",
+  "id": "power-model",
+  "label": "Power model (emulated rack power)",
+  "plane": "facility",
+  "where": "bench"
+ },
+ {
+  "icon": "gauge",
+  "id": "exporter",
+  "label": "Metrics exporter (OpenMetrics)",
+  "plane": "observe",
+  "where": "bmc"
+ },
+ {
+  "icon": "git-compare",
+  "id": "peer",
+  "label": "Peer service (failover)",
+  "plane": "scale",
+  "where": "bmc"
+ },
+ {
+  "icon": "lock",
+  "id": "tpm",
+  "label": "TPM (emulated swtpm on I2C)",
+  "plane": "trust",
+  "where": "bmc"
+ },
+ {
+  "icon": "shield-check",
+  "id": "coordinator",
+  "label": "Safety Coordinator (D-Bus service)",
+  "plane": "core",
+  "where": "bmc"
+ },
+ {
+  "icon": "zap",
+  "id": "power-sensors",
+  "label": "Power sensors on D-Bus",
+  "plane": "observe",
+  "where": "bmc"
+ },
+ {
+  "icon": "activity",
+  "id": "lane-active",
+  "label": "Lane watch (sentinel-lane-watch)",
+  "plane": "signal",
+  "where": "bmc"
+ },
+ {
+  "icon": "file-check",
+  "id": "pending-marker",
+  "label": "Pending-activation marker",
+  "plane": "lifecycle",
+  "where": "bmc"
+ },
+ {
+  "icon": "user-check",
+  "id": "redfish-identity",
+  "label": "Redfish login identity (bmcweb)",
+  "plane": "core",
+  "where": "bmc"
+ },
+ {
+  "icon": "server",
+  "id": "bmc",
+  "label": "BMC (events from the bench about the main BMC)",
+  "plane": "system",
+  "where": "bmc"
+ },
+ {
+  "icon": "git-commit",
+  "id": "i2c",
+  "label": "I2C bus (wire)",
+  "plane": "signal",
+  "where": "bmc"
+ }
+]

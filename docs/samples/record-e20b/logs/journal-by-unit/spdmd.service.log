@@ -1,0 +1,8 @@
+spdmd[290]: Trust anchor provisioned: test-dmtf-sample-ca.der
+spdmd[290]: Created SPDM D-Bus responder for device 1_9 at /au/com/codeconstruct/mctp1/networks/1/endpoints/9
+spdmd[290]: Runtime-discovered SPDM MCTP device at /au/com/codeconstruct/mctp1/networks/1/endpoints/9, NET=1, EID=9, UUID=eb83bf42-8a16-ee05-52c3-1cc96875c95d
+spdmd[290]: SPDM GET_CHALLENGE succeeded for path /xyz/openbmc_project/component_integrity/1_9, slot 0
+spdmd[1155]: Trust anchor provisioned: test-dmtf-sample-ca.der
+spdmd[1155]: Created SPDM D-Bus responder for device 1_9 at /au/com/codeconstruct/mctp1/networks/1/endpoints/9
+spdmd[1155]: Found SPDM device: PATH=/au/com/codeconstruct/mctp1/networks/1/endpoints/9
+spdmd[1155]: SPDM GET_CHALLENGE succeeded for path /xyz/openbmc_project/component_integrity/1_9, slot 0

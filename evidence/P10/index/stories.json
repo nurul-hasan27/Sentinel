@@ -1,0 +1,4206 @@
+[
+ {
+  "audience_note": "One run, five things going wrong: an accelerator reports an unrepairable memory error; one of its two cables is cut; someone plugs in a part with a copied certificate; a cooling pipe leaks; a firmware update is requested in the middle of it. The BMC decodes, fails over, refuses, grades and defers, and every step lands in one tamper-evident ledger. An independent witness (emulated, on the same Mac) keeps its own copy of the ledger all night and confirms it before the end. At the end we edit one line of the evidence and the check catches the exact entry. Cooling unit = simulator, power-off is a request, the Redfish leak page is a prototype, test certificates only. Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "core/witness-check",
+   "facility/cdu",
+   "facility/leak",
+   "facility/leak-state",
+   "fault/cut-lane",
+   "fault/ledger-tamper",
+   "fault/unplug-accelerator",
+   "observe/redfish-events",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored",
+   "system/bmc-boot",
+   "system/bmc-reboot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors",
+   "trust/quarantine-check"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "F1",
+   "F3",
+   "F4",
+   "L6",
+   "S3",
+   "S4",
+   "S5",
+   "S7",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/bad-night-in-the-rack.yaml",
+  "has_hardened_form": false,
+  "id": "bad-night-in-the-rack",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/track-C/28/final/bad-night-in-the-rack-run3",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261102T000630-bad-night-in-the-rack"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "observe",
+   "signal",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "A bad night in the rack: an error report, a cut cable, a forged part and a leak - one system, one evidence trail",
+  "vars": {}
+ },
+ {
+  "audience_note": "The emulated accelerator sends 1,000 hardware-error reports over lane A; the BMC must store every one, byte for byte. Emulated, not real hardware.",
+  "blocks": [
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/e01-lane-a.yaml",
+  "has_hardened_form": false,
+  "id": "e01-lane-a",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e01-lane-a",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T011525-e01-lane-a"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "signal",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E01 · One thousand error reports over one cable",
+  "vars": {
+   "ack_timeout": 2.0,
+   "count": 1000
+  }
+ },
+ {
+  "audience_note": "Reports stream over lane A; we cut lane A part-way; the accelerator switches to lane B and resends. Every report must end up stored on the BMC (checked byte for byte). Emulated, not real hardware.",
+  "blocks": [
+   "fault/cut-lane",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/e02-lane-cut.yaml",
+  "has_hardened_form": false,
+  "id": "e02-lane-cut",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e02-lane-cut",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T012102-e02-lane-cut"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "signal",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E02 · Cut the cable mid-stream, lose nothing",
+  "vars": {
+   "count": 300
+  }
+ },
+ {
+  "audience_note": "(Timeout 2 s because the BMC now takes about 0.24 s, with rare spikes near 1 s, to process each report.) Ten times: cut the active cable, send a report, measure the time from the first unanswered send to delivery on the other cable, then reconnect. Emulated timings, not hardware.",
+  "blocks": [
+   "fault/cut-lane",
+   "fault/restore-lane",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/e03-switch-time.yaml",
+  "has_hardened_form": false,
+  "id": "e03-switch-time",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e03-switch-time",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T012402-e03-switch-time"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "signal",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E03 · How long does the switch take? (10 cable cuts)",
+  "vars": {}
+ },
+ {
+  "audience_note": "The emulated accelerator reports a memory error. The BMC decodes the AMD-specific fields and lists the error in its standard web interface; the original bytes stay available. Emulated, not real hardware.",
+  "blocks": [
+   "observe/redfish-events",
+   "signal/accelerator",
+   "signal/cper-in-redfish",
+   "signal/cper-replay",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C4",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "S7"
+  ],
+  "file": "stories/e04-amd-cper-redfish.yaml",
+  "has_hardened_form": false,
+  "id": "e04-amd-cper-redfish",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e04-amd-cper-redfish",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T012654-e04-amd-cper-redfish"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "observe",
+   "signal",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E04 · An AMD error report appears in Redfish, decoded, with the original kept",
+  "vars": {}
+ },
+ {
+  "audience_note": "After a serious memory error the Coordinator recommends draining the node, holds firmware updates until a person acknowledges, and writes every step to the evidence ledger. Decision engine built; enforcement by real components planned. Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "observe/redfish-events",
+   "signal/accelerator",
+   "signal/cper-in-redfish",
+   "signal/cper-replay",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "S7"
+  ],
+  "file": "stories/e05-fatal-drain.yaml",
+  "has_hardened_form": false,
+  "id": "e05-fatal-drain",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e05-fatal-drain",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T012818-e05-fatal-drain"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "observe",
+   "signal",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E05 · A fatal GPU memory error makes the Safety Coordinator recommend a drain and hold risky actions",
+  "vars": {}
+ },
+ {
+  "audience_note": "A memory error the hardware repaired by itself is only noted; the Coordinator sets no hold and firmware activation stays allowed. Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "signal/accelerator",
+   "signal/cper-in-redfish",
+   "signal/cper-replay",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "S7"
+  ],
+  "file": "stories/e05b-corrected-no-hold.yaml",
+  "has_hardened_form": false,
+  "id": "e05b-corrected-no-hold",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e05b-corrected-no-hold",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T012952-e05b-corrected-no-hold"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "signal",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E05b · A corrected (repaired) error is logged but sets no hold",
+  "vars": {}
+ },
+ {
+  "audience_note": "After a fatal accelerator error the Coordinator holds risky actions. The BMC's own power manager asks the Coordinator and refuses a host restart; after a person releases the hold the restart is accepted. Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/enforcement-check",
+   "core/ledger-verify",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/e05c-hold-blocks-reboot.yaml",
+  "has_hardened_form": false,
+  "id": "e05c-hold-blocks-reboot",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e05c-hold-blocks-reboot",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T013112-e05c-hold-blocks-reboot"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "signal",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E05c · While a drain hold is open, the BMC itself refuses a host restart",
+  "vars": {}
+ },
+ {
+  "audience_note": "After a fatal error the Coordinator holds risky actions. We restart it (as after a crash); the new instance rebuilds the hold from the evidence ledger, so firmware activation stays deferred. The signing key file is private. Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "fault/restart-coordinator",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/e05d-hold-survives-restart.yaml",
+  "has_hardened_form": false,
+  "id": "e05d-hold-survives-restart",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e05d-hold-survives-restart",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261029T201242-e05d-hold-survives-restart"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "signal",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E05d · The Coordinator restarts and still remembers the open hold",
+  "vars": {}
+ },
+ {
+  "audience_note": "A pretend device with a real (test) certificate chain signs the BMC's fresh challenge and reports firmware fingerprints that match the signed known-good values. Emulated, not real hardware; test certificates only.",
+  "blocks": [
+   "core/ledger-verify",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/component-integrity-in-redfish",
+   "trust/provision-anchors",
+   "trust/quarantine-check"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5",
+   "T6"
+  ],
+  "file": "stories/e06-genuine-device.yaml",
+  "has_hardened_form": false,
+  "id": "e06-genuine-device",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e06-genuine-device",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T013243-e06-genuine-device"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E06 · A genuine device proves who it is and is trusted",
+  "vars": {}
+ },
+ {
+  "audience_note": "The device presents a perfect copy of a genuine certificate chain but does not hold the secret key, so it cannot sign the BMC's fresh challenge. The BMC refuses it at that step and quarantines it. Emulated; test certificates only.",
+  "blocks": [
+   "core/ledger-verify",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors",
+   "trust/quarantine-check"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e07-stolen-cert.yaml",
+  "has_hardened_form": false,
+  "id": "e07-stolen-cert",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e07-stolen-cert",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T013410-e07-stolen-cert"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E07 · A stolen certificate is refused at the challenge",
+  "vars": {}
+ },
+ {
+  "audience_note": "The device proves who it is, but its firmware fingerprints differ from the signed known-good values. The BMC quarantines it and blocks a firmware update for it. Emulated; the change is emulated by altering the reported measurements.",
+  "blocks": [
+   "core/ledger-verify",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors",
+   "trust/quarantine-check"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e08-tampered-fw.yaml",
+  "has_hardened_form": false,
+  "id": "e08-tampered-fw",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e08-tampered-fw",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T013537-e08-tampered-fw"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E08 · Changed firmware is caught by its fingerprints",
+  "vars": {}
+ },
+ {
+  "audience_note": "The device's certificate chain leads to an authority the BMC was never told to trust. The BMC refuses it at the certificate step, before any challenge. Emulated; test certificates only.",
+  "blocks": [
+   "core/ledger-verify",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors",
+   "trust/quarantine-check"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e09-unknown-cert.yaml",
+  "has_hardened_form": false,
+  "id": "e09-unknown-cert",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e09-unknown-cert",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T013709-e09-unknown-cert"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E09 · A device from an unknown maker is refused at the certificate step",
+  "vars": {}
+ },
+ {
+  "audience_note": "Two devices are attached on two cables at the same time. Both are verified; neither blocks the other. Emulated; test certificates only.",
+  "blocks": [
+   "core/ledger-verify",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e10-two-endpoints.yaml",
+  "has_hardened_form": false,
+  "id": "e10-two-endpoints",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e10-two-endpoints",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T013838-e10-two-endpoints"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E10 · Two devices at once, both attested",
+  "vars": {}
+ },
+ {
+  "audience_note": "One device never answers. The BMC gives up on it within its timeout, treats it as not proven (quarantined), and still verifies the other device. Emulated; test certificates only.",
+  "blocks": [
+   "core/ledger-verify",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e10b-silent-device.yaml",
+  "has_hardened_form": false,
+  "id": "e10b-silent-device",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e10b-silent-device",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T014009-e10b-silent-device"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E10b · A silent device times out without blocking the other",
+  "vars": {}
+ },
+ {
+  "audience_note": "Run on the build that has everything except our bind fix: two devices are attached, but the BMC's SPDM daemon can only talk to one of them because both ask the operating system for the same address (the operating system refuses the second socket; the log says Failed to bind; the error code is not logged). Emulated; test certificates only.",
+  "blocks": [
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e10u-two-endpoints-bind-bug.yaml",
+  "has_hardened_form": false,
+  "id": "e10u-two-endpoints-bind-bug",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e10u-two-endpoints-bind-bug",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": false,
+   "run_id": "20261030T014435-e10u-two-endpoints-bind-bug"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E10u · Without the fix, the second device cannot be verified (its socket cannot be created)",
+  "vars": {}
+ },
+ {
+  "audience_note": "A device that signs with ML-DSA-65 is checked against DMTF's own verifier on the laptop. The BMC's SPDM daemon cannot do post-quantum yet, so this shows only that the device side and the library are ready. PROTOTYPE. Emulated; test certificates only.",
+  "blocks": [
+   "trust/pqc-device-check"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "T7"
+  ],
+  "file": "stories/e11-pqc-device.yaml",
+  "has_hardened_form": false,
+  "id": "e11-pqc-device",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e11-pqc-device",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T014604-e11-pqc-device"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E11 · A post-quantum device (prototype, not through the BMC)",
+  "vars": {}
+ },
+ {
+  "audience_note": "A leak sensor line trips on the emulated board. The BMC's own leak-detection program records it, the Safety Coordinator judges it critical and answers in steps: close the cooling valve (confirmed by the pretend cooling unit), hold risky actions, and ask for a chassis power-off. Cooling unit = simulator; power-off is a request, its effect on the emulated host is not claimed; the Redfish LeakDetection page is a prototype (unmerged upstream change). Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "facility/cdu",
+   "facility/leak",
+   "facility/leak-state",
+   "observe/redfish-events",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "F1",
+   "F3",
+   "F4",
+   "S7"
+  ],
+  "file": "stories/e12-leak-tray.yaml",
+  "has_hardened_form": false,
+  "id": "e12-leak-tray",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e12-leak-tray",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261029T200359-e12-leak-tray"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "observe",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E12 · Water in the tray: the BMC notices, grades it critical, closes the valve and holds risky actions",
+  "vars": {}
+ },
+ {
+  "audience_note": "The low-risk sensor (drip pan) trips. The Coordinator grades it as a warning: it recommends an inspection. The valve stays open, nothing is held, no power request. The carried Redfish LeakDetection page (prototype) shows any active detector as Critical because it does not know the sensor's level; the warning grade comes from the Coordinator. Cooling unit = simulator. Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "facility/cdu",
+   "facility/leak",
+   "facility/leak-state",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "F1",
+   "F3",
+   "F4"
+  ],
+  "file": "stories/e12b-leak-drip-pan.yaml",
+  "has_hardened_form": false,
+  "id": "e12b-leak-drip-pan",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e12b-leak-drip-pan",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T014613-e12b-leak-drip-pan"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E12b · A drip in the pan is only a warning: inspect, but do not stop anything",
+  "vars": {}
+ },
+ {
+  "audience_note": "One of the two pumps of the pretend cooling unit stops. The BMC notices by asking the unit, announces 'pump failed' on its live event stream, and the Coordinator recommends reducing load and holds firmware updates until the pump is back; restoring the pump closes the hold by itself. Cooling unit = simulator. Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "facility/cdu",
+   "facility/leak-state",
+   "facility/pump-fail",
+   "observe/redfish-events",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "F1",
+   "F3",
+   "F4",
+   "S7"
+  ],
+  "file": "stories/e13-pump-fail.yaml",
+  "has_hardened_form": false,
+  "id": "e13-pump-fail",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e13-pump-fail",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T014826-e13-pump-fail"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "observe",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E13 · A cooling pump fails: the BMC hears about it, asks to reduce load and holds updates",
+  "vars": {}
+ },
+ {
+  "audience_note": "A firmware activation is asked for and allowed. Then the tray leaks, and the same request is deferred. After the leak clears and a named person releases the hold, the update is allowed again. The update is a Coordinator decision only (no real flash is written). Cooling unit = simulator. Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "facility/cdu",
+   "facility/leak",
+   "facility/leak-state",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "F1",
+   "F3",
+   "F4"
+  ],
+  "file": "stories/e14-leak-during-update.yaml",
+  "has_hardened_form": false,
+  "id": "e14-leak-during-update",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e14-leak-during-update",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T015042-e14-leak-during-update"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E14 · A leak appears while a firmware update is about to start: the update waits",
+  "vars": {}
+ },
+ {
+  "audience_note": "The prober reads the web server's own list of who may open which page, then opens every page as a stranger, a read-only user, an operator and an administrator, and lists each surprise. Safe methods only for allowed calls; refused calls use dummy ids; test users are created and removed. Websocket pages and authorized writes are not exercised. Emulated, not real hardware.",
+  "blocks": [
+   "shield/probe-routes",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "H1"
+  ],
+  "file": "stories/e15-route-sweep.yaml",
+  "has_hardened_form": false,
+  "id": "e15-route-sweep",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e15-route-sweep",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T015309-e15-route-sweep"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E15 · Every web page, four kinds of visitor: does the BMC do what its own code promises?",
+  "vars": {}
+ },
+ {
+  "audience_note": "The web-interface sweep (every page as stranger, read-only user, operator and administrator) repeated on the hardened image after the administrator has set a new password. The hardening changes nothing in who may open which page, so the result should match the default image. Safe methods only for allowed calls; websocket pages and authorized writes are not exercised. Emulated, not real hardware.",
+  "blocks": [
+   "shield/first-login",
+   "shield/probe-routes",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "H1",
+   "H3"
+  ],
+  "file": "stories/e15b-route-sweep-hardened.yaml",
+  "has_hardened_form": true,
+  "id": "e15b-route-sweep-hardened",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e15b-route-sweep-hardened",
+   "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
+   "ok": true,
+   "run_id": "20261030T052800-e15b-route-sweep-hardened"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E15b · The same sweep on the hardened image",
+  "vars": {}
+ },
+ {
+  "audience_note": "Public advisory CVE-2026-16141 describes a fixed initial secret in OpenBMC's IPMI-over-network service; no fix has been published. On the default image the service is installed and listening. The block only looks: it never sends an attack. The web interface offers no working switch on this build (the IPMI setting is read-only), so the service is stopped and disabled on the BMC and the door is checked again. Emulated, not real hardware.",
+  "blocks": [
+   "shield/rakp-default-key",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "H2",
+   "H5"
+  ],
+  "file": "stories/e16-ipmi-default-key.yaml",
+  "has_hardened_form": false,
+  "id": "e16-ipmi-default-key",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e16-ipmi-default-key",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T015811-e16-ipmi-default-key"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E16 · The IPMI-over-network door: open, carrying a known weak default, and closed only by stopping the service",
+  "vars": {}
+ },
+ {
+  "audience_note": "The hardened image leaves out the IPMI-over-network service: nothing carries the known weak default and nothing listens on UDP 623. Emulated, not real hardware.",
+  "blocks": [
+   "shield/first-login",
+   "shield/rakp-default-key",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "H2",
+   "H3",
+   "H5"
+  ],
+  "file": "stories/e16b-ipmi-hardened.yaml",
+  "has_hardened_form": true,
+  "id": "e16b-ipmi-hardened",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e16b-ipmi-hardened",
+   "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
+   "ok": true,
+   "run_id": "20261030T053306-e16b-ipmi-hardened"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E16b · The hardened image: the IPMI service is not installed at all",
+  "vars": {}
+ },
+ {
+  "audience_note": "Lists the open network doors against OpenBMC's own documented list and scores ten hardening questions with evidence and a public source for each. Our checklist, mapped to public guidance (CISA/NSA BMC hardening sheet, NIST SP 800-193, OpenBMC docs); not a certification. Emulated, not real hardware.",
+  "blocks": [
+   "shield/exposure",
+   "shield/posture",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "H4",
+   "H5"
+  ],
+  "file": "stories/e17-posture-default.yaml",
+  "has_hardened_form": false,
+  "id": "e17-posture-default",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e17-posture-default",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T020006-e17-posture-default"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E17 · Default image: which doors are open and how locked-down is it? (score with evidence)",
+  "vars": {}
+ },
+ {
+  "audience_note": "The same open-door list and ten-question score on the hardened image: IPMI gone, the factory password forced to change, firmware signatures checked with a test key. One door is still open (mDNS 5353; the remote console 5900 listens on the BMC itself only): the score shows that too. Our checklist, not a certification. Emulated, not real hardware.",
+  "blocks": [
+   "shield/exposure",
+   "shield/first-login",
+   "shield/posture",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "H3",
+   "H4",
+   "H5"
+  ],
+  "file": "stories/e17-posture-hardened.yaml",
+  "has_hardened_form": true,
+  "id": "e17-posture-hardened",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e17-posture-hardened",
+   "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
+   "ok": true,
+   "run_id": "20261030T053427-e17-posture-hardened"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E17 · Hardened image: the same checks, a higher score",
+  "vars": {}
+ },
+ {
+  "audience_note": "Boots the default image and looks at what a first-time administrator sees with the factory password. This is a finding, shown as it is: full access, no request to change. Emulated, not real hardware.",
+  "blocks": [
+   "shield/first-login",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "H3"
+  ],
+  "file": "stories/e17a-first-login-default.yaml",
+  "has_hardened_form": false,
+  "id": "e17a-first-login-default",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e17a-first-login-default",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T020307-e17a-first-login-default"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E17a · The default image: the factory password is never forced to change",
+  "vars": {}
+ },
+ {
+  "audience_note": "Boots the hardened image. With the factory password every normal page answers 403 until the administrator sets a new password; afterwards everything works and the bench continues with the new password. Emulated, not real hardware.",
+  "blocks": [
+   "shield/first-login",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "H3"
+  ],
+  "file": "stories/e17a-first-login-hardened.yaml",
+  "has_hardened_form": true,
+  "id": "e17a-first-login-hardened",
+  "older_evidence": {
+   "dir": "evidence/P09/lrzsz/stories/e17a-first-login-hardened",
+   "image_sha256": "de23910553314160043187202307f6bc565cd2dc90d03efc736c035345304460",
+   "ok": true,
+   "run_id": "20261101T212500-e17a-first-login-hardened"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E17a · The hardened image: the factory password only opens the password-change page",
+  "vars": {}
+ },
+ {
+  "audience_note": "The default image does not check firmware signatures: a package with a corrupted image, no signature, or a signature from the public insecure key is accepted and staged. Only packages that cannot even be unpacked or read are refused. This is a finding, shown as measured. Test packages only (not firmware); staged, never applied. A second ACCEPTED package in the same boot aborted the update manager on this image (private finding), so each story ends with at most one accepted package. Emulated, not real hardware.",
+  "blocks": [
+   "shield/bad-image",
+   "system/bmc-boot",
+   "system/bmc-reboot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "H6"
+  ],
+  "file": "stories/e18-bad-image-default.yaml",
+  "has_hardened_form": false,
+  "id": "e18-bad-image-default",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e18-bad-image-default",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T020422-e18-bad-image-default"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E18 · Default image: tampered and unsigned packages are taken in; only torn ones are refused",
+  "vars": {}
+ },
+ {
+  "audience_note": "The hardened image checks firmware signatures, trusts only the bench test key, and refuses a package whose signature fails. A good package signed with the test key is accepted (staged only). Test packages only (not firmware); staged, never applied; one upload per boot (the update manager aborted intermittently after accepting a package on this image, also on the hardened one: private finding). Emulated, not real hardware.",
+  "blocks": [
+   "shield/bad-image",
+   "shield/first-login",
+   "system/bmc-boot",
+   "system/bmc-reboot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "H3",
+   "H6"
+  ],
+  "file": "stories/e18-bad-image-hardened.yaml",
+  "has_hardened_form": true,
+  "id": "e18-bad-image-hardened",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e18-bad-image-hardened",
+   "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
+   "ok": true,
+   "run_id": "20261030T053835-e18-bad-image-hardened"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E18 · Hardened image: a package that is torn, tampered, unsigned or wrongly stamped is refused",
+  "vars": {}
+ },
+ {
+  "audience_note": "The default image does not check firmware signatures: a package with a corrupted image, no signature, or a signature from the public insecure key is accepted and staged. Only packages that cannot even be unpacked or read are refused. This is a finding, shown as measured. Test packages only (not firmware); staged, never applied. A second ACCEPTED package in the same boot aborted the update manager on this image (private finding), so each story ends with at most one accepted package. Emulated, not real hardware.",
+  "blocks": [
+   "shield/bad-image",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "H6"
+  ],
+  "file": "stories/e18b-default-unsigned.yaml",
+  "has_hardened_form": false,
+  "id": "e18b-default-unsigned",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e18b-default-unsigned",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T021117-e18b-default-unsigned"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E18b · Default image: a package with no signature at all is taken in",
+  "vars": {}
+ },
+ {
+  "audience_note": "The default image does not check firmware signatures: a package with a corrupted image, no signature, or a signature from the public insecure key is accepted and staged. Only packages that cannot even be unpacked or read are refused. This is a finding, shown as measured. Test packages only (not firmware); staged, never applied. A second ACCEPTED package in the same boot aborted the update manager on this image (private finding), so each story ends with at most one accepted package. Emulated, not real hardware.",
+  "blocks": [
+   "shield/bad-image",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "H6"
+  ],
+  "file": "stories/e18c-default-wrongkey.yaml",
+  "has_hardened_form": false,
+  "id": "e18c-default-wrongkey",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e18c-default-wrongkey",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T021239-e18c-default-wrongkey"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E18c · Default image: a package signed with the public insecure upstream key is taken in",
+  "vars": {}
+ },
+ {
+  "audience_note": "The image's parts list (SBOM) is compared with the public CVE List. The first run lists everything as new; an immediate second run, using the same local copy of the list, reports nothing new. 'Affected' means an advisory mentions that part and version, not that the BMC is exploitable. No BMC is started: this checks the build's parts list. Not real hardware.",
+  "blocks": [
+   "shield/cve-watch"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "H7"
+  ],
+  "file": "stories/e19-cve-watch.yaml",
+  "has_hardened_form": false,
+  "id": "e19-cve-watch",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e19-cve-watch",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T021414-e19-cve-watch"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "shield"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E19 · The recall check: which known advisories mention the image's parts, and what is new?",
+  "vars": {}
+ },
+ {
+  "audience_note": "The new firmware (1.1.0) is sent and stored in the accelerator's spare bank while the device keeps working on 1.0.0. Later, when the Safety Coordinator allows it, the BMC resets the device; it restarts on the new firmware, proves itself again with the signed values for 1.1.0, and after a healthy window the update is confirmed. Compare the out-of-service time with E20b (one step). Emulated device; the staged state uses an open upstream change (pldm 93800). Test keys; not real hardware.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/activate",
+   "lifecycle/dark-time",
+   "lifecycle/device-state",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "L7",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e20-update-staged.yaml",
+  "has_hardened_form": false,
+  "id": "e20-update-staged",
+  "older_evidence": {
+   "dir": "evidence/P07h-A12/final/e20-update-staged-s20-r3",
+   "image_sha256": "9a102a5abe99db4e4df46fda832ea732de1dc09669dd0bd01f62f8aafd7ba931",
+   "ok": true,
+   "run_id": "20261102T162029-e20-update-staged"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E20 · A staged firmware update: store it first, switch later when it is safe",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "The BMC updates the emulated accelerator's firmware from 1.0.0 to 1.1.0 in one go: the gate asks the Coordinator first, the image goes into the spare bank and is checked by the device, the device restarts on it, the trust plane checks it again with the signed values for 1.1.0, and after a healthy window the update is confirmed. Emulated device, test keys; not real hardware.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/dark-time",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "L7",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e20b-update-one-pass.yaml",
+  "has_hardened_form": false,
+  "id": "e20b-update-one-pass",
+  "older_evidence": {
+   "dir": "evidence/P07h-A12/final/e20b-update-one-pass-s20-r3",
+   "image_sha256": "9a102a5abe99db4e4df46fda832ea732de1dc09669dd0bd01f62f8aafd7ba931",
+   "ok": true,
+   "run_id": "20261102T161132-e20b-update-one-pass"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E20b · A one-step firmware update: send, check, switch, prove, confirm",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "Cooling-unit simulator, emulated accelerator. A critical leak makes the Coordinator hold risky actions. The BMC's update gate then refuses a one-step update before a single byte is sent; copying a staged image into the spare bank is allowed (it does not disturb the device); the reset that would switch the device is refused. After the leak clears and a named person releases the hold, the activation goes ahead and the new firmware is verified. Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "facility/cdu",
+   "facility/leak",
+   "facility/leak-state",
+   "lifecycle/activate",
+   "lifecycle/device-state",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "F1",
+   "F3",
+   "F4",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e21-update-blocked-by-leak.yaml",
+  "has_hardened_form": false,
+  "id": "e21-update-blocked-by-leak",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e21-update-blocked-by-leak",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T022025-e21-update-blocked-by-leak"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E21 · A leak appears: the update does not start, staging is still fine, activation waits",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "The accelerator reports firmware fingerprints that differ from the signed known-good values, so it is quarantined. The update gate refuses both a one-step update and staging for it: new firmware must not be pushed onto a device nobody trusts. Emulated, test keys; not real hardware.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/device-state",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e21b-update-blocked-quarantined.yaml",
+  "has_hardened_form": false,
+  "id": "e21b-update-blocked-quarantined",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e21b-update-blocked-quarantined",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T022351-e21b-update-blocked-quarantined"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E21b · A device that failed its trust check cannot be updated",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "Three things that go wrong with firmware, each injected into the emulated accelerator. (1) One bit of the image flips on its way: the device's own check refuses it and the running firmware is untouched. (2) The power fails half way through an update: the half-written copy is thrown away, the device restarts on the firmware it had, and the BMC's update agent gives up and the failure is written to the ledger. (3) A staged image is damaged in the spare bank: after the reset the device ignores it and keeps its old firmware, and the BMC notices that the awaited firmware never arrived. Emulated device, test keys; not real hardware.",
+  "blocks": [
+   "core/ledger-verify",
+   "fault/corrupt-image",
+   "lifecycle/activate",
+   "lifecycle/device-state",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L6",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e22-corrupt-image.yaml",
+  "has_hardened_form": false,
+  "id": "e22-corrupt-image",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e22-corrupt-image",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T022523-e22-corrupt-image"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E22 · Damaged firmware: a flipped bit, a power cut, a damaged spare copy",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "A valid package whose firmware measures like tampered firmware. The device accepts it and restarts on it, but the BMC's fresh trust check does not match the signed known-good values for that version: the device is quarantined, the update fails, and the BMC puts 1.0.0 back by itself and proves that worked. Two holds then make a person look (the device is untrusted, the last update was rolled back); after they are released a good update goes through. Emulated device, test keys; not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "lifecycle/device-state",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e22b-update-bad-firmware.yaml",
+  "has_hardened_form": false,
+  "id": "e22b-update-bad-firmware",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e22b-update-bad-firmware",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T022956-e22b-update-bad-firmware"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E22b · Firmware that looks fine but is not what we meant to install: caught and undone",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "After a confirmed update the device has 1.1.0 in bank B and the old 1.0.0 in bank A. The running copy in bank B is damaged. At its next start the device fails its own check and starts bank A instead (self-healing on the device). The BMC did not ask for that: its healing service sees that the device now runs another firmware than the one it last confirmed and writes a firmware_drift record into the ledger. Emulated device, test keys; not real hardware.",
+  "blocks": [
+   "core/ledger-verify",
+   "fault/corrupt-image",
+   "lifecycle/activate",
+   "lifecycle/device-state",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L6",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e22c-running-bank-heal.yaml",
+  "has_hardened_form": false,
+  "id": "e22c-running-bank-heal",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e22c-running-bank-heal",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T023446-e22c-running-bank-heal"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E22c · The running firmware is damaged: the device repairs itself and the BMC notices the change",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "The new firmware passes every check at start-up and then stops responding. During its health window the BMC sees the device go silent, resets it into recovery mode (a device whose firmware never confirmed itself starts only its update loader), sends the previous firmware through the normal update path, checks that this worked, and sets a hold. Emulated device, test keys; not real hardware.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/device-state",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e23-health-window.yaml",
+  "has_hardened_form": false,
+  "id": "e23-health-window",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e23-health-window",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T023734-e23-health-window"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E23 · New firmware that starts fine and then hangs: the BMC notices and goes back",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "Four things are broken on the emulated BMC, one after another. The Safety Coordinator is killed (systemd restarts it) and stopped (the healing service restarts it and says so in the ledger). Its rule file and the signed known-good values are damaged: the healing service notices that the fingerprints differ from the read-only golden copies made when the image was built, puts the files back, restarts the Coordinator, and records only paths and fingerprints. The evidence ledger is never repaired: its chain must still verify at the end. Prototype scope: Sentinel's own services and files. Emulated; not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "lifecycle/heal-check",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "L6"
+  ],
+  "file": "stories/e23b-heal.yaml",
+  "has_hardened_form": false,
+  "id": "e23b-heal",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e23b-heal",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T024110-e23b-heal"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E23b · The BMC repairs itself: a killed service, a stopped service, damaged rules, damaged known-good values",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "Research slot, not a feature claim. The BMC's web interface and shell are polled from outside while the BMC restarts, once with a full reboot and once with systemd's soft reboot (user-space only, the kernel stays). Kernel live-patching is not possible on this 32-bit ARM BMC, and a soft reboot cannot apply a kernel or bootloader update. Emulated timings (QEMU on a laptop): the ratio matters, the seconds are not hardware numbers.",
+  "blocks": [
+   "lifecycle/dark-time",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "L2",
+   "L7"
+  ],
+  "file": "stories/e23c-dark-time.yaml",
+  "has_hardened_form": false,
+  "id": "e23c-dark-time",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e23c-dark-time",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T024409-e23c-dark-time"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "lifecycle",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E23c · How long is the BMC out of service: full reboot against a soft reboot (research)",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "A rack has more than one BMC. The main BMC (the aggregator) is given two satellite BMCs; from then on its Redfish lists show their chassis, systems and managers next to its own under a short prefix, and a question about a satellite's manager is forwarded to the satellite. The story checks that what the main BMC says about a satellite equals what the satellite says about itself, freezes one satellite and checks that the main BMC keeps answering for itself quickly and reports the frozen satellite as not answering (it takes the aggregator about 40 s to give up; that is measured, not a design choice of ours), then lets it run again. EMULATED: three copies of one OpenBMC image on this Mac, user-mode networking through the bench host; nothing here shows how real racks are wired.",
+  "blocks": [
+   "fault/kill-bmc",
+   "scale/rack-view",
+   "scale/satellite",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "A1",
+   "A2",
+   "C1"
+  ],
+  "file": "stories/e24-rack-aggregation.yaml",
+  "has_hardened_form": false,
+  "id": "e24-rack-aggregation",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e24-rack-aggregation",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261029T201359-e24-rack-aggregation"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "scale",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E24 · One rack view over several BMCs: the main BMC speaks for its satellites, and says so when one stops answering",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "The main BMC lists one satellite BMC under a prefix. A leak is reported to the satellite: it closes its valve and sets a hold, and the satellite's event log, read through the main BMC, shows the leak. Then the satellite is switched off and switched on again (a restart, not a freeze) and registered again; the times are recorded: listed within 60 s of the registration, the whole way back within 300 s on this loaded Mac (the P08 plan said 120 s from restart; booting an emulated BMC alone takes 70-190 s here). The main BMC only lets a person read the satellite's events; it does not take over the satellite's hold. EMULATED BMCs on one Mac.",
+  "blocks": [
+   "fault/kill-bmc",
+   "scale/rack-holds",
+   "scale/rack-view",
+   "scale/satellite",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "A1",
+   "A2",
+   "C1",
+   "F4"
+  ],
+  "file": "stories/e24b-satellite-restart-and-holds.yaml",
+  "has_hardened_form": false,
+  "id": "e24b-satellite-restart-and-holds",
+  "older_evidence": {
+   "dir": "evidence/P09/final/e24b-satellite-restart-and-holds-run3",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261029T234004-e24b-satellite-restart-and-holds"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "scale",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E24b · A satellite restarts and is registered again; a satellite's leak response is visible from the main BMC",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "Two emulated BMCs work as a pair: one in charge, one waiting with a copy of the other's evidence ledger. Water is reported to the one in charge, so a safety hold opens. Then the one in charge is killed. The partner must notice, take over within 20 seconds, still hold the leak hold, and answer a new leak report quickly. PROTOTYPE of a backup-BMC design (not IBM's product); EMULATED, not real hardware.",
+  "blocks": [
+   "fault/kill-bmc",
+   "scale/failover-check",
+   "scale/peer-leak",
+   "scale/peer-pair"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "A1",
+   "A2",
+   "C5"
+  ],
+  "file": "stories/e25-bmc-failover.yaml",
+  "has_hardened_form": false,
+  "id": "e25-bmc-failover",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e25-bmc-failover",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261029T201933-e25-bmc-failover"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "scale"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E25 · The BMC in charge dies while a leak hold is open: does its partner take over and keep the hold?",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "Same pair as E25, but the BMC in charge is frozen instead of killed. After its partner took over it is woken up. It must step down within 10 seconds, and the two must never both claim to be in charge for more than 10 seconds. Two emulated BMCs work as a pair: one in charge, one waiting with a copy of the other's evidence ledger. Water is reported to the one in charge, so a safety hold opens. Then the one in charge is killed. The partner must notice, take over within 20 seconds, still hold the leak hold, and answer a new leak report quickly. PROTOTYPE of a backup-BMC design (not IBM's product); EMULATED, not real hardware.",
+  "blocks": [
+   "fault/kill-bmc",
+   "scale/failover-check",
+   "scale/peer-leak",
+   "scale/peer-pair"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "A1",
+   "A2",
+   "C5"
+  ],
+  "file": "stories/e25b-split-brain.yaml",
+  "has_hardened_form": false,
+  "id": "e25b-split-brain",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e25b-split-brain",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T025400-e25b-split-brain"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "scale"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E25b · The frozen BMC wakes up after its partner took over: who is in charge?",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "A pretend rack has a power budget of 1000 W and normally draws 600 W. Within 2 seconds its workload wants 1300 W. The BMC must notice, set a power cap just under the budget, confirm it by reading it back, and keep the rack under budget; when the load is normal again it must remove the cap. A second run lets the limiter ignore the cap: the BMC must record the failure and raise an escalation. MODEL of rack power with fixed numbers, EMULATED BMC; not real hardware.",
+  "blocks": [
+   "facility/power-model",
+   "facility/power-surge",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "F5",
+   "F6",
+   "F7"
+  ],
+  "file": "stories/e26-surge-capping.yaml",
+  "has_hardened_form": false,
+  "id": "e26-surge-capping",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e26-surge-capping",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261029T202154-e26-surge-capping"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "facility",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E26 · The rack suddenly wants far more power than its budget: does the BMC cap it, prove it, and lift the cap afterwards?",
+  "vars": {
+   "cap_fail": false,
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "The ledger is verified, one entry is quietly altered, and the independent checker finds it and names the entry. Software signing key (no hardware root of trust). Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "fault/ledger-tamper",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/e27-ledger-tamper.yaml",
+  "has_hardened_form": false,
+  "id": "e27-ledger-tamper",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e27-ledger-tamper",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T025612-e27-ledger-tamper"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "signal",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E27 · Someone edits the evidence ledger; the independent checker names the exact entry",
+  "vars": {}
+ },
+ {
+  "audience_note": "The ledger is verified, one entry is quietly altered, and the independent checker finds it and names the entry. Software signing key (no hardware root of trust). Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "fault/ledger-tamper",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/e27b-ledger-delete.yaml",
+  "has_hardened_form": false,
+  "id": "e27b-ledger-delete",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e27b-ledger-delete",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T025745-e27b-ledger-delete"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "signal",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E27 · Ledger tamper by delete_entry: the independent checker names entry 1",
+  "vars": {}
+ },
+ {
+  "audience_note": "The ledger is verified, one entry is quietly altered, and the independent checker finds it and names the entry. Software signing key (no hardware root of trust). Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "fault/ledger-tamper",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/e27c-ledger-truncate.yaml",
+  "has_hardened_form": false,
+  "id": "e27c-ledger-truncate",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e27c-ledger-truncate",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T025911-e27c-ledger-truncate"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "signal",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E27 · Ledger tamper by truncate: the independent checker names entry 3",
+  "vars": {}
+ },
+ {
+  "audience_note": "Before the BMC sends any firmware to the device it checks that this exact file is on a list signed by the release signer: not unsigned, not signed by someone else, not expired, not withdrawn, not a changed file, not too old, not a list altered after signing, and that a list exists at all. Each wrong form is refused, the device never receives a byte, and the signed ledger says why. Then the correct package goes through. Emulated device; test keys; real key custody needs hardware.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/device-state",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e30-release-refused.yaml",
+  "has_hardened_form": false,
+  "id": "e30-release-refused",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e30-release-refused",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T030032-e30-release-refused"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E30 · Wrong papers: eight ways to present a firmware package, all refused before a single byte moves",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "A critical leak makes the Coordinator refuse updates. The front door (the normal update object) is refused before any byte moves. This story knocks on the other doors and reports honestly whether any firmware byte reached the pretend device. Emulated, not real hardware; test keys.",
+  "blocks": [
+   "facility/cdu",
+   "facility/leak",
+   "facility/leak-state",
+   "lifecycle/device-state",
+   "lifecycle/update-path-probe",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "F1",
+   "F3",
+   "F4",
+   "L1",
+   "L2",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e30a-update-path-probe.yaml",
+  "has_hardened_form": false,
+  "id": "e30a-update-path-probe",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e30a-update-path-probe",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T030436-e30a-update-path-probe"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "facility",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E30a · Side doors: does every way of starting an update ask the Safety Coordinator first?",
+  "vars": {
+   "expect": "",
+   "image": "default",
+   "path": "item-dbus",
+   "release": "signed"
+  }
+ },
+ {
+  "audience_note": "New firmware is stored in the spare bank. A person with root on the BMC drives the device's reset line directly, skipping the Safety Coordinator. The device restarts but, with no signed permit, keeps the old firmware and leaves the new one waiting. Emulated device we wrote: a design demonstration of a permit policy, not a vendor feature; real hardware needs its own policy. Test keys.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/activate",
+   "lifecycle/device-state",
+   "lifecycle/post-update-attest",
+   "lifecycle/reset-path",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e31a-reset-forced-line.yaml",
+  "has_hardened_form": false,
+  "id": "e31a-reset-forced-line",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e31a-reset-forced-line",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T030704-e31a-reset-forced-line"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E31a · Someone pulls the reset line directly: the stored firmware does not start",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "New firmware is stored in the spare bank and the device is power-cycled by something that is not the BMC (front panel, host power event, tray power). It restarts on the old firmware; the stored image waits. Emulated device we wrote: a design demonstration of a permit policy, not a vendor feature; real hardware needs its own policy. Test keys.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/activate",
+   "lifecycle/device-state",
+   "lifecycle/post-update-attest",
+   "lifecycle/reset-path",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e31b-reset-power-cycle.yaml",
+  "has_hardened_form": false,
+  "id": "e31b-reset-power-cycle",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e31b-reset-power-cycle",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T031004-e31b-reset-power-cycle"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E31b · A power cycle from outside the BMC: the stored firmware does not start",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "New firmware waits in the spare bank. The BMC reboots hard. The device is not reset by that and still holds the same state afterwards. (What the BMC forgets about a waiting staged update across its own reboot is a separate finding, see the P07a log.) Emulated device we wrote: a design demonstration of a permit policy, not a vendor feature; real hardware needs its own policy. Test keys.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/device-state",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "system/bmc-reboot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e31c-reset-bmc-reboot.yaml",
+  "has_hardened_form": false,
+  "id": "e31c-reset-bmc-reboot",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e31c-reset-bmc-reboot",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T031308-e31c-reset-bmc-reboot"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E31c · The BMC itself reboots: the device and its stored firmware are left alone",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "New firmware waits in the spare bank. The running bank is damaged and the device is restarted without a permit. Its old self-repair would have started the waiting image; now it goes to recovery mode instead and keeps the image untouched. Emulated device we wrote: a design demonstration of a permit policy, not a vendor feature; real hardware needs its own policy. Test keys.",
+  "blocks": [
+   "core/ledger-verify",
+   "fault/corrupt-image",
+   "lifecycle/device-state",
+   "lifecycle/reset-path",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L6",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e31d-reset-damaged-bank.yaml",
+  "has_hardened_form": false,
+  "id": "e31d-reset-damaged-bank",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e31d-reset-damaged-bank",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T031611-e31d-reset-damaged-bank"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E31d · The running bank is damaged next to an image nobody allowed: the device does not start it",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "HARDENED image variant (forced first password change). New firmware (1.1.0) is stored in the device's spare bank and the BMC waits for a safe moment to switch. Then the BMC reboots hard. Before the fix (finding F4 of the earlier phase) the BMC forgot it was waiting, so the later switch-over ran the new firmware without a fresh trust check or health window. Now the BMC keeps a note, starts waiting again at boot, and the late switch-over is attested and confirmed like any other. EMULATED device and BMC.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/activate",
+   "lifecycle/device-state",
+   "lifecycle/pending-activation-check",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "shield/first-login",
+   "system/bmc-boot",
+   "system/bmc-reboot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C3",
+   "H3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e31e-staged-update-survives-bmc-reboot-hardened.yaml",
+  "has_hardened_form": true,
+  "id": "e31e-staged-update-survives-bmc-reboot-hardened",
+  "older_evidence": {
+   "dir": "evidence/P09/final/e31e-staged-update-survives-bmc-reboot-hardened-run1",
+   "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
+   "ok": true,
+   "run_id": "20261029T225534-e31e-staged-update-survives-bmc-reboot-hardened"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "shield",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E31e · The BMC reboots while an update waits: is the late switch-over still checked?",
+  "vars": {
+   "image": "hardened"
+  }
+ },
+ {
+  "audience_note": "New firmware (1.1.0) is stored in the device's spare bank and the BMC waits for a safe moment to switch. Then the BMC reboots hard. Before the fix (finding F4 of the earlier phase) the BMC forgot it was waiting, so the later switch-over ran the new firmware without a fresh trust check or health window. Now the BMC keeps a note, starts waiting again at boot, and the late switch-over is attested and confirmed like any other. EMULATED device and BMC.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/activate",
+   "lifecycle/device-state",
+   "lifecycle/pending-activation-check",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "system/bmc-reboot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e31e-staged-update-survives-bmc-reboot.yaml",
+  "has_hardened_form": false,
+  "id": "e31e-staged-update-survives-bmc-reboot",
+  "older_evidence": {
+   "dir": "evidence/P09/final/e31e-staged-update-survives-bmc-reboot-run3",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261029T182956-e31e-staged-update-survives-bmc-reboot"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E31e · The BMC reboots while an update waits: is the late switch-over still checked?",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "A critical leak opens a safety hold. Releasing it must be done by accountable people: the Coordinator accepts a release only when two different people, in the roles the signed roster asks for (here a safety officer and a facility engineer), have each signed 'I release this hold'. This story tries to release it wrongly seven ways (nobody reachable, a typed-in name, one person, the same person twice, the wrong roles, a signature for another hold, an expired signature); each is refused, the hold stays open, and the ledger says why. Then two right people release it, the ledger names them, and the same signatures sent again for a later leak are refused. There is no emergency back door in this prototype: if the approvers cannot be reached the hold stays (safe, but stuck). Emulated bench, test keys: real key custody and identity proofing need hardware and operations.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/hold-release",
+   "core/ledger-verify",
+   "facility/cdu",
+   "facility/leak",
+   "facility/leak-state",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "F1",
+   "F3",
+   "F4",
+   "L6"
+  ],
+  "file": "stories/e32-hold-release.yaml",
+  "has_hardened_form": false,
+  "id": "e32-hold-release",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e32-hold-release",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261029T200709-e32-hold-release"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E32 · Two keyholders or nothing: how a safety hold can and cannot be released",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "HARDENED image variant (forced first password change). A critical leak opens a safety hold. Besides the signed approvals of E32, the hold can be released by two different people logged in to the BMC's web interface as Operator or Administrator. The BMC takes who they are from the login, not from the request. A read-only account is refused, the same person twice counts once, and someone with a root shell who calls the Coordinator directly is refused because the call must come from the web service. Every step is in the ledger with name and role. EMULATED BMC. The web service runs as root on OpenBMC, so this protects against mistakes and ordinary callers, not against a hostile root.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/hold-release-redfish",
+   "core/ledger-verify",
+   "facility/cdu",
+   "facility/leak",
+   "facility/leak-state",
+   "shield/first-login",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "F1",
+   "F3",
+   "F4",
+   "H3"
+  ],
+  "file": "stories/e32b-hold-release-redfish-hardened.yaml",
+  "has_hardened_form": true,
+  "id": "e32b-hold-release-redfish-hardened",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/review-fixes/final/e32b-hold-release-redfish-hardened-r3",
+   "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
+   "ok": true,
+   "run_id": "20261102T070232-e32b-hold-release-redfish-hardened"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "shield",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E32b · Two logged-in people or nothing: releasing a safety hold through the web interface",
+  "vars": {
+   "image": "hardened"
+  }
+ },
+ {
+  "audience_note": "A critical leak opens a safety hold. Besides the signed approvals of E32, the hold can be released by two different people logged in to the BMC's web interface as Operator or Administrator. The BMC takes who they are from the login, not from the request. A read-only account is refused, the same person twice counts once, and someone with a root shell who calls the Coordinator directly is refused because the call must come from the web service. Every step is in the ledger with name and role. EMULATED BMC. The web service runs as root on OpenBMC, so this protects against mistakes and ordinary callers, not against a hostile root.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/hold-release-redfish",
+   "core/ledger-verify",
+   "facility/cdu",
+   "facility/leak",
+   "facility/leak-state",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "F1",
+   "F3",
+   "F4"
+  ],
+  "file": "stories/e32b-hold-release-redfish.yaml",
+  "has_hardened_form": false,
+  "id": "e32b-hold-release-redfish",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/track-C/18/final/e32b-hold-release-redfish-run3",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261101T232600-e32b-hold-release-redfish"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E32b · Two logged-in people or nothing: releasing a safety hold through the web interface",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "The BMC's evidence ledger records every decision. A black box that only lives inside the BMC could be erased by someone who takes over the BMC, so every few seconds the Coordinator sends the new ledger lines and a signed checkpoint to a witness on a separate machine. The witness keeps its own copy and checks that each checkpoint continues the last. This story shows: a normal restart raises no alarm; a stopped Coordinator is only 'silent' and that clears when it returns; and a person with root who cuts off the end of the ledger, deletes it, or deletes it together with its signing key is caught, with the witness still holding the original. Emulated witness on the same Mac, test keys: a real witness is a separate trusted machine, and a determined root could still sign a consistent alternative future (it cannot rewrite what the witness already holds).",
+  "blocks": [
+   "core/witness-check",
+   "facility/cdu",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C3",
+   "F3",
+   "L6"
+  ],
+  "file": "stories/e33-ledger-witness.yaml",
+  "has_hardened_form": false,
+  "id": "e33-ledger-witness",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e33-ledger-witness",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261029T200941-e33-ledger-witness"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E33 · Tearing pages out of the evidence ledger: the independent witness keeps its own copy and notices",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "The first copy of the BMC's firmware is damaged (its boot loader is zeroed). The BMC never answers on it; after five minutes the bench switches to the second, good copy and the management interface comes back. The recovery time is measured from power-on. BENCH-EMULATED: the bench plays the BMC's watchdog and second flash copy by relaunching the emulator with the other image; this is not a hardware watchdog, a boot-source switch, secure boot or a flash-programmer recovery (those need real hardware), and it does not exercise the OpenBMC update manager (blocked until the security list has been asked). Timings are emulated.",
+  "blocks": [
+   "lifecycle/bmc-recover",
+   "observe/redfish-get"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "A2",
+   "C4",
+   "L6"
+  ],
+  "file": "stories/e34-bmc-recover.yaml",
+  "has_hardened_form": false,
+  "id": "e34-bmc-recover",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e34-bmc-recover",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T031815-e34-bmc-recover"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "lifecycle",
+   "observe"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E34 · A damaged BMC image: the bench's watchdog falls back to the good copy and the time is measured",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "This time the damage is in the kernel image of the first copy instead of the boot loader. The result must be the same: the bench falls back to the good copy. BENCH-EMULATED: the bench plays the BMC's watchdog and second flash copy by relaunching the emulator with the other image; this is not a hardware watchdog, a boot-source switch, secure boot or a flash-programmer recovery (those need real hardware), and it does not exercise the OpenBMC update manager (blocked until the security list has been asked). Timings are emulated.",
+  "blocks": [
+   "lifecycle/bmc-recover",
+   "observe/redfish-get"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "A2",
+   "C4",
+   "L6"
+  ],
+  "file": "stories/e34b-bmc-recover-kernel.yaml",
+  "has_hardened_form": false,
+  "id": "e34b-bmc-recover-kernel",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e34b-bmc-recover-kernel",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T032444-e34b-bmc-recover-kernel"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "lifecycle",
+   "observe"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E34b · The kernel part of the first BMC image is damaged: same recovery",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "The first image is untouched. It must come up on its own, well inside the watchdog time, and the bench must not fall back. BENCH-EMULATED: the bench plays the BMC's watchdog and second flash copy by relaunching the emulator with the other image; this is not a hardware watchdog, a boot-source switch, secure boot or a flash-programmer recovery (those need real hardware), and it does not exercise the OpenBMC update manager (blocked until the security list has been asked). Timings are emulated.",
+  "blocks": [
+   "lifecycle/bmc-recover",
+   "observe/redfish-get"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "A2",
+   "C4",
+   "L6"
+  ],
+  "file": "stories/e34c-bmc-good-image-kept.yaml",
+  "has_hardened_form": false,
+  "id": "e34c-bmc-good-image-kept",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e34c-bmc-good-image-kept",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T033109-e34c-bmc-good-image-kept"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "lifecycle",
+   "observe"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E34c · A good first image is not abandoned",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "The BMC updates the emulated accelerator's firmware from 1.0.0 to 1.1.0 in one go: the gate asks the Coordinator first, the image goes into the spare bank and is checked by the device, the device restarts on it, the trust plane checks it again with the signed values for 1.1.0, and after a healthy window the update is confirmed. Emulated device, test keys; not real hardware. This is the same story as the default-image one, run on the HARDENED image (forced first password change, no IPMI over LAN, image signature check on). Emulated, not real hardware.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/dark-time",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "shield/first-login",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C3",
+   "H3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "L7",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e35a-hardened-update-one-pass.yaml",
+  "has_hardened_form": true,
+  "id": "e35a-hardened-update-one-pass",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e35a-hardened-update-one-pass",
+   "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
+   "ok": true,
+   "run_id": "20261030T054858-e35a-hardened-update-one-pass"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "shield",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E35a · A one-step firmware update on the hardened BMC image",
+  "vars": {
+   "image": "hardened"
+  }
+ },
+ {
+  "audience_note": "A valid package whose firmware measures like tampered firmware. The device accepts it and restarts on it, but the BMC's fresh trust check does not match the signed known-good values for that version: the device is quarantined, the update fails, and the BMC puts 1.0.0 back by itself and proves that worked. Two holds then make a person look (the device is untrusted, the last update was rolled back); after they are released a good update goes through. Emulated device, test keys; not real hardware. This is the same story as the default-image one, run on the HARDENED image (forced first password change, no IPMI over LAN, image signature check on). Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "lifecycle/device-state",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "shield/first-login",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "H3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e35b-hardened-bad-firmware.yaml",
+  "has_hardened_form": true,
+  "id": "e35b-hardened-bad-firmware",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e35b-hardened-bad-firmware",
+   "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
+   "ok": true,
+   "run_id": "20261030T055150-e35b-hardened-bad-firmware"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "shield",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E35b · Bad new firmware on the hardened BMC image: caught, rolled back, held",
+  "vars": {
+   "image": "hardened"
+  }
+ },
+ {
+  "audience_note": "Four things are broken on the emulated BMC, one after another. The Safety Coordinator is killed (systemd restarts it) and stopped (the healing service restarts it and says so in the ledger). Its rule file and the signed known-good values are damaged: the healing service notices that the fingerprints differ from the read-only golden copies made when the image was built, puts the files back, restarts the Coordinator, and records only paths and fingerprints. The evidence ledger is never repaired: its chain must still verify at the end. Prototype scope: Sentinel's own services and files. Emulated; not real hardware. This is the same story as the default-image one, run on the HARDENED image (forced first password change, no IPMI over LAN, image signature check on). Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "lifecycle/heal-check",
+   "shield/first-login",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "H3",
+   "L6"
+  ],
+  "file": "stories/e35c-hardened-heal.yaml",
+  "has_hardened_form": true,
+  "id": "e35c-hardened-heal",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e35c-hardened-heal",
+   "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
+   "ok": true,
+   "run_id": "20261030T055643-e35c-hardened-heal"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "shield",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E35c · The hardened BMC repairs itself",
+  "vars": {
+   "image": "hardened"
+  }
+ },
+ {
+  "audience_note": "The same firmware update is made twice at each of three image sizes (16, 64 and 256 KiB): once in one step and once staged. The device is taken out of service for the whole transfer in the one-step case and only for the reset in the staged case. Emulated device and an emulated slow management link (8000 bytes per second from the BMC to the device); the numbers are measured from the device's own events, not typed in, and are NOT real hardware timings. The table and the straight-line model are built from the run bundle by bench/timing-table.py.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/activate",
+   "lifecycle/dark-time",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "L7",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e36a-timing-slow-link.yaml",
+  "has_hardened_form": false,
+  "id": "e36a-timing-slow-link",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e36a-timing-slow-link",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T033224-e36a-timing-slow-link"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E36a · Same update, three image sizes, a slow link: how long is the device out of service, one-step against staged",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "Two image sizes (64 and 256 KiB) on a faster link, to see how the one-step time shrinks with the link while the staged window stays the same. Emulated device and an emulated slow management link (32000 bytes per second from the BMC to the device); the numbers are measured from the device's own events, not typed in, and are NOT real hardware timings. The table and the straight-line model are built from the run bundle by bench/timing-table.py.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/activate",
+   "lifecycle/dark-time",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "L7",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e36b-timing-faster-link.yaml",
+  "has_hardened_form": false,
+  "id": "e36b-timing-faster-link",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e36b-timing-faster-link",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T035232-e36b-timing-faster-link"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E36b · The same comparison on a link four times faster",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "Three image sizes (16, 64 and 128 KiB) updated one-step and staged, on a link so slow that it is the bottleneck. Emulated device and an emulated management link set to 1000 bytes per second; the link rate IS the bottleneck in this run (it is below the roughly 2.3 KB/s that the protocol round trips allow in the emulator). Numbers are measured from the device's own events, not typed in, and are NOT real hardware timings. Table and model: bench/timing-table.py.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/activate",
+   "lifecycle/dark-time",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "L7",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e36c-timing-binding-1000.yaml",
+  "has_hardened_form": false,
+  "id": "e36c-timing-binding-1000",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e36c-timing-binding-1000",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T040733-e36c-timing-binding-1000"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E36c · A really slow link (1 KB/s): the link, not the protocol, decides the one-step time",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "The same three sizes at 2 KB/s, to check that the one-step time halves when the link is twice as fast. Emulated device and an emulated management link set to 2000 bytes per second; the link rate IS the bottleneck in this run (it is below the roughly 2.3 KB/s that the protocol round trips allow in the emulator). Numbers are measured from the device's own events, not typed in, and are NOT real hardware timings. Table and model: bench/timing-table.py.",
+  "blocks": [
+   "core/ledger-verify",
+   "lifecycle/activate",
+   "lifecycle/dark-time",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "L7",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/e36d-timing-binding-2000.yaml",
+  "has_hardened_form": false,
+  "id": "e36d-timing-binding-2000",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e36d-timing-binding-2000",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T043456-e36d-timing-binding-2000"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E36d · A slow link (2 KB/s): the same comparison at twice the rate",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "When the BMC updates itself it has to restart, and for roughly two minutes nothing is watching the fans, the pumps or the leak sensors. This story restarts the emulated BMC the plain way, with no preparation, next to a model of a rack whose fans stop when the BMC is gone (the worst case seen in public evidence). It measures how long the BMC was away, how hot the model rack got, whether the host had to stop its work, and whether a leak that started during the window was ever noticed. BENCH-EMULATED: the restart is a reboot of the same image (no image is replaced), the rack and the host are a model of ours, timings are emulated. This is not a test of the real OpenBMC update manager (blocked until the security list has been asked) and not hardware. What real fans do while a real BMC resets is unknown.",
+  "blocks": [
+   "facility/cdu",
+   "facility/thermal-plant",
+   "lifecycle/bmc-self-update",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "A2",
+   "C1",
+   "F2",
+   "F3",
+   "L6"
+  ],
+  "file": "stories/e37-bmc-restart-classic.yaml",
+  "has_hardened_form": false,
+  "id": "e37-bmc-restart-classic",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e37-bmc-restart-classic",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T045701-e37-bmc-restart-classic"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "facility",
+   "lifecycle",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E37 · The classic BMC restart: nobody watches the rack for about two minutes",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "Same model rack and same restart as E37, but this time the Coordinator prepares first. It asks its rules whether a restart is allowed, tells the rack to hold a safe fan setting and to raise an alarm if the BMC is silent for 30 seconds, and notes where the cooling unit's event log has got. A leak starts while the BMC is away. After the restart the Coordinator reads everything that happened in the gap, answers the leak as if it had been live, and stands the watchdog down. BENCH-EMULATED: the restart is a reboot of the same image (no image is replaced), the rack and the host are a model of ours, timings are emulated. This is not a test of the real OpenBMC update manager (blocked until the security list has been asked) and not hardware. What real fans do while a real BMC resets is unknown.",
+  "blocks": [
+   "facility/cdu",
+   "facility/thermal-plant",
+   "lifecycle/bmc-self-update",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "A2",
+   "C1",
+   "F2",
+   "F3",
+   "L6"
+  ],
+  "file": "stories/e38-bmc-restart-prepared.yaml",
+  "has_hardened_form": false,
+  "id": "e38-bmc-restart-prepared",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e38-bmc-restart-prepared",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T050104-e38-bmc-restart-prepared"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "facility",
+   "lifecycle",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E38 · The prepared BMC restart: safe fans, a watchdog on the host, and catch-up afterwards",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "A BMC update goes wrong: the new image is damaged and the BMC never comes back on it. The Coordinator prepared first (safe fan setting, watchdog on the host). After five minutes the bench plays the BMC's hardware watchdog and starts the other, good image; the story then shows how long the BMC was away in total and how the model rack fared. BENCH-EMULATED: the fallback is the bench relaunching the emulator with the other image, the rack and host are a model of ours, timings are emulated; this is not a real watchdog, boot-source switch, secure boot or flash recovery, and not a test of the real update manager. The Coordinator's catch-up is not shown here: the emulator's writable state is lost when it is relaunched (see E38 for the catch-up).",
+  "blocks": [
+   "facility/cdu",
+   "facility/thermal-plant",
+   "lifecycle/bmc-recover",
+   "observe/redfish-get",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "A2",
+   "C1",
+   "C4",
+   "F2",
+   "F3",
+   "L6"
+  ],
+  "file": "stories/e39-bmc-bad-image-prepared.yaml",
+  "has_hardened_form": false,
+  "id": "e39-bmc-bad-image-prepared",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e39-bmc-bad-image-prepared",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T050359-e39-bmc-bad-image-prepared"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "facility",
+   "lifecycle",
+   "observe",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E39 · A damaged new BMC image: the rack stays safe while the bench falls back to the good copy",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "Two emulated BMCs work as a pair, one in charge and one waiting with a copy of the other's evidence ledger. A leak hold is open. The waiting BMC is updated first (switched to the new firmware image) and must rejoin with a checked copy of the ledger. Only then does the BMC in charge go down for its own update: the updated partner takes over within 20 s with the hold still open, a new leak is answered, and the former BMC in charge comes back on the new image as the waiting partner. A watcher polls the BMC in charge about every second the whole time: the hold must be open at every poll, and the new BMC must hold every ledger entry the old one had. EMULATED: a relaunch with another image file stands in for a BMC update; the real BMC update procedure (upload, signature, dual flash) is not exercised.",
+  "blocks": [
+   "fault/kill-bmc",
+   "lifecycle/standby-first-update",
+   "scale/failover-check",
+   "scale/hold-watch",
+   "scale/peer-leak",
+   "scale/peer-pair"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "A1",
+   "A2",
+   "C5",
+   "L7"
+  ],
+  "file": "stories/e39b-standby-first-update.yaml",
+  "has_hardened_form": false,
+  "id": "e39b-standby-first-update",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/review-fixes/final/e39b-standby-first-update-r3",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261102T072533-e39b-standby-first-update"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "lifecycle",
+   "scale"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E39b · Update the waiting BMC first: the pair keeps its leak hold through a BMC update",
+  "vars": {
+   "expect_change": false,
+   "image_new": "default",
+   "image_old": "default"
+  }
+ },
+ {
+  "audience_note": "The BMC serves a page of numbers in the standard monitoring format (OpenMetrics). After a leak and a power surge have happened, the page is read the way Prometheus would read it, checked against what the BMC itself says, and the rack's energy is turned into a carbon ESTIMATE with its public source. Emulated BMC, modelled power and energy; the carbon figure is a rough estimate, not a measurement.",
+  "blocks": [
+   "facility/cdu",
+   "facility/leak",
+   "facility/power-model",
+   "facility/power-surge",
+   "observe/carbon-report",
+   "observe/metrics-check",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "F1",
+   "F3",
+   "F5",
+   "F6",
+   "F7"
+  ],
+  "file": "stories/e40-metrics-and-carbon.yaml",
+  "has_hardened_form": false,
+  "id": "e40-metrics-and-carbon",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/e40-metrics-and-carbon",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261029T202436-e40-metrics-and-carbon"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "facility",
+   "observe",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E40 · The BMC's numbers in the format monitoring tools read, and what the energy means in CO2",
+  "vars": {
+   "image": "default",
+   "region": "GB-2024"
+  }
+ },
+ {
+  "audience_note": "HARDENED image variant (forced first password change). After a power surge has been capped by the BMC, the rack's power is read two ways: from the monitoring page (OpenMetrics, as in E40) and from the standard Redfish interface (EnvironmentMetrics: current power and the power limit). The BMC publishes the model's power to its internal bus as a standard sensor; the web service turns that into Redfish. The two readings must agree within 5 %, and the power limit Redfish shows must be the cap the BMC set. MODEL power, EMULATED BMC: both numbers come from the same model, so this proves the plumbing agrees, not that any meter is right.",
+  "blocks": [
+   "facility/cdu",
+   "facility/power-model",
+   "facility/power-surge",
+   "observe/metrics-check",
+   "observe/metrics-vs-redfish",
+   "shield/first-login",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "F3",
+   "F5",
+   "F6",
+   "F7",
+   "H3"
+  ],
+  "file": "stories/e40b-metrics-vs-redfish-hardened.yaml",
+  "has_hardened_form": true,
+  "id": "e40b-metrics-vs-redfish-hardened",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/track-C/13/final/e40b-metrics-vs-redfish-hardened-run1",
+   "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
+   "ok": true,
+   "run_id": "20261101T230855-e40b-metrics-vs-redfish-hardened"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "facility",
+   "observe",
+   "shield",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E40b · Two ways to read the rack's power agree: the monitoring page and Redfish",
+  "vars": {
+   "image": "hardened"
+  }
+ },
+ {
+  "audience_note": "After a power surge has been capped by the BMC, the rack's power is read two ways: from the monitoring page (OpenMetrics, as in E40) and from the standard Redfish interface (EnvironmentMetrics: current power and the power limit). The BMC publishes the model's power to its internal bus as a standard sensor; the web service turns that into Redfish. The two readings must agree within 5 %, and the power limit Redfish shows must be the cap the BMC set. MODEL power, EMULATED BMC: both numbers come from the same model, so this proves the plumbing agrees, not that any meter is right.",
+  "blocks": [
+   "facility/cdu",
+   "facility/power-model",
+   "facility/power-surge",
+   "observe/metrics-check",
+   "observe/metrics-vs-redfish",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "F3",
+   "F5",
+   "F6",
+   "F7"
+  ],
+  "file": "stories/e40b-metrics-vs-redfish.yaml",
+  "has_hardened_form": false,
+  "id": "e40b-metrics-vs-redfish",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/track-C/13/final/e40b-metrics-vs-redfish-run3",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261101T230641-e40b-metrics-vs-redfish"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "facility",
+   "observe",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E40b · Two ways to read the rack's power agree: the monitoring page and Redfish",
+  "vars": {
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "Reports travel from the accelerator to the BMC over an I²C cable. The cable is cut for a minute and then reconnected; after that more reports are sent. Nobody restarts anything and the bench does not help the BMC find the device again. EMULATED: the cable is a connection in this Mac's software; a real cable, connector or device can fail in more ways.",
+  "blocks": [
+   "fault/cut-lane",
+   "fault/restore-lane",
+   "observe/hold",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C4",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/e41-lane-recovery.yaml",
+  "has_hardened_form": false,
+  "id": "e41-lane-recovery",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/track-C/15/final/e41-lane-recovery-run3",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261101T233359-e41-lane-recovery"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "observe",
+   "signal",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E41 · A cable is cut for a long time and put back: do the reports flow again without anyone helping the BMC?",
+  "vars": {
+   "cut_s": 60,
+   "forget": false,
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "HARDENED image variant (forced first password change). Reports travel from the accelerator to the BMC over an I²C cable. The cable is cut for a while; while it is unplugged the accelerator is reset and, when the cable is put back, it has forgotten the address the BMC gave it and ignores everything except 'who are you?'. The bench does nothing to help the BMC. A watcher inside the BMC notices the silent device, forgets the endpoint, sets it up again and records the outage; after that reports flow again. EMULATED: the device, the cable and the I²C controller are emulators; the emulator cannot model a device that really powers off and on, so 'forgot its address' is modelled by the device.",
+  "blocks": [
+   "fault/cut-lane",
+   "fault/restore-lane",
+   "observe/hold",
+   "shield/first-login",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored",
+   "signal/lane-watch",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C4",
+   "H3",
+   "S2",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/e41b-lane-reset-rediscovery-hardened.yaml",
+  "has_hardened_form": true,
+  "id": "e41b-lane-reset-rediscovery-hardened",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/review-fixes/final/e41b-lane-reset-rediscovery-hardened-r3",
+   "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
+   "ok": true,
+   "run_id": "20261102T070959-e41b-lane-reset-rediscovery-hardened"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "observe",
+   "shield",
+   "signal",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E41b · The accelerator is reset and forgets its address: does the BMC set it up again by itself?",
+  "vars": {
+   "cut_s": 20,
+   "image": "hardened"
+  }
+ },
+ {
+  "audience_note": "Reports travel from the accelerator to the BMC over an I²C cable. The cable is cut for a while; while it is unplugged the accelerator is reset and, when the cable is put back, it has forgotten the address the BMC gave it and ignores everything except 'who are you?'. The bench does nothing to help the BMC. A watcher inside the BMC notices the silent device, forgets the endpoint, sets it up again and records the outage; after that reports flow again. EMULATED: the device, the cable and the I²C controller are emulators; the emulator cannot model a device that really powers off and on, so 'forgot its address' is modelled by the device.",
+  "blocks": [
+   "fault/cut-lane",
+   "fault/restore-lane",
+   "observe/hold",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored",
+   "signal/lane-watch",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C4",
+   "S2",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/e41b-lane-reset-rediscovery.yaml",
+  "has_hardened_form": false,
+  "id": "e41b-lane-reset-rediscovery",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/track-C/15/final/e41b-lane-reset-rediscovery-run3",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261101T234123-e41b-lane-reset-rediscovery"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "observe",
+   "signal",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "E41b · The accelerator is reset and forgets its address: does the BMC set it up again by itself?",
+  "vars": {
+   "cut_s": 20,
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "HARDENED image variant (forced first password change). The ledger is signed with a key. Here the key moves from a file into a pretend TPM chip: the file is gone, the same key signs after a restart and the old ledger still verifies. Then the chip is cleared (or removed): the Coordinator must say it has no key, keep a hold open so no update or permit goes ahead, and must never make a new key by itself. A leak is still answered, because the safety response does not need the key. EMULATED: the TPM is a software TPM (swtpm) on the Mac; it protects the key at rest, not from someone who already controls the running BMC.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "facility/cdu",
+   "facility/leak",
+   "facility/leak-state",
+   "shield/first-login",
+   "system/bmc-boot",
+   "trust/tpm-key-check"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "F1",
+   "F3",
+   "F4",
+   "H3",
+   "T3"
+  ],
+  "file": "stories/e42-tpm-ledger-key-hardened.yaml",
+  "has_hardened_form": true,
+  "id": "e42-tpm-ledger-key-hardened",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/review-fixes/final/e42-tpm-ledger-key-hardened-r3",
+   "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
+   "ok": true,
+   "run_id": "20261102T065456-e42-tpm-ledger-key-hardened"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "shield",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E42 · The evidence key lives in a TPM: what if the TPM is cleared or removed?",
+  "vars": {
+   "fault": "tpm-clear",
+   "image": "hardened"
+  }
+ },
+ {
+  "audience_note": "The ledger is signed with a key. Here the key moves from a file into a pretend TPM chip: the file is gone, the same key signs after a restart and the old ledger still verifies. Then the chip is cleared (or removed): the Coordinator must say it has no key, keep a hold open so no update or permit goes ahead, and must never make a new key by itself. A leak is still answered, because the safety response does not need the key. EMULATED: the TPM is a software TPM (swtpm) on the Mac; it protects the key at rest, not from someone who already controls the running BMC.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "facility/cdu",
+   "facility/leak",
+   "facility/leak-state",
+   "system/bmc-boot",
+   "trust/tpm-key-check"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "F1",
+   "F3",
+   "F4",
+   "T3"
+  ],
+  "file": "stories/e42-tpm-ledger-key.yaml",
+  "has_hardened_form": false,
+  "id": "e42-tpm-ledger-key",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/track-C/18/final/e42-tpm-ledger-key-run3",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261101T231821-e42-tpm-ledger-key"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "E42 · The evidence key lives in a TPM: what if the TPM is cleared or removed?",
+  "vars": {
+   "fault": "tpm-clear",
+   "image": "default"
+  }
+ },
+ {
+  "audience_note": "One BMC watches a rack whose power surges past its budget and caps it; its monitoring page and a carbon line are read. Then two emulated BMCs work as a pair: water is reported to the one in charge, it is killed, and its partner takes over within 20 s with the safety hold kept and answers a second leak. EMULATED BMCs, MODEL rack power, not real hardware. (Three BMCs in one view is shown in E24b; here the pair is the second part.)",
+  "blocks": [
+   "facility/cdu",
+   "facility/power-model",
+   "facility/power-surge",
+   "fault/kill-bmc",
+   "observe/carbon-report",
+   "observe/metrics-check",
+   "scale/failover-check",
+   "scale/peer-leak",
+   "scale/peer-pair",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "A1",
+   "A2",
+   "C1",
+   "C5",
+   "F3",
+   "F5",
+   "F6",
+   "F7"
+  ],
+  "file": "stories/flagship-rack-day.yaml",
+  "has_hardened_form": false,
+  "id": "flagship-rack-day",
+  "older_evidence": {
+   "dir": "evidence/P09/final/flagship-rack-day-run3",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T011009-flagship-rack-day"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "facility",
+   "observe",
+   "scale",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "Rack day: a power surge, a leak, and the BMC in charge dies",
+  "vars": {
+   "image": "default",
+   "region": "GB-2024"
+  }
+ },
+ {
+  "audience_note": "A firmware update is staged but not yet switched on. Water reaches the tray. The BMC reboots hard in the middle of it. After the reboot the pending update is still remembered, the leak hold still stops the update, and only once the water is gone and the hold is released does the update go through and get checked again. Then the BMC itself is updated the safe way: a pair of BMCs with a leak hold open, the waiting one updated first, the one in charge taken down, and the updated partner takes over within 20 s with the hold kept and no ledger entry lost (two BMCs; a relaunch with another image file stands in for the BMC update). EMULATED BMC, emulated accelerator, test keys: not real hardware. The takeover in the second part is shown with a separate, freshly started pair of BMCs, not with the BMC that was rebooted earlier in the story.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "facility/cdu",
+   "facility/leak",
+   "facility/leak-state",
+   "fault/kill-bmc",
+   "lifecycle/activate",
+   "lifecycle/pending-activation-check",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "lifecycle/standby-first-update",
+   "scale/failover-check",
+   "scale/hold-watch",
+   "scale/peer-leak",
+   "scale/peer-pair",
+   "system/bmc-boot",
+   "system/bmc-reboot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "A1",
+   "A2",
+   "C1",
+   "C2",
+   "C3",
+   "C5",
+   "F1",
+   "F3",
+   "F4",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "L7",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/flagship-update-under-fire.yaml",
+  "has_hardened_form": false,
+  "id": "flagship-update-under-fire",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/track-C/28/final/flagship-update-under-fire-run3",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261102T002933-flagship-update-under-fire"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "facility",
+   "lifecycle",
+   "scale",
+   "system",
+   "trust"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "Update under fire: a firmware update, a leak and a BMC reboot at the same time",
+  "vars": {
+   "expect_change": false,
+   "image": "default",
+   "image_new": "default",
+   "image_old": "default"
+  }
+ },
+ {
+  "audience_note": "Flagship P04 story. A device with a stolen certificate is attached to the BMC. With the fixes it is refused at the challenge and quarantined; run it again on the unfixed build (--set anchors=none --set verdict=none --set step= --set q=allow --set asks=no): that BMC never asks the device a single identity question, so the Coordinator has nothing to object to and does not stop the part. Emulated; test certificates only.",
+  "blocks": [
+   "core/ledger-verify",
+   "fault/ledger-tamper",
+   "system/bmc-boot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors",
+   "trust/quarantine-check"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/forged-part-refused.yaml",
+  "has_hardened_form": false,
+  "id": "forged-part-refused",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/forged-part-refused",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T051149-forged-part-refused"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "A forged part is refused: with the fixes the BMC checks it, without them the BMC never checks it",
+  "vars": {
+   "anchors": "provisioned",
+   "asks": "yes",
+   "q": "deny",
+   "step": "CHALLENGE",
+   "verdict": "rejected"
+  }
+ },
+ {
+  "audience_note": "Flagship P02 story. An AMD-format memory error crosses the cable as bytes, is decoded into fields, then the cable is cut and the report still arrives. Emulated, not real hardware.",
+  "blocks": [
+   "fault/cut-lane",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/hbm-error-cable-cut.yaml",
+  "has_hardened_form": false,
+  "id": "hbm-error-cable-cut",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/hbm-error-cable-cut",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T051318-hbm-error-cable-cut"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "signal",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "An HBM error travels hop by hop; the cable is cut; the report takes the other lane",
+  "vars": {}
+ },
+ {
+  "audience_note": "After a serious memory error the Coordinator recommends draining the node, holds firmware updates until a person acknowledges, and writes every step to the evidence ledger. Decision engine built; enforcement by real components planned. Emulated, not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "fault/ledger-tamper",
+   "signal/accelerator",
+   "signal/cper-in-redfish",
+   "signal/cper-replay",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C2",
+   "C3",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "S7"
+  ],
+  "file": "stories/hbm-error-to-verdict.yaml",
+  "has_hardened_form": false,
+  "id": "hbm-error-to-verdict",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/hbm-error-to-verdict",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T051446-hbm-error-to-verdict"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "signal",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "An HBM error travels to a verdict, then the evidence is checked",
+  "vars": {}
+ },
+ {
+  "audience_note": "Watch the BMC boot and answer its first Redfish request, step by step. Emulated, not real hardware.",
+  "blocks": [
+   "observe/redfish-get",
+   "observe/sensor-read",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "rerun-p10",
+  "features": [
+   "C1",
+   "C4"
+  ],
+  "file": "stories/hello-bmc.yaml",
+  "has_hardened_form": false,
+  "id": "hello-bmc",
+  "older_evidence": {
+   "dir": "evidence/P09/lrzsz/stories/hello-bmc",
+   "image_sha256": "4f58488f44cc10899c5f88926daa36b96747a6c1e912eb5ed80a9f6e0bf1ceb4",
+   "ok": true,
+   "run_id": "20261101T211309-hello-bmc"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "observe",
+   "system"
+  ],
+  "reason": "outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary",
+  "title": "Hello, BMC",
+  "vars": {
+   "metric": "memory/free"
+  }
+ },
+ {
+  "audience_note": "The emulated accelerator sends 200 hardware-error reports over MCTP-over-I²C (DMTF DSP0237) to the BMC; every one must be stored byte for byte. The I²C device is a QEMU model we added; emulated, not real hardware.",
+  "blocks": [
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/lane-i2c.yaml",
+  "has_hardened_form": false,
+  "id": "lane-i2c",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/lane-i2c",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T051730-lane-i2c"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "signal",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "Error reports over the I²C lane",
+  "vars": {
+   "count": 200
+  }
+ },
+ {
+  "audience_note": "The emulated accelerator sends 200 hardware-error reports over MCTP-over-USB (DMTF DSP0283) to the BMC; every one must be stored byte for byte. The USB device is a QEMU model we added; emulated, not real hardware.",
+  "blocks": [
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/lane-usb.yaml",
+  "has_hardened_form": false,
+  "id": "lane-usb",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/lane-usb",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T051954-lane-usb"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "signal",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "Error reports over the USB lane",
+  "vars": {
+   "count": 200
+  }
+ },
+ {
+  "audience_note": "On the I²C bus the accelerator is reachable at two addresses (two management endpoints on the same two wires). While reports stream we take the first endpoint away; the reports move to the second endpoint on the same bus and none are lost. Emulated, not real hardware.",
+  "blocks": [
+   "fault/cut-lane",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/path-switch.yaml",
+  "has_hardened_form": false,
+  "id": "path-switch",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/path-switch",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T052217-path-switch"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "signal",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "One cable, two paths: switch without a second cable",
+  "vars": {}
+ },
+ {
+  "audience_note": "Hard reset, then a clean restart; after each the BMC must answer Redfish again. Emulated, not real hardware.",
+  "blocks": [
+   "observe/redfish-get",
+   "system/bmc-boot",
+   "system/bmc-reboot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "C4"
+  ],
+  "file": "stories/reboot-check.yaml",
+  "has_hardened_form": false,
+  "id": "reboot-check",
+  "older_evidence": {
+   "dir": "evidence/P09-regression/final/reboot-check",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261030T052410-reboot-check"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "observe",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "Restart the BMC and check it recovers",
+  "vars": {}
+ },
+ {
+  "audience_note": "One emulated BMC is kept busy with firmware updates and bad updates that must be rolled back, while a recorder measures its programs. EMULATED BMC (QEMU), emulated timing: not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "fault/unplug-accelerator",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "observe/soak-record",
+   "system/bmc-boot",
+   "system/bmc-reboot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "B4",
+   "C1",
+   "C2",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "S5",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/soak-segment-1.yaml",
+  "has_hardened_form": false,
+  "id": "soak-segment-1",
+  "older_evidence": null,
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "observe",
+   "signal",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "Soak segment (60 update and rollback cycles)",
+  "vars": {}
+ },
+ {
+  "audience_note": "One emulated BMC is kept busy with firmware updates and bad updates that must be rolled back, while a recorder measures its programs. EMULATED BMC (QEMU), emulated timing: not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "fault/unplug-accelerator",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "observe/soak-record",
+   "system/bmc-boot",
+   "system/bmc-reboot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "B4",
+   "C1",
+   "C2",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "S5",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/soak-segment-2.yaml",
+  "has_hardened_form": false,
+  "id": "soak-segment-2",
+  "older_evidence": null,
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "observe",
+   "signal",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "Soak segment (8 update and rollback cycles)",
+  "vars": {}
+ },
+ {
+  "audience_note": "One emulated BMC is kept busy with firmware updates and bad updates that must be rolled back, while a recorder measures its programs. EMULATED BMC (QEMU), emulated timing: not real hardware.",
+  "blocks": [
+   "core/coordinator-decision",
+   "core/ledger-verify",
+   "fault/unplug-accelerator",
+   "lifecycle/post-update-attest",
+   "lifecycle/rollback-check",
+   "lifecycle/stage-update",
+   "observe/soak-record",
+   "system/bmc-boot",
+   "system/bmc-reboot",
+   "trust/attach-device",
+   "trust/attestation-verdict",
+   "trust/provision-anchors"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "B4",
+   "C1",
+   "C2",
+   "C3",
+   "L1",
+   "L2",
+   "L3",
+   "L4",
+   "L5",
+   "S5",
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "file": "stories/soak-segment-3.yaml",
+  "has_hardened_form": false,
+  "id": "soak-segment-3",
+  "older_evidence": null,
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "core",
+   "lifecycle",
+   "observe",
+   "signal",
+   "system",
+   "trust"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "Soak segment (7 update and rollback cycles)",
+  "vars": {}
+ },
+ {
+  "audience_note": "The accelerator has three independent lanes to the BMC: serial, I²C and USB. While reports are streaming we cut the serial lane, then the I²C lane; the reports move down the chain and every one is stored. Emulated, not real hardware.",
+  "blocks": [
+   "fault/cut-lane",
+   "signal/accelerator",
+   "signal/cper-replay",
+   "signal/cper-stored",
+   "system/bmc-boot"
+  ],
+  "evidence_status": "carried",
+  "features": [
+   "C1",
+   "S3",
+   "S4",
+   "S5"
+  ],
+  "file": "stories/three-lane-failover.yaml",
+  "has_hardened_form": false,
+  "id": "three-lane-failover",
+  "older_evidence": {
+   "dir": "evidence/P09/deviations/track-C/11-bundles/20261102T015811-three-lane-failover",
+   "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
+   "ok": true,
+   "run_id": "20261102T015811-three-lane-failover"
+  },
+  "p10_ok": false,
+  "p10_runs": [],
+  "planes": [
+   "signal",
+   "system"
+  ],
+  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "title": "Three cables, two cuts mid-stream, nothing lost",
+  "vars": {}
+ }
+]
