@@ -5,6 +5,26 @@ against the cloud VM.** Nothing was started, no firewall port opened, no money s
 
 If a recorded replay is enough, use [DEMO-TRY-IT.md](DEMO-TRY-IT.md) instead: free, nothing to switch on.
 
+## P10 update (2026-11-03): final images, status page, what you do and what I do
+
+**What runs where.** The Vercel site (see [DEPLOY-VERCEL.md](DEPLOY-VERCEL.md)) shows the saved replays and a **Live bench** page that checks `https://<name>.<region>.cloudapp.azure.com/api/health` (public, tiny). Awake: a link to the live bench. Asleep: the page says "sleeping or unreachable" and offers the replays. The live bench itself is the console on the VM (login, run one story at a time) running the final images `p10` and `p10-hardened`. Nothing on the public site can start the VM.
+
+**Ports (you open them; I never change the firewall).**
+| Port | Why | Source |
+|---|---|---|
+| 22/tcp | SSH for the installer and for you | already open from your range (`157.41.0.0/16`) |
+| 443/tcp | HTTPS to the console (Caddy, certificate for the Azure DNS name) | the addresses that may use the live bench (a viewer's range, or `Internet` if you accept a public, login-protected page) |
+| 80/tcp | only while Caddy gets its certificate the first time (Let's Encrypt) | `Internet` for that moment, then remove |
+Never open 8765. Close 80 and 443 again when the demo is over (`az network nsg rule delete`).
+
+**DNS label (one command from you after the VM is up; the IP changes at each start, the name does not).** The exact command with the resource names is printed by the installer notes in `LOG.md` of P10.
+
+**Logins.** Make your own: `make-user.py build/demo-users <name> viewer|operator` (prints a password once). The installer copies `build/demo-users` to the VM. During my testing I used two temporary test logins; they are removed from the VM before any port is opened.
+
+**Which stories can run live.** Only those that passed a live test on the VM are marked `live_ready` in the catalog; the others show "replay only". The VM uses the distribution's QEMU unless the project's own QEMU is built there (stories needing the I²C and USB lanes need it).
+
+**Switch off.** `DEMO_CONFIRM=yes make demo-server-down` and check it prints `VM deallocated`.
+
 ## What it is
 
 The normal console (`sentinel serve`) on the cloud VM `sentinel-vm`, behind a login. Two kinds of login:
