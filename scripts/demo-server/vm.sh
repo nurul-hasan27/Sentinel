@@ -26,11 +26,15 @@ case "${1:?up|down|status}" in
       ./ "$USER_@$(ip):/srv/sentinel-demo/repo/"
     rsync -az --delete -e "ssh -i $KEY" build/demo-runs/ "$USER_@$(ip):/srv/sentinel-demo/repo/runs/"
     [ -f build/demo-users ] && scp -i "$KEY" build/demo-users "$USER_@$(ip):/tmp/demo-users" && ssh_ 'sudo mkdir -p /etc/sentinel-demo && sudo mv /tmp/demo-users /etc/sentinel-demo/users'
+    ssh_ "echo SENTINEL_GIT_SHA=$(git rev-parse HEAD) > /srv/sentinel-demo/build.env"
     ssh_ "DEMO_HOST='${DEMO_HOST:-}' bash /srv/sentinel-demo/repo/scripts/demo-server/install.sh ${DEMO_CADDY:+--with-caddy}"
     echo "Open it through an SSH tunnel:  ssh -i $KEY -L 8443:127.0.0.1:8765 $USER_@$(ip)   then  http://localhost:8443"
     echo "Flash images (large) are copied separately for live runs: scripts/demo-server/vm.sh push-images" ;;
   push-images)
-    run rsync -avz --progress -e "ssh -i $KEY" bench/.cache/*.static.mtd "$USER_@$(ip):/srv/sentinel-demo/repo/bench/.cache/" ;;
+    # P10: only the two final images (about 134 MB), not the 46 older ones. Then make "current" point at the default one.
+    run ssh_ 'mkdir -p /srv/sentinel-demo/repo/bench/.cache'
+    run rsync -avz --progress -e "ssh -i $KEY" bench/.cache/evb-ast2600-p10.static.mtd bench/.cache/evb-ast2600-p10-hardened.static.mtd "$USER_@$(ip):/srv/sentinel-demo/repo/bench/.cache/"
+    run ssh_ 'cd /srv/sentinel-demo/repo/bench/.cache && ln -sfn evb-ast2600-p10.static.mtd current.mtd && sha256sum evb-ast2600-p10.static.mtd evb-ast2600-p10-hardened.static.mtd' ;;
   down)
     run ssh_ 'sudo systemctl stop sentinel-demo caddy 2>/dev/null || true'
     run az vm deallocate -g "$RG" -n "$VM"

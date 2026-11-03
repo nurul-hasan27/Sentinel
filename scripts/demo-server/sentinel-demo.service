@@ -9,6 +9,11 @@ After=network.target
 User=nurul
 WorkingDirectory=/srv/sentinel-demo/repo
 Environment=SENTINEL_DEMO_USERS=/etc/sentinel-demo/users
+# P10: the final images. Stories that say "default" or "hardened" boot these; /api/health reports the name and the git commit (vm.sh writes build.env).
+Environment=SENTINEL_IMAGE_DEFAULT=evb-ast2600-p10
+Environment=SENTINEL_IMAGE_HARDENED=evb-ast2600-p10-hardened
+Environment=SENTINEL_IMAGE_NAME=evb-ast2600-p10
+EnvironmentFile=-/srv/sentinel-demo/build.env
 ExecStart=/srv/sentinel-demo/repo/.venv/bin/sentinel serve --host 127.0.0.1 --port 8765
 Restart=on-failure
 # Hardening: the console only needs its own folder
