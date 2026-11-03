@@ -13,6 +13,8 @@ agent_log() { journalctl -u pldmd.service --since "$t0" --no-pager 2>/dev/null; 
 verdict_from_log() {   # prints "ok", "failed: <first failure line>", or "running"
     jl=$(agent_log)
     printf '%s\n' "$jl" | grep -q "Firmware update time" || { echo running; return; }          # the agent prints this when a task ends, either way
+    # P07h: pldmd with the self-contained activation series (Gerrit 96366) logs this when the device did not come back inside the advertised window.
+    printf '%s\n' "$jl" | grep -q "Self-contained activation timed out" && { echo "failed: the device did not come back after self-contained activation (the update agent timed out waiting)"; return; }
     printf '%s\n' "$jl" | grep -q "apply complete" && { echo ok; return; }
     why=$(printf '%s\n' "$jl" | grep -E "Failed to (verify|apply|transfer|download|decode cancel)|Firmware update failed|update component failed|Failure in (request update|pass component|update component|activate)|Pre-update condition failed|Post-update condition failed|No response received for" | head -n 1 | sed 's/^[A-Za-z]* [0-9]* [0-9:]* [^ ]* //; s/"/ /g')
     echo "failed: ${why:-the update ended before the device applied the image}"
