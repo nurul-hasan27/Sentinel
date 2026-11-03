@@ -1,0 +1,153 @@
+{
+  "run_id": "20261102T172721-e20d-self-contained-device-silent",
+  "story": "e20d-self-contained-device-silent",
+  "ok": false,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 79.3,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "5e8489e696e12983"
+      }
+    },
+    {
+      "step": 3,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "genuine",
+            "lane": "serial-a"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 7
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        },
+        "firmware": "1.0.0"
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "1 verdict(s) arrived",
+          "ok": true,
+          "detail": "got 1"
+        },
+        {
+          "name": "verdict is trusted",
+          "ok": true,
+          "detail": "verdicts: ['trusted']"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "trusted",
+            "rule": "attest-trusted",
+            "identity": "success",
+            "measurements": "match"
+          }
+        ],
+        "failed_step": "",
+        "mismatched_blocks": [],
+        "hold": null,
+        "rule": "attest-trusted",
+        "ledger_index": 6,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 6,
+      "block": "lifecycle/stage-update",
+      "ok": false,
+      "assertions": [
+        {
+          "name": "update outcome is failed",
+          "ok": false,
+          "detail": "got 'timeout'; ledger entries [8]; device events ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"
+        }
+      ],
+      "outputs": {
+        "outcome": "timeout",
+        "package": {
+          "version": "1.1.0",
+          "form": "good",
+          "bytes": 16581,
+          "sha256": "2e3b0396a0c6e5ef6e5e09ff059bdad9807b3bdfb39e55afecd146558fcb6633",
+          "staged": false
+        },
+        "rollback_package": {
+          "version": "1.0.0",
+          "sha256": "421f0ce286c223298d407faaa4580ace4bbc32293863e49926ff8b61ff8fa96d"
+        },
+        "previous_version": "1.0.0",
+        "apply_time": "Immediate",
+        "transfer_s": 26.61,
+        "device_events": [
+          "permit-received",
+          "update-start",
+          "staged",
+          "permit-used",
+          "reboot",
+          "ready"
+        ],
+        "ledger_indexes": [
+          8
+        ],
+        "wall_s": 183.0
+      }
+    }
+  ]
+}

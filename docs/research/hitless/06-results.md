@@ -21,9 +21,27 @@ The window varies mostly with the emulated transfer time (the device stays silen
 3. **Dark time is bounded, not zero:** 3.0 s of device silence in every run, as declared by the device's estimate. Consistent with R1: "hitless" means bounded and declared.
 4. **Overlap found between two open changes:** Gerrit 93800 (staged state) and 96366 (self-contained activation) both track activation methods; combining them conflicts in 9 places across 5 files and needed a manual merge (kept 96366's data model; 93800's pending-method report fed from it). A name clash broke the build once. Useful to tell the authors.
 
+## R3 part 2 (2026-11-03): failure case and A3 lane cut
+| Run set | Image | Runs | Result |
+|---|---|---|---|
+| E20d: device promises 3 s but stays silent 40 s; story asserts "update failed" | old pin (s19) | 3 | assertion fails 3/3 as expected: old pldmd reports **activated** (it never checks the device) |
+| E20d | series, first watcher (s20) | 3 | assertion fails 3/3: pldmd logs "Self-contained activation timed out" but our update watcher had no rule for it, so the ledger had no failure (outcome "timeout") |
+| E20d | series + watcher rule (s21) | 3 | **passes 3/3**: ledger records "the device did not come back after self-contained activation (the update agent timed out waiting)" |
+| E20c regression | s21 | 1 | passes |
+| E20e: cable cut 8 s at the moment of activation | series (s20) | 3 | passes 3/3; first GetStatus answer +8.7 to +8.8 s, i.e. right after the cable returned: the BMC kept asking and saw the device come back |
+| E20e | old pin (s19) | 3 | passes 3/3 but never asks the device (no GetStatus), so it cannot tell |
+
+What this adds:
+- **Failure is now caught and recorded:** with the series, a device that does not return inside the advertised window ends the update as failed instead of silent success. The extra watcher rule is ours (sentinel-update-task-watch); it matches a pldmd log line, so it is a prototype link between two projects, not upstream code.
+- **Retry works through a cut cable** (8 s, longer than the 3 s promise, inside the series' wait window).
+- **A3 as planned (traffic moving to a second lane) was not tested:** MCTP has no lane-failover for a firmware session (R1), so A3 was run as "temporary loss of the cable during activation". Only the serial lane was cut; the I²C-stall problem was not involved.
+- Limits: 3 runs per set here (5 for the main A12 set); emulator only; the 40 s and 8 s values were chosen by us.
+- Unit tests: `make test` 696 passed / 2 skipped (evidence/P07h-A12/make-test-r3-final.log).
+- Not run in R3: A2 (device hand-over), A7 stretch.
+
 ## Not shown (honest limits)
 - Real hardware (the Vera C2 result in 96366's commit text is the author's, not ours). Real devices may stay silent longer or fail to return.
-- No failure case yet for the series (device never returns to IDLE inside the advertised window): not run, so retry and deadline behaviour is untested here. A2 (hand-over) and A3 (lane cut during activation) were not run in this stage.
+- A2 (hand-over) was not run. The failure case and the lane cut are in the R3 part 2 section above.
 - Dark time per plane (component, control, monitoring) was measured for the component plane only; control and monitoring planes use the existing E37–E39b evidence (A5/A6, 04-hypotheses.md).
 - The ported 93800 code duplicates the series' activation tracking (technical debt, noted in patch 0006).
 - E20c runs used the commit before a unit-test-only fix (`p.get("activation")`); code paths exercised are identical.
