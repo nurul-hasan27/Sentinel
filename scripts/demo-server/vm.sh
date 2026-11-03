@@ -22,7 +22,7 @@ case "${1:?up|down|status}" in
     .venv/bin/python -W ignore scripts/build_demo_static.py --runs build/demo-runs     # the curated saved runs (demo/bundles.txt) become the hosted runs/
     ssh_ 'sudo mkdir -p /srv/sentinel-demo/repo && sudo chown -R "$USER" /srv/sentinel-demo'
     rsync -az --delete -e "ssh -i $KEY -o StrictHostKeyChecking=accept-new" \
-      --exclude .git --exclude runs --exclude build --exclude node_modules --exclude '.venv' --exclude 'bench/.cache' --exclude '*.mtd' --exclude 'evidence/*/stall-bundles' --exclude 'evidence/**/*.jsonl' --exclude 'evidence/**/*.pcap' --exclude 'evidence/**/*.cast' --exclude 'evidence/P10-raw' \
+      --exclude .git --exclude .claude --exclude .github --exclude '*.zip' --exclude .pytest_cache --exclude runs --exclude build --exclude node_modules --exclude '.venv' --exclude 'bench/.cache' --exclude '*.mtd' --exclude 'evidence/*/stall-bundles' --exclude 'evidence/**/*.jsonl' --exclude 'evidence/**/*.pcap' --exclude 'evidence/**/*.cast' --exclude 'evidence/P10-raw' \
       ./ "$USER_@$(ip):/srv/sentinel-demo/repo/"
     rsync -az --delete -e "ssh -i $KEY" build/demo-runs/ "$USER_@$(ip):/srv/sentinel-demo/repo/runs/"
     [ -f build/demo-users ] && scp -i "$KEY" build/demo-users "$USER_@$(ip):/tmp/demo-users" && ssh_ 'sudo mkdir -p /etc/sentinel-demo && sudo mv /tmp/demo-users /etc/sentinel-demo/users'
