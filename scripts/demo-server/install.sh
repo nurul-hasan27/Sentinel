@@ -8,7 +8,10 @@ cd "$REPO"
 sudo apt-get update -qq
 sudo apt-get install -y -qq python3-venv python3-pip qemu-system-arm
 [ -d .venv ] || python3 -m venv .venv
-.venv/bin/pip install -q -e . 2>&1 | tail -2
+# The VM has Python 3.12 (Ubuntu 24.04); pyproject asks for 3.14 (the Mac). The orchestrator runs on 3.12 (checked 2026-11-03: its tests import and pass), so the
+# version check is waived and the pinned dependencies are installed from the lock file.
+.venv/bin/pip install -q --ignore-requires-python -e . 2>&1 | tail -2
+.venv/bin/pip install -q -r orchestrator/requirements.lock 2>&1 | tail -2
 [ -f console/dist/index.html ] || { echo "console/dist missing: run 'make console-build' on the Mac and sync (vm.sh up does this)"; exit 1; }
 sudo mkdir -p /etc/sentinel-demo
 [ -f /etc/sentinel-demo/users ] || { echo "no logins yet: run make-user.py (see docs/DEMO-LIVE-SERVER.md) and copy the file to /etc/sentinel-demo/users"; exit 1; }
