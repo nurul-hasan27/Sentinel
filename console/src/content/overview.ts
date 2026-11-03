@@ -62,7 +62,7 @@ export const PHASES: { id: string; name: string; state: "closed" | "closed · pr
   { id: "P00", name: "Bench", state: "closed" }, { id: "P01", name: "Demo spine", state: "closed" }, { id: "P02", name: "Signal lanes", state: "closed" },
   { id: "P03", name: "Error intelligence", state: "closed" }, { id: "P04", name: "Trust", state: "closed" }, { id: "P05", name: "Facility", state: "closed" },
   { id: "P06", name: "Shield", state: "closed" }, { id: "P07", name: "Lifecycle", state: "closed · prototype" }, { id: "P07a", name: "Closure and BMC update", state: "closed · prototype" },
-  { id: "P07h", name: "Hitless update research", state: "reading done" }, { id: "P08", name: "Scale and power", state: "closed · prototype" }, { id: "P09", name: "Closure, polish, soak", state: "open" },
+  { id: "P07h", name: "Hitless update research", state: "closed · prototype" }, { id: "P08", name: "Scale and power", state: "closed · prototype" }, { id: "P09", name: "Closure, polish, soak", state: "closed · prototype" },
 ];
 export const PHASES_SOURCE = "docs/STATUS.md";
 

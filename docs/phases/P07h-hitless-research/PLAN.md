@@ -1,6 +1,6 @@
 # P07h · Hitless research track (H3) — PLAN
 
-Status: DRAFT (waiting for Nurul's approval of the plan; each stage R1–R4 then needs its own stage approval)   ·   Date: 2026-10-22
+Status: plan approved 2026-10-22; stages R1–R4 approved by Nurul with stage markers (R4 on 2026-11-03); phase closed 2026-11-03 as a prototype (see REPORT.md)   ·   Date: 2026-10-22
 Builds on: P07 (prototype baseline, unchanged), ADR 0033. Full draft of questions and approaches: docs/research/hitless/R0-PROPOSAL-DRAFT.md (this plan adopts it as R0 content once approved).
 
 ## 1. In plain words

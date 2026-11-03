@@ -18,3 +18,21 @@
 | E20c x1 s21 | pass |
 | make test | 696 passed / 2 skipped (evidence/P07h-A12/make-test-r3-final.log) |
 Images: s20 9a102a5abe99, s21 50154fca6de2 (default only; no hardened run).
+
+## R4 and close (2026-11-03)
+Commands and real results:
+- `cd console && npx tsc --noEmit` → exit 0
+- `cd console && npx vite build` → built; `npx playwright test` → 32 passed (3.4 min; includes the 2 live specs)
+- `make test` (R3 final) → 696 passed, 2 skipped (evidence/P07h-A12/make-test-r3-final.log)
+- Independent verifier (subagent): recomputed A1/A12 medians and worst cases from trace.jsonl, GetStatus times from serial-a.pcap (E20c s20 +6.13 to +6.47 s, median 6.32; E20e s20 +8.69 to +8.81 s; s19 none), E37/E38/E39b numbers: all match. Saved Gerrit patches vs our exported 0001-0004: identical trees (checked with git).
+Acceptance (PLAN §6), said plainly:
+| Criterion | Status |
+|---|---|
+| Coverage (every approach has a verdict) | met |
+| Sources | met |
+| Novelty (honest, no new mechanism claimed) | met |
+| Measurement (5 runs, three planes, same method) | **partly met**: several sets have 3 runs; device plane only with the common method |
+| Controls (negative control + failure case ending in a correct rollback) | **partly met**: control and failure case exist for A12; rollback after the failure was not exercised; A3 has no failure case |
+| Honesty | met |
+| Reproducible (run bundles; a "dark time compare" story) | **partly met**: run bundles and commands saved; the compare story was not built |
+| Docs | met after fixes (registers, devlog, 05, REPORT) |

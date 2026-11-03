@@ -11,9 +11,9 @@ Open pldm Gerrit changes 96364–96367 (self-contained activation; created 2026-
 | A1 control: E20 staged, old pin (s19) | 5 | 3.0 / 3.0 | 3.00 / 3.00 | – |
 | **E20c self-contained, series (s20)** | 5 | 38.8 / 42.8 | 3.00 / 3.00 | **yes, 5/5: GetStatus reports IDLE at +6.3 s (max 6.5 s) after ActivateFirmware** |
 | E20c self-contained, old pin (s19) | 3 | 39.1 / 41.3 | 3.00 / 3.00 | **no, 0/3** |
-| E20b one-step, series (s20) regression | 3 | 36.9 / 40.4 | 3.00 / 3.00 | yes, 3/3, +6.3 s |
+| E20b one-step, series (s20) | 3 | 36.9 / 40.4 | 3.00 / 3.00 | yes, 3/3, +6.3 s |
 | E20 staged, series (s20) regression | 3 | 3.0 / 3.0 | 3.00 / 3.00 | – |
-The window varies mostly with the emulated transfer time (the device stays silent 3.0 s every time).
+The window varies mostly with the emulated transfer time (the device stays silent 3.0 s every time). Note on the E20b/E20c rows on s20: on that image even the E20b package sends ActivateFirmware with the self-contained bit set (the series decides it from the package and device capabilities), on s19 the bit is 0; so those rows show the series' check, not an unchanged old path.
 
 ## What the evidence says
 1. **Series ported and working in the emulator:** all four changes build and run on `dfb79e8`; our lifecycle stories (one-step, staged, self-contained) still pass 11/11 with our patches re-ported on top. `make test` 696 passed / 2 skipped.
@@ -33,13 +33,18 @@ The window varies mostly with the emulated transfer time (the device stays silen
 
 What this adds:
 - **Failure is now caught and recorded:** with the series, a device that does not return inside the advertised window ends the update as failed instead of silent success. The extra watcher rule is ours (sentinel-update-task-watch); it matches a pldmd log line, so it is a prototype link between two projects, not upstream code.
-- **Retry works through a cut cable** (8 s, longer than the 3 s promise, inside the series' wait window).
+- **The BMC rode out a cut cable** (8 s, longer than the 3 s promise): the first GetStatus answer came right after the cable returned (+8.7 to +8.8 s). The capture holds no requests during the cut, so that the BMC kept asking is inferred from the answer, not seen.
 - **A3 as planned (traffic moving to a second lane) was not tested:** MCTP has no lane-failover for a firmware session (R1), so A3 was run as "temporary loss of the cable during activation". Only the serial lane was cut; the I²C-stall problem was not involved.
 - Limits: 3 runs per set here (5 for the main A12 set); emulator only; the 40 s and 8 s values were chosen by us.
 - Unit tests: `make test` 696 passed / 2 skipped (evidence/P07h-A12/make-test-r3-final.log).
 - Not run in R3: A2 (device hand-over), A7 stretch.
 
 ## Not shown (honest limits)
+- **Runs per set:** the plan asked for 5 runs per approach. Sets with fewer: E20c on s19 (3), E20b and E20 on s20 (3), E20d (3 per image), E20e (3 per image), E20c on s21 (1), E20 on s19 control has 5. Medians over 3 runs are weak.
+- **Planes:** dark time was measured with the common method for the device plane only. Control and monitoring planes rely on E37-E39b, which use different probes (thermal model, hold-watch).
+- **Rollback after the failure case (E20d) was not exercised**; E20d ends with the failure recorded. No failure case exists for A3.
+- **Patch sets tested** (read 2026-11-02): 96364 patch set 2 (d84ebbc64cde), 96365 ps1 (275147626b37), 96366 ps2 (ca1b3992d600), 96367 ps1 (d684619c3c6a). Applying the saved Gerrit patches (evidence/P07h/R3-A12) and our exported 0001-0004 gives the identical tree.
+- **No executable 'dark time compare' story** exists; the comparison is the table in 09-brief.md built from saved runs.
 - Real hardware (the Vera C2 result in 96366's commit text is the author's, not ours). Real devices may stay silent longer or fail to return.
 - A2 (hand-over) was not run. The failure case and the lane cut are in the R3 part 2 section above.
 - Dark time per plane (component, control, monitoring) was measured for the component plane only; control and monitoring planes use the existing E37–E39b evidence (A5/A6, 04-hypotheses.md).

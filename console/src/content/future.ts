@@ -36,6 +36,9 @@ export const MEASURES: { tag: string; state: State; title: string; a: [string, s
   { tag: "BMC PAIR · P09 · E39b", state: "shown", title: "Spare-first update: a partner covers the gap",
     a: ["Takeover by the updated partner", "17.8 s", 89, "lif"], b: ["Limit", "20 s", 100, "mute"],
     note: "The spare is updated first (back in 98.8 s), then takes over and keeps the leak hold. Thin margin; \"no event lost\" not asserted.", source: "evidence/P09/final (E39b run bundle)" },
+  { tag: "DEVICE · P07h · E20c / E20d / E20e", state: "partly", title: "The BMC now checks the device came back",
+    a: ["Open pldm series: confirmed back at", "6.3 s", 100, "lif"], b: ["Stock pldmd: no check", "never asks", 0, "warn"],
+    note: "Device silent 3.0 s either way (5/5 and 3/3 runs). With the series, a device silent 40 s is reported failed (3/3, needs our watcher rule) and an 8 s cable cut is ridden out (+8.7 s, 3/3). Series is unmerged upstream and needs a newer pldm. Emulated device.", source: "docs/research/hitless/06-results.md, evidence/P07h-A12" },
 ];
 
 export const WHY_NOT: string[] = [
@@ -48,13 +51,13 @@ export const THIN: string[] = [
   "The two source logs were written by research helpers; not every source is re-checked yet (planned in R2).",
   "The PLDM update spec's state machine was not read in full.",
   "QEMU does not model fan PWM or tach, so fan behaviour comes from a model rack of ours.",
-  "No R3 experiment has run: ideas A2, A3, A4, A7, A8, A11, A12 have no measurement at all.",
+  "A2 (device hand-over), A4 (spare device) and A7 (daemon replace) were never run; A3 was a cable cut, not a move to another lane.",
 ];
 
 export const IDEAS: [string, string, string, State, string][] = [
-  ["A1", "Staged update with fast rollback (the baseline)", "Standard practice. The control case, not hitless.", "shown", "P07: staged 3.0 s vs one-step 9.2 to 42.2 s; rollback 3/3"],
+  ["A1", "Staged update with fast rollback (the baseline)", "Standard practice. The control case, not hitless.", "shown", "P07: staged 3.0 s vs one-step 9.2 to 42.2 s; R3 control 5/5: one-step median 22.9 s"],
   ["A2", "Two banks, hand-over on a message boundary, instant undo", "Precedent as a core-only reset; no PLDM concept for it. The emulator can only show the orchestration.", "none", ""],
-  ["A3", "Move management traffic to a second lane during activation", "MCTP has no lane-failover protocol; helps only if the device keeps answering.", "partly", "lane failover built (P02); not during an activation"],
+  ["A3", "Move management traffic to a second lane during activation", "MCTP has no lane-failover protocol; helps only if the device keeps answering.", "partly", "R3: cable cut 8 s at activation, update passed 3/3 (retry); not a move to another lane"],
   ["A4", "Hot-standby device pair: drain, update, take over", "Known pattern where spare capacity exists; GPUs are the known exception to migration.", "none", ""],
   ["A5", "Shorten the BMC blind window: safe fans, host watchdog, catch-up", "Nothing upstream catches up missed events; fan behaviour depends on the board.", "shown", "E37 vs E38: 135 °C vs 56 °C (model rack)"],
   ["A6", "A peer BMC covers the blind window", "IBM redundant-BMC work is active upstream: reuse, do not duplicate.", "shown", "E25 failover, E39b spare-first update"],
@@ -63,15 +66,16 @@ export const IDEAS: [string, string, string, State, string][] = [
   ["A9", "Fast BMC restart: kexec or soft reboot", "kexec blocked on the 2-CPU AST2600; soft reboot exists.", "partly", "soft reboot 66.8 s vs full 103.0 s (P07, emulated)"],
   ["A10", "Kernel live patching", "Not offered on 32-bit ARM.", "no", "ADR 0032"],
   ["A11", "Checkpoint and restore a daemon (CRIU)", "Builds for this CPU but the kernel option and recipe are missing; low value per cost.", "none", ""],
-  ["A12", "Device applies firmware itself (self-contained activation)", "Not hitless by spec; at best bounded by the declared time. Upstream change 90954 is open.", "none", ""],
+  ["A12", "Device applies firmware itself (self-contained activation)", "Not hitless by spec; at best bounded by the declared time. Open upstream series 96364-96367 tested.", "partly", "R3: silent 3.0 s, BMC confirms return at 6.3 s; failure caught 3/3; series unmerged"],
   ["A13", "Precedents: microcode, confidential-computing firmware, NIC live activation", "Every precedent has a pause or a precondition.", "none", ""],
 ];
 
 export const STAGES: { id: string; title: string; body: string; state: string; k: "ok" | "warn" | "emu"; cost: string }[] = [
   { id: "R0", title: "Frame and question tree", body: "Four kinds of dark time, success rules, 13 ideas.", state: "done", k: "ok", cost: "adopted 22 Oct 2026" },
   { id: "R1", title: "Reading: prior art and novelty", body: "BMC and device source logs, prior art, novelty note.", state: "done", k: "ok", cost: "done; no cloud cost" },
-  { id: "R2", title: "Rank and choose", body: "Re-check the deciding sources, rank the ideas, write the decision record.", state: "waits for Nurul", k: "warn", cost: "about 1 day (estimate), no cloud" },
-  { id: "R3 + R4", title: "Experiments, verdicts, best survivor as blocks", body: "Cheapest first (A1, A2, A3, A12), same dark-time probes for each, then a manager brief.", state: "planned", k: "emu", cost: "9 to 13 days, 2 to 4 VM hours (estimate)" },
+  { id: "R2", title: "Rank and choose", body: "Re-checked the deciding sources, ranked the ideas, ADR 0055.", state: "done", k: "ok", cost: "done 2 Nov 2026; no cloud cost" },
+  { id: "R3", title: "Experiments", body: "Control, test of the open pldm series, failure case, cable cut; same probes for each.", state: "done", k: "ok", cost: "2 to 3 Nov 2026; about 2.2 VM hours" },
+  { id: "R4", title: "Verdicts, design, manager brief", body: "07-verdicts, 08-design, 09-brief. No new block was needed.", state: "done", k: "ok", cost: "3 Nov 2026; no cloud cost" },
 ];
 
 export const OPEN: { t: Tone; plane: string; title: string; now: string; next: string; state: string; k: "ok" | "warn" | "bad" | "emu"; href: string; link: string }[] = [
@@ -89,7 +93,7 @@ export const STEPS: { n: string; title: string; body: string; who: string; t: To
   { n: "1", title: "Show the manager", body: "This console and the replay link, honest limits included.", who: "Nurul", t: "lif" },
   { n: "2", title: "Close P09", body: "Accept the open deviations and decide the ledger fix.", who: "Nurul decides, Claude builds", t: "lif" },
   { n: "3", title: "Report and upstream", body: "OpenBMC security process first, then patches and QEMU devices.", who: "Nurul", t: "blue" },
-  { n: "4", title: "Hitless R2 to R4", body: "Rank, test the cheapest ideas, keep what survives as blocks.", who: "Nurul starts R2", t: "blue" },
+  { n: "4", title: "Hitless follow-ups", body: "Share the brief; optional note on the open upstream changes (after the clean-room check); try on a real device; run A2 if wanted.", who: "Nurul decides", t: "blue" },
   { n: "5", title: "Real hardware", body: "Run the hardware kit on a real board; reachability tests for the affected CVEs.", who: "needs a board", t: "tru" },
 ];
 

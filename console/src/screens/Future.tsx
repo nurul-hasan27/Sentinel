@@ -13,7 +13,7 @@ export default function Future() {
         lede="Two things on one page: what the research on updating without interruption found, and the work still open before this can leave the emulator. Nothing here is claimed as done unless it says built." />
 
       <div className="grid g220 rise d1" style={{ marginTop: 28 }}>
-        {[["PART 1", "Hitless update research", "Reading done (P07h stage R1). Ranking and experiments wait for Nurul's go.", "#hitless", "lif"],
+        {[["PART 1", "Hitless update research", "Done in the emulator (P07h R1 to R4): ranking, experiments, verdicts and a manager brief.", "#hitless", "lif"],
           ["PART 2", "Open items of the prototype", "Eight things not done yet, each with where it stands today.", "#open", "shi"],
           ["PART 3", "The order to do them in", "From the manager demo to real hardware and upstream.", "#steps", "blue"]].map(([k, t, b, h, c]) => (
           <a key={k} className="card lift" href={h} onClick={(e) => { e.preventDefault(); document.getElementById(h.slice(1))?.scrollIntoView({ behavior: "smooth" }); }}
@@ -26,7 +26,7 @@ export default function Future() {
       </div>
 
       <Section id="hitless" eyebrow="Part 1 · hitless update research (P07h)" eyebrowTone="lif" title="Can a part take new firmware with no interruption?"
-        right={<Chip kind="warn">reading done · R2 waits for Nurul</Chip>}
+        right={<Chip kind="emu">R1 to R4 done · emulated, not real hardware</Chip>}
         lede="Interruption has four meanings, and a hitless claim must say which one is zero: the part stops doing its job, the BMC cannot talk to it, nobody watches fans and leaks, or the host sees a device change. The reading covered public specs, upstream code and published research.">
         <div className="grid">
           {FINDINGS.map((f, i) => (
