@@ -4,7 +4,7 @@ on the p10 images only. It can be stopped and started again (it remembers what i
 up to 3 times in total; every attempt is kept as its own folder and a story that passed only after a failed attempt is marked flaky. Nothing is hidden.
 Each finished attempt becomes evidence/P10/runs/<story>/<image>/attempt-<n>/ with the raw bundle, record.json and logs/.
 Usage: run-queue.py [--limit N] [--only story,story] [--dry-run]     Needs a clean git tree outside evidence/ (bench/run-story-evidence.sh checks it)."""
-import argparse, json, os, shutil, subprocess, sys, time
+import argparse, atexit, hashlib, json, os, shutil, subprocess, sys, time
 from pathlib import Path
 import yaml
 
@@ -13,6 +13,24 @@ SET = ROOT / "docs/phases/P10-final-image-and-live-bench/RERUN-SET.yaml"
 OUT = ROOT / "evidence/P10"
 IMAGES = {"default": "evb-ast2600-p10", "hardened": "evb-ast2600-p10-hardened"}
 MAX_ATTEMPTS = 3
+CACHE = ROOT / "bench/.cache"
+_sha = {}
+
+
+def image_sha(variant):
+    f = CACHE / f"{IMAGES[variant]}.static.mtd"
+    if variant not in _sha:
+        _sha[variant] = hashlib.sha256(f.read_bytes()).hexdigest()
+    return _sha[variant]
+
+
+def point_current_at(variant):
+    """Stories that do not name an image boot bench/.cache/current.mtd: make that link the p10 image of this variant (found 2026-11-03: it was still s17)."""
+    link, tmp = CACHE / "current.mtd", CACHE / "current.mtd.tmp"
+    if tmp.is_symlink() or tmp.exists():
+        tmp.unlink()
+    tmp.symlink_to(f"{IMAGES[variant]}.static.mtd")
+    os.replace(tmp, link)
 
 
 def jobs():
@@ -52,7 +70,15 @@ def main():
     a = ap.parse_args()
     only = set(filter(None, a.only.split(",")))
     q, done_now = load_q(), 0
+    orig = os.readlink(CACHE / "current.mtd") if (CACHE / "current.mtd").is_symlink() else None
+    def restore():
+        if orig:
+            t = CACHE / "current.mtd.tmp"; t.symlink_to(orig); os.replace(t, CACHE / "current.mtd")
+    atexit.register(restore)
     todo = [(s, v) for s, v in jobs() if (not only or s in only)]
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", ".", ":!evidence"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    if dirty and not a.dry_run:
+        sys.exit("refusing: the git tree has uncommitted changes outside evidence/ (commit first, so every run names a real build):\n" + dirty[:300])
     for img in IMAGES.values():
         if not a.dry_run and not (ROOT / f"bench/.cache/{img}.static.mtd").exists():
             sys.exit(f"missing image bench/.cache/{img}.static.mtd")
@@ -67,6 +93,7 @@ def main():
             break
         while len(st["attempts"]) < MAX_ATTEMPTS:
             n = len(st["attempts"]) + 1
+            point_current_at(variant)
             p, raw, secs = run_once(story, variant, n)
             att = {"n": n, "seconds": secs, "exit": p.returncode, "ok": False, "dir": None}
             if raw.exists():
@@ -77,6 +104,9 @@ def main():
                 shutil.move(str(raw), str(dest))
                 res = json.loads((dest / "result.json").read_text())
                 att.update(ok=bool(res.get("ok")), dir=str(dest.relative_to(ROOT)), run_id=res.get("run_id"))
+                booted = json.loads((dest / "env.json").read_text()).get("image_sha256")
+                if booted != image_sha(variant):                  # the run must have booted the p10 image of this variant, else it does not count
+                    att.update(ok=False, note=f"WRONG IMAGE: booted {str(booted)[:12]}, wanted {image_sha(variant)[:12]}")
                 subprocess.run([sys.executable, str(ROOT / "bench/export-record.py"), str(dest), "--story-file", str(ROOT / "stories" / f"{story}.yaml"),
                                 "--attempt", str(n), "--image-name", IMAGES[variant]], cwd=ROOT, capture_output=True)
             else:
