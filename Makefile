@@ -1,5 +1,5 @@
 # Sentinel Makefile — targets are added as phases create them.
-.PHONY: help lint test verify metrics-validate cpp-build cpp-test cpp-sanitize console console-build demo-static demo-static-test demo-server-up demo-server-down demo-server-local bench-up-local bench-down-local smoke-local bench-up bench-down smoke
+.PHONY: site help lint test verify metrics-validate cpp-build cpp-test cpp-sanitize console console-build demo-static demo-static-test demo-server-up demo-server-down demo-server-local bench-up-local bench-down-local smoke-local bench-up bench-down smoke
 VM ?= sentinel-vm
 help:
 	@echo "Targets: lint, bench-up, bench-down, smoke (need the VM running). image: see bench/build-image.sh."
@@ -55,6 +55,11 @@ demo-static: ## replay-only copy of the console in build/demo-static (static fil
 	.venv/bin/python -W ignore scripts/build_demo_static.py build/demo-static/data
 	cp demo/README.txt build/demo-static/README.txt
 	cd build && rm -f sentinel-demo-static.zip && zip -qr sentinel-demo-static.zip demo-static && ls -lh sentinel-demo-static.zip
+site: ## the public site folder `site/` (static replay + cloud-bench status), for Vercel. Usage: make site BENCH_URL=https://<name>.<region>.cloudapp.azure.com
+	cd console && { [ -d node_modules ] || npm install --no-audit --no-fund; } && npx tsc --noEmit && VITE_STATIC=1 VITE_BENCH_URL=$(BENCH_URL) npx vite build --base ./ --outDir ../site --emptyOutDir
+	.venv/bin/python -W ignore scripts/build_demo_static.py site/data
+	cp demo/README.txt site/README.txt
+	@echo "site/ built; bench address: $(if $(BENCH_URL),$(BENCH_URL),(none: the page will say no cloud bench is connected))"
 demo-static-test: demo-static ## Playwright checks of the static build (no server needed besides a local file server)
 	cd console && npx playwright test -c playwright.static.config.ts
 demo-server-local: ## dry run of the hosted live demo's login on this Mac (localhost only, no cloud)
