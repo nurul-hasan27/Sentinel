@@ -1,6 +1,6 @@
 # P10 · Final unified image, full rerun, organised data, live cloud bench — PLAN
 
-Status: DRAFT (waiting for Nurul's approval)   ·   Date: 2026-11-03
+Status: approved 2026-11-03 (marker), Amendment 1 added 2026-11-03   ·   Date: 2026-11-03
 Decisions already given by Nurul in chat (2026-11-03), recorded here so they are part of the plan he approves:
 1. pldm stays on the proven pin (s19 line, pldm 71b1b2b); the Gerrit-series image (s20/s21) stays on research branch `p07h-r3-pldm-series`.
 2. Build the twin pair (default + hardened) from one source commit.
@@ -127,3 +127,9 @@ About 4 to 5 working days (image 0.5, exporter and queue 1, rerun mostly waiting
 3. **Where will the status page and replay be hosted?** (GitHub Pages / Azure Static Web Apps / other). I only prepare the build and instructions; you deploy.
 4. **Hardened subset:** run every story on hardened too (about 100 more runs, +5 h), or only the 13 stories with a hardened form plus the 3 flagships (default)?
 Approve with the approval command for P10 (it also approves the ledger fix as stated above).
+
+## Amendment 1 (2026-11-03, on Nurul's instruction in chat: "only run the important stories ... no need to run all ... if the outcome will not change")
+Answers to the plan's questions: soak (a) none; HTTPS via Azure's free DNS label (`<name>.<region>.cloudapp.azure.com`); status page and replay hosted on Vercel (connected to this private repo by Nurul); hardened subset = the 13 stories with a hardened form plus the 3 flagships.
+**Reduced rerun (replaces plan tasks 5 and the "100 stories" criterion).** Rule: rerun a story only if its outcome could differ in p10. The p10 images differ from s19 only in what `git diff 208c672..p10-src -- daemons meta-sentinel patches` shows: the Coordinator ledger (coordinator, ledger, main, witness) and the exporter metrics page (OpenMetrics fix); the pldm pin, kernel, patches, packages and hardening are unchanged. So the rerun set is the stories that touch the ledger/Coordinator (restarts, tamper, witness, holds, permits, updates, BMC restarts, failover), the exporter stories, the three flagships, a few one-per-plane canaries, and the 13 + 3 hardened ones. List: `RERUN-SET.yaml` (37 default + 16 hardened). The other stories (the `carried` list) are NOT rerun; the catalog marks each of them "evidence on s17/s19, not rerun, reason: code path unchanged" and never claims they ran on p10. Acceptance "every run's image sha is p10" now applies to the rerun set only.
+Also added to task 2: the Ledger memory test (`Ledger.MemoryDoesNotGrowWithTheNumberOfEntries`) is skipped on the Mac (no heap statistics); it is run on the VM (Linux, glibc) during the image build session.
+Frozen source checks 2026-11-03 (evidence/P10/checks): make test 696 passed / 2 skipped (first run had 25 pytest temp-directory errors, unexplained, disk 98 % full; rerun green); C++ sanitizers 161 passed + 1 skipped (the memory test) ; console tsc 0, Playwright 32 passed.

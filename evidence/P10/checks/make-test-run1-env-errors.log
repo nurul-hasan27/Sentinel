@@ -1,0 +1,711 @@
+LIBCPER_CONVERT=$(ls bench/.cache/libcper-src/build/cper-convert 2>/dev/null) .venv/bin/pytest -q
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+....................FEEEEEEEEEEEEEEEEEEEEEEEEE.....s.................... [ 30%]
+........................................................................ [ 41%]
+.s...................................................................... [ 51%]
+........................................................................ [ 61%]
+........................................................................ [ 72%]
+........................................................................ [ 82%]
+........................................................................ [ 92%]
+..................................................                       [100%]
+==================================== ERRORS ====================================
+___ ERROR at setup of test_a_stale_rollback_marker_does_not_weaken_the_gate ____
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_a_stale_rollback_marker_does_not_weaken_the_gate>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_a_stale_rollback_marker_d in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_activation_and_rollback_need_a_permit_that_the_device_accepts _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_activation_and_rollback_need_a_permit_that_the_device_accepts>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_activation_and_rollback_n in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_____________ ERROR at setup of test_staging_alone_asks_no_permit ______________
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_staging_alone_asks_no_permit>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_staging_alone_asks_no_per in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_gate_stops_when_the_device_does_not_accept_the_permit _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_gate_stops_when_the_device_does_not_accept_the_permit>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_gate_stops_when_the_devic in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_device_reset_gives_the_permit_before_it_pulses_the_line _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_device_reset_gives_the_permit_before_it_pulses_the_line>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_device_reset_gives_the_pe in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_gate_refuses_a_package_that_is_not_on_the_signed_release_list _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_gate_refuses_a_package_that_is_not_on_the_signed_release_list>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_gate_refuses_a_package_th in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+______ ERROR at setup of test_gate_refuses_when_no_hash_is_given_by_pldmd ______
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_gate_refuses_when_no_hash_is_given_by_pldmd>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_gate_refuses_when_no_hash in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_the_rollback_announcement_only_counts_for_the_stored_rollback_package _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_the_rollback_announcement_only_counts_for_the_stored_rollback_package>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_the_rollback_announcement in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_gate_stops_the_update_on_defer_and_deny_and_records_it _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_gate_stops_the_update_on_defer_and_deny_and_records_it>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_gate_stops_the_update_on_ in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_device_reset_is_refused_unless_the_coordinator_allows _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_device_reset_is_refused_unless_the_coordinator_allows>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_device_reset_is_refused_u in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_heal_restores_a_damaged_config_file_and_records_fingerprints_only _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_heal_restores_a_damaged_config_file_and_records_fingerprints_only>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_heal_restores_a_damaged_c in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_heal_keeps_the_fact_when_the_coordinator_is_down_and_sends_it_later _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_heal_keeps_the_fact_when_the_coordinator_is_down_and_sends_it_later>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_heal_keeps_the_fact_when_ in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+___ ERROR at setup of test_heal_does_not_touch_a_unit_that_is_still_starting ___
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_heal_does_not_touch_a_unit_that_is_still_starting>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_heal_does_not_touch_a_uni in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+__ ERROR at setup of test_heal_restarts_a_unit_that_stays_down_and_records_it __
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_heal_restarts_a_unit_that_stays_down_and_records_it>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_heal_restarts_a_unit_that in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+___________ ERROR at setup of test_heal_waits_before_its_first_look ____________
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_heal_waits_before_its_first_look>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_heal_waits_before_its_fir in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+____ ERROR at setup of test_attest_of_a_rollback_never_starts_a_new_window _____
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_attest_of_a_rollback_never_starts_a_new_window>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_attest_of_a_rollback_neve in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_task_watch_records_a_failure_even_when_the_task_object_is_already_gone _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_task_watch_records_a_failure_even_when_the_task_object_is_already_gone>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_task_watch_records_a_fail in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_task_watch_catches_an_update_that_ended_without_applying_even_with_no_failure_line _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_task_watch_catches_an_update_that_ended_without_applying_even_with_no_failure_line>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_task_watch_catches_an_upd in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_task_watch_stays_quiet_after_a_good_update_and_when_a_unit_already_recorded_the_failure _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_task_watch_stays_quiet_after_a_good_update_and_when_a_unit_already_recorded_the_failure>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_task_watch_stays_quiet_af in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_wait_coordinator_waits_for_a_restarting_coordinator_and_gives_up_after_the_limit _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_wait_coordinator_waits_for_a_restarting_coordinator_and_gives_up_after_the_limit>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_wait_coordinator_waits_fo in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_the_rollback_announcement_is_good_for_one_update_only _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_the_rollback_announcement_is_good_for_one_update_only>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_the_rollback_announcement in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_a_stale_window_lock_does_not_switch_later_windows_off _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_a_stale_window_lock_does_not_switch_later_windows_off>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_a_stale_window_lock_does_ in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_a_staging_request_that_activated_itself_is_checked_as_an_activation _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_a_staging_request_that_activated_itself_is_checked_as_an_activation>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_a_staging_request_that_ac in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_start_update_waits_for_the_update_interface_after_a_device_reset _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_start_update_waits_for_the_update_interface_after_a_device_reset>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_start_update_waits_for_th in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+_ ERROR at setup of test_start_update_gives_up_on_an_answer_that_is_not_a_missing_interface _
+
+fixturedef = <FixtureDef argname='tmp_path' scope='function' baseid=''>
+request = <SubRequest 'tmp_path' for <Function test_start_update_gives_up_on_an_answer_that_is_not_a_missing_interface>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+                return (yield)
+            if not _is_coroutine_or_asyncgen(fixturedef.func):
+>               return (yield)
+                        ^^^^^
+E               OSError: could not create numbered dir with prefix test_start_update_gives_up_on_ in /private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51 after 10 tries
+
+.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:926: OSError
+=================================== FAILURES ===================================
+____________ test_gate_asks_the_right_question_for_each_apply_time _____________
+
+box = <test_lifecycle_scripts.SimpleBox object at 0x10f152fd0>
+
+    def test_gate_asks_the_right_question_for_each_apply_time(box):
+>       assert box.run("sentinel-update-gate", "boardName=B,applyTime=Immediate").returncode == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['sh', '/private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51/...r0000gn/T/pytest-of-nurulhasan/pytest-51/test_gate_asks_the_right_quest0/run/failed.marker: No space left on device\n').returncode
+E        +    where CompletedProcess(args=['sh', '/private/var/folders/20/snp1k1194rb1rmpyym8nfq8r0000gn/T/pytest-of-nurulhasan/pytest-51/...r0000gn/T/pytest-of-nurulhasan/pytest-51/test_gate_asks_the_right_quest0/run/failed.marker: No space left on device\n') = run('sentinel-update-gate', 'boardName=B,applyTime=Immediate')
+E        +      where run = <test_lifecycle_scripts.SimpleBox object at 0x10f152fd0>.run
+
+orchestrator/tests/test_lifecycle_scripts.py:67: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /Users/nurulhasan/Developer/Sentinel/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED orchestrator/tests/test_lifecycle_scripts.py::test_gate_asks_the_right_question_for_each_apply_time
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_a_stale_rollback_marker_does_not_weaken_the_gate
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_activation_and_rollback_need_a_permit_that_the_device_accepts
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_staging_alone_asks_no_permit
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_gate_stops_when_the_device_does_not_accept_the_permit
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_device_reset_gives_the_permit_before_it_pulses_the_line
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_gate_refuses_a_package_that_is_not_on_the_signed_release_list
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_gate_refuses_when_no_hash_is_given_by_pldmd
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_the_rollback_announcement_only_counts_for_the_stored_rollback_package
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_gate_stops_the_update_on_defer_and_deny_and_records_it
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_device_reset_is_refused_unless_the_coordinator_allows
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_heal_restores_a_damaged_config_file_and_records_fingerprints_only
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_heal_keeps_the_fact_when_the_coordinator_is_down_and_sends_it_later
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_heal_does_not_touch_a_unit_that_is_still_starting
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_heal_restarts_a_unit_that_stays_down_and_records_it
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_heal_waits_before_its_first_look
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_attest_of_a_rollback_never_starts_a_new_window
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_task_watch_records_a_failure_even_when_the_task_object_is_already_gone
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_task_watch_catches_an_update_that_ended_without_applying_even_with_no_failure_line
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_task_watch_stays_quiet_after_a_good_update_and_when_a_unit_already_recorded_the_failure
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_wait_coordinator_waits_for_a_restarting_coordinator_and_gives_up_after_the_limit
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_the_rollback_announcement_is_good_for_one_update_only
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_a_stale_window_lock_does_not_switch_later_windows_off
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_a_staging_request_that_activated_itself_is_checked_as_an_activation
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_start_update_waits_for_the_update_interface_after_a_device_reset
+ERROR orchestrator/tests/test_lifecycle_scripts.py::test_start_update_gives_up_on_an_answer_that_is_not_a_missing_interface
+1 failed, 670 passed, 2 skipped, 1 warning, 25 errors in 193.49s (0:03:13)
+make: *** [test] Error 1
+exit 2

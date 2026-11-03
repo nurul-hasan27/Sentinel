@@ -91,7 +91,7 @@ Honest limit: the Mac measurement is the same code, but the BMC (ARM, glibc) all
 | `daemons/sentinel-coordinator/test/*.cpp` (8 files, ~20 call sites) | `entries()` replaced by a small test helper `allEntries(ledger)` built on `read(0, size())` |
 | `daemons/sentinel-coordinator/test/ledger_test.cpp` | new tests (below) |
 | `daemons/sentinel-coordinator/README.md`/block README | one paragraph: memory is O(log n), file still grows |
-| `docs/adr/0052-ledger-memory-bound.md` (new) | why (a), why not (b)/(c), limits |
+| `docs/adr/0056-ledger-memory-bound.md` (new) | why (a), why not (b)/(c), limits |
 | `docs/reuse-register.md`, `docs/upstream-status.md`, `docs/phases/P09-closure-polish-soak/{PLAN,LOG,DEVIATIONS,VERIFY}.md` | records |
 | `meta-sentinel` | **no recipe edit expected**: the Coordinator recipe builds from `daemons/`; the version bump follows the usual pattern (check at build time) |
 

@@ -1,0 +1,107 @@
+# P10 rerun set (Amendment 1, 2026-11-03). Image p10 = s19 + Coordinator ledger fix + exporter metrics fix (git diff 208c672..p10-src over daemons/ meta-sentinel/ patches/).
+default:   # story runs on evb-ast2600-p10
+  - e27-ledger-tamper   # ledger/Coordinator path
+  - e27b-ledger-delete   # ledger/Coordinator path
+  - e27c-ledger-truncate   # ledger/Coordinator path
+  - e33-ledger-witness   # ledger/Coordinator path
+  - e42-tpm-ledger-key   # ledger/Coordinator path
+  - e05d-hold-survives-restart   # ledger/Coordinator path
+  - e05c-hold-blocks-reboot   # ledger/Coordinator path
+  - e32-hold-release   # ledger/Coordinator path
+  - e32b-hold-release-redfish   # ledger/Coordinator path
+  - e24b-satellite-restart-and-holds   # ledger/Coordinator path
+  - e25-bmc-failover   # ledger/Coordinator path
+  - e25b-split-brain   # ledger/Coordinator path
+  - e39b-standby-first-update   # ledger/Coordinator path
+  - e34-bmc-recover   # ledger/Coordinator path
+  - e34c-bmc-good-image-kept   # ledger/Coordinator path
+  - e31e-staged-update-survives-bmc-reboot   # ledger/Coordinator path
+  - e20-update-staged   # ledger/Coordinator path
+  - e20b-update-one-pass   # ledger/Coordinator path
+  - e23-health-window   # ledger/Coordinator path
+  - e37-bmc-restart-classic   # ledger/Coordinator path
+  - e38-bmc-restart-prepared   # ledger/Coordinator path
+  - e39-bmc-bad-image-prepared   # ledger/Coordinator path
+  - e30-release-refused   # ledger/Coordinator path
+  - e21-update-blocked-by-leak   # ledger/Coordinator path
+  - e40-metrics-and-carbon   # exporter path
+  - e40b-metrics-vs-redfish   # exporter path
+  - bad-night-in-the-rack   # flagship
+  - flagship-rack-day   # flagship
+  - flagship-update-under-fire   # flagship
+  - hello-bmc   # plane canary
+  - e01-lane-a   # plane canary
+  - e06-genuine-device   # plane canary
+  - e12-leak-tray   # plane canary
+  - e24-rack-aggregation   # plane canary
+  - e26-surge-capping   # plane canary
+  - hbm-error-to-verdict   # plane canary
+  - e17-posture-default   # plane canary
+hardened:  # story runs on evb-ast2600-p10-hardened (13 stories with a hardened form + 3 flagships)
+  - e15b-route-sweep-hardened
+  - e16b-ipmi-hardened
+  - e17-posture-hardened
+  - e17a-first-login-hardened
+  - e18-bad-image-hardened
+  - e31e-staged-update-survives-bmc-reboot-hardened
+  - e32b-hold-release-redfish-hardened
+  - e35a-hardened-update-one-pass
+  - e35b-hardened-bad-firmware
+  - e35c-hardened-heal
+  - e40b-metrics-vs-redfish-hardened
+  - e41b-lane-reset-rediscovery-hardened
+  - e42-tpm-ledger-key-hardened
+  - bad-night-in-the-rack@hardened
+  - flagship-rack-day@hardened
+  - flagship-update-under-fire@hardened
+carried:   # not rerun; outcome cannot change because the code they exercise is identical in s19 and p10; evidence stays on the older image and is labelled so
+  - e02-lane-cut
+  - e03-switch-time
+  - e04-amd-cper-redfish
+  - e05-fatal-drain
+  - e05b-corrected-no-hold
+  - e07-stolen-cert
+  - e08-tampered-fw
+  - e09-unknown-cert
+  - e10-two-endpoints
+  - e10b-silent-device
+  - e10u-two-endpoints-bind-bug
+  - e11-pqc-device
+  - e12b-leak-drip-pan
+  - e13-pump-fail
+  - e14-leak-during-update
+  - e15-route-sweep
+  - e16-ipmi-default-key
+  - e17a-first-login-default
+  - e18-bad-image-default
+  - e18b-default-unsigned
+  - e18c-default-wrongkey
+  - e19-cve-watch
+  - e21b-update-blocked-quarantined
+  - e22-corrupt-image
+  - e22b-update-bad-firmware
+  - e22c-running-bank-heal
+  - e23b-heal
+  - e23c-dark-time
+  - e30a-update-path-probe
+  - e31a-reset-forced-line
+  - e31b-reset-power-cycle
+  - e31c-reset-bmc-reboot
+  - e31d-reset-damaged-bank
+  - e34b-bmc-recover-kernel
+  - e36a-timing-slow-link
+  - e36b-timing-faster-link
+  - e36c-timing-binding-1000
+  - e36d-timing-binding-2000
+  - e41-lane-recovery
+  - e41b-lane-reset-rediscovery
+  - forged-part-refused
+  - hbm-error-cable-cut
+  - lane-i2c
+  - lane-usb
+  - path-switch
+  - reboot-check
+  - soak-segment-1
+  - soak-segment-2
+  - soak-segment-3
+  - three-lane-failover

@@ -1,4 +1,4 @@
-# ADR 0052 · The Coordinator keeps a summary of the ledger in memory, not every line
+# ADR 0056 · The Coordinator keeps a summary of the ledger in memory, not every line
 Date: 2026-10-31 · Phase: P09 amendment 1 · Status: accepted (Nurul approved option (a) in chat, 2026-10-31) · prototype, emulated
 
 ## Context
