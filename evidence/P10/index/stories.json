@@ -45,14 +45,24 @@
   "file": "stories/bad-night-in-the-rack.yaml",
   "has_hardened_form": false,
   "id": "bad-night-in-the-rack",
+  "live_checked": true,
+  "live_note": "replay only: did not run on the cloud VM (a block failed; the VM lacks some emulator tools)",
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/track-C/28/final/bad-night-in-the-rack-run3",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261102T000630-bad-night-in-the-rack"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T104420-bad-night-in-the-rack"
+   }
+  ],
   "planes": [
    "core",
    "facility",
@@ -83,14 +93,24 @@
   "file": "stories/e01-lane-a.yaml",
   "has_hardened_form": false,
   "id": "e01-lane-a",
+  "live_checked": true,
+  "live_note": "replay only: did not run on the cloud VM (a block failed; the VM lacks some emulator tools)",
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e01-lane-a",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T011525-e01-lane-a"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T110657-e01-lane-a"
+   }
+  ],
   "planes": [
    "signal",
    "system"
@@ -121,6 +141,9 @@
   "file": "stories/e02-lane-cut.yaml",
   "has_hardened_form": false,
   "id": "e02-lane-cut",
+  "live_checked": true,
+  "live_note": "replay only: did not run on the cloud VM (a block failed; the VM lacks some emulator tools)",
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e02-lane-cut",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -159,6 +182,9 @@
   "file": "stories/e03-switch-time.yaml",
   "has_hardened_form": false,
   "id": "e03-switch-time",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e03-switch-time",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -197,6 +223,9 @@
   "file": "stories/e04-amd-cper-redfish.yaml",
   "has_hardened_form": false,
   "id": "e04-amd-cper-redfish",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e04-amd-cper-redfish",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -240,6 +269,9 @@
   "file": "stories/e05-fatal-drain.yaml",
   "has_hardened_form": false,
   "id": "e05-fatal-drain",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e05-fatal-drain",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -282,6 +314,9 @@
   "file": "stories/e05b-corrected-no-hold.yaml",
   "has_hardened_form": false,
   "id": "e05b-corrected-no-hold",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e05b-corrected-no-hold",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -321,14 +356,24 @@
   "file": "stories/e05c-hold-blocks-reboot.yaml",
   "has_hardened_form": false,
   "id": "e05c-hold-blocks-reboot",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e05c-hold-blocks-reboot",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T013112-e05c-hold-blocks-reboot"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T092000-e05c-hold-blocks-reboot"
+   }
+  ],
   "planes": [
    "core",
    "signal",
@@ -360,14 +405,24 @@
   "file": "stories/e05d-hold-survives-restart.yaml",
   "has_hardened_form": false,
   "id": "e05d-hold-survives-restart",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e05d-hold-survives-restart",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261029T201242-e05d-hold-survives-restart"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T091843-e05d-hold-survives-restart"
+   }
+  ],
   "planes": [
    "core",
    "signal",
@@ -403,14 +458,24 @@
   "file": "stories/e06-genuine-device.yaml",
   "has_hardened_form": false,
   "id": "e06-genuine-device",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e06-genuine-device",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T013243-e06-genuine-device"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T111231-e06-genuine-device"
+   }
+  ],
   "planes": [
    "core",
    "system",
@@ -444,6 +509,9 @@
   "file": "stories/e07-stolen-cert.yaml",
   "has_hardened_form": false,
   "id": "e07-stolen-cert",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e07-stolen-cert",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -485,6 +553,9 @@
   "file": "stories/e08-tampered-fw.yaml",
   "has_hardened_form": false,
   "id": "e08-tampered-fw",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e08-tampered-fw",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -526,6 +597,9 @@
   "file": "stories/e09-unknown-cert.yaml",
   "has_hardened_form": false,
   "id": "e09-unknown-cert",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e09-unknown-cert",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -565,6 +639,9 @@
   "file": "stories/e10-two-endpoints.yaml",
   "has_hardened_form": false,
   "id": "e10-two-endpoints",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e10-two-endpoints",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -604,6 +681,9 @@
   "file": "stories/e10b-silent-device.yaml",
   "has_hardened_form": false,
   "id": "e10b-silent-device",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e10b-silent-device",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -641,6 +721,9 @@
   "file": "stories/e10u-two-endpoints-bind-bug.yaml",
   "has_hardened_form": false,
   "id": "e10u-two-endpoints-bind-bug",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e10u-two-endpoints-bind-bug",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -669,6 +752,9 @@
   "file": "stories/e11-pqc-device.yaml",
   "has_hardened_form": false,
   "id": "e11-pqc-device",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e11-pqc-device",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -709,14 +795,24 @@
   "file": "stories/e12-leak-tray.yaml",
   "has_hardened_form": false,
   "id": "e12-leak-tray",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e12-leak-tray",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261029T200359-e12-leak-tray"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T111345-e12-leak-tray"
+   }
+  ],
   "planes": [
    "core",
    "facility",
@@ -749,6 +845,9 @@
   "file": "stories/e12b-leak-drip-pan.yaml",
   "has_hardened_form": false,
   "id": "e12b-leak-drip-pan",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e12b-leak-drip-pan",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -791,6 +890,9 @@
   "file": "stories/e13-pump-fail.yaml",
   "has_hardened_form": false,
   "id": "e13-pump-fail",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e13-pump-fail",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -831,6 +933,9 @@
   "file": "stories/e14-leak-during-update.yaml",
   "has_hardened_form": false,
   "id": "e14-leak-during-update",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e14-leak-during-update",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -862,6 +967,9 @@
   "file": "stories/e15-route-sweep.yaml",
   "has_hardened_form": false,
   "id": "e15-route-sweep",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e15-route-sweep",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -894,14 +1002,24 @@
   "file": "stories/e15b-route-sweep-hardened.yaml",
   "has_hardened_form": true,
   "id": "e15b-route-sweep-hardened",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e15b-route-sweep-hardened",
    "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
    "ok": true,
    "run_id": "20261030T052800-e15b-route-sweep-hardened"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T112949-e15b-route-sweep-hardened"
+   }
+  ],
   "planes": [
    "shield",
    "system"
@@ -925,6 +1043,9 @@
   "file": "stories/e16-ipmi-default-key.yaml",
   "has_hardened_form": false,
   "id": "e16-ipmi-default-key",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e16-ipmi-default-key",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -958,14 +1079,24 @@
   "file": "stories/e16b-ipmi-hardened.yaml",
   "has_hardened_form": true,
   "id": "e16b-ipmi-hardened",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e16b-ipmi-hardened",
    "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
    "ok": true,
    "run_id": "20261030T053306-e16b-ipmi-hardened"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T113516-e16b-ipmi-hardened"
+   }
+  ],
   "planes": [
    "shield",
    "system"
@@ -990,14 +1121,24 @@
   "file": "stories/e17-posture-default.yaml",
   "has_hardened_form": false,
   "id": "e17-posture-default",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e17-posture-default",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T020006-e17-posture-default"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T112656-e17-posture-default"
+   }
+  ],
   "planes": [
    "shield",
    "system"
@@ -1024,14 +1165,24 @@
   "file": "stories/e17-posture-hardened.yaml",
   "has_hardened_form": true,
   "id": "e17-posture-hardened",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e17-posture-hardened",
    "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
    "ok": true,
    "run_id": "20261030T053427-e17-posture-hardened"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T113628-e17-posture-hardened"
+   }
+  ],
   "planes": [
    "shield",
    "system"
@@ -1054,6 +1205,9 @@
   "file": "stories/e17a-first-login-default.yaml",
   "has_hardened_form": false,
   "id": "e17a-first-login-default",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e17a-first-login-default",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -1084,14 +1238,24 @@
   "file": "stories/e17a-first-login-hardened.yaml",
   "has_hardened_form": true,
   "id": "e17a-first-login-hardened",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/lrzsz/stories/e17a-first-login-hardened",
    "image_sha256": "de23910553314160043187202307f6bc565cd2dc90d03efc736c035345304460",
    "ok": true,
    "run_id": "20261101T212500-e17a-first-login-hardened"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T113916-e17a-first-login-hardened"
+   }
+  ],
   "planes": [
    "shield",
    "system"
@@ -1115,6 +1279,9 @@
   "file": "stories/e18-bad-image-default.yaml",
   "has_hardened_form": false,
   "id": "e18-bad-image-default",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e18-bad-image-default",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -1148,14 +1315,24 @@
   "file": "stories/e18-bad-image-hardened.yaml",
   "has_hardened_form": true,
   "id": "e18-bad-image-hardened",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e18-bad-image-hardened",
    "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
    "ok": true,
    "run_id": "20261030T053835-e18-bad-image-hardened"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T114032-e18-bad-image-hardened"
+   }
+  ],
   "planes": [
    "shield",
    "system"
@@ -1178,6 +1355,9 @@
   "file": "stories/e18b-default-unsigned.yaml",
   "has_hardened_form": false,
   "id": "e18b-default-unsigned",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e18b-default-unsigned",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -1208,6 +1388,9 @@
   "file": "stories/e18c-default-wrongkey.yaml",
   "has_hardened_form": false,
   "id": "e18c-default-wrongkey",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e18c-default-wrongkey",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -1236,6 +1419,9 @@
   "file": "stories/e19-cve-watch.yaml",
   "has_hardened_form": false,
   "id": "e19-cve-watch",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e19-cve-watch",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -1285,14 +1471,24 @@
   "file": "stories/e20-update-staged.yaml",
   "has_hardened_form": false,
   "id": "e20-update-staged",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P07h-A12/final/e20-update-staged-s20-r3",
    "image_sha256": "9a102a5abe99db4e4df46fda832ea732de1dc09669dd0bd01f62f8aafd7ba931",
    "ok": true,
    "run_id": "20261102T162029-e20-update-staged"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T100933-e20-update-staged"
+   }
+  ],
   "planes": [
    "core",
    "lifecycle",
@@ -1337,14 +1533,24 @@
   "file": "stories/e20b-update-one-pass.yaml",
   "has_hardened_form": false,
   "id": "e20b-update-one-pass",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P07h-A12/final/e20b-update-one-pass-s20-r3",
    "image_sha256": "9a102a5abe99db4e4df46fda832ea732de1dc09669dd0bd01f62f8aafd7ba931",
    "ok": true,
    "run_id": "20261102T161132-e20b-update-one-pass"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T101224-e20b-update-one-pass"
+   }
+  ],
   "planes": [
    "core",
    "lifecycle",
@@ -1397,14 +1603,24 @@
   "file": "stories/e21-update-blocked-by-leak.yaml",
   "has_hardened_form": false,
   "id": "e21-update-blocked-by-leak",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e21-update-blocked-by-leak",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T022025-e21-update-blocked-by-leak"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T103723-e21-update-blocked-by-leak"
+   }
+  ],
   "planes": [
    "core",
    "facility",
@@ -1445,6 +1661,9 @@
   "file": "stories/e21b-update-blocked-quarantined.yaml",
   "has_hardened_form": false,
   "id": "e21b-update-blocked-quarantined",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e21b-update-blocked-quarantined",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -1495,6 +1714,9 @@
   "file": "stories/e22-corrupt-image.yaml",
   "has_hardened_form": false,
   "id": "e22-corrupt-image",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e22-corrupt-image",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -1548,6 +1770,9 @@
   "file": "stories/e22b-update-bad-firmware.yaml",
   "has_hardened_form": false,
   "id": "e22b-update-bad-firmware",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e22b-update-bad-firmware",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -1600,6 +1825,9 @@
   "file": "stories/e22c-running-bank-heal.yaml",
   "has_hardened_form": false,
   "id": "e22c-running-bank-heal",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e22c-running-bank-heal",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -1651,14 +1879,24 @@
   "file": "stories/e23-health-window.yaml",
   "has_hardened_form": false,
   "id": "e23-health-window",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e23-health-window",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T023734-e23-health-window"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T101519-e23-health-window"
+   }
+  ],
   "planes": [
    "core",
    "lifecycle",
@@ -1689,6 +1927,9 @@
   "file": "stories/e23b-heal.yaml",
   "has_hardened_form": false,
   "id": "e23b-heal",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e23b-heal",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -1723,6 +1964,9 @@
   "file": "stories/e23c-dark-time.yaml",
   "has_hardened_form": false,
   "id": "e23c-dark-time",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e23c-dark-time",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -1758,14 +2002,24 @@
   "file": "stories/e24-rack-aggregation.yaml",
   "has_hardened_form": false,
   "id": "e24-rack-aggregation",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e24-rack-aggregation",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261029T201359-e24-rack-aggregation"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T111649-e24-rack-aggregation"
+   }
+  ],
   "planes": [
    "scale",
    "system"
@@ -1795,14 +2049,42 @@
   "file": "stories/e24b-satellite-restart-and-holds.yaml",
   "has_hardened_form": false,
   "id": "e24b-satellite-restart-and-holds",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/final/e24b-satellite-restart-and-holds-run3",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261029T234004-e24b-satellite-restart-and-holds"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": false,
+    "run_id": "20261103T092658-e24b-satellite-restart-and-holds"
+   },
+   {
+    "attempt": 2,
+    "image": "evb-ast2600-p10",
+    "ok": false,
+    "run_id": "20261103T093229-e24b-satellite-restart-and-holds"
+   },
+   {
+    "attempt": 3,
+    "image": "evb-ast2600-p10",
+    "ok": false,
+    "run_id": "20261103T093938-e24b-satellite-restart-and-holds"
+   },
+   {
+    "attempt": 4,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T202601-e24b-satellite-restart-and-holds"
+   }
+  ],
   "planes": [
    "scale",
    "system"
@@ -1830,14 +2112,24 @@
   "file": "stories/e25-bmc-failover.yaml",
   "has_hardened_form": false,
   "id": "e25-bmc-failover",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e25-bmc-failover",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261029T201933-e25-bmc-failover"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T094537-e25-bmc-failover"
+   }
+  ],
   "planes": [
    "scale"
   ],
@@ -1864,14 +2156,24 @@
   "file": "stories/e25b-split-brain.yaml",
   "has_hardened_form": false,
   "id": "e25b-split-brain",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e25b-split-brain",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T025400-e25b-split-brain"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T094841-e25b-split-brain"
+   }
+  ],
   "planes": [
    "scale"
   ],
@@ -1898,14 +2200,24 @@
   "file": "stories/e26-surge-capping.yaml",
   "has_hardened_form": false,
   "id": "e26-surge-capping",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e26-surge-capping",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261029T202154-e26-surge-capping"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T112300-e26-surge-capping"
+   }
+  ],
   "planes": [
    "facility",
    "system"
@@ -1939,14 +2251,24 @@
   "file": "stories/e27-ledger-tamper.yaml",
   "has_hardened_form": false,
   "id": "e27-ledger-tamper",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e27-ledger-tamper",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T025612-e27-ledger-tamper"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T090638-e27-ledger-tamper"
+   }
+  ],
   "planes": [
    "core",
    "signal",
@@ -1978,14 +2300,24 @@
   "file": "stories/e27b-ledger-delete.yaml",
   "has_hardened_form": false,
   "id": "e27b-ledger-delete",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e27b-ledger-delete",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T025745-e27b-ledger-delete"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T090751-e27b-ledger-delete"
+   }
+  ],
   "planes": [
    "core",
    "signal",
@@ -2017,14 +2349,24 @@
   "file": "stories/e27c-ledger-truncate.yaml",
   "has_hardened_form": false,
   "id": "e27c-ledger-truncate",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e27c-ledger-truncate",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T025911-e27c-ledger-truncate"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T090906-e27c-ledger-truncate"
+   }
+  ],
   "planes": [
    "core",
    "signal",
@@ -2065,14 +2407,24 @@
   "file": "stories/e30-release-refused.yaml",
   "has_hardened_form": false,
   "id": "e30-release-refused",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e30-release-refused",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T030032-e30-release-refused"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T103330-e30-release-refused"
+   }
+  ],
   "planes": [
    "core",
    "lifecycle",
@@ -2115,6 +2467,9 @@
   "file": "stories/e30a-update-path-probe.yaml",
   "has_hardened_form": false,
   "id": "e30a-update-path-probe",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e30a-update-path-probe",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -2171,6 +2526,9 @@
   "file": "stories/e31a-reset-forced-line.yaml",
   "has_hardened_form": false,
   "id": "e31a-reset-forced-line",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e31a-reset-forced-line",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -2224,6 +2582,9 @@
   "file": "stories/e31b-reset-power-cycle.yaml",
   "has_hardened_form": false,
   "id": "e31b-reset-power-cycle",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e31b-reset-power-cycle",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -2272,6 +2633,9 @@
   "file": "stories/e31c-reset-bmc-reboot.yaml",
   "has_hardened_form": false,
   "id": "e31c-reset-bmc-reboot",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e31c-reset-bmc-reboot",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -2322,6 +2686,9 @@
   "file": "stories/e31d-reset-damaged-bank.yaml",
   "has_hardened_form": false,
   "id": "e31d-reset-damaged-bank",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e31d-reset-damaged-bank",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -2378,14 +2745,24 @@
   "file": "stories/e31e-staged-update-survives-bmc-reboot-hardened.yaml",
   "has_hardened_form": true,
   "id": "e31e-staged-update-survives-bmc-reboot-hardened",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/final/e31e-staged-update-survives-bmc-reboot-hardened-run1",
    "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
    "ok": true,
    "run_id": "20261029T225534-e31e-staged-update-survives-bmc-reboot-hardened"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T115045-e31e-staged-update-survives-bmc-reboot-hardened"
+   }
+  ],
   "planes": [
    "core",
    "lifecycle",
@@ -2433,14 +2810,24 @@
   "file": "stories/e31e-staged-update-survives-bmc-reboot.yaml",
   "has_hardened_form": false,
   "id": "e31e-staged-update-survives-bmc-reboot",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/final/e31e-staged-update-survives-bmc-reboot-run3",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261029T182956-e31e-staged-update-survives-bmc-reboot"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T100521-e31e-staged-update-survives-bmc-reboot"
+   }
+  ],
   "planes": [
    "core",
    "lifecycle",
@@ -2477,14 +2864,24 @@
   "file": "stories/e32-hold-release.yaml",
   "has_hardened_form": false,
   "id": "e32-hold-release",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e32-hold-release",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261029T200709-e32-hold-release"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T092141-e32-hold-release"
+   }
+  ],
   "planes": [
    "core",
    "facility",
@@ -2521,14 +2918,24 @@
   "file": "stories/e32b-hold-release-redfish-hardened.yaml",
   "has_hardened_form": true,
   "id": "e32b-hold-release-redfish-hardened",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/review-fixes/final/e32b-hold-release-redfish-hardened-r3",
    "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
    "ok": true,
    "run_id": "20261102T070232-e32b-hold-release-redfish-hardened"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T115438-e32b-hold-release-redfish-hardened"
+   }
+  ],
   "planes": [
    "core",
    "facility",
@@ -2564,14 +2971,24 @@
   "file": "stories/e32b-hold-release-redfish.yaml",
   "has_hardened_form": false,
   "id": "e32b-hold-release-redfish",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/track-C/18/final/e32b-hold-release-redfish-run3",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261101T232600-e32b-hold-release-redfish"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T092421-e32b-hold-release-redfish"
+   }
+  ],
   "planes": [
    "core",
    "facility",
@@ -2600,14 +3017,24 @@
   "file": "stories/e33-ledger-witness.yaml",
   "has_hardened_form": false,
   "id": "e33-ledger-witness",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e33-ledger-witness",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261029T200941-e33-ledger-witness"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T091230-e33-ledger-witness"
+   }
+  ],
   "planes": [
    "core",
    "facility",
@@ -2634,14 +3061,24 @@
   "file": "stories/e34-bmc-recover.yaml",
   "has_hardened_form": false,
   "id": "e34-bmc-recover",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e34-bmc-recover",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T031815-e34-bmc-recover"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T095739-e34-bmc-recover"
+   }
+  ],
   "planes": [
    "lifecycle",
    "observe"
@@ -2667,6 +3104,9 @@
   "file": "stories/e34b-bmc-recover-kernel.yaml",
   "has_hardened_form": false,
   "id": "e34b-bmc-recover-kernel",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e34b-bmc-recover-kernel",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -2700,14 +3140,24 @@
   "file": "stories/e34c-bmc-good-image-kept.yaml",
   "has_hardened_form": false,
   "id": "e34c-bmc-good-image-kept",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e34c-bmc-good-image-kept",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T033109-e34c-bmc-good-image-kept"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T100406-e34c-bmc-good-image-kept"
+   }
+  ],
   "planes": [
    "lifecycle",
    "observe"
@@ -2752,14 +3202,24 @@
   "file": "stories/e35a-hardened-update-one-pass.yaml",
   "has_hardened_form": true,
   "id": "e35a-hardened-update-one-pass",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e35a-hardened-update-one-pass",
    "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
    "ok": true,
    "run_id": "20261030T054858-e35a-hardened-update-one-pass"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T115707-e35a-hardened-update-one-pass"
+   }
+  ],
   "planes": [
    "core",
    "lifecycle",
@@ -2808,14 +3268,24 @@
   "file": "stories/e35b-hardened-bad-firmware.yaml",
   "has_hardened_form": true,
   "id": "e35b-hardened-bad-firmware",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e35b-hardened-bad-firmware",
    "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
    "ok": true,
    "run_id": "20261030T055150-e35b-hardened-bad-firmware"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T120003-e35b-hardened-bad-firmware"
+   }
+  ],
   "planes": [
    "core",
    "lifecycle",
@@ -2849,14 +3319,24 @@
   "file": "stories/e35c-hardened-heal.yaml",
   "has_hardened_form": true,
   "id": "e35c-hardened-heal",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e35c-hardened-heal",
    "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
    "ok": true,
    "run_id": "20261030T055643-e35c-hardened-heal"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T120433-e35c-hardened-heal"
+   }
+  ],
   "planes": [
    "core",
    "lifecycle",
@@ -2902,6 +3382,9 @@
   "file": "stories/e36a-timing-slow-link.yaml",
   "has_hardened_form": false,
   "id": "e36a-timing-slow-link",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e36a-timing-slow-link",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -2955,6 +3438,9 @@
   "file": "stories/e36b-timing-faster-link.yaml",
   "has_hardened_form": false,
   "id": "e36b-timing-faster-link",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e36b-timing-faster-link",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -3008,6 +3494,9 @@
   "file": "stories/e36c-timing-binding-1000.yaml",
   "has_hardened_form": false,
   "id": "e36c-timing-binding-1000",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e36c-timing-binding-1000",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -3061,6 +3550,9 @@
   "file": "stories/e36d-timing-binding-2000.yaml",
   "has_hardened_form": false,
   "id": "e36d-timing-binding-2000",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e36d-timing-binding-2000",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -3100,14 +3592,24 @@
   "file": "stories/e37-bmc-restart-classic.yaml",
   "has_hardened_form": false,
   "id": "e37-bmc-restart-classic",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e37-bmc-restart-classic",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T045701-e37-bmc-restart-classic"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T101844-e37-bmc-restart-classic"
+   }
+  ],
   "planes": [
    "facility",
    "lifecycle",
@@ -3138,14 +3640,24 @@
   "file": "stories/e38-bmc-restart-prepared.yaml",
   "has_hardened_form": false,
   "id": "e38-bmc-restart-prepared",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e38-bmc-restart-prepared",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T050104-e38-bmc-restart-prepared"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T102247-e38-bmc-restart-prepared"
+   }
+  ],
   "planes": [
    "facility",
    "lifecycle",
@@ -3178,14 +3690,24 @@
   "file": "stories/e39-bmc-bad-image-prepared.yaml",
   "has_hardened_form": false,
   "id": "e39-bmc-bad-image-prepared",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e39-bmc-bad-image-prepared",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T050359-e39-bmc-bad-image-prepared"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T102549-e39-bmc-bad-image-prepared"
+   }
+  ],
   "planes": [
    "facility",
    "lifecycle",
@@ -3218,14 +3740,24 @@
   "file": "stories/e39b-standby-first-update.yaml",
   "has_hardened_form": false,
   "id": "e39b-standby-first-update",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/review-fixes/final/e39b-standby-first-update-r3",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261102T072533-e39b-standby-first-update"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T095121-e39b-standby-first-update"
+   }
+  ],
   "planes": [
    "lifecycle",
    "scale"
@@ -3261,14 +3793,24 @@
   "file": "stories/e40-metrics-and-carbon.yaml",
   "has_hardened_form": false,
   "id": "e40-metrics-and-carbon",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/e40-metrics-and-carbon",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261029T202436-e40-metrics-and-carbon"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T104038-e40-metrics-and-carbon"
+   }
+  ],
   "planes": [
    "facility",
    "observe",
@@ -3304,14 +3846,24 @@
   "file": "stories/e40b-metrics-vs-redfish-hardened.yaml",
   "has_hardened_form": true,
   "id": "e40b-metrics-vs-redfish-hardened",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/track-C/13/final/e40b-metrics-vs-redfish-hardened-run1",
    "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
    "ok": true,
    "run_id": "20261101T230855-e40b-metrics-vs-redfish-hardened"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T120741-e40b-metrics-vs-redfish-hardened"
+   }
+  ],
   "planes": [
    "facility",
    "observe",
@@ -3345,14 +3897,24 @@
   "file": "stories/e40b-metrics-vs-redfish.yaml",
   "has_hardened_form": false,
   "id": "e40b-metrics-vs-redfish",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/track-C/13/final/e40b-metrics-vs-redfish-run3",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261101T230641-e40b-metrics-vs-redfish"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T104246-e40b-metrics-vs-redfish"
+   }
+  ],
   "planes": [
    "facility",
    "observe",
@@ -3386,6 +3948,9 @@
   "file": "stories/e41-lane-recovery.yaml",
   "has_hardened_form": false,
   "id": "e41-lane-recovery",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/track-C/15/final/e41-lane-recovery-run3",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -3433,14 +3998,24 @@
   "file": "stories/e41b-lane-reset-rediscovery-hardened.yaml",
   "has_hardened_form": true,
   "id": "e41b-lane-reset-rediscovery-hardened",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/review-fixes/final/e41b-lane-reset-rediscovery-hardened-r3",
    "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
    "ok": true,
    "run_id": "20261102T070959-e41b-lane-reset-rediscovery-hardened"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T120928-e41b-lane-reset-rediscovery-hardened"
+   }
+  ],
   "planes": [
    "observe",
    "shield",
@@ -3478,6 +4053,9 @@
   "file": "stories/e41b-lane-reset-rediscovery.yaml",
   "has_hardened_form": false,
   "id": "e41b-lane-reset-rediscovery",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/track-C/15/final/e41b-lane-reset-rediscovery-run3",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -3524,14 +4102,24 @@
   "file": "stories/e42-tpm-ledger-key-hardened.yaml",
   "has_hardened_form": true,
   "id": "e42-tpm-ledger-key-hardened",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/review-fixes/final/e42-tpm-ledger-key-hardened-r3",
    "image_sha256": "e2dd866a3bf05e919e8efc2d21a20a206843a984dc3eaa1d64003cf8692cfa83",
    "ok": true,
    "run_id": "20261102T065456-e42-tpm-ledger-key-hardened"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": true,
+    "run_id": "20261103T121208-e42-tpm-ledger-key-hardened"
+   }
+  ],
   "planes": [
    "core",
    "facility",
@@ -3570,14 +4158,24 @@
   "file": "stories/e42-tpm-ledger-key.yaml",
   "has_hardened_form": false,
   "id": "e42-tpm-ledger-key",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/track-C/18/final/e42-tpm-ledger-key-run3",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261101T231821-e42-tpm-ledger-key"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T091607-e42-tpm-ledger-key"
+   }
+  ],
   "planes": [
    "core",
    "facility",
@@ -3619,14 +4217,42 @@
   "file": "stories/flagship-rack-day.yaml",
   "has_hardened_form": false,
   "id": "flagship-rack-day",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/final/flagship-rack-day-run3",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T011009-flagship-rack-day"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T105340-flagship-rack-day"
+   },
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": false,
+    "run_id": "20261103T121458-flagship-rack-day"
+   },
+   {
+    "attempt": 2,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": false,
+    "run_id": "20261103T121808-flagship-rack-day"
+   },
+   {
+    "attempt": 3,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": false,
+    "run_id": "20261103T122123-flagship-rack-day"
+   }
+  ],
   "planes": [
    "facility",
    "observe",
@@ -3691,14 +4317,42 @@
   "file": "stories/flagship-update-under-fire.yaml",
   "has_hardened_form": false,
   "id": "flagship-update-under-fire",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/track-C/28/final/flagship-update-under-fire-run3",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261102T002933-flagship-update-under-fire"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T105742-flagship-update-under-fire"
+   },
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": false,
+    "run_id": "20261103T122431-flagship-update-under-fire"
+   },
+   {
+    "attempt": 2,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": false,
+    "run_id": "20261103T122738-flagship-update-under-fire"
+   },
+   {
+    "attempt": 3,
+    "image": "evb-ast2600-p10-hardened",
+    "ok": false,
+    "run_id": "20261103T123043-flagship-update-under-fire"
+   }
+  ],
   "planes": [
    "core",
    "facility",
@@ -3741,6 +4395,9 @@
   "file": "stories/forged-part-refused.yaml",
   "has_hardened_form": false,
   "id": "forged-part-refused",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/forged-part-refused",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -3783,6 +4440,9 @@
   "file": "stories/hbm-error-cable-cut.yaml",
   "has_hardened_form": false,
   "id": "hbm-error-cable-cut",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/hbm-error-cable-cut",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -3824,14 +4484,24 @@
   "file": "stories/hbm-error-to-verdict.yaml",
   "has_hardened_form": false,
   "id": "hbm-error-to-verdict",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/hbm-error-to-verdict",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
    "ok": true,
    "run_id": "20261030T051446-hbm-error-to-verdict"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T112542-hbm-error-to-verdict"
+   }
+  ],
   "planes": [
    "core",
    "signal",
@@ -3856,14 +4526,24 @@
   "file": "stories/hello-bmc.yaml",
   "has_hardened_form": false,
   "id": "hello-bmc",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/lrzsz/stories/hello-bmc",
    "image_sha256": "4f58488f44cc10899c5f88926daa36b96747a6c1e912eb5ed80a9f6e0bf1ceb4",
    "ok": true,
    "run_id": "20261101T211309-hello-bmc"
   },
-  "p10_ok": false,
-  "p10_runs": [],
+  "p10_ok": true,
+  "p10_runs": [
+   {
+    "attempt": 1,
+    "image": "evb-ast2600-p10",
+    "ok": true,
+    "run_id": "20261103T090514-hello-bmc"
+   }
+  ],
   "planes": [
    "observe",
    "system"
@@ -3892,6 +4572,9 @@
   "file": "stories/lane-i2c.yaml",
   "has_hardened_form": false,
   "id": "lane-i2c",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/lane-i2c",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -3928,6 +4611,9 @@
   "file": "stories/lane-usb.yaml",
   "has_hardened_form": false,
   "id": "lane-usb",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/lane-usb",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -3965,6 +4651,9 @@
   "file": "stories/path-switch.yaml",
   "has_hardened_form": false,
   "id": "path-switch",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/path-switch",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -3996,6 +4685,9 @@
   "file": "stories/reboot-check.yaml",
   "has_hardened_form": false,
   "id": "reboot-check",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09-regression/final/reboot-check",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",
@@ -4049,6 +4741,9 @@
   "file": "stories/soak-segment-1.yaml",
   "has_hardened_form": false,
   "id": "soak-segment-1",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": null,
   "p10_ok": false,
   "p10_runs": [],
@@ -4101,6 +4796,9 @@
   "file": "stories/soak-segment-2.yaml",
   "has_hardened_form": false,
   "id": "soak-segment-2",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": null,
   "p10_ok": false,
   "p10_runs": [],
@@ -4153,6 +4851,9 @@
   "file": "stories/soak-segment-3.yaml",
   "has_hardened_form": false,
   "id": "soak-segment-3",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": null,
   "p10_ok": false,
   "p10_runs": [],
@@ -4187,6 +4888,9 @@
   "file": "stories/three-lane-failover.yaml",
   "has_hardened_form": false,
   "id": "three-lane-failover",
+  "live_checked": false,
+  "live_note": null,
+  "live_ready": false,
   "older_evidence": {
    "dir": "evidence/P09/deviations/track-C/11-bundles/20261102T015811-three-lane-failover",
    "image_sha256": "714deda597c42f7d30c92ee082a91f1cb9fe222e6ada7414a6ec9b9e9aca8983",

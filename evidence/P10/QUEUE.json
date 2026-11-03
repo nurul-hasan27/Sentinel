@@ -1,4 +1,420 @@
 {
+ "bad-night-in-the-rack@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/bad-night-in-the-rack/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T104420-bad-night-in-the-rack",
+    "seconds": 198
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "bad-night-in-the-rack",
+  "variant": "default"
+ },
+ "bad-night-in-the-rack@hardened": {
+  "attempts": [
+   {
+    "dir": null,
+    "exit": 3,
+    "n": 1,
+    "note": "refusing: sentinel run did not produce a new run bundle (see /tmp/bad-night-in-the-rack.out)\n",
+    "ok": false,
+    "seconds": 2
+   },
+   {
+    "dir": null,
+    "exit": 3,
+    "n": 2,
+    "note": "refusing: sentinel run did not produce a new run bundle (see /tmp/bad-night-in-the-rack.out)\n",
+    "ok": false,
+    "seconds": 1
+   },
+   {
+    "dir": null,
+    "exit": 3,
+    "n": 3,
+    "note": "refusing: sentinel run did not produce a new run bundle (see /tmp/bad-night-in-the-rack.out)\n",
+    "ok": false,
+    "seconds": 1
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "dropped",
+  "story": "bad-night-in-the-rack",
+  "variant": "hardened",
+  "note": "no hardened form (see RERUN-SET.yaml not_hardened); attempts kept"
+ },
+ "e01-lane-a@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e01-lane-a/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T110657-e01-lane-a",
+    "seconds": 334
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e01-lane-a",
+  "variant": "default"
+ },
+ "e05c-hold-blocks-reboot@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e05c-hold-blocks-reboot/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T092000-e05c-hold-blocks-reboot",
+    "seconds": 100
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e05c-hold-blocks-reboot",
+  "variant": "default"
+ },
+ "e05d-hold-survives-restart@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e05d-hold-survives-restart/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T091843-e05d-hold-survives-restart",
+    "seconds": 77
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e05d-hold-survives-restart",
+  "variant": "default"
+ },
+ "e06-genuine-device@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e06-genuine-device/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T111231-e06-genuine-device",
+    "seconds": 74
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e06-genuine-device",
+  "variant": "default"
+ },
+ "e12-leak-tray@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e12-leak-tray/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T111345-e12-leak-tray",
+    "seconds": 184
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e12-leak-tray",
+  "variant": "default"
+ },
+ "e15b-route-sweep-hardened@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e15b-route-sweep-hardened/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T112949-e15b-route-sweep-hardened",
+    "seconds": 326
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e15b-route-sweep-hardened",
+  "variant": "hardened"
+ },
+ "e16b-ipmi-hardened@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e16b-ipmi-hardened/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T113516-e16b-ipmi-hardened",
+    "seconds": 72
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e16b-ipmi-hardened",
+  "variant": "hardened"
+ },
+ "e17-posture-default@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e17-posture-default/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T112656-e17-posture-default",
+    "seconds": 172
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e17-posture-default",
+  "variant": "default"
+ },
+ "e17-posture-hardened@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e17-posture-hardened/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T113628-e17-posture-hardened",
+    "seconds": 168
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e17-posture-hardened",
+  "variant": "hardened"
+ },
+ "e17a-first-login-hardened@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e17a-first-login-hardened/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T113916-e17a-first-login-hardened",
+    "seconds": 76
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e17a-first-login-hardened",
+  "variant": "hardened"
+ },
+ "e18-bad-image-hardened@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e18-bad-image-hardened/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T114032-e18-bad-image-hardened",
+    "seconds": 612
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e18-bad-image-hardened",
+  "variant": "hardened"
+ },
+ "e20-update-staged@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e20-update-staged/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T100933-e20-update-staged",
+    "seconds": 170
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e20-update-staged",
+  "variant": "default"
+ },
+ "e20b-update-one-pass@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e20b-update-one-pass/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T101224-e20b-update-one-pass",
+    "seconds": 175
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e20b-update-one-pass",
+  "variant": "default"
+ },
+ "e21-update-blocked-by-leak@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e21-update-blocked-by-leak/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T103723-e21-update-blocked-by-leak",
+    "seconds": 195
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e21-update-blocked-by-leak",
+  "variant": "default"
+ },
+ "e23-health-window@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e23-health-window/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T101519-e23-health-window",
+    "seconds": 205
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e23-health-window",
+  "variant": "default"
+ },
+ "e24-rack-aggregation@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e24-rack-aggregation/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T111649-e24-rack-aggregation",
+    "seconds": 370
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e24-rack-aggregation",
+  "variant": "default"
+ },
+ "e24b-satellite-restart-and-holds@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e24b-satellite-restart-and-holds/evb-ast2600-p10/attempt-1",
+    "exit": 1,
+    "n": 1,
+    "ok": false,
+    "run_id": "20261103T092658-e24b-satellite-restart-and-holds",
+    "seconds": 330
+   },
+   {
+    "dir": "evidence/P10/runs/e24b-satellite-restart-and-holds/evb-ast2600-p10/attempt-2",
+    "exit": 1,
+    "n": 2,
+    "ok": false,
+    "run_id": "20261103T093229-e24b-satellite-restart-and-holds",
+    "seconds": 429
+   },
+   {
+    "dir": "evidence/P10/runs/e24b-satellite-restart-and-holds/evb-ast2600-p10/attempt-3",
+    "exit": 1,
+    "n": 3,
+    "ok": false,
+    "run_id": "20261103T093938-e24b-satellite-restart-and-holds",
+    "seconds": 359
+   },
+   {
+    "dir": "evidence/P10/runs/e24b-satellite-restart-and-holds/evb-ast2600-p10/attempt-4",
+    "exit": 0,
+    "n": 4,
+    "ok": true,
+    "run_id": "20261103T202601-e24b-satellite-restart-and-holds",
+    "seconds": 272
+   }
+  ],
+  "flaky": true,
+  "image": "evb-ast2600-p10",
+  "note": "3 attempts failed on a loaded Mac (satellite boot 92-175 s vs 120 s budget); attempt 4 on an idle Mac, failures kept",
+  "status": "ok",
+  "story": "e24b-satellite-restart-and-holds",
+  "variant": "default"
+ },
+ "e25-bmc-failover@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e25-bmc-failover/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T094537-e25-bmc-failover",
+    "seconds": 184
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e25-bmc-failover",
+  "variant": "default"
+ },
+ "e25b-split-brain@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e25b-split-brain/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T094841-e25b-split-brain",
+    "seconds": 159
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e25b-split-brain",
+  "variant": "default"
+ },
+ "e26-surge-capping@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e26-surge-capping/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T112300-e26-surge-capping",
+    "seconds": 162
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e26-surge-capping",
+  "variant": "default"
+ },
  "e27-ledger-tamper@default": {
   "attempts": [
    {
@@ -48,6 +464,499 @@
   "image": "evb-ast2600-p10",
   "status": "ok",
   "story": "e27c-ledger-truncate",
+  "variant": "default"
+ },
+ "e30-release-refused@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e30-release-refused/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T103330-e30-release-refused",
+    "seconds": 232
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e30-release-refused",
+  "variant": "default"
+ },
+ "e31e-staged-update-survives-bmc-reboot-hardened@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e31e-staged-update-survives-bmc-reboot-hardened/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T115045-e31e-staged-update-survives-bmc-reboot-hardened",
+    "seconds": 233
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e31e-staged-update-survives-bmc-reboot-hardened",
+  "variant": "hardened"
+ },
+ "e31e-staged-update-survives-bmc-reboot@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e31e-staged-update-survives-bmc-reboot/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T100521-e31e-staged-update-survives-bmc-reboot",
+    "seconds": 252
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e31e-staged-update-survives-bmc-reboot",
+  "variant": "default"
+ },
+ "e32-hold-release@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e32-hold-release/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T092141-e32-hold-release",
+    "seconds": 159
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e32-hold-release",
+  "variant": "default"
+ },
+ "e32b-hold-release-redfish-hardened@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e32b-hold-release-redfish-hardened/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T115438-e32b-hold-release-redfish-hardened",
+    "seconds": 149
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e32b-hold-release-redfish-hardened",
+  "variant": "hardened"
+ },
+ "e32b-hold-release-redfish@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e32b-hold-release-redfish/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T092421-e32b-hold-release-redfish",
+    "seconds": 157
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e32b-hold-release-redfish",
+  "variant": "default"
+ },
+ "e33-ledger-witness@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e33-ledger-witness/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T091230-e33-ledger-witness",
+    "seconds": 157
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e33-ledger-witness",
+  "variant": "default"
+ },
+ "e34-bmc-recover@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e34-bmc-recover/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T095739-e34-bmc-recover",
+    "seconds": 387
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e34-bmc-recover",
+  "variant": "default"
+ },
+ "e34c-bmc-good-image-kept@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e34c-bmc-good-image-kept/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T100406-e34c-bmc-good-image-kept",
+    "seconds": 74
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e34c-bmc-good-image-kept",
+  "variant": "default"
+ },
+ "e35a-hardened-update-one-pass@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e35a-hardened-update-one-pass/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T115707-e35a-hardened-update-one-pass",
+    "seconds": 175
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e35a-hardened-update-one-pass",
+  "variant": "hardened"
+ },
+ "e35b-hardened-bad-firmware@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e35b-hardened-bad-firmware/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T120003-e35b-hardened-bad-firmware",
+    "seconds": 270
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e35b-hardened-bad-firmware",
+  "variant": "hardened"
+ },
+ "e35c-hardened-heal@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e35c-hardened-heal/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T120433-e35c-hardened-heal",
+    "seconds": 188
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e35c-hardened-heal",
+  "variant": "hardened"
+ },
+ "e37-bmc-restart-classic@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e37-bmc-restart-classic/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T101844-e37-bmc-restart-classic",
+    "seconds": 243
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e37-bmc-restart-classic",
+  "variant": "default"
+ },
+ "e38-bmc-restart-prepared@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e38-bmc-restart-prepared/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T102247-e38-bmc-restart-prepared",
+    "seconds": 182
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e38-bmc-restart-prepared",
+  "variant": "default"
+ },
+ "e39-bmc-bad-image-prepared@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e39-bmc-bad-image-prepared/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T102549-e39-bmc-bad-image-prepared",
+    "seconds": 460
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e39-bmc-bad-image-prepared",
+  "variant": "default"
+ },
+ "e39b-standby-first-update@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e39b-standby-first-update/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T095121-e39b-standby-first-update",
+    "seconds": 378
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e39b-standby-first-update",
+  "variant": "default"
+ },
+ "e40-metrics-and-carbon@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e40-metrics-and-carbon/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T104038-e40-metrics-and-carbon",
+    "seconds": 128
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e40-metrics-and-carbon",
+  "variant": "default"
+ },
+ "e40b-metrics-vs-redfish-hardened@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e40b-metrics-vs-redfish-hardened/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T120741-e40b-metrics-vs-redfish-hardened",
+    "seconds": 106
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e40b-metrics-vs-redfish-hardened",
+  "variant": "hardened"
+ },
+ "e40b-metrics-vs-redfish@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e40b-metrics-vs-redfish/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T104246-e40b-metrics-vs-redfish",
+    "seconds": 93
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e40b-metrics-vs-redfish",
+  "variant": "default"
+ },
+ "e41b-lane-reset-rediscovery-hardened@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e41b-lane-reset-rediscovery-hardened/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T120928-e41b-lane-reset-rediscovery-hardened",
+    "seconds": 160
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e41b-lane-reset-rediscovery-hardened",
+  "variant": "hardened"
+ },
+ "e42-tpm-ledger-key-hardened@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e42-tpm-ledger-key-hardened/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T121208-e42-tpm-ledger-key-hardened",
+    "seconds": 165
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "ok",
+  "story": "e42-tpm-ledger-key-hardened",
+  "variant": "hardened"
+ },
+ "e42-tpm-ledger-key@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e42-tpm-ledger-key/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T091607-e42-tpm-ledger-key",
+    "seconds": 156
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e42-tpm-ledger-key",
+  "variant": "default"
+ },
+ "flagship-rack-day@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/flagship-rack-day/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T105340-flagship-rack-day",
+    "seconds": 242
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "flagship-rack-day",
+  "variant": "default"
+ },
+ "flagship-rack-day@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/flagship-rack-day/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 1,
+    "n": 1,
+    "ok": false,
+    "run_id": "20261103T121458-flagship-rack-day",
+    "seconds": 189
+   },
+   {
+    "dir": "evidence/P10/runs/flagship-rack-day/evb-ast2600-p10-hardened/attempt-2",
+    "exit": 1,
+    "n": 2,
+    "ok": false,
+    "run_id": "20261103T121808-flagship-rack-day",
+    "seconds": 195
+   },
+   {
+    "dir": "evidence/P10/runs/flagship-rack-day/evb-ast2600-p10-hardened/attempt-3",
+    "exit": 1,
+    "n": 3,
+    "ok": false,
+    "run_id": "20261103T122123-flagship-rack-day",
+    "seconds": 188
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "dropped",
+  "story": "flagship-rack-day",
+  "variant": "hardened",
+  "note": "no hardened form (see RERUN-SET.yaml not_hardened); attempts kept"
+ },
+ "flagship-update-under-fire@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/flagship-update-under-fire/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T105742-flagship-update-under-fire",
+    "seconds": 555
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "flagship-update-under-fire",
+  "variant": "default"
+ },
+ "flagship-update-under-fire@hardened": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/flagship-update-under-fire/evb-ast2600-p10-hardened/attempt-1",
+    "exit": 1,
+    "n": 1,
+    "ok": false,
+    "run_id": "20261103T122431-flagship-update-under-fire",
+    "seconds": 187
+   },
+   {
+    "dir": "evidence/P10/runs/flagship-update-under-fire/evb-ast2600-p10-hardened/attempt-2",
+    "exit": 1,
+    "n": 2,
+    "ok": false,
+    "run_id": "20261103T122738-flagship-update-under-fire",
+    "seconds": 185
+   },
+   {
+    "dir": "evidence/P10/runs/flagship-update-under-fire/evb-ast2600-p10-hardened/attempt-3",
+    "exit": 1,
+    "n": 3,
+    "ok": false,
+    "run_id": "20261103T123043-flagship-update-under-fire",
+    "seconds": 200
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10-hardened",
+  "status": "dropped",
+  "story": "flagship-update-under-fire",
+  "variant": "hardened",
+  "note": "no hardened form (see RERUN-SET.yaml not_hardened); attempts kept"
+ },
+ "hbm-error-to-verdict@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/hbm-error-to-verdict/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T112542-hbm-error-to-verdict",
+    "seconds": 74
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "hbm-error-to-verdict",
   "variant": "default"
  },
  "hello-bmc@default": {

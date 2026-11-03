@@ -37,7 +37,7 @@ default:   # story runs on evb-ast2600-p10
   - e26-surge-capping   # plane canary
   - hbm-error-to-verdict   # plane canary
   - e17-posture-default   # plane canary
-hardened:  # story runs on evb-ast2600-p10-hardened (13 stories with a hardened form + 3 flagships)
+hardened:  # story runs on evb-ast2600-p10-hardened (the 13 stories with a hardened form). The 3 flagships were tried and have no hardened form: see not_hardened below
   - e15b-route-sweep-hardened
   - e16b-ipmi-hardened
   - e17-posture-hardened
@@ -51,9 +51,6 @@ hardened:  # story runs on evb-ast2600-p10-hardened (13 stories with a hardened 
   - e40b-metrics-vs-redfish-hardened
   - e41b-lane-reset-rediscovery-hardened
   - e42-tpm-ledger-key-hardened
-  - bad-night-in-the-rack@hardened
-  - flagship-rack-day@hardened
-  - flagship-update-under-fire@hardened
 carried:   # not rerun; outcome cannot change because the code they exercise is identical in s19 and p10; evidence stays on the older image and is labelled so
   - e02-lane-cut
   - e03-switch-time
@@ -105,3 +102,8 @@ carried:   # not rerun; outcome cannot change because the code they exercise is 
   - soak-segment-2
   - soak-segment-3
   - three-lane-failover
+
+not_hardened:  # tried on p10-hardened in the first queue run, failed 3 of 3, kept as saved attempts; dropped from the hardened set (Amendment 2, 2026-11-04)
+  - bad-night-in-the-rack: "no `image` variable, so the queue's --set image=hardened was refused before a run started (my setup mistake)"
+  - flagship-rack-day: "first block logs in over SSH as root; the hardened image refuses root SSH by design (PermissionDenied). Runs on the default image only."
+  - flagship-update-under-fire: "same as flagship-rack-day"

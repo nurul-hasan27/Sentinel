@@ -1,1 +1,30 @@
-[]
+[
+ {
+  "includes": [
+   "ledger memory-bound fix (frontier + file marks)",
+   "OpenMetrics exporter fix"
+  ],
+  "label": "emulated, not real hardware",
+  "name": "evb-ast2600-p10",
+  "package_list": "not collected from this image (the build's package list was lost); same source commit as the hardened twin",
+  "pldm_pin": "71b1b2b (the proven s19 pin)",
+  "role": "default image: runs the stories",
+  "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142",
+  "source_commit": "bbaabbb35bdfe1b5d209f071691fc499bf293abb",
+  "source_tag": "p10-src"
+ },
+ {
+  "includes": [
+   "ledger memory-bound fix (frontier + file marks)",
+   "OpenMetrics exporter fix"
+  ],
+  "label": "emulated, not real hardware",
+  "name": "evb-ast2600-p10-hardened",
+  "package_list": "packages.manifest (239 lines): no lrzsz; pldm 71b1b2b",
+  "pldm_pin": "71b1b2b (the proven s19 pin)",
+  "role": "hardened twin: root SSH refused, unused tools removed, forced first-login password change",
+  "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac",
+  "source_commit": "bbaabbb35bdfe1b5d209f071691fc499bf293abb",
+  "source_tag": "p10-src"
+ }
+]

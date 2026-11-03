@@ -1,1 +1,1182 @@
-[]
+[
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/bad-night-in-the-rack/evb-ast2600-p10/attempt-1",
+  "duration_s": 195.1,
+  "failed_step": null,
+  "git": {
+   "dirty": true,
+   "sha": "9c1aee6354be00ca4a5fa2d3dc8efc99081094f3"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "current image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/bad-night-in-the-rack/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T104420-bad-night-in-the-rack",
+  "started": "2026-11-03T10:44:20.679Z",
+  "story": "bad-night-in-the-rack"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e01-lane-a/evb-ast2600-p10/attempt-1",
+  "duration_s": 330.8,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "current image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e01-lane-a/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T110657-e01-lane-a",
+  "started": "2026-11-03T11:06:57.763Z",
+  "story": "e01-lane-a"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e05c-hold-blocks-reboot/evb-ast2600-p10/attempt-1",
+  "duration_s": 97.9,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "4e1812eaf0062b2e6df60461fe116a42471c4c4e"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "current image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e05c-hold-blocks-reboot/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T092000-e05c-hold-blocks-reboot",
+  "started": "2026-11-03T09:20:01.050Z",
+  "story": "e05c-hold-blocks-reboot"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e05d-hold-survives-restart/evb-ast2600-p10/attempt-1",
+  "duration_s": 74.7,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "4e1812eaf0062b2e6df60461fe116a42471c4c4e"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "current image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e05d-hold-survives-restart/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T091843-e05d-hold-survives-restart",
+  "started": "2026-11-03T09:18:43.758Z",
+  "story": "e05d-hold-survives-restart"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e06-genuine-device/evb-ast2600-p10/attempt-1",
+  "duration_s": 71.6,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "current image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e06-genuine-device/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T111231-e06-genuine-device",
+  "started": "2026-11-03T11:12:32.040Z",
+  "story": "e06-genuine-device"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e12-leak-tray/evb-ast2600-p10/attempt-1",
+  "duration_s": 181.3,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "current image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e12-leak-tray/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T111345-e12-leak-tray",
+  "started": "2026-11-03T11:13:46.097Z",
+  "story": "e12-leak-tray"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e15b-route-sweep-hardened/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 324.1,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e15b-route-sweep-hardened/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T112949-e15b-route-sweep-hardened",
+  "started": "2026-11-03T11:29:49.666Z",
+  "story": "e15b-route-sweep-hardened"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e16b-ipmi-hardened/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 69.7,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e16b-ipmi-hardened/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T113516-e16b-ipmi-hardened",
+  "started": "2026-11-03T11:35:16.215Z",
+  "story": "e16b-ipmi-hardened"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e17-posture-default/evb-ast2600-p10/attempt-1",
+  "duration_s": 170.2,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e17-posture-default/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T112656-e17-posture-default",
+  "started": "2026-11-03T11:26:56.981Z",
+  "story": "e17-posture-default"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e17-posture-hardened/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 166.0,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e17-posture-hardened/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T113628-e17-posture-hardened",
+  "started": "2026-11-03T11:36:28.384Z",
+  "story": "e17-posture-hardened"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e17a-first-login-hardened/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 73.5,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e17a-first-login-hardened/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T113916-e17a-first-login-hardened",
+  "started": "2026-11-03T11:39:16.798Z",
+  "story": "e17a-first-login-hardened"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e18-bad-image-hardened/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 610.0,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e18-bad-image-hardened/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T114032-e18-bad-image-hardened",
+  "started": "2026-11-03T11:40:32.598Z",
+  "story": "e18-bad-image-hardened"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e20-update-staged/evb-ast2600-p10/attempt-1",
+  "duration_s": 168.0,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "fcfdad61f5bf7c2a1e51fc914f089245e20ccf74"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e20-update-staged/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T100933-e20-update-staged",
+  "started": "2026-11-03T10:09:33.998Z",
+  "story": "e20-update-staged"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e20b-update-one-pass/evb-ast2600-p10/attempt-1",
+  "duration_s": 172.5,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "fcfdad61f5bf7c2a1e51fc914f089245e20ccf74"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e20b-update-one-pass/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T101224-e20b-update-one-pass",
+  "started": "2026-11-03T10:12:24.536Z",
+  "story": "e20b-update-one-pass"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e21-update-blocked-by-leak/evb-ast2600-p10/attempt-1",
+  "duration_s": 192.6,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "9c1aee6354be00ca4a5fa2d3dc8efc99081094f3"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e21-update-blocked-by-leak/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T103723-e21-update-blocked-by-leak",
+  "started": "2026-11-03T10:37:23.175Z",
+  "story": "e21-update-blocked-by-leak"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e23-health-window/evb-ast2600-p10/attempt-1",
+  "duration_s": 202.7,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "fcfdad61f5bf7c2a1e51fc914f089245e20ccf74"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e23-health-window/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T101519-e23-health-window",
+  "started": "2026-11-03T10:15:19.493Z",
+  "story": "e23-health-window"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e24-rack-aggregation/evb-ast2600-p10/attempt-1",
+  "duration_s": 367.5,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e24-rack-aggregation/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T111649-e24-rack-aggregation",
+  "started": "2026-11-03T11:16:49.982Z",
+  "story": "e24-rack-aggregation"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e24b-satellite-restart-and-holds/evb-ast2600-p10/attempt-1",
+  "duration_s": 327.6,
+  "failed_step": 8,
+  "git": {
+   "dirty": false,
+   "sha": "7234cd1df36c2d0c3a922506b4d55716bfc09c60"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": false,
+  "record": "evidence/P10/runs/e24b-satellite-restart-and-holds/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T092658-e24b-satellite-restart-and-holds",
+  "started": "2026-11-03T09:26:58.787Z",
+  "story": "e24b-satellite-restart-and-holds"
+ },
+ {
+  "attempt": 2,
+  "dir": "evidence/P10/runs/e24b-satellite-restart-and-holds/evb-ast2600-p10/attempt-2",
+  "duration_s": 426.2,
+  "failed_step": 8,
+  "git": {
+   "dirty": false,
+   "sha": "7234cd1df36c2d0c3a922506b4d55716bfc09c60"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": false,
+  "record": "evidence/P10/runs/e24b-satellite-restart-and-holds/evb-ast2600-p10/attempt-2/record.json",
+  "run_id": "20261103T093229-e24b-satellite-restart-and-holds",
+  "started": "2026-11-03T09:32:29.419Z",
+  "story": "e24b-satellite-restart-and-holds"
+ },
+ {
+  "attempt": 3,
+  "dir": "evidence/P10/runs/e24b-satellite-restart-and-holds/evb-ast2600-p10/attempt-3",
+  "duration_s": 356.2,
+  "failed_step": 8,
+  "git": {
+   "dirty": false,
+   "sha": "7234cd1df36c2d0c3a922506b4d55716bfc09c60"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": false,
+  "record": "evidence/P10/runs/e24b-satellite-restart-and-holds/evb-ast2600-p10/attempt-3/record.json",
+  "run_id": "20261103T093938-e24b-satellite-restart-and-holds",
+  "started": "2026-11-03T09:39:38.834Z",
+  "story": "e24b-satellite-restart-and-holds"
+ },
+ {
+  "attempt": 4,
+  "dir": "evidence/P10/runs/e24b-satellite-restart-and-holds/evb-ast2600-p10/attempt-4",
+  "duration_s": 269.2,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "94c6fcbbba8ecbffb919a304f4f4a4804887ffe8"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e24b-satellite-restart-and-holds/evb-ast2600-p10/attempt-4/record.json",
+  "run_id": "20261103T202601-e24b-satellite-restart-and-holds",
+  "started": "2026-11-03T20:26:02.895Z",
+  "story": "e24b-satellite-restart-and-holds"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e25-bmc-failover/evb-ast2600-p10/attempt-1",
+  "duration_s": 181.5,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "7234cd1df36c2d0c3a922506b4d55716bfc09c60"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e25-bmc-failover/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T094537-e25-bmc-failover",
+  "started": "2026-11-03T09:45:38.050Z",
+  "story": "e25-bmc-failover"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e25b-split-brain/evb-ast2600-p10/attempt-1",
+  "duration_s": 157.0,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "7234cd1df36c2d0c3a922506b4d55716bfc09c60"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e25b-split-brain/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T094841-e25b-split-brain",
+  "started": "2026-11-03T09:48:42.144Z",
+  "story": "e25b-split-brain"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e26-surge-capping/evb-ast2600-p10/attempt-1",
+  "duration_s": 159.3,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e26-surge-capping/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T112300-e26-surge-capping",
+  "started": "2026-11-03T11:23:00.358Z",
+  "story": "e26-surge-capping"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e27-ledger-tamper/evb-ast2600-p10/attempt-1",
+  "duration_s": 69.8,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "247e96d97ce1d0ca3804db7c96d5293a6d61b479"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "current image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e27-ledger-tamper/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T090638-e27-ledger-tamper",
+  "started": "2026-11-03T09:06:39.175Z",
+  "story": "e27-ledger-tamper"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e27b-ledger-delete/evb-ast2600-p10/attempt-1",
+  "duration_s": 72.8,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "247e96d97ce1d0ca3804db7c96d5293a6d61b479"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "current image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e27b-ledger-delete/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T090751-e27b-ledger-delete",
+  "started": "2026-11-03T09:07:51.191Z",
+  "story": "e27b-ledger-delete"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e27c-ledger-truncate/evb-ast2600-p10/attempt-1",
+  "duration_s": 78.5,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "247e96d97ce1d0ca3804db7c96d5293a6d61b479"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "current image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e27c-ledger-truncate/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T090906-e27c-ledger-truncate",
+  "started": "2026-11-03T09:09:06.317Z",
+  "story": "e27c-ledger-truncate"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e30-release-refused/evb-ast2600-p10/attempt-1",
+  "duration_s": 229.8,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "9c1aee6354be00ca4a5fa2d3dc8efc99081094f3"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e30-release-refused/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T103330-e30-release-refused",
+  "started": "2026-11-03T10:33:30.808Z",
+  "story": "e30-release-refused"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e31e-staged-update-survives-bmc-reboot/evb-ast2600-p10/attempt-1",
+  "duration_s": 250.0,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "fcfdad61f5bf7c2a1e51fc914f089245e20ccf74"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e31e-staged-update-survives-bmc-reboot/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T100521-e31e-staged-update-survives-bmc-reboot",
+  "started": "2026-11-03T10:05:21.397Z",
+  "story": "e31e-staged-update-survives-bmc-reboot"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e31e-staged-update-survives-bmc-reboot-hardened/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 231.2,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e31e-staged-update-survives-bmc-reboot-hardened/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T115045-e31e-staged-update-survives-bmc-reboot-hardened",
+  "started": "2026-11-03T11:50:45.191Z",
+  "story": "e31e-staged-update-survives-bmc-reboot-hardened"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e32-hold-release/evb-ast2600-p10/attempt-1",
+  "duration_s": 156.7,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "4e1812eaf0062b2e6df60461fe116a42471c4c4e"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e32-hold-release/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T092141-e32-hold-release",
+  "started": "2026-11-03T09:21:41.530Z",
+  "story": "e32-hold-release"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e32b-hold-release-redfish/evb-ast2600-p10/attempt-1",
+  "duration_s": 154.7,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "4e1812eaf0062b2e6df60461fe116a42471c4c4e"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e32b-hold-release-redfish/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T092421-e32b-hold-release-redfish",
+  "started": "2026-11-03T09:24:21.151Z",
+  "story": "e32b-hold-release-redfish"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e32b-hold-release-redfish-hardened/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 146.4,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e32b-hold-release-redfish-hardened/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T115438-e32b-hold-release-redfish-hardened",
+  "started": "2026-11-03T11:54:38.855Z",
+  "story": "e32b-hold-release-redfish-hardened"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e33-ledger-witness/evb-ast2600-p10/attempt-1",
+  "duration_s": 154.8,
+  "failed_step": null,
+  "git": {
+   "dirty": true,
+   "sha": "41710b9c09cd37445435a0ff792539fc0b924d05"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e33-ledger-witness/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T091230-e33-ledger-witness",
+  "started": "2026-11-03T09:12:30.542Z",
+  "story": "e33-ledger-witness"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e34-bmc-recover/evb-ast2600-p10/attempt-1",
+  "duration_s": 385.2,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "fcfdad61f5bf7c2a1e51fc914f089245e20ccf74"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e34-bmc-recover/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T095739-e34-bmc-recover",
+  "started": "2026-11-03T09:57:39.550Z",
+  "story": "e34-bmc-recover"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e34c-bmc-good-image-kept/evb-ast2600-p10/attempt-1",
+  "duration_s": 72.2,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "fcfdad61f5bf7c2a1e51fc914f089245e20ccf74"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "p07a-damaged-e-kept image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e34c-bmc-good-image-kept/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T100406-e34c-bmc-good-image-kept",
+  "started": "2026-11-03T10:04:07.108Z",
+  "story": "e34c-bmc-good-image-kept"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e35a-hardened-update-one-pass/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 173.1,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e35a-hardened-update-one-pass/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T115707-e35a-hardened-update-one-pass",
+  "started": "2026-11-03T11:57:07.953Z",
+  "story": "e35a-hardened-update-one-pass"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e35b-hardened-bad-firmware/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 267.4,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e35b-hardened-bad-firmware/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T120003-e35b-hardened-bad-firmware",
+  "started": "2026-11-03T12:00:03.596Z",
+  "story": "e35b-hardened-bad-firmware"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e35c-hardened-heal/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 185.6,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e35c-hardened-heal/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T120433-e35c-hardened-heal",
+  "started": "2026-11-03T12:04:33.529Z",
+  "story": "e35c-hardened-heal"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e37-bmc-restart-classic/evb-ast2600-p10/attempt-1",
+  "duration_s": 239.9,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "fcfdad61f5bf7c2a1e51fc914f089245e20ccf74"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e37-bmc-restart-classic/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T101844-e37-bmc-restart-classic",
+  "started": "2026-11-03T10:18:44.713Z",
+  "story": "e37-bmc-restart-classic"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e38-bmc-restart-prepared/evb-ast2600-p10/attempt-1",
+  "duration_s": 179.8,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "fcfdad61f5bf7c2a1e51fc914f089245e20ccf74"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e38-bmc-restart-prepared/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T102247-e38-bmc-restart-prepared",
+  "started": "2026-11-03T10:22:47.551Z",
+  "story": "e38-bmc-restart-prepared"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e39-bmc-bad-image-prepared/evb-ast2600-p10/attempt-1",
+  "duration_s": 458.1,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "9c1aee6354be00ca4a5fa2d3dc8efc99081094f3"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e39-bmc-bad-image-prepared/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T102549-e39-bmc-bad-image-prepared",
+  "started": "2026-11-03T10:25:50.071Z",
+  "story": "e39-bmc-bad-image-prepared"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e39b-standby-first-update/evb-ast2600-p10/attempt-1",
+  "duration_s": 374.8,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "fcfdad61f5bf7c2a1e51fc914f089245e20ccf74"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e39b-standby-first-update/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T095121-e39b-standby-first-update",
+  "started": "2026-11-03T09:51:21.646Z",
+  "story": "e39b-standby-first-update"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e40-metrics-and-carbon/evb-ast2600-p10/attempt-1",
+  "duration_s": 125.2,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "9c1aee6354be00ca4a5fa2d3dc8efc99081094f3"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e40-metrics-and-carbon/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T104038-e40-metrics-and-carbon",
+  "started": "2026-11-03T10:40:38.640Z",
+  "story": "e40-metrics-and-carbon"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e40b-metrics-vs-redfish/evb-ast2600-p10/attempt-1",
+  "duration_s": 91.0,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "9c1aee6354be00ca4a5fa2d3dc8efc99081094f3"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e40b-metrics-vs-redfish/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T104246-e40b-metrics-vs-redfish",
+  "started": "2026-11-03T10:42:47.080Z",
+  "story": "e40b-metrics-vs-redfish"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e40b-metrics-vs-redfish-hardened/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 103.6,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e40b-metrics-vs-redfish-hardened/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T120741-e40b-metrics-vs-redfish-hardened",
+  "started": "2026-11-03T12:07:41.768Z",
+  "story": "e40b-metrics-vs-redfish-hardened"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e41b-lane-reset-rediscovery-hardened/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 157.7,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e41b-lane-reset-rediscovery-hardened/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T120928-e41b-lane-reset-rediscovery-hardened",
+  "started": "2026-11-03T12:09:28.226Z",
+  "story": "e41b-lane-reset-rediscovery-hardened"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e42-tpm-ledger-key/evb-ast2600-p10/attempt-1",
+  "duration_s": 152.9,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "4e1812eaf0062b2e6df60461fe116a42471c4c4e"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e42-tpm-ledger-key/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T091607-e42-tpm-ledger-key",
+  "started": "2026-11-03T09:16:08.183Z",
+  "story": "e42-tpm-ledger-key"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/e42-tpm-ledger-key-hardened/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 162.8,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/e42-tpm-ledger-key-hardened/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T121208-e42-tpm-ledger-key-hardened",
+  "started": "2026-11-03T12:12:08.552Z",
+  "story": "e42-tpm-ledger-key-hardened"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/flagship-rack-day/evb-ast2600-p10/attempt-1",
+  "duration_s": 239.2,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "0bb6bc54abe59984d1e3c8c9853dd04cbd337032"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/flagship-rack-day/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T105340-flagship-rack-day",
+  "started": "2026-11-03T10:53:40.382Z",
+  "story": "flagship-rack-day"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/flagship-rack-day/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 187.3,
+  "failed_step": 1,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "evb-ast2600-p10-hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": false,
+  "record": "evidence/P10/runs/flagship-rack-day/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T121458-flagship-rack-day",
+  "started": "2026-11-03T12:14:58.645Z",
+  "story": "flagship-rack-day"
+ },
+ {
+  "attempt": 2,
+  "dir": "evidence/P10/runs/flagship-rack-day/evb-ast2600-p10-hardened/attempt-2",
+  "duration_s": 192.5,
+  "failed_step": 1,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "evb-ast2600-p10-hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": false,
+  "record": "evidence/P10/runs/flagship-rack-day/evb-ast2600-p10-hardened/attempt-2/record.json",
+  "run_id": "20261103T121808-flagship-rack-day",
+  "started": "2026-11-03T12:18:08.318Z",
+  "story": "flagship-rack-day"
+ },
+ {
+  "attempt": 3,
+  "dir": "evidence/P10/runs/flagship-rack-day/evb-ast2600-p10-hardened/attempt-3",
+  "duration_s": 185.3,
+  "failed_step": 1,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "evb-ast2600-p10-hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": false,
+  "record": "evidence/P10/runs/flagship-rack-day/evb-ast2600-p10-hardened/attempt-3/record.json",
+  "run_id": "20261103T122123-flagship-rack-day",
+  "started": "2026-11-03T12:21:23.291Z",
+  "story": "flagship-rack-day"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/flagship-update-under-fire/evb-ast2600-p10/attempt-1",
+  "duration_s": 552.2,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "default image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/flagship-update-under-fire/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T105742-flagship-update-under-fire",
+  "started": "2026-11-03T10:57:42.591Z",
+  "story": "flagship-update-under-fire"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/flagship-update-under-fire/evb-ast2600-p10-hardened/attempt-1",
+  "duration_s": 184.5,
+  "failed_step": 1,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "evb-ast2600-p10-hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": false,
+  "record": "evidence/P10/runs/flagship-update-under-fire/evb-ast2600-p10-hardened/attempt-1/record.json",
+  "run_id": "20261103T122431-flagship-update-under-fire",
+  "started": "2026-11-03T12:24:31.160Z",
+  "story": "flagship-update-under-fire"
+ },
+ {
+  "attempt": 2,
+  "dir": "evidence/P10/runs/flagship-update-under-fire/evb-ast2600-p10-hardened/attempt-2",
+  "duration_s": 183.1,
+  "failed_step": 1,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "evb-ast2600-p10-hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": false,
+  "record": "evidence/P10/runs/flagship-update-under-fire/evb-ast2600-p10-hardened/attempt-2/record.json",
+  "run_id": "20261103T122738-flagship-update-under-fire",
+  "started": "2026-11-03T12:27:38.184Z",
+  "story": "flagship-update-under-fire"
+ },
+ {
+  "attempt": 3,
+  "dir": "evidence/P10/runs/flagship-update-under-fire/evb-ast2600-p10-hardened/attempt-3",
+  "duration_s": 197.6,
+  "failed_step": 1,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10-hardened",
+   "note": "evb-ast2600-p10-hardened image",
+   "sha256": "511efa21211db6362bc1192af77bdac154b23a1ae7f35beb106b8593e8bb96ac"
+  },
+  "ok": false,
+  "record": "evidence/P10/runs/flagship-update-under-fire/evb-ast2600-p10-hardened/attempt-3/record.json",
+  "run_id": "20261103T123043-flagship-update-under-fire",
+  "started": "2026-11-03T12:30:43.919Z",
+  "story": "flagship-update-under-fire"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/hbm-error-to-verdict/evb-ast2600-p10/attempt-1",
+  "duration_s": 72.0,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "a1d4a65ddc8983600197d2fb2b8daf117c39129a"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "current image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/hbm-error-to-verdict/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T112542-hbm-error-to-verdict",
+  "started": "2026-11-03T11:25:42.562Z",
+  "story": "hbm-error-to-verdict"
+ },
+ {
+  "attempt": 1,
+  "dir": "evidence/P10/runs/hello-bmc/evb-ast2600-p10/attempt-1",
+  "duration_s": 68.5,
+  "failed_step": null,
+  "git": {
+   "dirty": false,
+   "sha": "3920cf0c45ec34e354c8949e9abe1d50688f60ab"
+  },
+  "image": {
+   "name": "evb-ast2600-p10",
+   "note": "current image",
+   "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142"
+  },
+  "ok": true,
+  "record": "evidence/P10/runs/hello-bmc/evb-ast2600-p10/attempt-1/record.json",
+  "run_id": "20261103T090514-hello-bmc",
+  "started": "2026-11-03T09:05:14.777Z",
+  "story": "hello-bmc"
+ }
+]

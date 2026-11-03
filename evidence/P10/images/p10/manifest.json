@@ -1,0 +1,14 @@
+{
+ "name": "evb-ast2600-p10",
+ "sha256": "920697080101a282b61f4bef094f251f0d721c11a2e1422f359ff226a0816142",
+ "source_tag": "p10-src",
+ "source_commit": "bbaabbb35bdfe1b5d209f071691fc499bf293abb",
+ "label": "emulated, not real hardware",
+ "pldm_pin": "71b1b2b (the proven s19 pin)",
+ "includes": [
+  "ledger memory-bound fix (frontier + file marks)",
+  "OpenMetrics exporter fix"
+ ],
+ "role": "default image: runs the stories",
+ "package_list": "not collected from this image (the build's package list was lost); same source commit as the hardened twin"
+}
