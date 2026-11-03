@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SET = ROOT / "docs/phases/P10-final-image-and-live-bench/RERUN-SET.yaml"
 OUT = ROOT / "evidence/P10"
 IMAGES = {"default": "evb-ast2600-p10", "hardened": "evb-ast2600-p10-hardened"}
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = int(os.environ.get("QUEUE_MAX_ATTEMPTS", "3"))
 CACHE = ROOT / "bench/.cache"
 _sha = {}
 
