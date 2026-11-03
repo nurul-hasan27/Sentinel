@@ -7,8 +7,8 @@ Open pldm Gerrit changes 96364–96367 (self-contained activation; created 2026-
 ## Results (medians / worst; window = transfer + activation as in ADR 0032)
 | Run set | Runs (all passed) | Window s | Device silent s | Did the BMC check that the device came back? |
 |---|---|---|---|---|
-| A1 control: E20b one-step, old pin (s19) | 5 | 22.9 / 42.4 | 3.00 / 3.00 | no status check seen |
-| A1 control: E20 staged, old pin (s19) | 5 | 3.0 / 3.0 | 3.00 / 3.00 | – |
+| A1 control: E20b one-step, old pin (s17) | 5 | 22.9 / 42.4 | 3.00 / 3.00 | no status check seen |
+| A1 control: E20 staged, old pin (s17) | 5 | 3.0 / 3.0 | 3.00 / 3.00 | – |
 | **E20c self-contained, series (s20)** | 5 | 38.8 / 42.8 | 3.00 / 3.00 | **yes, 5/5: GetStatus reports IDLE at +6.3 s (max 6.5 s) after ActivateFirmware** |
 | E20c self-contained, old pin (s19) | 3 | 39.1 / 41.3 | 3.00 / 3.00 | **no, 0/3** |
 | E20b one-step, series (s20) | 3 | 36.9 / 40.4 | 3.00 / 3.00 | yes, 3/3, +6.3 s |

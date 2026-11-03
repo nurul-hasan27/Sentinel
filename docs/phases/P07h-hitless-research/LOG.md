@@ -18,3 +18,6 @@ Lane-cut fault option in the device model (attach-device param firmware_lane_cut
 
 ## 2026-11-03 · R4 done, independent check
 Not built, by decision: A2 (hand-over) was never run, so `lifecycle/handover` does not exist; no survivor needed a new block (small options only: stage-update `activation`, attach-device `firmware_lane_cut_s`). The planned "dark time compare" story was not built; the comparison is the table in 09-brief.md. Verifier (subagent) recomputed all numbers: correct. It found: rollback after the failure case not shown; fewer than 5 runs in several sets; only the device plane measured with the common method; BMC dark range misquoted (fixed: 2.6 to 3.4 min); registers, patch-set names, labels, devlog, 05-experiments missing (fixed). Time: R4 ~half a day. VM: none.
+
+## 2026-11-03 · correction (found during P10)
+The A1 control runs (E20b, E20 x5 each) were labelled s19; they ran on **s17** (stories without an image name boot the bench's current.mtd link, which pointed to s17; env.json says evb-ast2600-p09-s17, sha 714deda597c4). Same pldm pin as s19, so no conclusion changes. Labels corrected in 05, 06, 07, VERIFY and evidence/P07h-A1/SUMMARY.md. The A12 runs on s19/s20/s21 named their image through SENTINEL_IMAGE_DEFAULT and were correct (sha checked in env.json).
