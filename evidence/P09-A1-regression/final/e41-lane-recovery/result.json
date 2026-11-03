@@ -1,0 +1,183 @@
+{
+  "run_id": "20261031T202200-e41-lane-recovery",
+  "story": "e41-lane-recovery",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 78.1,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "BMC discovered the accelerator",
+          "ok": true,
+          "detail": "the BMC sent 10 PLDM requests over the lane"
+        }
+      ],
+      "outputs": {
+        "lanes": [
+          "i2c"
+        ],
+        "discovery_seen": true,
+        "requests_from_bmc": 10,
+        "lane_map": {
+          "i2c": {
+            "iface": "mctpi2c9",
+            "eid": 9
+          }
+        }
+      }
+    },
+    {
+      "step": 4,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 20 of 20"
+        }
+      ],
+      "outputs": {
+        "sent": 20,
+        "acked": 20,
+        "unconfirmed": 0,
+        "switched": false,
+        "active_lane": "i2c",
+        "attempts": 20,
+        "switch_ms": null
+      }
+    },
+    {
+      "step": 5,
+      "block": "signal/cper-stored",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "no report missing on the BMC",
+          "ok": true,
+          "detail": "0 of 20 reports not found in /var/cper"
+        },
+        {
+          "name": "expect missing == 0",
+          "ok": true,
+          "detail": "got 0"
+        }
+      ],
+      "outputs": {
+        "sent_unique": 20,
+        "stored_files": 20,
+        "stored_unique_matching": 20,
+        "missing": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "step": 7,
+      "block": "fault/cut-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is cut",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "cut_lane": "i2c"
+      }
+    },
+    {
+      "step": 8,
+      "block": "observe/hold",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "waited at least 60 s",
+          "ok": true,
+          "detail": "60.0 s"
+        }
+      ],
+      "outputs": {
+        "held_s": 60.0
+      }
+    },
+    {
+      "step": 10,
+      "block": "fault/restore-lane",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "lane is connected",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "restored_lane": "i2c"
+      }
+    },
+    {
+      "step": 11,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 20 of 20"
+        }
+      ],
+      "outputs": {
+        "sent": 20,
+        "acked": 20,
+        "unconfirmed": 0,
+        "switched": false,
+        "active_lane": "i2c",
+        "attempts": 20,
+        "switch_ms": null
+      }
+    },
+    {
+      "step": 12,
+      "block": "signal/cper-stored",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "no report missing on the BMC",
+          "ok": true,
+          "detail": "0 of 40 reports not found in /var/cper"
+        },
+        {
+          "name": "expect missing == 0",
+          "ok": true,
+          "detail": "got 0"
+        }
+      ],
+      "outputs": {
+        "sent_unique": 40,
+        "stored_files": 40,
+        "stored_unique_matching": 40,
+        "missing": 0,
+        "duplicates": 0
+      }
+    }
+  ]
+}

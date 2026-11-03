@@ -1,0 +1,125 @@
+# Run 20261031T213403-e21-update-blocked-by-leak — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [133 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [134 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [98411 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [120278 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [120285 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [120711 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [120712 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [120714 ms] **Attach the pretend cooling unit** (orchestrator): step 3 started
+- [120764 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
+- [120765 ms] **Attach the pretend cooling unit** (orchestrator): passed
+- [120767 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 4 started
+- [128728 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [128730 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [128751 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [129118 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [129123 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [129211 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [129528 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [129532 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [129654 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [129687 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [129712 ms] **Device(s) attached** (orchestrator): genuine on serial-a
+- [129712 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
+- [129717 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 5 started
+- [129832 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [129836 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [131927 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [132630 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [132636 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [136619 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [136628 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [138805 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [138805 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [138806 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [139303 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
+- [139309 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
+- [141188 ms] **BMC verdict on 1_9: TRUSTED** (ssh): 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
+- [141189 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
+- [141189 ms] **Presenter pause** (orchestrator): Water reaches the tray before the update.
+- [141191 ms] **Make a leak sensor trip** (orchestrator): step 7 started
+- [141564 ms] **Sensor line gpioV4 driven active** (qmp): gpioV4 = 1
+- [141565 ms] **Make a leak sensor trip** (orchestrator): passed
+- [141570 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 8 started
+- [141616 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.DetectorStat
+- [141720 ms] **The log entry now exists** (dbus): entry 3
+- [142026 ms] **The BMC's leak detector noticed a leak** (journal): Critical leak: /xyz/openbmc_project/state/leak/detector/tray
+- [142467 ms] **Cooling valve set to 0 % open (simulator)** (emulator): closed
+- [142546 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-31T21:35:38+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" }, { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-31T21:36:22+00:00", "Message": "Leak detector 'tray' reports a critical level leak.", "MessageArgs": [ "tray" ], "MessageId": "Environmental.1.1.LeakDetectedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
+- [142928 ms] **A chassis power state change was requested** (journal): xyz.openbmc_project.State.Chassis.Transition.Off
+- [143125 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-31T21:36:23+00:00", "Message": "The health of resource `Sentinel facility response leak-critical (tray)` has changed to Critical.", "MessageArgs": [ "Sentinel facility response leak-critical (tray)", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
+- [143971 ms] **The Coordinator received a facility report** (ssh): leak tray critical asserted
+- [143971 ms] **Coordinator graded it 2: isolate-and-power-off** (ssh): Leak detector 'tray' reports water in a critical place. Response: close the cooling valve, block risky actions, and request a chassis power-off. A person must inspect and release the hold.
+- [143971 ms] **Step close_valve: done** (ssh): valve confirmed closed by read-back (SetPoint 0)
+- [143971 ms] **Hold set: leak-critical** (ssh): A critical leak ('tray') was reported; inspect the hardware, then two named people (different roles, signed approvals) release this hold.
+- [143972 ms] **Step request_power_off: request delivered** (ssh): power-off REQUEST delivered to the state manager; this emulated board has no power-off unit, so nothing was switched (raw: sd_bus_call: org.freedesktop.systemd1.NoSuchUnit: Unit phosphor-wait-power-off@0.service not found.)
+- [143972 ms] **Cooling unit says its valve is closed (simulator)** (emulator): valve 0 % open
+- [143972 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [143981 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 9 started
+- [144203 ms] **The operator hands firmware 1.1.0 to the BMC** (orchestrator): 16581 bytes, sha256 0644fa4530bc
+- [144516 ms] **The release signer publishes the list of installable packages (signed)** (orchestrator): 2 entries, signed=True
+- [148256 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_4948"
+- [151611 ms] **The update was stopped before it began** (journal): refused
+- [152764 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [152768 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 10 started
+- [153460 ms] **Device runs 1.0.0 from bank A** (orchestrator): A=1.0.0 B=empty; BMC sees 1.0.0
+- [153461 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [153461 ms] **Presenter pause** (orchestrator): A one-step update was refused. Staging only copies the image into the spare bank, so it is allowed.
+- [153463 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 12 started
+- [153650 ms] **The operator hands firmware 1.1.0 to the BMC (staged: it will wait for a reset)** (orchestrator): 16581 bytes, sha256 f621252be358
+- [153944 ms] **The release signer publishes the list of installable packages (signed)** (orchestrator): 2 entries, signed=True
+- [156864 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_949"
+- [159629 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.stage
+- [160350 ms] **The accelerator starts receiving a firmware image** (emulator): receiving 1.1.0 (16448 bytes) into bank B
+- [160605 ms] **Before the update starts, the gate asks the Coordinator** (journal): firmware.stage: allow
+- [160636 ms] **The accelerator accepts the update** (journal): 1.1.0 accepted
+- [161055 ms] **New firmware is stored in the spare bank** (emulator): image 1.1.0 stored in bank B
+- [161073 ms] **The accelerator waits for a reset to switch firmware** (emulator): 1.1.0 needs a device reset to take effect; it stays in bank B until then
+- [161433 ms] **The firmware image was sent** (journal): sent
+- [161433 ms] **The device checked the image and it is good** (journal): verified
+- [161433 ms] **The device stored the new firmware** (journal): stored
+- [163619 ms] **The update agent finished its transfer** (journal): 2601.248271ms
+- [163786 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [163788 ms] **Activate the staged firmware (the BMC resets the device, if the Coordinator allows)** (orchestrator): step 13 started
+- [164016 ms] **The operator asks the BMC to activate the staged firmware** (orchestrator): sentinel-device-reset
+- [164276 ms] **Waiting for the staged firmware to be activated** (journal): waiting for 1.1.0
+- [165505 ms] **Activate the staged firmware (the BMC resets the device, if the Coordinator allows)** (orchestrator): passed
+- [165508 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 14 started
+- [165728 ms] **The BMC will not reset the device now** (journal): refused: defer
+- [166182 ms] **Device runs 1.0.0 from bank A; 1.1.0 waits in the spare bank** (orchestrator): A=1.0.0 B=1.1.0; BMC sees 1.0.0
+- [166182 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [166183 ms] **Make a leak sensor trip** (orchestrator): step 15 started
+- [166184 ms] **Sensor line gpioV4 driven inactive** (qmp): gpioV4 = 0
+- [166184 ms] **Make a leak sensor trip** (orchestrator): passed
+- [166188 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 16 started
+- [166194 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.DetectorStat
+- [166331 ms] **The log entry now exists** (dbus): entry 4
+- [167397 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-10-31T21:36:49+00:00", "Message": "Leak detector 'tray' has returned to normal.", "MessageArgs": [ "tray" ], "MessageId": "Environmental.1.1.LeakDetectedNormal", "Severity": "OK" }, { "Context": "", "EventId": "5", "EventTimestamp": "2026-10-31T21:36:49+00:00", "Message": "The health of resource 'Sentinel facility response leak-dry (tray)' has changed to OK.", "MessageArgs": [ "Sentinel facility response leak-dry (tray)", "OK" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedOK", "Severity": "OK" } ], "Id": "6", "Name": "Event Log" }
+- [168622 ms] **The Coordinator received a facility report** (ssh): leak tray normal deasserted
+- [168622 ms] **Coordinator graded it 0: inspect-then-release** (ssh): Leak detector 'tray' reads dry again. Any hold stays until two named people have inspected it and released it with signed approvals.
+- [168623 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [168626 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 17 started
+- [189632 ms] **Hold released: leak-critical** (ssh): by alice and carol
+- [189831 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [189834 ms] **Activate the staged firmware (the BMC resets the device, if the Coordinator allows)** (orchestrator): step 18 started
+- [189934 ms] **The operator asks the BMC to activate the staged firmware** (orchestrator): sentinel-device-reset
+- [191218 ms] **The accelerator accepts an activation permit** (emulator): a activate permit was accepted for the next start-up
+- [191761 ms] **The BMC raises the device's reset line** (qmp): V7 = 1
+- [191763 ms] **The permit allowed the switch to the stored firmware** (emulator): the activate permit allowed the switch
+- [191764 ms] **The accelerator restarts** (emulator): device restarted (reset line raised by the BMC); running 1.1.0 from bank B
+- [194501 ms] **The BMC resets the device** (journal): reset
+- [194765 ms] **The accelerator answers again** (emulator): device answering again on 1.1.0
+- [195169 ms] **Activate the staged firmware (the BMC resets the device, if the Coordinator allows)** (orchestrator): passed
+- [195171 ms] **Check that the new firmware proved itself after the update** (orchestrator): step 19 started
+- [208790 ms] **Check that the new firmware proved itself after the update** (orchestrator): passed
+- [208796 ms] **Watch the health window: confirm the update, or see it rolled back** (orchestrator): step 20 started
+- [214256 ms] **The new firmware proved itself** (journal): trusted
+- [246696 ms] **The update is confirmed** (journal): confirmed 1.1.0
+- [247044 ms] **Watch the health window: confirm the update, or see it rolled back** (orchestrator): passed
+- [247053 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 21 started
+- [247550 ms] **Ledger verified** (ssh): LEDGER OK: 31 entries, 1 signed checkpoint(s) verified, root 9fb6130c58bd7068…
+- [247550 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

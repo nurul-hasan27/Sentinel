@@ -1,0 +1,344 @@
+{
+  "run_id": "20261101T041420-e42-tpm-ledger-key",
+  "story": "e42-tpm-ledger-key",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 71.9,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "facility/cdu",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "cooling unit answers and is healthy",
+          "ok": true,
+          "detail": "health OK"
+        },
+        {
+          "name": "valve starts open",
+          "ok": true,
+          "detail": "valve at 100 %"
+        }
+      ],
+      "outputs": {
+        "cdu_port": 8070,
+        "pumps": 2,
+        "valve_setpoint": 100,
+        "health": "OK"
+      }
+    },
+    {
+      "step": 4,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'allow', wanted 'allow'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "allow",
+        "decision_rule": "default-allow",
+        "ledger_index": 6,
+        "holds_now": [],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 6,
+      "block": "trust/tpm-key-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the key was sealed into the TPM",
+          "ok": true,
+          "detail": "source tpm-migrated"
+        },
+        {
+          "name": "no clear key file is left",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the public key did not change",
+          "ok": true,
+          "detail": "same key"
+        },
+        {
+          "name": "two sealed files exist",
+          "ok": true,
+          "detail": "2 files"
+        }
+      ],
+      "outputs": {
+        "mode": "enable",
+        "key_source": "tpm-migrated",
+        "public_key": "c5df01eff1e3b9cf174a3b88296b5103dbd0885309bd40d0da43a266b8129234",
+        "key_file_present": false,
+        "sealed_blobs": 2,
+        "hold_open": false,
+        "unavailable_entry": 0,
+        "before": "c5df01eff1e3b9cf174a3b88296b5103dbd0885309bd40d0da43a266b8129234"
+      }
+    },
+    {
+      "step": 7,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 11,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "95c16f6799c940bccecc1f48c8e19d0520c680043d0cd211265393ed1e6c7039"
+      }
+    },
+    {
+      "step": 9,
+      "block": "trust/tpm-key-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the key came from the TPM",
+          "ok": true,
+          "detail": "source tpm-sealed"
+        },
+        {
+          "name": "the same key as before",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no clear key file",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "mode": "restart",
+        "key_source": "tpm-sealed",
+        "public_key": "c5df01eff1e3b9cf174a3b88296b5103dbd0885309bd40d0da43a266b8129234",
+        "key_file_present": false,
+        "sealed_blobs": 2,
+        "hold_open": false,
+        "unavailable_entry": 0,
+        "before": "c5df01eff1e3b9cf174a3b88296b5103dbd0885309bd40d0da43a266b8129234"
+      }
+    },
+    {
+      "step": 10,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 15,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 2,
+        "root": "b02ef63c46ec967972be801579b55ba9f1aac8f0c40741565cecaae0c6dfe3d6"
+      }
+    },
+    {
+      "step": 12,
+      "block": "trust/tpm-key-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the Coordinator has no key and made no new one",
+          "ok": true,
+          "detail": "source none, public key unchanged"
+        },
+        {
+          "name": "it did not make a new key file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the sealed files were not replaced",
+          "ok": true,
+          "detail": "2 files"
+        },
+        {
+          "name": "the ledger says the key is unavailable",
+          "ok": true,
+          "detail": "1 entries"
+        },
+        {
+          "name": "a hold keeps updates and permits stopped",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "mode": "tpm-removed",
+        "key_source": "none",
+        "public_key": "c5df01eff1e3b9cf174a3b88296b5103dbd0885309bd40d0da43a266b8129234",
+        "key_file_present": false,
+        "sealed_blobs": 2,
+        "hold_open": true,
+        "unavailable_entry": 1,
+        "before": "c5df01eff1e3b9cf174a3b88296b5103dbd0885309bd40d0da43a266b8129234"
+      }
+    },
+    {
+      "step": 14,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'defer', wanted 'defer'"
+        }
+      ],
+      "outputs": {
+        "recommendation": null,
+        "rule": null,
+        "hold": null,
+        "verdict": "defer",
+        "decision_rule": "key-unavailable-blocks-firmware",
+        "ledger_index": 23,
+        "holds_now": [
+          "ledger-key-unavailable"
+        ],
+        "received_count": 0,
+        "verdict_count": 0,
+        "hold_count": 0
+      }
+    },
+    {
+      "step": 15,
+      "block": "facility/leak",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "line driven as asked",
+          "ok": true,
+          "detail": "gpioV4 = 1"
+        }
+      ],
+      "outputs": {
+        "gpio_property": "gpioV4",
+        "line_state": 1,
+        "location": "tray"
+      }
+    },
+    {
+      "step": 16,
+      "block": "facility/leak-state",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the Coordinator received and judged the report",
+          "ok": true,
+          "detail": "found=True rule=leak-critical"
+        },
+        {
+          "name": "grade",
+          "ok": true,
+          "detail": "got 2, wanted 2"
+        },
+        {
+          "name": "rule",
+          "ok": true,
+          "detail": "got 'leak-critical', wanted 'leak-critical'"
+        },
+        {
+          "name": "valve is closed (read back from the simulator)",
+          "ok": true,
+          "detail": "valve at 0 %"
+        },
+        {
+          "name": "valve close step was recorded ok",
+          "ok": true,
+          "detail": "steps ['close_valve:ok', 'request_power_off:ok']"
+        },
+        {
+          "name": "hold set",
+          "ok": true,
+          "detail": "got 'leak-critical', wanted 'leak-critical'"
+        }
+      ],
+      "outputs": {
+        "redfish_detector_state": null,
+        "redfish_note": "not asked",
+        "grade": 2,
+        "rule": "leak-critical",
+        "recommendation": "isolate-and-power-off",
+        "steps": [
+          "close_valve:ok",
+          "request_power_off:ok"
+        ],
+        "hold": "leak-critical",
+        "released": null,
+        "valve_setpoint": 0,
+        "escalated": false,
+        "ledger_indexes": [
+          24,
+          25,
+          26,
+          27,
+          28
+        ],
+        "found": true
+      }
+    },
+    {
+      "step": 17,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 29,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 2,
+        "root": "ca1f479e55862cd2e76397ee648c21ad1164c2fd950ff1edaac4c70e71abcb02"
+      }
+    }
+  ]
+}

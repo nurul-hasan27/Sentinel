@@ -1,0 +1,63 @@
+# Run 20261101T113813-e10u-two-endpoints-bind-bug — FAILED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [130 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [131 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [59488 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [60697 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [60701 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [61026 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [61027 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [61029 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 3 started
+- [61800 ms] **The log entry now exists** (dbus): entry 2
+- [61859 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-11-01T11:39:14+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [62379 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [62395 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [62477 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [62485 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [62553 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [62571 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [65514 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [65515 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [65554 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [65837 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [66691 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [66695 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [66865 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [66867 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [66900 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [66919 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [66962 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [66964 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [66998 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [67001 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [67341 ms] **The BMC set up the device's endpoint on serial-b by itself** (emulator): EID 10
+- [67368 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [67500 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [67505 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [67659 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
+- [67663 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
+- [67740 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [67743 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [67807 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [67809 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [67841 ms] **Device(s) attached** (orchestrator): genuine on serial-a; genuine on serial-b
+- [67877 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [67881 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [67881 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [67886 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [67887 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [67895 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [67897 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [67902 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [67906 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [67916 ms] **The BMC found the accelerator** (journal): EID 10 discovered
+- [68008 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [68012 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [68189 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
+- [68192 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
+- [68203 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [68203 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [68212 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [75843 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): requests per lane: {'serial-a': 11, 'serial-b': 11}; the other device was never asked (its socket could not be created)

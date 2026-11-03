@@ -1,0 +1,338 @@
+{
+  "run_id": "20261101T033847-hbm-error-to-verdict",
+  "story": "hbm-error-to-verdict",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 69.8,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "signal/accelerator",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "BMC discovered the accelerator",
+          "ok": true,
+          "detail": "the BMC sent 10 PLDM requests over the lane"
+        }
+      ],
+      "outputs": {
+        "lanes": [
+          "serial-a"
+        ],
+        "discovery_seen": true,
+        "requests_from_bmc": 10,
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        }
+      }
+    },
+    {
+      "step": 3,
+      "block": "signal/cper-replay",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "all reports were sent",
+          "ok": true,
+          "detail": "sent 1 of 1"
+        }
+      ],
+      "outputs": {
+        "sent": 1,
+        "acked": 1,
+        "unconfirmed": 0,
+        "switched": false,
+        "active_lane": "serial-a",
+        "attempts": 1,
+        "switch_ms": null
+      }
+    },
+    {
+      "step": 4,
+      "block": "signal/cper-in-redfish",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "a Redfish log entry exists for the record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every decoded field equals the source",
+          "ok": true,
+          "detail": "decoded fields differ from the sent record"
+        },
+        {
+          "name": "original bytes are identical",
+          "ok": true,
+          "detail": "raw attachment differs from the sent record"
+        }
+      ],
+      "outputs": {
+        "entry_found": true,
+        "severity_match": true,
+        "header_record_id_match": true,
+        "header_match": true,
+        "fields_compared": 12,
+        "fields_match": true,
+        "raw_identical": true,
+        "severity": "Critical",
+        "redfish_uri": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/3",
+        "raw_uri": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/3",
+        "entry_json": {
+          "@odata.id": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/3",
+          "@odata.type": "#LogEntry.v1_15_0.LogEntry",
+          "AdditionalDataURI": "/redfish/v1/Systems/system/LogServices/EventLog/Entries/3/attachment",
+          "CPER": {
+            "NotificationType": "e8f56ffe-919c-4cc5-ba88-65abe14913bb",
+            "Oem": {
+              "OpenBMC": {
+                "@odata.type": "#OpenBMC.v0_0_0.CPER",
+                "header": {
+                  "creatorID": "746e6573-6e69-6c65-2d73-696d00000000",
+                  "flags": {
+                    "name": "Unknown",
+                    "value": 0
+                  },
+                  "notificationType": {
+                    "guid": "e8f56ffe-919c-4cc5-ba88-65abe14913bb",
+                    "type": "MCE"
+                  },
+                  "persistenceInfo": 0,
+                  "recordID": 1,
+                  "recordLength": 472,
+                  "revision": {
+                    "major": 1,
+                    "minor": 0
+                  },
+                  "sectionCount": 1,
+                  "severity": {
+                    "code": 1,
+                    "name": "Fatal"
+                  },
+                  "timestamp": "2026-10-20T12:00:00+00:00",
+                  "timestampIsPrecise": true
+                },
+                "sectionDescriptors": [
+                  {
+                    "flags": {
+                      "containmentWarning": false,
+                      "errorThresholdExceeded": false,
+                      "latentError": false,
+                      "overflow": false,
+                      "primary": true,
+                      "propagated": false,
+                      "reset": false,
+                      "resourceNotAccessible": false
+                    },
+                    "revision": {
+                      "major": 34,
+                      "minor": 1
+                    },
+                    "sectionLength": 272,
+                    "sectionOffset": 200,
+                    "sectionType": {
+                      "data": "32ac0c78-2623-48f6-81a2-ac691780551d",
+                      "type": "Unknown"
+                    },
+                    "severity": {
+                      "code": 1,
+                      "name": "Fatal"
+                    }
+                  }
+                ],
+                "sections": [
+                  {
+                    "Unknown": {
+                      "data": "BwEAAAAAAAAAAAAAAAAAAFNJTS1BQ0NFTC1GVy0xLjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAtAAAQB8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD5YAAQCt3gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+                    }
+                  }
+                ]
+              },
+              "SentinelAmd": {
+                "Sections": [
+                  {
+                    "AcaStatus": "0xb400000000000000",
+                    "Address": "0x11f400000",
+                    "FirmwareId": "SIM-ACCEL-FW-1.0",
+                    "Ipid": "0x00960f0000000000",
+                    "SectionIndex": 0,
+                    "SectionType": "AMD GPU non-standard error",
+                    "StatusUncorrected": true,
+                    "StatusValid": true,
+                    "Syndrome": "0xdead0001"
+                  }
+                ]
+              }
+            }
+          },
+          "Created": "2026-11-01T03:40:03.987+00:00",
+          "DiagnosticDataType": "CPER",
+          "EntryType": "Event",
+          "Id": "3",
+          "Links": {
+            "RelatedLogEntries": [
+              {
+                "@odata.id": "/redfish/v1/Systems/system/LogServices/CPERRawLog/Entries/3"
+              }
+            ],
+            "RelatedLogEntries@odata.count": 1
+          },
+          "Message": "xyz.openbmc_project.State.CPER.Fatal",
+          "Modified": "2026-11-01T03:40:03.987+00:00",
+          "Name": "System Event Log Entry",
+          "Resolved": false,
+          "Severity": "Critical"
+        },
+        "raw_sha256": "70de8aeedec0c40a796ce239f9c4501e20d15f08d996f8f6eb85c899c8746a91"
+      }
+    },
+    {
+      "step": 5,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "every received copy of the report got exactly one verdict",
+          "ok": true,
+          "detail": "received=1 verdicts=1"
+        },
+        {
+          "name": "recommendation",
+          "ok": true,
+          "detail": "got 'drain', wanted 'drain'"
+        },
+        {
+          "name": "hold set",
+          "ok": true,
+          "detail": "got 'drain-recommended', wanted 'drain-recommended'"
+        },
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'defer', wanted 'defer'"
+        }
+      ],
+      "outputs": {
+        "recommendation": "drain",
+        "rule": "fatal-gpu-memory",
+        "hold": "drain-recommended",
+        "verdict": "defer",
+        "decision_rule": "hold-blocks-firmware",
+        "ledger_index": 8,
+        "holds_now": [
+          "drain-recommended"
+        ],
+        "received_count": 1,
+        "verdict_count": 1,
+        "hold_count": 1
+      }
+    },
+    {
+      "step": 7,
+      "block": "core/coordinator-decision",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "verdict",
+          "ok": true,
+          "detail": "got 'allow', wanted 'allow'"
+        }
+      ],
+      "outputs": {
+        "recommendation": "drain",
+        "rule": "fatal-gpu-memory",
+        "hold": "drain-recommended",
+        "verdict": "allow",
+        "decision_rule": "default-allow",
+        "ledger_index": 10,
+        "holds_now": [],
+        "received_count": 1,
+        "verdict_count": 1,
+        "hold_count": 1
+      }
+    },
+    {
+      "step": 8,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 12,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "bba31518f53d37e0ef613789075beaa1f9f5e3300b6184c47f0f855f415abd40"
+      }
+    },
+    {
+      "step": 10,
+      "block": "fault/ledger-tamper",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the file really changed",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "mode": "edit_entry",
+        "index": 1,
+        "entries_before": 12,
+        "entries_after": 12,
+        "changed": true
+      }
+    },
+    {
+      "step": 11,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "tampering is detected",
+          "ok": true,
+          "detail": "the verifier accepted a tampered ledger"
+        },
+        {
+          "name": "the exact entry is named",
+          "ok": true,
+          "detail": "named entry 1, expected 1"
+        }
+      ],
+      "outputs": {
+        "ok": false,
+        "entries": 12,
+        "first_bad_index": 1,
+        "reason": "the entry's content does not match its hash (this entry was edited)",
+        "checkpoints_ok": 0,
+        "root": ""
+      }
+    }
+  ]
+}

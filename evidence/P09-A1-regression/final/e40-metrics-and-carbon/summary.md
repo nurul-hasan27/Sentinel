@@ -1,0 +1,46 @@
+# Run 20261031T201956-e40-metrics-and-carbon — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [123 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [124 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [68885 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [72357 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [72359 ms] **Attach the pretend cooling unit** (orchestrator): step 2 started
+- [72385 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
+- [72385 ms] **Attach the pretend cooling unit** (orchestrator): passed
+- [72387 ms] **Attach a pretend rack power meter and limiter** (orchestrator): step 3 started
+- [72393 ms] **Pretend rack power attached (model)** (orchestrator): budget 1000 W, drawing 600 W, no cap
+- [72393 ms] **Attach a pretend rack power meter and limiter** (orchestrator): passed
+- [72393 ms] **Presenter pause** (orchestrator): A critical leak on the cooling unit's detector: the BMC closes the valve and holds.
+- [72394 ms] **Make a leak sensor trip** (orchestrator): step 5 started
+- [73692 ms] **The log entry now exists** (dbus): entry 2
+- [73749 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-31T20:21:09+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [74428 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [74431 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [74473 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [74489 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [74525 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [74536 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [97364 ms] **Sensor line gpioV4 driven active** (qmp): gpioV4 = 1
+- [97364 ms] **Make a leak sensor trip** (orchestrator): passed
+- [97364 ms] **Presenter pause** (orchestrator): A power surge, capped by the BMC.
+- [97367 ms] **A power surge hits the rack: does the BMC cap it back under budget?** (orchestrator): step 7 started
+- [97392 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.State.Leak.Detector", {"State": {"type": "s", "data": "xyz.openbmc_project.State.Leak.Detector.DetectorStat
+- [97424 ms] **The log entry now exists** (dbus): entry 3
+- [97474 ms] **The BMC's leak detector noticed a leak** (journal): Critical leak: /xyz/openbmc_project/state/leak/detector/tray
+- [97496 ms] **Surge: the rack suddenly wants 130 % of its power budget** (orchestrator): over 2 s
+- [97904 ms] **Cooling valve set to 0 % open (simulator)** (emulator): closed
+- [97959 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-31T20:21:29+00:00", "Message": "Leak detector 'tray' reports a critical level leak.", "MessageArgs": [ "tray" ], "MessageId": "Environmental.1.1.LeakDetectedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
+- [98278 ms] **A chassis power state change was requested** (journal): xyz.openbmc_project.State.Chassis.Transition.Off
+- [98314 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-10-31T20:21:30+00:00", "Message": "The health of resource `Sentinel facility response leak-critical (tray)` has changed to Critical.", "MessageArgs": [ "Sentinel facility response leak-critical (tray)", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "5", "Name": "Event Log" }
+- [99132 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "5", "EventTimestamp": "2026-10-31T20:21:30+00:00", "Message": "The health of resource 'Sentinel facility response power-over-budget (rack power)' has changed to OK.", "MessageArgs": [ "Sentinel facility response power-over-budget (rack power)", "OK" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedOK", "Severity": "OK" } ], "Id": "6", "Name": "Event Log" }
+- [117590 ms] **The BMC capped the rack at 950 W - peak 1113 W, back under budget after 0.94 s** (orchestrator): ledger: facility_received > verdict > actuation
+- [117590 ms] **A power surge hits the rack: does the BMC cap it back under budget?** (orchestrator): passed
+- [117591 ms] **Presenter pause** (orchestrator): A monitoring tool reads the BMC's page of numbers.
+- [117593 ms] **Read the BMC's page of numbers the way a monitoring tool does, and check it** (orchestrator): step 9 started
+- [118105 ms] **The metrics page was read and parsed: 21 families, 36 numbers** (orchestrator): bind loopback; open holds 1; ledger 15 lines
+- [118105 ms] **Read the BMC's page of numbers the way a monitoring tool does, and check it** (orchestrator): passed
+- [118108 ms] **Turn the rack's energy into a carbon estimate** (orchestrator): step 10 started
+- [118109 ms] **Carbon estimate: 1.19 g CO2e for 9.51 Wh (Great Britain 2024, 125 g/kWh)** (orchestrator): ESTIMATE, emulated energy
+- [118109 ms] **Turn the rack's energy into a carbon estimate** (orchestrator): passed

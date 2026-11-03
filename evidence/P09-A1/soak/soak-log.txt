@@ -1,0 +1,11 @@
+2026-11-01T13:34:50Z segment 1: cycles 1..60
+2026-11-01T17:42:09Z segment 1: FAILED after 4.12 h, cycles completed 52
+2026-11-01T17:42:09Z failure: [["lifecycle/stage-update", ["got 'failed'; ledger entries [892, 894, 895]; device events ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"]]]
+2026-11-01T17:42:12Z segment 2: cycles 53..60
+2026-11-01T17:50:38Z segment 2: FAILED after 0.14 h, cycles completed 1
+2026-11-01T17:50:38Z failure: [["lifecycle/stage-update", ["got 'failed'; ledger entries [22, 24, 28]; device events ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']"]]]
+2026-11-01T17:50:41Z segment 3: cycles 54..60
+2026-11-01T19:22:58Z segment 3: FAILED after 1.54 h, cycles completed 6
+2026-11-01T19:22:58Z failure: [["observe/soak-record", ["worst 44.87 % over 7 boots"]]]
+2026-11-01T19:22:58Z finished: 59 of 60 cycles in 3 segment(s), 3 failed segment(s)
+2026-11-01T19:22:58Z SOAK-EXIT rc=0

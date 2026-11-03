@@ -1,0 +1,215 @@
+[   225 ms] ✓ system   Switch the BMC on and wait until it is ready — step 1 started  (via orchestrator)
+             plain: Starts the emulated BMC and waits until its web interface answers.
+[   226 ms] ✓ system   Starting the emulated BMC — QEMU launched  (via orchestrator)
+             plain: We press the power button on the emulated BMC.
+[101245 ms] ✓ observe  Subscribed to the BMC's live event stream — HTTP 200  (via redfish)
+             plain: We asked the BMC to push its events to us the moment they happen.
+[102396 ms] ✓ system   Switch the BMC on and wait until it is ready — passed  (via orchestrator)
+[102399 ms] ✓ trust    Show what the BMC has been told to trust — step 2 started  (via orchestrator)
+             plain: Lists the trust anchors (the only certificate authorities the BMC will accept), the signed known-good firmware values, and the key that signs those values.
+[102757 ms] ✓ trust    The BMC's provisioned trust — 1 trust anchor(s); reference values loaded  (via ssh)
+             plain: The BMC will accept only devices whose certificate chain leads to one of these authorities, and will compare firmware fingerprints with the signed known-good values.
+[102757 ms] ✓ trust    Show what the BMC has been told to trust — passed  (via orchestrator)
+[102774 ms] ✓ observe  Keep a long record of how the BMC's programs behave (memory, restarts, journal) — step 3 started  (via orchestrator)
+             plain: Starts (or stops) a recorder that, every minute, asks the running emulated BMC how much memory each program uses, whether any program restarted, whether the system ran out of memory and how big the log is. At the end it writes a summary and says what grew, what restarted and what it could not judge.
+[111158 ms] ✓ signal   The log entry now exists — entry 2  (via dbus)
+             plain: The event log announced a new entry, so the web interface can list it.
+[111305 ms] ✓ observe  The BMC pushed an event — { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-11-01T17:44:01+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }  (via redfish)
+             plain: The BMC announced an event on its live stream.
+[112318 ms] ✓ core     A state value changed — signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz  (via dbus)
+             plain: A power or health state inside the BMC changed.
+[112387 ms] ✓ core     A state value changed — signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board  (via dbus)
+             plain: A power or health state inside the BMC changed.
+[112442 ms] ✓ core     A state value changed — signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "  (via dbus)
+             plain: A power or health state inside the BMC changed.
+[112557 ms] ✓ core     A state value changed — signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b  (via dbus)
+             plain: A power or health state inside the BMC changed.
+[112572 ms] ✓ core     A state value changed — signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "  (via dbus)
+             plain: A power or health state inside the BMC changed.
+[112597 ms] ✓ core     A state value changed — signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b  (via dbus)
+             plain: A power or health state inside the BMC changed.
+[168437 ms] ✓ observe  The soak recorder is running — 51 programs, every 60 s  (via orchestrator)
+             plain: From now on the BMC's programs are measured every minute, until the stop step.
+[168438 ms] ✓ observe  Keep a long record of how the BMC's programs behave (memory, restarts, journal) — passed  (via orchestrator)
+[168438 ms] ✓ core     Presenter pause — Cycle 53: a good firmware update (1.0.0 -> 1.1.0).  (via orchestrator)
+             plain: Cycle 53: a good firmware update (1.0.0 -> 1.1.0).
+[168441 ms] ✓ trust    Attach an emulated device that can prove (or fake) who it is — step 5 started  (via orchestrator)
+             plain: Plugs one or two pretend devices into the BMC. Each one answers the BMC's identity questions in its own way: genuine, a copied certificate without the secret key, tampered firmware, an unknown maker, or a device that never answers.
+[176966 ms] ✓ signal   BMC asks the accelerator on serial-a — 3-byte MCTP control message  (via wire)
+             plain: Introductions between the BMC and the accelerator: who are you, what can you do.
+[176967 ms] ✓ signal   Accelerator answers the BMC on serial-a — 7-byte MCTP control message  (via wire)
+             plain: Introductions between the BMC and the accelerator: who are you, what can you do.
+[176998 ms] ✓ signal   BMC asks the accelerator on serial-a — 5-byte MCTP control message  (via wire)
+             plain: Introductions between the BMC and the accelerator: who are you, what can you do.
+[177177 ms] ✓ signal   The BMC set up the device's endpoint on serial-a by itself — EID 9  (via emulator)
+             plain: The BMC found the device and gave it an address without anyone logging in: the lane starts at boot.
+[177177 ms] ✓ trust    The BMC asks the device: GET_VERSION — SPDM GET_VERSION, 4 bytes  (via wire)
+             plain: The BMC starts the conversation: which SPDM versions do you speak?
+[177183 ms] ✓ trust    The device answers: VERSION — SPDM VERSION, 16 bytes  (via wire)
+[177217 ms] ✓ trust    The BMC asks the device: GET_CAPABILITIES — SPDM GET_CAPABILITIES, 12 bytes  (via wire)
+             plain: The BMC asks what the device can do.
+[177219 ms] ✓ trust    The device answers: CAPABILITIES — SPDM CAPABILITIES, 12 bytes  (via wire)
+[177229 ms] ✓ trust    The BMC asks the device: NEGOTIATE_ALGORITHMS — SPDM NEGOTIATE_ALGORITHMS, 32 bytes  (via wire)
+             plain: They agree on the cryptography to use.
+[177263 ms] ✓ trust    The device answers: ALGORITHMS — SPDM ALGORITHMS, 36 bytes  (via wire)
+[177277 ms] ✓ trust    The BMC asks the device: GET_DIGESTS — SPDM GET_DIGESTS, 4 bytes  (via wire)
+             plain: The BMC asks for fingerprints of the device's certificates.
+[177280 ms] ✓ trust    The device answers: DIGESTS — SPDM DIGESTS, 100 bytes  (via wire)
+[177365 ms] ✓ signal   The BMC found the accelerator — EID 9 discovered  (via journal)
+             plain: The BMC's PLDM service noticed a new device on the management network and starts talking to it.
+[177370 ms] ✓ trust    The BMC asks the device: GET_CERTIFICATE — SPDM GET_CERTIFICATE, 8 bytes  (via wire)
+             plain: The BMC asks for the device's certificate chain, to check who made it.
+[177377 ms] ✓ trust    The device answers: CERTIFICATE — SPDM CERTIFICATE, 1032 bytes  (via wire)
+             plain: The device sends its certificate chain.
+[177679 ms] ✓ trust    Device(s) attached — genuine on serial-a  (via orchestrator)
+             plain: The pretend device is plugged in. Next the BMC introduces itself and starts asking who the device is.
+[177679 ms] ✓ trust    Attach an emulated device that can prove (or fake) who it is — passed  (via orchestrator)
+[177684 ms] ✓ trust    Read the BMC's verdict on a device, and at which step it was refused — step 6 started  (via orchestrator)
+             plain: Waits for the Safety Coordinator's conclusion about an attached device (trusted, rejected or quarantined), shows why in plain words, and works out from the real wire traffic exactly which identity step the device failed at.
+[178069 ms] ✓ trust    The BMC asks the device: CHALLENGE — SPDM CHALLENGE, 36 bytes  (via wire)
+             plain: The BMC sends a fresh random number and asks the device to sign it: only the real device can.
+[178076 ms] ✓ trust    The device answers: CHALLENGE_AUTH — SPDM CHALLENGE_AUTH, 182 bytes  (via wire)
+             plain: The device signed the fresh random number.
+[178422 ms] ✓ signal   The BMC learned what the accelerator can do — type 2 cmd 81 supported  (via journal)
+             plain: The BMC asked the device which commands it understands.
+[178423 ms] ✓ signal   The BMC learned what the accelerator can do — type 2 cmd 80 supported  (via journal)
+             plain: The BMC asked the device which commands it understands.
+[178459 ms] ✓ signal   The BMC learned what the accelerator can do — type 2 cmd 4 supported  (via journal)
+             plain: The BMC asked the device which commands it understands.
+[178721 ms] ✓ trust    The BMC asks the device: GET_MEASUREMENTS — SPDM GET_MEASUREMENTS, 4 bytes  (via wire)
+             plain: The BMC asks for measurements (fingerprints) of the device's firmware.
+[178726 ms] ✓ trust    The device answers: MEASUREMENTS — SPDM MEASUREMENTS, 570 bytes  (via wire)
+             plain: The device reports measurements of its firmware, signed.
+[180173 ms] ✓ trust    BMC verdict on 1_9: TRUSTED — 1_9 proved who it is and its firmware fingerprints match the signed known-good values.  (via ssh)
+             plain: 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
+[180173 ms] ✓ trust    Read the BMC's verdict on a device, and at which step it was refused — passed  (via orchestrator)
+[180182 ms] ✓ lifecycle Send new firmware to the accelerator (one step, or staged first) — step 7 started  (via orchestrator)
+             plain: The operator hands a firmware package to the BMC. The BMC first asks the Safety Coordinator whether an update may start, then sends the new firmware to the device, which checks it and stores it in its spare bank. A staged package waits there until the device is reset.
+[180392 ms] ✓ lifecycle The operator hands firmware 1.1.0 to the BMC — 16581 bytes, sha256 0644fa4530bc  (via orchestrator)
+             plain: A signed-by-us test package is copied to the BMC. A copy of the package that restores the current firmware is stored next to it, in case the new one has to be undone.
+[180786 ms] ✓ lifecycle The release signer publishes the list of installable packages (signed) — 2 entries, signed=True  (via orchestrator)
+             plain: Before anything is sent to the device, the BMC checks that this exact file is on a list signed by the release signer. Here the signer publishes that list.
+[184180 ms] ✓ lifecycle The BMC's update agent has the package — o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_6243"  (via orchestrator)
+             plain: The update agent (pldmd) accepted the package and will now run its before-the-update check, then send the firmware.
+[188885 ms] ✓ lifecycle The accelerator accepts an activation permit — a activate permit was accepted for the next start-up  (via emulator)
+             plain: The Safety Coordinator's signed, single-use permit arrived; the device will use it at its next start-up.
+[189161 ms] ✓ lifecycle The accelerator starts receiving a firmware image — receiving 1.1.0 (16448 bytes) into bank B  (via emulator)
+             plain: The device accepted the update and is copying the new image into the bank that is not running.
+[189644 ms] ✓ lifecycle The accelerator accepts the update — 1.1.0 accepted  (via journal)
+             plain: The BMC's update agent offered firmware 1.1.0; the device said it can take it.
+[195176 ms] ✓ lifecycle New firmware is stored in the spare bank — image 1.1.0 stored in bank B  (via emulator)
+             plain: The image passed its checks and sits in the other bank. The device still runs the old firmware.
+[195494 ms] ✓ lifecycle The permit allowed the switch to the stored firmware — the activate permit allowed the switch  (via emulator)
+             plain: The device started the stored image because a valid permit was waiting. The permit is now used up.
+[195494 ms] ✓ lifecycle The accelerator restarts — device restarted (activation requested by the update agent); running 1.1.0 from bank B  (via emulator)
+             plain: The device is restarting. For a moment it answers nothing; then it starts the bank that holds the chosen firmware.
+[195692 ms] ✓ lifecycle The firmware image was sent — sent  (via journal)
+             plain: All of the new firmware went over the cable to the device.
+[195693 ms] ✓ lifecycle The device checked the image and it is good — verified  (via journal)
+             plain: The device ran its own integrity check on the new firmware and reports success.
+[195696 ms] ✓ lifecycle The device stored the new firmware — stored  (via journal)
+             plain: The new firmware is written into the device's spare bank.
+[198495 ms] ✓ lifecycle The accelerator answers again — device answering again on 1.1.0  (via emulator)
+             plain: The device is back and reports the firmware it now runs.
+[210320 ms] ✓ lifecycle Send new firmware to the accelerator (one step, or staged first) — passed  (via orchestrator)
+[210323 ms] ✓ lifecycle Check that the new firmware proved itself after the update — step 8 started  (via orchestrator)
+             plain: After the device restarts on the new firmware, the BMC must start a fresh trust session and compare what the device now measures with the signed known-good values for the version we installed. This reads what the BMC concluded.
+[210560 ms] ✓ lifecycle Check that the new firmware proved itself after the update — passed  (via orchestrator)
+[210562 ms] ✓ lifecycle Watch the health window: confirm the update, or see it rolled back — step 9 started  (via orchestrator)
+             plain: After new firmware starts, the BMC watches the device for a set time. If it stays healthy the update is confirmed. If it hangs, fails its trust check or raises a serious error, the BMC puts the previous firmware back by itself, checks that this worked, and sets a hold so a person looks before the next update.
+[215461 ms] ✓ lifecycle The new firmware proved itself — trusted  (via journal)
+             plain: After the restart the device was checked again from scratch, and its fingerprints match the signed known-good values for the version we installed.
+[216625 ms] ✓ lifecycle The update agent finished its transfer — 22550.844462ms  (via journal)
+             plain: How long the transfer itself took (emulated timing).
+[249049 ms] ✓ lifecycle The update is confirmed — confirmed 1.1.0  (via journal)
+             plain: The new firmware 1.1.0 stayed healthy for the whole 30-second window.
+[249192 ms] ✓ lifecycle Watch the health window: confirm the update, or see it rolled back — passed  (via orchestrator)
+[249198 ms] ✓ observe  Keep a long record of how the BMC's programs behave (memory, restarts, journal) — step 10 started  (via orchestrator)
+             plain: Starts (or stops) a recorder that, every minute, asks the running emulated BMC how much memory each program uses, whether any program restarted, whether the system ran out of memory and how big the log is. At the end it writes a summary and says what grew, what restarted and what it could not judge.
+[309201 ms] ✓ observe  Keep a long record of how the BMC's programs behave (memory, restarts, journal) — passed  (via orchestrator)
+[309202 ms] ✓ core     Presenter pause — Cycle 54: a good firmware downgrade (1.1.0 -> 1.0.0).  (via orchestrator)
+             plain: Cycle 54: a good firmware downgrade (1.1.0 -> 1.0.0).
+[309203 ms] ✓ signal   Unplug the accelerator — step 12 started  (via orchestrator)
+             plain: Disconnects the pretend accelerator from the BMC completely, so a different part can be plugged in afterwards.
+[309206 ms] ✓ signal   The accelerator is unplugged — its lane connections are closed  (via orchestrator)
+             plain: The accelerator that was sending error reports is disconnected. The BMC will notice the silence; a different part can now be plugged in.
+[309206 ms] ✓ signal   Unplug the accelerator — passed  (via orchestrator)
+[309207 ms] ✓ system   Restart the BMC — step 13 started  (via orchestrator)
+             plain: Restarts the emulated BMC and waits until it answers again.
+[309207 ms] ✓ system   Restarting the BMC (graceful) — reboot requested  (via orchestrator)
+[441230 ms] ✓ observe  Subscribed to the BMC's live event stream — HTTP 200  (via redfish)
+             plain: We asked the BMC to push its events to us the moment they happen.
+[458738 ms] ✓ observe  Subscribed to the BMC's live event stream — HTTP 200  (via redfish)
+             plain: We asked the BMC to push its events to us the moment they happen.
+[460104 ms] ✓ system   Restart the BMC — passed  (via orchestrator)
+[460111 ms] ✓ trust    Attach an emulated device that can prove (or fake) who it is — step 14 started  (via orchestrator)
+             plain: Plugs one or two pretend devices into the BMC. Each one answers the BMC's identity questions in its own way: genuine, a copied certificate without the secret key, tampered firmware, an unknown maker, or a device that never answers.
+[463414 ms] ✓ core     A state value changed — signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz  (via dbus)
+             plain: A power or health state inside the BMC changed.
+[463453 ms] ✓ core     A state value changed — signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board  (via dbus)
+             plain: A power or health state inside the BMC changed.
+[463516 ms] ✓ core     A state value changed — signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "  (via dbus)
+             plain: A power or health state inside the BMC changed.
+[463532 ms] ✓ core     A state value changed — signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b  (via dbus)
+             plain: A power or health state inside the BMC changed.
+[463580 ms] ✓ core     A state value changed — signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "  (via dbus)
+             plain: A power or health state inside the BMC changed.
+[463588 ms] ✓ core     A state value changed — signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b  (via dbus)
+             plain: A power or health state inside the BMC changed.
+[464212 ms] ✓ signal   The BMC set up the device's endpoint on serial-a by itself — EID 9  (via emulator)
+             plain: The BMC found the device and gave it an address without anyone logging in: the lane starts at boot.
+[464377 ms] ✓ signal   The BMC found the accelerator — EID 9 discovered  (via journal)
+             plain: The BMC's PLDM service noticed a new device on the management network and starts talking to it.
+[464714 ms] ✓ trust    Device(s) attached — genuine on serial-a  (via orchestrator)
+             plain: The pretend device is plugged in. Next the BMC introduces itself and starts asking who the device is.
+[464715 ms] ✓ trust    Attach an emulated device that can prove (or fake) who it is — passed  (via orchestrator)
+[464720 ms] ✓ trust    Read the BMC's verdict on a device, and at which step it was refused — step 15 started  (via orchestrator)
+             plain: Waits for the Safety Coordinator's conclusion about an attached device (trusted, rejected or quarantined), shows why in plain words, and works out from the real wire traffic exactly which identity step the device failed at.
+[464896 ms] ✓ signal   The BMC learned what the accelerator can do — type 2 cmd 81 supported  (via journal)
+             plain: The BMC asked the device which commands it understands.
+[464897 ms] ✓ signal   The BMC learned what the accelerator can do — type 2 cmd 80 supported  (via journal)
+             plain: The BMC asked the device which commands it understands.
+[464920 ms] ✓ signal   The BMC learned what the accelerator can do — type 2 cmd 4 supported  (via journal)
+             plain: The BMC asked the device which commands it understands.
+[465823 ms] ✓ trust    BMC verdict on 1_9: TRUSTED — 1_9 proved who it is and its firmware fingerprints match the signed known-good values.  (via ssh)
+             plain: 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
+[465824 ms] ✓ trust    BMC verdict on 1_9: TRUSTED — 1_9 proved who it is and its firmware fingerprints match the signed known-good values.  (via ssh)
+             plain: 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
+[465824 ms] ✓ trust    BMC verdict on 1_9: TRUSTED — 1_9 proved who it is and its firmware fingerprints match the signed known-good values.  (via ssh)
+             plain: 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
+[465824 ms] ✓ trust    Read the BMC's verdict on a device, and at which step it was refused — passed  (via orchestrator)
+[465827 ms] ✓ lifecycle Send new firmware to the accelerator (one step, or staged first) — step 16 started  (via orchestrator)
+             plain: The operator hands a firmware package to the BMC. The BMC first asks the Safety Coordinator whether an update may start, then sends the new firmware to the device, which checks it and stores it in its spare bank. A staged package waits there until the device is reset.
+[466039 ms] ✓ lifecycle The operator hands firmware 1.0.0 to the BMC — 16581 bytes, sha256 421f0ce286c2  (via orchestrator)
+             plain: A signed-by-us test package is copied to the BMC. A copy of the package that restores the current firmware is stored next to it, in case the new one has to be undone.
+[466263 ms] ✓ lifecycle The release signer publishes the list of installable packages (signed) — 2 entries, signed=True  (via orchestrator)
+             plain: Before anything is sent to the device, the BMC checks that this exact file is on a list signed by the release signer. Here the signer publishes that list.
+[469122 ms] ✓ lifecycle The BMC's update agent has the package — o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_197"  (via orchestrator)
+             plain: The update agent (pldmd) accepted the package and will now run its before-the-update check, then send the firmware.
+[471972 ms] ✓ lifecycle The accelerator accepts an activation permit — a activate permit was accepted for the next start-up  (via emulator)
+             plain: The Safety Coordinator's signed, single-use permit arrived; the device will use it at its next start-up.
+[472256 ms] ✓ lifecycle The accelerator starts receiving a firmware image — receiving 1.0.0 (16448 bytes) into bank A  (via emulator)
+             plain: The device accepted the update and is copying the new image into the bank that is not running.
+[472697 ms] ✓ lifecycle The accelerator accepts the update — 1.0.0 accepted  (via journal)
+             plain: The BMC's update agent offered firmware 1.0.0; the device said it can take it.
+[476436 ms] ✓ lifecycle New firmware is stored in the spare bank — image 1.0.0 stored in bank A  (via emulator)
+             plain: The image passed its checks and sits in the other bank. The device still runs the old firmware.
+[476751 ms] ✓ lifecycle The permit allowed the switch to the stored firmware — the activate permit allowed the switch  (via emulator)
+             plain: The device started the stored image because a valid permit was waiting. The permit is now used up.
+[476752 ms] ✓ lifecycle The accelerator restarts — device restarted (activation requested by the update agent); running 1.0.0 from bank A  (via emulator)
+             plain: The device is restarting. For a moment it answers nothing; then it starts the bank that holds the chosen firmware.
+[476761 ms] ✓ lifecycle The firmware image was sent — sent  (via journal)
+             plain: All of the new firmware went over the cable to the device.
+[476762 ms] ✓ lifecycle The device checked the image and it is good — verified  (via journal)
+             plain: The device ran its own integrity check on the new firmware and reports success.
+[476762 ms] ✓ lifecycle The device stored the new firmware — stored  (via journal)
+             plain: The new firmware is written into the device's spare bank.
+[479752 ms] ✓ lifecycle The accelerator answers again — device answering again on 1.0.0  (via emulator)
+             plain: The device is back and reports the firmware it now runs.
+[504059 ms] ✗ lifecycle The new firmware did not pass the check — failed  (via journal)
+             plain: After the update the device could not be shown to run the firmware we meant to install.
+[505159 ms] ✓ lifecycle The update agent finished its transfer — 27170.182685ms  (via journal)
+             plain: How long the transfer itself took (emulated timing).
+[505170 ms] ✗ lifecycle Send new firmware to the accelerator (one step, or staged first) — got 'failed'; ledger entries [22, 24, 28]; device events ['permit-received', 'update-start', 'staged', 'permit-used', 'reboot', 'ready']  (via orchestrator)
+
+RUN FAILED — bundle: /Users/nurulhasan/Developer/Sentinel/runs/20261101T174212-soak-segment-2

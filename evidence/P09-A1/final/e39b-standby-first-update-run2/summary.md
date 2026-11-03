@@ -1,0 +1,48 @@
+# Run 20261101T050131-e39b-standby-first-update — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [237 ms] **Start two emulated BMCs as a pair: one in charge, one waiting** (orchestrator): step 1 started
+- [238 ms] **Two emulated BMCs (1 and 2) are switched on** (orchestrator): booting
+- [275 ms] **Emulated BMC 1 switched on** (ssh): ports ssh 2232, https 2453
+- [368 ms] **Emulated BMC 2 switched on** (ssh): ports ssh 2242, https 2463
+- [91056 ms] **BMC 1 answers on Redfish** (ssh): 90 s after the wait began
+- [109157 ms] **BMC 2 answers on Redfish** (ssh): 108 s after the wait began
+- [115570 ms] **BMC 1 is told its job: active** (orchestrator): partner BMC 2
+- [124693 ms] **BMC 2 is told its job: passive** (orchestrator): partner BMC 1
+- [124734 ms] **The pair is formed: BMC 1 in charge, BMC 2 keeps a copy of its ledger** (orchestrator): 13.4 s; copy 5 of 5 lines
+- [124735 ms] **Start two emulated BMCs as a pair: one in charge, one waiting** (orchestrator): passed
+- [124735 ms] **Presenter pause** (orchestrator): Water is reported to the BMC in charge. It sets a hold and the waiting BMC copies the ledger.
+- [124737 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): step 3 started
+- [134873 ms] **BMC 1 answered the leak report in 9.91 s** (orchestrator): isolate-and-power-off (leak-critical); open holds: leak-critical
+- [136583 ms] **The partner's copy of the ledger has the leak hold after 1.7 s** (orchestrator): copied
+- [136583 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): passed
+- [136583 ms] **Presenter pause** (orchestrator): Step 1: the WAITING BMC is updated first. The BMC in charge keeps watching the rack.
+- [136586 ms] **Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair** (orchestrator): step 5 started
+- [139613 ms] **BMC 2 killed** (ssh): process ended
+- [139614 ms] **BMC 2 is switched to the new firmware image** (orchestrator): evb-ast2600-p09-s18
+- [139669 ms] **Emulated BMC 2 switched on** (ssh): ports ssh 2242, https 2463
+- [236872 ms] **BMC 2 answers on Redfish** (ssh): 97 s after the wait began
+- [250570 ms] **BMC 2 runs the new image and is back as the waiting partner after 111.0 s** (orchestrator): none-b8390ad4 -> none-23b31e3e; ledger copy 11 of 11 lines
+- [250571 ms] **Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair** (orchestrator): passed
+- [250571 ms] **Presenter pause** (orchestrator): Step 2: the BMC in charge goes down for its own update. The updated partner must take over with the hold.
+- [250573 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): step 7 started
+- [250573 ms] **BMC 1: kill** (orchestrator): kill
+- [250681 ms] **BMC 1 killed** (ssh): process ended
+- [250681 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): passed
+- [250685 ms] **After the active BMC stopped: does the partner take over, keep the safety hold, and does the old one step down?** (orchestrator): step 8 started
+- [268819 ms] **BMC 2 warned after 5.8 s and is in charge after 18.1 s** (orchestrator): takeover 18.1 s after BMC 1 stopped
+- [271000 ms] **On BMC 2 the open holds are: leak-critical** (orchestrator): 1 inherited entries, 1 takeover entry
+- [271000 ms] **After the active BMC stopped: does the partner take over, keep the safety hold, and does the old one step down?** (orchestrator): passed
+- [271001 ms] **Presenter pause** (orchestrator): More water, reported to the BMC that is now in charge.
+- [271003 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): step 10 started
+- [271557 ms] **BMC 2 answered the leak report in 0.45 s** (orchestrator): isolate-and-power-off (leak-critical); open holds: leak-critical
+- [271557 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): passed
+- [271557 ms] **Presenter pause** (orchestrator): Step 3: the former BMC in charge comes back on the new image as the waiting partner.
+- [271560 ms] **Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair** (orchestrator): step 12 started
+- [271560 ms] **BMC 1 killed** (ssh): process ended
+- [271561 ms] **BMC 1 is switched to the new firmware image** (orchestrator): evb-ast2600-p09-s18
+- [271612 ms] **Emulated BMC 1 switched on** (ssh): ports ssh 2232, https 2453
+- [362566 ms] **BMC 1 answers on Redfish** (ssh): 90 s after the wait began
+- [393181 ms] **BMC 1 runs the new image and is back as the waiting partner after 121.6 s** (orchestrator): none-b8390ad4 -> none-23b31e3e; ledger copy 12 of 12 lines
+- [393183 ms] **Update the waiting BMC first: switch it to a new firmware image and let it rejoin the pair** (orchestrator): passed

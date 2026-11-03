@@ -58,3 +58,4 @@ No Dell internal code, documents, names, register maps or data.
 | 2026-11-02 | prometheus/OpenMetrics validator and promtool (see the two rows above) used by `make verify` page checks | tool | P09 dev. 14 |
 
 - 2026-11-02 (P07h R2): Gerrit REST pages for openbmc/pldm changes 96364, 96365, 96366, 96367, 90954, 93800 (https://gerrit.openbmc.org/changes/<n>), public, read for status and commit text only.
+- 2026-11-03 (P07h R3): the patch files of openbmc/pldm changes 96364-96367 (public Gerrit, Apache-2.0) were downloaded, applied to pldm dfb79e8 as patches and built; saved copies in evidence/P07h/R3-A12. Code is used as-is, unmodified; our own re-ported patches are separate files.

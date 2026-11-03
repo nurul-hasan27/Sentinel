@@ -1,0 +1,50 @@
+# Run 20261101T012237-e27-ledger-tamper — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [223 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [223 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [80258 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [81215 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [81217 ms] **Attach an emulated accelerator to the BMC** (orchestrator): step 2 started
+- [84312 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [84315 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [84451 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [84571 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [85072 ms] **Accelerator attached** (orchestrator): lanes: serial-a (serial-a = set up by the BMC itself (sentinel-mctp-auto), EID 9)
+- [86500 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [87363 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [87363 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [87373 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [88235 ms] **The log entry now exists** (dbus): entry 2
+- [88301 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-11-01T01:24:04+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [88833 ms] **Attach an emulated accelerator to the BMC** (orchestrator): passed
+- [88835 ms] **Make the accelerator report an error** (orchestrator): step 3 started
+- [88840 ms] **Error report #1 sent on serial-a** (wire): fatal · AMD GPU non-standard error · 473 bytes
+- [89089 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [89120 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [89136 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [89168 ms] **The CPER processor received the report** (journal): 472 bytes from /xyz/openbmc_project/inventory/system/board/Terminus_32
+- [89179 ms] **The BMC confirmed the error report on serial-a** (wire): PLDM completion code 0x00
+- [89180 ms] **Make the accelerator report an error** (orchestrator): passed
+- [89183 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 4 started
+- [89227 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [89259 ms] **A log entry is created for the report** (dbus): severity class Fatal
+- [89295 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [89326 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [89353 ms] **The log entry now exists** (dbus): entry 3
+- [89373 ms] **The original report bytes are fetched** (dbus): entry 3
+- [89466 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-11-01T01:24:05+00:00", "Message": "The health of resource `Sentinel verdict fatal-gpu-memory` has changed to Critical.", "MessageArgs": [ "Sentinel verdict fatal-gpu-memory", "Critical" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedCritical", "Severity": "Critical" } ], "Id": "4", "Name": "Event Log" }
+- [91251 ms] **Coordinator verdict: drain** (ssh): The accelerator reported a fatal hardware error that could not be repaired (AMD GPU error record; the exact failing part is not identified by this rule). Move work off this server (drain it) and have the accelerator checked. Firmware activation and host power cycling are on hold until someone acknowledges.
+- [91251 ms] **Hold set: drain-recommended** (ssh): Drain recommended after a fatal accelerator error; acknowledge to release.
+- [91377 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [91380 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 5 started
+- [91720 ms] **Ledger verified** (ssh): LEDGER OK: 9 entries, 1 signed checkpoint(s) verified, root f1a58e732953724b…
+- [91720 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed
+- [91720 ms] **Presenter pause** (orchestrator): The ledger is intact. Now someone edits one entry in the stored file.
+- [91721 ms] **Tamper with the evidence ledger** (orchestrator): step 7 started
+- [91963 ms] **Ledger tampered: edit entry at entry 1** (ssh): 9 entries before, 9 after
+- [91963 ms] **Tamper with the evidence ledger** (orchestrator): passed
+- [91964 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 8 started
+- [92184 ms] **LEDGER TAMPERING FOUND at entry 1** (ssh): LEDGER BROKEN at entry 1: the entry's content does not match its hash (this entry was edited)
+- [92184 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

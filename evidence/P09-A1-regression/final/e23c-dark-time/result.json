@@ -1,0 +1,89 @@
+{
+  "run_id": "20261101T010954-e23c-dark-time",
+  "story": "e23c-dark-time",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 99.4,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "lifecycle/dark-time",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC came back after every run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "target": "bmc",
+        "kind": null,
+        "transfer_s": null,
+        "window_s": null,
+        "device_dark_s": null,
+        "method": "reboot",
+        "runs": 3,
+        "redfish_dark_s": [
+          86.0,
+          97.5,
+          96.8
+        ],
+        "ssh_dark_s": [
+          84.3,
+          94.9,
+          94.3
+        ],
+        "median_redfish_dark_s": 96.8,
+        "note": "soft-reboot cannot apply a kernel or bootloader update; no kernel live-patching exists for the 32-bit ARM AST2600"
+      }
+    },
+    {
+      "step": 3,
+      "block": "lifecycle/dark-time",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC came back after every run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "target": "bmc",
+        "kind": null,
+        "transfer_s": null,
+        "window_s": null,
+        "device_dark_s": null,
+        "method": "soft-reboot",
+        "runs": 3,
+        "redfish_dark_s": [
+          59.2,
+          58.4,
+          67.0
+        ],
+        "ssh_dark_s": [
+          50.4,
+          50.2,
+          65.3
+        ],
+        "median_redfish_dark_s": 59.2,
+        "note": "soft-reboot cannot apply a kernel or bootloader update; no kernel live-patching exists for the 32-bit ARM AST2600"
+      }
+    }
+  ]
+}

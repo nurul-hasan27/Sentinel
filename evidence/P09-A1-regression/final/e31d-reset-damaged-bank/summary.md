@@ -1,0 +1,77 @@
+# Run 20261101T014317-e31d-reset-damaged-bank — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [127 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [128 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [69020 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [71167 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-11-01T01:44:23+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [76881 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [76883 ms] **Show what the BMC has been told to trust** (orchestrator): step 2 started
+- [77172 ms] **The BMC's provisioned trust** (ssh): 1 trust anchor(s); reference values loaded
+- [77173 ms] **Show what the BMC has been told to trust** (orchestrator): passed
+- [77175 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): step 3 started
+- [84230 ms] **BMC asks the accelerator on serial-a** (wire): 3-byte MCTP control message
+- [84231 ms] **Accelerator answers the BMC on serial-a** (wire): 7-byte MCTP control message
+- [84415 ms] **BMC asks the accelerator on serial-a** (wire): 5-byte MCTP control message
+- [84515 ms] **The BMC set up the device's endpoint on serial-a by itself** (emulator): EID 9
+- [84678 ms] **The BMC asks the device: GET_VERSION** (wire): SPDM GET_VERSION, 4 bytes
+- [84683 ms] **The device answers: VERSION** (wire): SPDM VERSION, 16 bytes
+- [84719 ms] **The BMC asks the device: GET_CAPABILITIES** (wire): SPDM GET_CAPABILITIES, 12 bytes
+- [84722 ms] **The device answers: CAPABILITIES** (wire): SPDM CAPABILITIES, 12 bytes
+- [84724 ms] **The BMC asks the device: NEGOTIATE_ALGORITHMS** (wire): SPDM NEGOTIATE_ALGORITHMS, 32 bytes
+- [84751 ms] **The device answers: ALGORITHMS** (wire): SPDM ALGORITHMS, 36 bytes
+- [84753 ms] **The BMC asks the device: GET_DIGESTS** (wire): SPDM GET_DIGESTS, 4 bytes
+- [84755 ms] **The device answers: DIGESTS** (wire): SPDM DIGESTS, 100 bytes
+- [84802 ms] **The BMC asks the device: GET_CERTIFICATE** (wire): SPDM GET_CERTIFICATE, 8 bytes
+- [84806 ms] **The device answers: CERTIFICATE** (wire): SPDM CERTIFICATE, 1032 bytes
+- [85016 ms] **Device(s) attached** (orchestrator): genuine on serial-a
+- [85017 ms] **Attach an emulated device that can prove (or fake) who it is** (orchestrator): passed
+- [85019 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): step 4 started
+- [85039 ms] **The BMC asks the device: CHALLENGE** (wire): SPDM CHALLENGE, 36 bytes
+- [85048 ms] **The device answers: CHALLENGE_AUTH** (wire): SPDM CHALLENGE_AUTH, 182 bytes
+- [85103 ms] **The BMC found the accelerator** (journal): EID 9 discovered
+- [85334 ms] **The BMC asks the device: GET_MEASUREMENTS** (wire): SPDM GET_MEASUREMENTS, 4 bytes
+- [85338 ms] **The device answers: MEASUREMENTS** (wire): SPDM MEASUREMENTS, 570 bytes
+- [85599 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 81 supported
+- [85599 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 80 supported
+- [85606 ms] **The BMC learned what the accelerator can do** (journal): type 2 cmd 4 supported
+- [87052 ms] **BMC verdict on 1_9: TRUSTED** (ssh): 1_9 proved who it is and its firmware fingerprints match the signed known-good values.
+- [87052 ms] **Read the BMC's verdict on a device, and at which step it was refused** (orchestrator): passed
+- [87052 ms] **Presenter pause** (orchestrator): The operator stages firmware 1.1.0: it is copied to the spare bank and waits; the device keeps running 1.0.0.
+- [87059 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): step 6 started
+- [87217 ms] **The operator hands firmware 1.1.0 to the BMC (staged: it will wait for a reset)** (orchestrator): 16581 bytes, sha256 f621252be358
+- [87372 ms] **The release signer publishes the list of installable packages (signed)** (orchestrator): 2 entries, signed=True
+- [89491 ms] **The BMC's update agent has the package** (orchestrator): o "/xyz/openbmc_project/software/PLDM_Device_Sentinel_Accelerator_Component_1_2770"
+- [90683 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.stage
+- [91934 ms] **Before the update starts, the gate asks the Coordinator** (journal): firmware.stage: allow
+- [94851 ms] **The accelerator starts receiving a firmware image** (emulator): receiving 1.1.0 (16448 bytes) into bank B
+- [95354 ms] **The accelerator accepts the update** (journal): 1.1.0 accepted
+- [119208 ms] **New firmware is stored in the spare bank** (emulator): image 1.1.0 stored in bank B
+- [119386 ms] **The accelerator waits for a reset to switch firmware** (emulator): 1.1.0 needs a device reset to take effect; it stays in bank B until then
+- [119396 ms] **The firmware image was sent** (journal): sent
+- [119397 ms] **The device checked the image and it is good** (journal): verified
+- [119397 ms] **The device stored the new firmware** (journal): stored
+- [121417 ms] **The update agent finished its transfer** (journal): 24823.707496ms
+- [121918 ms] **Send new firmware to the accelerator (one step, or staged first)** (orchestrator): passed
+- [121920 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): step 7 started
+- [121993 ms] **Waiting for the staged firmware to be activated** (journal): waiting for 1.1.0
+- [122437 ms] **Device runs 1.0.0 from bank A; 1.1.0 waits in the spare bank** (orchestrator): A=1.0.0 B=1.1.0; BMC sees 1.0.0
+- [122437 ms] **Look at the accelerator's two banks and what the BMC sees** (orchestrator): passed
+- [122438 ms] **Presenter pause** (orchestrator): Now the running bank is damaged and the device is restarted by a route without a permit.
+- [122439 ms] **Damage the firmware image: in flight, in the spare bank, in the running bank, or by a power cut** (orchestrator): step 9 started
+- [122440 ms] **fault** (emulator): bank A (active) was damaged at rest
+- [122440 ms] **Fault: bank A (running) damaged at rest** (orchestrator): running-bank
+- [122440 ms] **Damage the firmware image: in flight, in the spare bank, in the running bank, or by a power cut** (orchestrator): passed
+- [122442 ms] **Restart the accelerator by a route the safety check never sees, and see whether the stored firmware starts** (orchestrator): step 10 started
+- [122442 ms] **Someone restarts the accelerator without the Coordinator's permit (gpio-forced)** (orchestrator): gpio-forced
+- [122902 ms] **The BMC raises the device's reset line** (qmp): V7 = 1
+- [122904 ms] **The device restarted without a permit: the stored firmware is NOT started** (emulator): no valid permit: the image waiting in bank B is NOT started, the device keeps running 
+- [122905 ms] **The device will not start an image nobody allowed** (emulator): bank A failed its check but bank B holds an image that was never started and has no permit: starting recovery mode instead
+- [122905 ms] **recovery** (emulator): the previous start never confirmed itself: the device starts in recovery mode (it answers firmware updates only)
+- [122905 ms] **The accelerator restarts** (emulator): device restarted (reset line raised by the BMC); running  from bank A
+- [125903 ms] **The accelerator answers again** (emulator): device answering again on 
+- [126221 ms] **Restart the accelerator by a route the safety check never sees, and see whether the stored firmware starts** (orchestrator): passed
+- [126225 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 11 started
+- [126521 ms] **Ledger verified** (ssh): LEDGER OK: 11 entries, 1 signed checkpoint(s) verified, root b0513cd600ecac92…
+- [126521 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

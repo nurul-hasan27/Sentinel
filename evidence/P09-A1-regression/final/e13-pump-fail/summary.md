@@ -1,0 +1,54 @@
+# Run 20261031T210017-e13-pump-fail — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [133 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [133 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [76176 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [77221 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [77224 ms] **Attach the pretend cooling unit** (orchestrator): step 2 started
+- [77252 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
+- [77252 ms] **Attach the pretend cooling unit** (orchestrator): passed
+- [77252 ms] **Presenter pause** (orchestrator): Everything is healthy. Now pump 2 of the pretend cooling unit fails.
+- [77253 ms] **Break (or repair) a cooling pump** (orchestrator): step 4 started
+- [77253 ms] **Break (or repair) a cooling pump** (orchestrator): passed
+- [77256 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 5 started
+- [77257 ms] **Cooling pump 2 failed (simulator)** (emulator): failed
+- [79815 ms] **The log entry now exists** (dbus): entry 2
+- [82604 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-10-31T21:01:36+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [84626 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [84664 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [84708 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [84708 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [84752 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [84770 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [88965 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-10-31T21:01:44+00:00", "Message": "Pump '2' has failed.", "MessageArgs": [ "2" ], "MessageId": "Environmental.1.1.PumpFailed", "Severity": "Warning" } ], "Id": "4", "Name": "Event Log" }
+- [88994 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "4", "EventTimestamp": "2026-10-31T21:01:44+00:00", "Message": "The health of resource `Sentinel facility response pump-failed (pump 2)` has changed to Warning.", "MessageArgs": [ "Sentinel facility response pump-failed (pump 2)", "Warning" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedWarning", "Severity": "Warning" } ], "Id": "5", "Name": "Event Log" }
+- [89817 ms] **The Coordinator received a facility report** (ssh): pump 2 critical asserted
+- [89818 ms] **Coordinator graded it 1: reduce-load** (ssh): Cooling pump '2' has failed. Reduce the load on this rack until cooling is restored.
+- [89818 ms] **Hold set: cooling-degraded** (ssh): Cooling is degraded (pump '2' failed); defer risky changes until it is restored.
+- [89818 ms] **Cooling unit says its valve is open (simulator)** (emulator): valve 100 % open
+- [89818 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [89823 ms] **Wait for the BMC's live announcement of an event** (orchestrator): step 6 started
+- [89823 ms] **Wait for the BMC's live announcement of an event** (orchestrator): passed
+- [89826 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 7 started
+- [110724 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
+- [110743 ms] **Coordinator: firmware.activate is DEFER** (ssh): Firmware activation is on hold: cooling is degraded (a pump failed). Wait until it is restored.
+- [110884 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [110884 ms] **Presenter pause** (orchestrator): The pump is repaired. The Coordinator closes its own hold: no person is needed for this lower-risk case.
+- [110885 ms] **Break (or repair) a cooling pump** (orchestrator): step 9 started
+- [110885 ms] **Break (or repair) a cooling pump** (orchestrator): passed
+- [110888 ms] **Check how the system answered the leak or pump problem** (orchestrator): step 10 started
+- [110889 ms] **Cooling pump 2 restored (simulator)** (emulator): restored
+- [111205 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "5", "EventTimestamp": "2026-10-31T21:02:03+00:00", "Message": "The health of resource 'Sentinel facility response pump-restored (pump 2)' has changed to OK.", "MessageArgs": [ "Sentinel facility response pump-restored (pump 2)", "OK" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedOK", "Severity": "OK" } ], "Id": "6", "Name": "Event Log" }
+- [114469 ms] **The Coordinator received a facility report** (ssh): pump 2 normal deasserted
+- [114469 ms] **Coordinator graded it 0: resume** (ssh): Cooling pump '2' is running again. The cooling-degraded hold is closed.
+- [114469 ms] **Hold released: cooling-degraded** (ssh): by rule:pump-restored
+- [114469 ms] **Check how the system answered the leak or pump problem** (orchestrator): passed
+- [114472 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): step 11 started
+- [135588 ms] **Someone asked the Safety Coordinator for a decision** (dbus): action firmware.activate
+- [135603 ms] **Coordinator: firmware.activate is ALLOW** (ssh): No rule objects to this action.
+- [135777 ms] **Ask the Safety Coordinator what it concluded or decided** (orchestrator): passed
+- [135784 ms] **Check the evidence ledger has not been tampered with** (orchestrator): step 12 started
+- [136160 ms] **Ledger verified** (ssh): LEDGER OK: 15 entries, 1 signed checkpoint(s) verified, root b15cf47e23548309…
+- [136160 ms] **Check the evidence ledger has not been tampered with** (orchestrator): passed

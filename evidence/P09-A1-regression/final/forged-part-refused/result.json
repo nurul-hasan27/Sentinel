@@ -1,0 +1,201 @@
+{
+  "run_id": "20261101T033548-forged-part-refused",
+  "story": "forged-part-refused",
+  "ok": true,
+  "steps": [
+    {
+      "step": 1,
+      "block": "system/bmc-boot",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "redfish ready",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "boot_seconds": 72.7,
+        "redfish_ready": true
+      }
+    },
+    {
+      "step": 2,
+      "block": "trust/provision-anchors",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "at least one trust anchor is provisioned",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "signed reference values are loaded",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "anchors": [
+          "63edf8c86bfb4982  test-dmtf-sample-ca.der"
+        ],
+        "provisioning_key": "96636c3919f41cbc",
+        "refvals_loaded": true,
+        "refvals_sha256": "5e8489e696e12983"
+      }
+    },
+    {
+      "step": 4,
+      "block": "trust/attach-device",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the BMC started asking identity questions",
+          "ok": true,
+          "detail": "the BMC never sent an SPDM request: is spdmd running and does mctpd list the device as supporting SPDM?"
+        }
+      ],
+      "outputs": {
+        "devices": [
+          {
+            "identity": "stolen-cert",
+            "lane": "serial-a"
+          }
+        ],
+        "spdm_requests": {
+          "serial-a": 7
+        },
+        "lane_map": {
+          "serial-a": {
+            "iface": "set up by the BMC itself (sentinel-mctp-auto)",
+            "eid": 9
+          }
+        },
+        "firmware": null
+      }
+    },
+    {
+      "step": 5,
+      "block": "trust/attestation-verdict",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "1 verdict(s) arrived",
+          "ok": true,
+          "detail": "got 1"
+        },
+        {
+          "name": "verdict is rejected",
+          "ok": true,
+          "detail": "verdicts: ['rejected']"
+        },
+        {
+          "name": "refused at CHALLENGE",
+          "ok": true,
+          "detail": "failed step: CHALLENGE"
+        }
+      ],
+      "outputs": {
+        "verdicts": [
+          {
+            "device": "1_9",
+            "verdict": "rejected",
+            "rule": "attest-identity-failed",
+            "identity": "failed",
+            "measurements": "missing"
+          }
+        ],
+        "failed_step": "CHALLENGE",
+        "mismatched_blocks": [],
+        "hold": "device-untrusted:1_9",
+        "rule": "attest-identity-failed",
+        "ledger_index": 6,
+        "journal_hit": null
+      }
+    },
+    {
+      "step": 6,
+      "block": "trust/quarantine-check",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "device.use on 1_9 is deny",
+          "ok": true,
+          "detail": "got 'deny' by rule quarantine-blocks-use"
+        }
+      ],
+      "outputs": {
+        "device": "1_9",
+        "verdict": "deny",
+        "rule": "quarantine-blocks-use",
+        "holds": [
+          "device-untrusted:1_9"
+        ]
+      }
+    },
+    {
+      "step": 8,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "ledger verifies",
+          "ok": true,
+          "detail": "ledger broken at entry None: "
+        }
+      ],
+      "outputs": {
+        "ok": true,
+        "entries": 10,
+        "first_bad_index": null,
+        "reason": "",
+        "checkpoints_ok": 1,
+        "root": "6a9ec987b17912bcd514c9816372bb8c103ef2deab26c3da4079ce6f8aea1639"
+      }
+    },
+    {
+      "step": 9,
+      "block": "fault/ledger-tamper",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "the file really changed",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "outputs": {
+        "mode": "edit_entry",
+        "index": 1,
+        "entries_before": 10,
+        "entries_after": 10,
+        "changed": true
+      }
+    },
+    {
+      "step": 10,
+      "block": "core/ledger-verify",
+      "ok": true,
+      "assertions": [
+        {
+          "name": "tampering is detected",
+          "ok": true,
+          "detail": "the verifier accepted a tampered ledger"
+        },
+        {
+          "name": "the exact entry is named",
+          "ok": true,
+          "detail": "named entry 1, expected 1"
+        }
+      ],
+      "outputs": {
+        "ok": false,
+        "entries": 10,
+        "first_bad_index": 1,
+        "reason": "the entry's content does not match its hash (this entry was edited)",
+        "checkpoints_ok": 0,
+        "root": ""
+      }
+    }
+  ]
+}

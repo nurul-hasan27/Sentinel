@@ -1,0 +1,65 @@
+# Run 20261101T054405-flagship-rack-day — PASSED
+
+Emulated BMC, not real hardware. Every line below is an event recorded in trace.jsonl.
+
+- [146 ms] **Switch the BMC on and wait until it is ready** (orchestrator): step 1 started
+- [147 ms] **Starting the emulated BMC** (orchestrator): QEMU launched
+- [72453 ms] **Subscribed to the BMC's live event stream** (redfish): HTTP 200
+- [73254 ms] **Switch the BMC on and wait until it is ready** (orchestrator): passed
+- [73256 ms] **Attach the pretend cooling unit** (orchestrator): step 2 started
+- [73296 ms] **Pretend cooling unit attached (simulator)** (orchestrator): 2 pumps, valve 100 % open, health OK
+- [73296 ms] **Attach the pretend cooling unit** (orchestrator): passed
+- [73298 ms] **Attach a pretend rack power meter and limiter** (orchestrator): step 3 started
+- [73306 ms] **Pretend rack power attached (model)** (orchestrator): budget 1000 W, drawing 600 W, no cap
+- [73306 ms] **Attach a pretend rack power meter and limiter** (orchestrator): passed
+- [73306 ms] **Presenter pause** (orchestrator): The rack draws 600 W of its 1000 W budget. Now the load surges to 130 %. The BMC must cap it.
+- [73309 ms] **A power surge hits the rack: does the BMC cap it back under budget?** (orchestrator): step 5 started
+- [73457 ms] **Surge: the rack suddenly wants 130 % of its power budget** (orchestrator): over 2 s
+- [74874 ms] **The log entry now exists** (dbus): entry 2
+- [74885 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "2", "EventTimestamp": "2026-11-01T05:45:20+00:00", "Message": "Unknown Board with serial number Unknown was installed.", "MessageArgs": [ "Unknown", "Board", "Unknown" ], "MessageId": "OpenBMC.0.5.InventoryAdded", "Severity": "OK" } ], "Id": "3", "Name": "Event Log" }
+- [75537 ms] **The BMC pushed an event** (redfish): { "@odata.type": "#Event.v1_4_0.Event", "Events": [ { "Context": "", "EventId": "3", "EventTimestamp": "2026-11-01T05:45:20+00:00", "Message": "The health of resource 'Sentinel facility response power-over-budget (rack power)' has changed to OK.", "MessageArgs": [ "Sentinel facility response power-over-budget (rack power)", "OK" ], "MessageId": "ResourceEvent.1.3.ResourceStatusChangedOK", "Severity": "OK" } ], "Id": "4", "Name": "Event Log" }
+- [77060 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "/xyz
+- [77061 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/tray/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/board
+- [77061 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [77147 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/manifold/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [77406 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan ["xyz.openbmc_project.Association.Definitions", {"Associations": {"type": "a(sss)", "data": [["monitoring", "monitored_by", "
+- [77731 ms] **A state value changed** (dbus): signal PropertiesChanged /xyz/openbmc_project/state/leak/detector/drip_pan/monitoring ["xyz.openbmc_project.Association", {"endpoints": {"type": "as", "data": ["/xyz/openbmc_project/inventory/system/b
+- [103537 ms] **The BMC capped the rack at 950 W - peak 1264 W, back under budget after 1.46 s** (orchestrator): ledger: facility_received > verdict > actuation
+- [103538 ms] **A power surge hits the rack: does the BMC cap it back under budget?** (orchestrator): passed
+- [103538 ms] **Presenter pause** (orchestrator): A monitoring tool reads the BMC's page of numbers, and a carbon line is worked out from the power.
+- [103540 ms] **Read the BMC's page of numbers the way a monitoring tool does, and check it** (orchestrator): step 7 started
+- [104037 ms] **The metrics page was read and parsed: 21 families, 31 numbers** (orchestrator): bind loopback; open holds 0; ledger 10 lines
+- [104038 ms] **Read the BMC's page of numbers the way a monitoring tool does, and check it** (orchestrator): passed
+- [104040 ms] **Turn the rack's energy into a carbon estimate** (orchestrator): step 8 started
+- [104041 ms] **Carbon estimate: 1.00 g CO2e for 8.03 Wh (Great Britain 2024, 125 g/kWh)** (orchestrator): ESTIMATE, emulated energy
+- [104041 ms] **Turn the rack's energy into a carbon estimate** (orchestrator): passed
+- [104041 ms] **Presenter pause** (orchestrator): Now the pair. Water is reported to the BMC in charge. It sets a hold and the waiting BMC copies the ledger.
+- [104045 ms] **Start two emulated BMCs as a pair: one in charge, one waiting** (orchestrator): step 10 started
+- [104045 ms] **Two emulated BMCs (1 and 2) are switched on** (orchestrator): booting
+- [104102 ms] **Emulated BMC 1 switched on** (ssh): ports ssh 2232, https 2453
+- [104154 ms] **Emulated BMC 2 switched on** (ssh): ports ssh 2242, https 2463
+- [233242 ms] **BMC 1 answers on Redfish** (ssh): 129 s after the wait began
+- [236096 ms] **BMC 2 answers on Redfish** (ssh): 131 s after the wait began
+- [252059 ms] **BMC 1 is told its job: active** (orchestrator): partner BMC 2
+- [256050 ms] **BMC 2 is told its job: passive** (orchestrator): partner BMC 1
+- [256101 ms] **The pair is formed: BMC 1 in charge, BMC 2 keeps a copy of its ledger** (orchestrator): 14.7 s; copy 3 of 3 lines
+- [256101 ms] **Start two emulated BMCs as a pair: one in charge, one waiting** (orchestrator): passed
+- [256107 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): step 11 started
+- [256353 ms] **Cooling valve set to 0 % open (simulator)** (emulator): closed
+- [257467 ms] **BMC 1 answered the leak report in 1.16 s** (orchestrator): isolate-and-power-off (leak-critical); open holds: leak-critical
+- [257523 ms] **The partner's copy of the ledger has the leak hold after 0.1 s** (orchestrator): copied
+- [257523 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): passed
+- [257524 ms] **Presenter pause** (orchestrator): The BMC in charge is killed.
+- [257526 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): step 13 started
+- [257526 ms] **BMC 1: kill** (orchestrator): kill
+- [257638 ms] **BMC 1 killed** (ssh): process ended
+- [257638 ms] **Freeze, kill or revive one of the emulated BMCs** (orchestrator): passed
+- [257642 ms] **After the active BMC stopped: does the partner take over, keep the safety hold, and does the old one step down?** (orchestrator): step 14 started
+- [275793 ms] **BMC 2 warned after 6.3 s and is in charge after 18.2 s** (orchestrator): takeover 18.2 s after BMC 1 stopped
+- [278637 ms] **On BMC 2 the open holds are: leak-critical** (orchestrator): 1 inherited entries, 1 takeover entry
+- [278638 ms] **After the active BMC stopped: does the partner take over, keep the safety hold, and does the old one step down?** (orchestrator): passed
+- [278638 ms] **Presenter pause** (orchestrator): More water, reported to the new BMC in charge.
+- [278639 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): step 16 started
+- [279076 ms] **Cooling valve set to 0 % open (simulator)** (emulator): closed
+- [280422 ms] **BMC 2 answered the leak report in 1.59 s** (orchestrator): isolate-and-power-off (leak-critical); open holds: leak-critical
+- [280422 ms] **Tell one BMC of the pair that water was found, and see it answer** (orchestrator): passed

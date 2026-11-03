@@ -1,0 +1,290 @@
+2026-10-31T19:57:24Z [evb-ast2600-p09-s18] PASS stories/e20b-update-one-pass.yaml attempt 1
+2026-10-31T20:00:47Z [evb-ast2600-p09-s18] PASS stories/e12-leak-tray.yaml attempt 1
+2026-10-31T20:03:27Z [evb-ast2600-p09-s18] PASS stories/e32-hold-release.yaml attempt 1
+2026-10-31T20:06:36Z [evb-ast2600-p09-s18] PASS stories/e33-ledger-witness.yaml attempt 1
+2026-10-31T20:08:24Z [evb-ast2600-p09-s18] PASS stories/e05d-hold-survives-restart.yaml attempt 1
+2026-10-31T20:14:49Z [evb-ast2600-p09-s18] PASS stories/e24-rack-aggregation.yaml attempt 1
+2026-10-31T20:17:06Z [evb-ast2600-p09-s18] PASS stories/e25-bmc-failover.yaml attempt 1
+2026-10-31T20:19:51Z [evb-ast2600-p09-s18] PASS stories/e26-surge-capping.yaml attempt 1
+2026-10-31T20:21:55Z [evb-ast2600-p09-s18] PASS stories/e40-metrics-and-carbon.yaml attempt 1
+2026-10-31T20:24:48Z [evb-ast2600-p09-s18] PASS stories/e41-lane-recovery.yaml attempt 1
+2026-10-31T20:27:38Z [evb-ast2600-p09-s18] PASS stories/three-lane-failover.yaml attempt 1
+2026-10-31T20:27:38Z [evb-ast2600-p09-s18] GROUP-DONE regress-a
+2026-10-31T20:33:36Z [evb-ast2600-p09-s18] PASS stories/e01-lane-a.yaml attempt 1
+2026-10-31T20:36:25Z [evb-ast2600-p09-s18] PASS stories/e02-lane-cut.yaml attempt 1
+2026-10-31T20:39:10Z [evb-ast2600-p09-s18] PASS stories/e03-switch-time.yaml attempt 1
+2026-10-31T20:40:25Z [evb-ast2600-p09-s18] PASS stories/e04-amd-cper-redfish.yaml attempt 1
+2026-10-31T20:41:42Z [evb-ast2600-p09-s18] PASS stories/e05-fatal-drain.yaml attempt 1
+2026-10-31T20:43:11Z [evb-ast2600-p09-s18] PASS stories/e05b-corrected-no-hold.yaml attempt 1
+2026-10-31T20:44:36Z [evb-ast2600-p09-s18] PASS stories/e05c-hold-blocks-reboot.yaml attempt 1
+2026-10-31T20:46:08Z [evb-ast2600-p09-s18] PASS stories/e06-genuine-device.yaml attempt 1
+2026-10-31T20:47:29Z [evb-ast2600-p09-s18] PASS stories/e07-stolen-cert.yaml attempt 1
+2026-10-31T20:48:58Z [evb-ast2600-p09-s18] PASS stories/e08-tampered-fw.yaml attempt 1
+2026-10-31T20:50:29Z [evb-ast2600-p09-s18] PASS stories/e09-unknown-cert.yaml attempt 1
+2026-10-31T20:51:44Z [evb-ast2600-p09-s18] PASS stories/e10-two-endpoints.yaml attempt 1
+2026-10-31T20:53:03Z [evb-ast2600-p09-s18] PASS stories/e10b-silent-device.yaml attempt 1
+2026-10-31T20:54:36Z [evb-ast2600-p09-s18] FLAKE stories/e10u-two-endpoints-bind-bug.yaml at trust/attach-device (attempt 1)
+2026-10-31T20:56:15Z [evb-ast2600-p09-s18] FLAKE stories/e10u-two-endpoints-bind-bug.yaml at trust/attach-device (attempt 2)
+2026-10-31T20:58:01Z [evb-ast2600-p09-s18] FLAKE stories/e10u-two-endpoints-bind-bug.yaml at trust/attach-device (attempt 3)
+2026-10-31T20:58:01Z [evb-ast2600-p09-s18] FAIL stories/e10u-two-endpoints-bind-bug.yaml (start-up flake three times)
+2026-10-31T20:58:10Z [evb-ast2600-p09-s18] PASS stories/e11-pqc-device.yaml attempt 1
+2026-10-31T21:00:13Z [evb-ast2600-p09-s18] PASS stories/e12b-leak-drip-pan.yaml attempt 1
+2026-10-31T21:02:34Z [evb-ast2600-p09-s18] PASS stories/e13-pump-fail.yaml attempt 1
+2026-10-31T21:05:14Z [evb-ast2600-p09-s18] PASS stories/e14-leak-during-update.yaml attempt 1
+2026-10-31T21:11:53Z [evb-ast2600-p09-s18] PASS stories/e15-route-sweep.yaml attempt 1
+2026-10-31T21:14:30Z [evb-ast2600-p09-s18] PASS stories/e16-ipmi-default-key.yaml attempt 1
+2026-10-31T21:17:55Z [evb-ast2600-p09-s18] PASS stories/e17-posture-default.yaml attempt 1
+2026-10-31T21:19:23Z [evb-ast2600-p09-s18] PASS stories/e17a-first-login-default.yaml attempt 1
+2026-10-31T21:27:03Z [evb-ast2600-p09-s18] PASS stories/e18-bad-image-default.yaml attempt 1
+2026-10-31T21:28:40Z [evb-ast2600-p09-s18] PASS stories/e18b-default-unsigned.yaml attempt 1
+2026-10-31T21:30:43Z [evb-ast2600-p09-s18] PASS stories/e18c-default-wrongkey.yaml attempt 1
+2026-10-31T21:30:52Z [evb-ast2600-p09-s18] PASS stories/e19-cve-watch.yaml attempt 1
+2026-10-31T21:33:59Z [evb-ast2600-p09-s18] PASS stories/e20-update-staged.yaml attempt 1
+2026-10-31T21:38:12Z [evb-ast2600-p09-s18] PASS stories/e21-update-blocked-by-leak.yaml attempt 1
+2026-10-31T21:40:59Z [evb-ast2600-p09-s18] PASS stories/e21b-update-blocked-quarantined.yaml attempt 1
+2026-10-31T21:41:02Z [evb-ast2600-p09-s18] FAIL stories/e22-corrupt-image.yaml (a check inside the story failed)
+2026-10-31T21:41:06Z [evb-ast2600-p09-s18] FAIL stories/e22b-update-bad-firmware.yaml (a check inside the story failed)
+2026-10-31T21:41:09Z [evb-ast2600-p09-s18] FAIL stories/e22c-running-bank-heal.yaml (a check inside the story failed)
+2026-10-31T21:41:12Z [evb-ast2600-p09-s18] FAIL stories/e23-health-window.yaml (a check inside the story failed)
+2026-10-31T21:41:15Z [evb-ast2600-p09-s18] FAIL stories/e23b-heal.yaml (a check inside the story failed)
+2026-10-31T21:41:18Z [evb-ast2600-p09-s18] FAIL stories/e23c-dark-time.yaml (a check inside the story failed)
+2026-10-31T21:41:21Z [evb-ast2600-p09-s18] FAIL stories/e25b-split-brain.yaml (a check inside the story failed)
+2026-10-31T21:41:24Z [evb-ast2600-p09-s18] FAIL stories/e27-ledger-tamper.yaml (a check inside the story failed)
+2026-10-31T21:41:28Z [evb-ast2600-p09-s18] FAIL stories/e27b-ledger-delete.yaml (a check inside the story failed)
+2026-10-31T21:41:31Z [evb-ast2600-p09-s18] FAIL stories/e27c-ledger-truncate.yaml (a check inside the story failed)
+2026-10-31T21:41:34Z [evb-ast2600-p09-s18] FAIL stories/e30-release-refused.yaml (a check inside the story failed)
+2026-10-31T21:41:37Z [evb-ast2600-p09-s18] FAIL stories/e30a-update-path-probe.yaml (a check inside the story failed)
+2026-10-31T21:41:40Z [evb-ast2600-p09-s18] FAIL stories/e31a-reset-forced-line.yaml (a check inside the story failed)
+2026-10-31T21:41:43Z [evb-ast2600-p09-s18] FAIL stories/e31b-reset-power-cycle.yaml (a check inside the story failed)
+2026-10-31T21:41:46Z [evb-ast2600-p09-s18] FAIL stories/e31c-reset-bmc-reboot.yaml (a check inside the story failed)
+2026-10-31T21:41:50Z [evb-ast2600-p09-s18] FAIL stories/e31d-reset-damaged-bank.yaml (a check inside the story failed)
+2026-10-31T21:41:53Z [evb-ast2600-p09-s18] FAIL stories/e34-bmc-recover.yaml (a check inside the story failed)
+2026-10-31T21:41:56Z [evb-ast2600-p09-s18] FAIL stories/e34b-bmc-recover-kernel.yaml (a check inside the story failed)
+2026-10-31T21:41:59Z [evb-ast2600-p09-s18] FAIL stories/e34c-bmc-good-image-kept.yaml (a check inside the story failed)
+2026-10-31T21:42:02Z [evb-ast2600-p09-s18] FAIL stories/e36a-timing-slow-link.yaml (a check inside the story failed)
+2026-10-31T21:42:05Z [evb-ast2600-p09-s18] FAIL stories/e36b-timing-faster-link.yaml (a check inside the story failed)
+2026-10-31T21:42:09Z [evb-ast2600-p09-s18] FAIL stories/e36c-timing-binding-1000.yaml (a check inside the story failed)
+2026-10-31T21:42:12Z [evb-ast2600-p09-s18] FAIL stories/e36d-timing-binding-2000.yaml (a check inside the story failed)
+2026-10-31T21:42:15Z [evb-ast2600-p09-s18] FAIL stories/e37-bmc-restart-classic.yaml (a check inside the story failed)
+2026-10-31T21:42:18Z [evb-ast2600-p09-s18] FAIL stories/e38-bmc-restart-prepared.yaml (a check inside the story failed)
+2026-10-31T21:42:21Z [evb-ast2600-p09-s18] FAIL stories/e39-bmc-bad-image-prepared.yaml (a check inside the story failed)
+2026-10-31T21:42:24Z [evb-ast2600-p09-s18] FAIL stories/forged-part-refused.yaml (a check inside the story failed)
+2026-10-31T21:42:27Z [evb-ast2600-p09-s18] FAIL stories/hbm-error-cable-cut.yaml (a check inside the story failed)
+2026-10-31T21:42:31Z [evb-ast2600-p09-s18] FAIL stories/hbm-error-to-verdict.yaml (a check inside the story failed)
+2026-10-31T21:42:34Z [evb-ast2600-p09-s18] FAIL stories/hello-bmc.yaml (a check inside the story failed)
+2026-10-31T21:42:37Z [evb-ast2600-p09-s18] FAIL stories/lane-i2c.yaml (a check inside the story failed)
+2026-10-31T21:42:40Z [evb-ast2600-p09-s18] FAIL stories/lane-usb.yaml (a check inside the story failed)
+2026-10-31T21:42:43Z [evb-ast2600-p09-s18] FAIL stories/path-switch.yaml (a check inside the story failed)
+2026-10-31T21:42:46Z [evb-ast2600-p09-s18] FAIL stories/reboot-check.yaml (a check inside the story failed)
+2026-10-31T21:42:46Z [evb-ast2600-p09-s18] GROUP-DONE regress-all
+2026-10-31T21:42:49Z [evb-ast2600-p09-s18] FLAKE stories/e31e-staged-update-survives-bmc-reboot.yaml-run1 at system/bmc-boot (attempt 1)
+2026-10-31T21:42:53Z [evb-ast2600-p09-s18] FLAKE stories/e31e-staged-update-survives-bmc-reboot.yaml-run1 at system/bmc-boot (attempt 2)
+2026-10-31T21:42:56Z [evb-ast2600-p09-s18] FLAKE stories/e31e-staged-update-survives-bmc-reboot.yaml-run1 at system/bmc-boot (attempt 3)
+2026-10-31T21:42:56Z [evb-ast2600-p09-s18] FAIL stories/e31e-staged-update-survives-bmc-reboot.yaml-run1 (start-up flake three times)
+2026-10-31T21:42:59Z [evb-ast2600-p09-s18] FLAKE stories/e31e-staged-update-survives-bmc-reboot.yaml-run2 at system/bmc-boot (attempt 1)
+2026-10-31T21:43:02Z [evb-ast2600-p09-s18] FLAKE stories/e31e-staged-update-survives-bmc-reboot.yaml-run2 at system/bmc-boot (attempt 2)
+2026-10-31T21:43:05Z [evb-ast2600-p09-s18] FLAKE stories/e31e-staged-update-survives-bmc-reboot.yaml-run2 at system/bmc-boot (attempt 3)
+2026-10-31T21:43:05Z [evb-ast2600-p09-s18] FAIL stories/e31e-staged-update-survives-bmc-reboot.yaml-run2 (start-up flake three times)
+2026-10-31T21:43:08Z [evb-ast2600-p09-s18] FLAKE stories/e31e-staged-update-survives-bmc-reboot.yaml-run3 at system/bmc-boot (attempt 1)
+2026-10-31T21:43:11Z [evb-ast2600-p09-s18] FLAKE stories/e31e-staged-update-survives-bmc-reboot.yaml-run3 at system/bmc-boot (attempt 2)
+2026-10-31T21:43:14Z [evb-ast2600-p09-s18] FLAKE stories/e31e-staged-update-survives-bmc-reboot.yaml-run3 at system/bmc-boot (attempt 3)
+2026-10-31T21:43:14Z [evb-ast2600-p09-s18] FAIL stories/e31e-staged-update-survives-bmc-reboot.yaml-run3 (start-up flake three times)
+2026-10-31T21:43:18Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-clear-run1 at system/bmc-boot (attempt 1)
+2026-10-31T21:43:21Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-clear-run1 at system/bmc-boot (attempt 2)
+2026-10-31T21:43:24Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-clear-run1 at system/bmc-boot (attempt 3)
+2026-10-31T21:43:24Z [evb-ast2600-p09-s18] FAIL stories/e42-tpm-ledger-key.yaml-clear-run1 (start-up flake three times)
+2026-10-31T21:43:27Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-clear-run2 at system/bmc-boot (attempt 1)
+2026-10-31T21:43:30Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-clear-run2 at system/bmc-boot (attempt 2)
+2026-10-31T21:43:33Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-clear-run2 at system/bmc-boot (attempt 3)
+2026-10-31T21:43:33Z [evb-ast2600-p09-s18] FAIL stories/e42-tpm-ledger-key.yaml-clear-run2 (start-up flake three times)
+2026-10-31T21:43:36Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-clear-run3 at system/bmc-boot (attempt 1)
+2026-10-31T21:43:40Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-clear-run3 at system/bmc-boot (attempt 2)
+2026-10-31T21:43:43Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-clear-run3 at system/bmc-boot (attempt 3)
+2026-10-31T21:43:43Z [evb-ast2600-p09-s18] FAIL stories/e42-tpm-ledger-key.yaml-clear-run3 (start-up flake three times)
+2026-10-31T21:43:46Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-removed-run1 at system/bmc-boot (attempt 1)
+2026-10-31T21:43:49Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-removed-run1 at system/bmc-boot (attempt 2)
+2026-10-31T21:43:52Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-removed-run1 at system/bmc-boot (attempt 3)
+2026-10-31T21:43:52Z [evb-ast2600-p09-s18] FAIL stories/e42-tpm-ledger-key.yaml-removed-run1 (start-up flake three times)
+2026-10-31T21:43:55Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-removed-run2 at system/bmc-boot (attempt 1)
+2026-10-31T21:43:58Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-removed-run2 at system/bmc-boot (attempt 2)
+2026-10-31T21:44:02Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-removed-run2 at system/bmc-boot (attempt 3)
+2026-10-31T21:44:02Z [evb-ast2600-p09-s18] FAIL stories/e42-tpm-ledger-key.yaml-removed-run2 (start-up flake three times)
+2026-10-31T21:44:05Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-removed-run3 at system/bmc-boot (attempt 1)
+2026-10-31T21:44:08Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-removed-run3 at system/bmc-boot (attempt 2)
+2026-10-31T21:44:11Z [evb-ast2600-p09-s18] FLAKE stories/e42-tpm-ledger-key.yaml-removed-run3 at system/bmc-boot (attempt 3)
+2026-10-31T21:44:11Z [evb-ast2600-p09-s18] FAIL stories/e42-tpm-ledger-key.yaml-removed-run3 (start-up flake three times)
+2026-10-31T21:44:14Z [evb-ast2600-p09-s18] FLAKE stories/e32b-hold-release-redfish.yaml-run1 at system/bmc-boot (attempt 1)
+2026-10-31T21:44:17Z [evb-ast2600-p09-s18] FLAKE stories/e32b-hold-release-redfish.yaml-run1 at system/bmc-boot (attempt 2)
+2026-10-31T21:44:21Z [evb-ast2600-p09-s18] FLAKE stories/e32b-hold-release-redfish.yaml-run1 at system/bmc-boot (attempt 3)
+2026-10-31T21:44:21Z [evb-ast2600-p09-s18] FAIL stories/e32b-hold-release-redfish.yaml-run1 (start-up flake three times)
+2026-10-31T21:44:24Z [evb-ast2600-p09-s18] FLAKE stories/e32b-hold-release-redfish.yaml-run2 at system/bmc-boot (attempt 1)
+2026-10-31T21:44:27Z [evb-ast2600-p09-s18] FLAKE stories/e32b-hold-release-redfish.yaml-run2 at system/bmc-boot (attempt 2)
+2026-10-31T21:44:30Z [evb-ast2600-p09-s18] FLAKE stories/e32b-hold-release-redfish.yaml-run2 at system/bmc-boot (attempt 3)
+2026-10-31T21:44:30Z [evb-ast2600-p09-s18] FAIL stories/e32b-hold-release-redfish.yaml-run2 (start-up flake three times)
+2026-10-31T21:44:33Z [evb-ast2600-p09-s18] FLAKE stories/e32b-hold-release-redfish.yaml-run3 at system/bmc-boot (attempt 1)
+2026-10-31T21:44:36Z [evb-ast2600-p09-s18] FLAKE stories/e32b-hold-release-redfish.yaml-run3 at system/bmc-boot (attempt 2)
+2026-10-31T21:44:39Z [evb-ast2600-p09-s18] FLAKE stories/e32b-hold-release-redfish.yaml-run3 at system/bmc-boot (attempt 3)
+2026-10-31T21:44:39Z [evb-ast2600-p09-s18] FAIL stories/e32b-hold-release-redfish.yaml-run3 (start-up flake three times)
+2026-10-31T21:44:43Z [evb-ast2600-p09-s18] FLAKE stories/e40b-metrics-vs-redfish.yaml-run1 at system/bmc-boot (attempt 1)
+2026-10-31T21:44:46Z [evb-ast2600-p09-s18] FLAKE stories/e40b-metrics-vs-redfish.yaml-run1 at system/bmc-boot (attempt 2)
+2026-10-31T21:44:49Z [evb-ast2600-p09-s18] FLAKE stories/e40b-metrics-vs-redfish.yaml-run1 at system/bmc-boot (attempt 3)
+2026-10-31T21:44:49Z [evb-ast2600-p09-s18] FAIL stories/e40b-metrics-vs-redfish.yaml-run1 (start-up flake three times)
+2026-10-31T21:44:52Z [evb-ast2600-p09-s18] FLAKE stories/e40b-metrics-vs-redfish.yaml-run2 at system/bmc-boot (attempt 1)
+2026-10-31T21:44:55Z [evb-ast2600-p09-s18] FLAKE stories/e40b-metrics-vs-redfish.yaml-run2 at system/bmc-boot (attempt 2)
+2026-10-31T21:44:58Z [evb-ast2600-p09-s18] FLAKE stories/e40b-metrics-vs-redfish.yaml-run2 at system/bmc-boot (attempt 3)
+2026-10-31T21:44:58Z [evb-ast2600-p09-s18] FAIL stories/e40b-metrics-vs-redfish.yaml-run2 (start-up flake three times)
+2026-10-31T21:45:01Z [evb-ast2600-p09-s18] FLAKE stories/e40b-metrics-vs-redfish.yaml-run3 at system/bmc-boot (attempt 1)
+2026-10-31T21:45:05Z [evb-ast2600-p09-s18] FLAKE stories/e40b-metrics-vs-redfish.yaml-run3 at system/bmc-boot (attempt 2)
+2026-10-31T21:45:08Z [evb-ast2600-p09-s18] FLAKE stories/e40b-metrics-vs-redfish.yaml-run3 at system/bmc-boot (attempt 3)
+2026-10-31T21:45:08Z [evb-ast2600-p09-s18] FAIL stories/e40b-metrics-vs-redfish.yaml-run3 (start-up flake three times)
+2026-10-31T21:45:11Z [evb-ast2600-p09-s18] FLAKE stories/e41b-lane-reset-rediscovery.yaml-run1 at system/bmc-boot (attempt 1)
+2026-10-31T21:45:14Z [evb-ast2600-p09-s18] FLAKE stories/e41b-lane-reset-rediscovery.yaml-run1 at system/bmc-boot (attempt 2)
+2026-10-31T21:45:17Z [evb-ast2600-p09-s18] FLAKE stories/e41b-lane-reset-rediscovery.yaml-run1 at system/bmc-boot (attempt 3)
+2026-10-31T21:45:17Z [evb-ast2600-p09-s18] FAIL stories/e41b-lane-reset-rediscovery.yaml-run1 (start-up flake three times)
+2026-10-31T21:45:20Z [evb-ast2600-p09-s18] FLAKE stories/e41b-lane-reset-rediscovery.yaml-run2 at system/bmc-boot (attempt 1)
+2026-10-31T21:45:23Z [evb-ast2600-p09-s18] FLAKE stories/e41b-lane-reset-rediscovery.yaml-run2 at system/bmc-boot (attempt 2)
+2026-10-31T21:45:27Z [evb-ast2600-p09-s18] FLAKE stories/e41b-lane-reset-rediscovery.yaml-run2 at system/bmc-boot (attempt 3)
+2026-10-31T21:45:27Z [evb-ast2600-p09-s18] FAIL stories/e41b-lane-reset-rediscovery.yaml-run2 (start-up flake three times)
+2026-10-31T21:45:30Z [evb-ast2600-p09-s18] FLAKE stories/e41b-lane-reset-rediscovery.yaml-run3 at system/bmc-boot (attempt 1)
+2026-10-31T21:45:33Z [evb-ast2600-p09-s18] FLAKE stories/e41b-lane-reset-rediscovery.yaml-run3 at system/bmc-boot (attempt 2)
+2026-10-31T21:45:36Z [evb-ast2600-p09-s18] FLAKE stories/e41b-lane-reset-rediscovery.yaml-run3 at system/bmc-boot (attempt 3)
+2026-10-31T21:45:36Z [evb-ast2600-p09-s18] FAIL stories/e41b-lane-reset-rediscovery.yaml-run3 (start-up flake three times)
+2026-10-31T21:45:39Z [evb-ast2600-p09-s18] FAIL stories/e24b-satellite-restart-and-holds.yaml-run1 (a check inside the story failed)
+2026-10-31T21:45:42Z [evb-ast2600-p09-s18] FAIL stories/e24b-satellite-restart-and-holds.yaml-run2 (a check inside the story failed)
+2026-10-31T21:45:45Z [evb-ast2600-p09-s18] FAIL stories/e24b-satellite-restart-and-holds.yaml-run3 (a check inside the story failed)
+2026-10-31T21:45:49Z [evb-ast2600-p09-s18] FAIL stories/e39b-standby-first-update.yaml-run1 (a check inside the story failed)
+2026-10-31T21:45:52Z [evb-ast2600-p09-s18] FAIL stories/e39b-standby-first-update.yaml-run2 (a check inside the story failed)
+2026-10-31T21:45:55Z [evb-ast2600-p09-s18] FAIL stories/e39b-standby-first-update.yaml-run3 (a check inside the story failed)
+2026-10-31T21:45:55Z [evb-ast2600-p09-s18] GROUP-DONE stageA
+2026-10-31T21:45:58Z [evb-ast2600-p09-s18] FAIL stories/bad-night-in-the-rack.yaml-run1 (a check inside the story failed)
+2026-10-31T21:46:01Z [evb-ast2600-p09-s18] FAIL stories/bad-night-in-the-rack.yaml-run2 (a check inside the story failed)
+2026-10-31T21:46:04Z [evb-ast2600-p09-s18] FAIL stories/bad-night-in-the-rack.yaml-run3 (a check inside the story failed)
+2026-10-31T21:46:07Z [evb-ast2600-p09-s18] FAIL stories/flagship-update-under-fire.yaml-run1 (a check inside the story failed)
+2026-10-31T21:46:11Z [evb-ast2600-p09-s18] FAIL stories/flagship-update-under-fire.yaml-run2 (a check inside the story failed)
+2026-10-31T21:46:14Z [evb-ast2600-p09-s18] FAIL stories/flagship-update-under-fire.yaml-run3 (a check inside the story failed)
+2026-10-31T21:46:17Z [evb-ast2600-p09-s18] FAIL stories/flagship-rack-day.yaml-run1 (a check inside the story failed)
+2026-10-31T21:46:20Z [evb-ast2600-p09-s18] FAIL stories/flagship-rack-day.yaml-run2 (a check inside the story failed)
+2026-10-31T21:46:23Z [evb-ast2600-p09-s18] FAIL stories/flagship-rack-day.yaml-run3 (a check inside the story failed)
+2026-10-31T21:46:23Z [evb-ast2600-p09-s18] GROUP-DONE flagship
+2026-10-31T21:46:26Z [evb-ast2600-p09-s18-hardened] FAIL stories/e31e-staged-update-survives-bmc-reboot-hardened.yaml-run1 (a check inside the story failed)
+2026-10-31T21:46:29Z [evb-ast2600-p09-s18-hardened] FAIL stories/e42-tpm-ledger-key-hardened.yaml-clear-run1 (a check inside the story failed)
+2026-10-31T21:46:33Z [evb-ast2600-p09-s18-hardened] FAIL stories/e42-tpm-ledger-key-hardened.yaml-removed-run1 (a check inside the story failed)
+2026-10-31T21:46:36Z [evb-ast2600-p09-s18-hardened] FAIL stories/e32b-hold-release-redfish-hardened.yaml-run1 (a check inside the story failed)
+2026-10-31T21:46:39Z [evb-ast2600-p09-s18-hardened] FAIL stories/e40b-metrics-vs-redfish-hardened.yaml-run1 (a check inside the story failed)
+2026-10-31T21:46:42Z [evb-ast2600-p09-s18-hardened] FAIL stories/e41b-lane-reset-rediscovery-hardened.yaml-run1 (a check inside the story failed)
+2026-10-31T21:46:42Z [evb-ast2600-p09-s18-hardened] GROUP-DONE stageA-hardened
+2026-10-31T21:46:45Z [evb-ast2600-p09-s18-hardened] FAIL stories/e15b-route-sweep-hardened.yaml (a check inside the story failed)
+2026-10-31T21:46:48Z [evb-ast2600-p09-s18-hardened] FAIL stories/e16b-ipmi-hardened.yaml (a check inside the story failed)
+2026-10-31T21:46:51Z [evb-ast2600-p09-s18-hardened] FAIL stories/e17-posture-hardened.yaml (a check inside the story failed)
+2026-10-31T21:46:55Z [evb-ast2600-p09-s18-hardened] FAIL stories/e17a-first-login-hardened.yaml (a check inside the story failed)
+2026-10-31T21:46:58Z [evb-ast2600-p09-s18-hardened] FAIL stories/e18-bad-image-hardened.yaml (a check inside the story failed)
+2026-10-31T21:47:01Z [evb-ast2600-p09-s18-hardened] FAIL stories/e35a-hardened-update-one-pass.yaml (a check inside the story failed)
+2026-10-31T21:47:04Z [evb-ast2600-p09-s18-hardened] FAIL stories/e35b-hardened-bad-firmware.yaml (a check inside the story failed)
+2026-10-31T21:47:07Z [evb-ast2600-p09-s18-hardened] FAIL stories/e35c-hardened-heal.yaml (a check inside the story failed)
+2026-10-31T21:47:07Z [evb-ast2600-p09-s18-hardened] GROUP-DONE regress-all-hardened
+CHAIN-DONE
+2026-10-31T22:45:30Z [note] 21:41Z-21:47Z: the tree was dirty (another session's console edits); the FAIL lines in that window are refusals, not story results; resumed
+2026-10-31T22:47:37Z [evb-ast2600-p09-s18] FLAKE stories/e10u-two-endpoints-bind-bug.yaml at trust/attach-device (attempt 1)
+2026-10-31T22:49:46Z [evb-ast2600-p09-s18] FLAKE stories/e10u-two-endpoints-bind-bug.yaml at trust/attach-device (attempt 2)
+2026-10-31T22:51:51Z [evb-ast2600-p09-s18] FLAKE stories/e10u-two-endpoints-bind-bug.yaml at trust/attach-device (attempt 3)
+2026-10-31T22:51:51Z [evb-ast2600-p09-s18] FAIL stories/e10u-two-endpoints-bind-bug.yaml (start-up flake three times)
+2026-10-31T22:57:08Z [evb-ast2600-p09-s18] PASS stories/e22-corrupt-image.yaml attempt 1
+2026-10-31T23:03:02Z [evb-ast2600-p09-s18] PASS stories/e22b-update-bad-firmware.yaml attempt 1
+2026-11-01T00:25:51Z [evb-ast2600-p09-s18] FAIL stories/e22c-running-bank-heal.yaml (a check inside the story failed)
+2026-11-01T00:47:37Z [note] 23:10Z-00:25Z the Mac slept (maintenance sleep) during e22c-running-bank-heal; its FAIL (SSH connection closed) is a sleep artifact, to be re-run. caffeinate now holds the Mac awake until the chain ends
+2026-11-01T01:06:46Z [evb-ast2600-p09-s18] FAIL stories/e23-health-window.yaml (a check inside the story failed)
+2026-11-01T01:09:49Z [evb-ast2600-p09-s18] PASS stories/e23b-heal.yaml attempt 1
+2026-11-01T01:19:58Z [evb-ast2600-p09-s18] PASS stories/e23c-dark-time.yaml attempt 1
+2026-11-01T01:22:32Z [evb-ast2600-p09-s18] PASS stories/e25b-split-brain.yaml attempt 1
+2026-11-01T01:24:10Z [evb-ast2600-p09-s18] PASS stories/e27-ledger-tamper.yaml attempt 1
+2026-11-01T01:25:44Z [evb-ast2600-p09-s18] PASS stories/e27b-ledger-delete.yaml attempt 1
+2026-11-01T01:27:18Z [evb-ast2600-p09-s18] PASS stories/e27c-ledger-truncate.yaml attempt 1
+2026-11-01T01:31:17Z [evb-ast2600-p09-s18] PASS stories/e30-release-refused.yaml attempt 1
+2026-11-01T01:33:56Z [evb-ast2600-p09-s18] PASS stories/e30a-update-path-probe.yaml attempt 1
+2026-11-01T01:36:49Z [evb-ast2600-p09-s18] PASS stories/e31a-reset-forced-line.yaml attempt 1
+2026-11-01T01:39:58Z [evb-ast2600-p09-s18] PASS stories/e31b-reset-power-cycle.yaml attempt 1
+2026-11-01T01:43:12Z [evb-ast2600-p09-s18] PASS stories/e31c-reset-bmc-reboot.yaml attempt 1
+2026-11-01T01:45:24Z [evb-ast2600-p09-s18] PASS stories/e31d-reset-damaged-bank.yaml attempt 1
+2026-11-01T01:52:00Z [evb-ast2600-p09-s18] PASS stories/e34-bmc-recover.yaml attempt 1
+2026-11-01T01:58:28Z [evb-ast2600-p09-s18] PASS stories/e34b-bmc-recover-kernel.yaml attempt 1
+2026-11-01T01:59:47Z [evb-ast2600-p09-s18] PASS stories/e34c-bmc-good-image-kept.yaml attempt 1
+2026-11-01T02:18:19Z [evb-ast2600-p09-s18] PASS stories/e36a-timing-slow-link.yaml attempt 1
+2026-11-01T02:33:03Z [evb-ast2600-p09-s18] PASS stories/e36b-timing-faster-link.yaml attempt 1
+2026-11-01T02:59:53Z [evb-ast2600-p09-s18] PASS stories/e36c-timing-binding-1000.yaml attempt 1
+2026-11-01T03:20:47Z [evb-ast2600-p09-s18] PASS stories/e36d-timing-binding-2000.yaml attempt 1
+2026-11-01T03:24:50Z [evb-ast2600-p09-s18] PASS stories/e37-bmc-restart-classic.yaml attempt 1
+2026-11-01T03:28:02Z [evb-ast2600-p09-s18] PASS stories/e38-bmc-restart-prepared.yaml attempt 1
+2026-11-01T03:35:44Z [evb-ast2600-p09-s18] PASS stories/e39-bmc-bad-image-prepared.yaml attempt 1
+2026-11-01T03:37:15Z [evb-ast2600-p09-s18] PASS stories/forged-part-refused.yaml attempt 1
+2026-11-01T03:38:43Z [evb-ast2600-p09-s18] PASS stories/hbm-error-cable-cut.yaml attempt 1
+2026-11-01T03:40:10Z [evb-ast2600-p09-s18] PASS stories/hbm-error-to-verdict.yaml attempt 1
+2026-11-01T03:41:26Z [evb-ast2600-p09-s18] PASS stories/hello-bmc.yaml attempt 1
+2026-11-01T03:43:49Z [evb-ast2600-p09-s18] PASS stories/lane-i2c.yaml attempt 1
+2026-11-01T03:46:15Z [evb-ast2600-p09-s18] PASS stories/lane-usb.yaml attempt 1
+2026-11-01T03:48:13Z [evb-ast2600-p09-s18] PASS stories/path-switch.yaml attempt 1
+2026-11-01T03:52:07Z [evb-ast2600-p09-s18] PASS stories/reboot-check.yaml attempt 1
+2026-11-01T03:52:07Z [evb-ast2600-p09-s18] GROUP-DONE regress-all
+2026-11-01T03:56:09Z [evb-ast2600-p09-s18] PASS stories/e31e-staged-update-survives-bmc-reboot.yaml-run1 attempt 1
+2026-11-01T04:00:00Z [evb-ast2600-p09-s18] PASS stories/e31e-staged-update-survives-bmc-reboot.yaml-run2 attempt 1
+2026-11-01T04:03:59Z [evb-ast2600-p09-s18] PASS stories/e31e-staged-update-survives-bmc-reboot.yaml-run3 attempt 1
+2026-11-01T04:05:51Z [evb-ast2600-p09-s18] FAIL stories/e42-tpm-ledger-key.yaml-clear-run1 (a check inside the story failed)
+2026-11-01T04:08:37Z [evb-ast2600-p09-s18] PASS stories/e42-tpm-ledger-key.yaml-clear-run2 attempt 1
+2026-11-01T04:11:19Z [evb-ast2600-p09-s18] PASS stories/e42-tpm-ledger-key.yaml-clear-run3 attempt 1
+2026-11-01T04:14:15Z [evb-ast2600-p09-s18] PASS stories/e42-tpm-ledger-key.yaml-removed-run1 attempt 1
+2026-11-01T04:16:57Z [evb-ast2600-p09-s18] PASS stories/e42-tpm-ledger-key.yaml-removed-run2 attempt 1
+2026-11-01T04:19:36Z [evb-ast2600-p09-s18] PASS stories/e42-tpm-ledger-key.yaml-removed-run3 attempt 1
+2026-11-01T04:22:15Z [evb-ast2600-p09-s18] PASS stories/e32b-hold-release-redfish.yaml-run1 attempt 1
+2026-11-01T04:24:50Z [evb-ast2600-p09-s18] PASS stories/e32b-hold-release-redfish.yaml-run2 attempt 1
+2026-11-01T04:27:20Z [evb-ast2600-p09-s18] PASS stories/e32b-hold-release-redfish.yaml-run3 attempt 1
+2026-11-01T04:29:00Z [evb-ast2600-p09-s18] PASS stories/e40b-metrics-vs-redfish.yaml-run1 attempt 1
+2026-11-01T04:30:35Z [evb-ast2600-p09-s18] FAIL stories/e40b-metrics-vs-redfish.yaml-run2 (a check inside the story failed)
+2026-11-01T04:32:15Z [evb-ast2600-p09-s18] PASS stories/e40b-metrics-vs-redfish.yaml-run3 attempt 1
+2026-11-01T04:34:47Z [evb-ast2600-p09-s18] PASS stories/e41b-lane-reset-rediscovery.yaml-run1 attempt 1
+2026-11-01T04:37:06Z [evb-ast2600-p09-s18] PASS stories/e41b-lane-reset-rediscovery.yaml-run2 attempt 1
+2026-11-01T04:39:48Z [evb-ast2600-p09-s18] PASS stories/e41b-lane-reset-rediscovery.yaml-run3 attempt 1
+2026-11-01T04:44:52Z [evb-ast2600-p09-s18] PASS stories/e24b-satellite-restart-and-holds.yaml-run1 attempt 1
+2026-11-01T04:50:00Z [evb-ast2600-p09-s18] FAIL stories/e24b-satellite-restart-and-holds.yaml-run2 (a check inside the story failed)
+2026-11-01T04:55:06Z [evb-ast2600-p09-s18] PASS stories/e24b-satellite-restart-and-holds.yaml-run3 attempt 1
+2026-11-01T05:01:26Z [evb-ast2600-p09-s18] PASS stories/e39b-standby-first-update.yaml-run1 attempt 1
+2026-11-01T05:08:05Z [evb-ast2600-p09-s18] PASS stories/e39b-standby-first-update.yaml-run2 attempt 1
+2026-11-01T05:14:27Z [evb-ast2600-p09-s18] PASS stories/e39b-standby-first-update.yaml-run3 attempt 1
+2026-11-01T05:14:27Z [evb-ast2600-p09-s18] GROUP-DONE stageA
+2026-11-01T05:17:49Z [evb-ast2600-p09-s18] PASS stories/bad-night-in-the-rack.yaml-run1 attempt 1
+2026-11-01T05:21:20Z [evb-ast2600-p09-s18] PASS stories/bad-night-in-the-rack.yaml-run2 attempt 1
+2026-11-01T05:25:08Z [evb-ast2600-p09-s18] PASS stories/bad-night-in-the-rack.yaml-run3 attempt 1
+2026-11-01T05:29:44Z [evb-ast2600-p09-s18] PASS stories/flagship-update-under-fire.yaml-run1 attempt 1
+2026-11-01T05:34:32Z [evb-ast2600-p09-s18] PASS stories/flagship-update-under-fire.yaml-run2 attempt 1
+2026-11-01T05:39:17Z [evb-ast2600-p09-s18] PASS stories/flagship-update-under-fire.yaml-run3 attempt 1
+2026-11-01T05:44:01Z [evb-ast2600-p09-s18] PASS stories/flagship-rack-day.yaml-run1 attempt 1
+2026-11-01T05:48:47Z [evb-ast2600-p09-s18] PASS stories/flagship-rack-day.yaml-run2 attempt 1
+2026-11-01T05:54:41Z [evb-ast2600-p09-s18] PASS stories/flagship-rack-day.yaml-run3 attempt 1
+2026-11-01T05:54:41Z [evb-ast2600-p09-s18] GROUP-DONE flagship
+2026-11-01T05:58:38Z [evb-ast2600-p09-s18-hardened] PASS stories/e31e-staged-update-survives-bmc-reboot-hardened.yaml-run1 attempt 1
+2026-11-01T06:01:21Z [evb-ast2600-p09-s18-hardened] PASS stories/e42-tpm-ledger-key-hardened.yaml-clear-run1 attempt 1
+2026-11-01T06:04:02Z [evb-ast2600-p09-s18-hardened] PASS stories/e42-tpm-ledger-key-hardened.yaml-removed-run1 attempt 1
+2026-11-01T06:06:33Z [evb-ast2600-p09-s18-hardened] PASS stories/e32b-hold-release-redfish-hardened.yaml-run1 attempt 1
+2026-11-01T06:08:13Z [evb-ast2600-p09-s18-hardened] PASS stories/e40b-metrics-vs-redfish-hardened.yaml-run1 attempt 1
+2026-11-01T06:10:39Z [evb-ast2600-p09-s18-hardened] PASS stories/e41b-lane-reset-rediscovery-hardened.yaml-run1 attempt 1
+2026-11-01T06:10:39Z [evb-ast2600-p09-s18-hardened] GROUP-DONE stageA-hardened
+2026-11-01T06:16:15Z [evb-ast2600-p09-s18-hardened] PASS stories/e15b-route-sweep-hardened.yaml attempt 1
+2026-11-01T06:17:34Z [evb-ast2600-p09-s18-hardened] PASS stories/e16b-ipmi-hardened.yaml attempt 1
+2026-11-01T06:20:25Z [evb-ast2600-p09-s18-hardened] PASS stories/e17-posture-hardened.yaml attempt 1
+2026-11-01T06:21:51Z [evb-ast2600-p09-s18-hardened] PASS stories/e17a-first-login-hardened.yaml attempt 1
+2026-11-01T06:33:40Z [evb-ast2600-p09-s18-hardened] PASS stories/e18-bad-image-hardened.yaml attempt 1
+2026-11-01T06:36:26Z [evb-ast2600-p09-s18-hardened] PASS stories/e35a-hardened-update-one-pass.yaml attempt 1
+2026-11-01T06:41:00Z [evb-ast2600-p09-s18-hardened] PASS stories/e35b-hardened-bad-firmware.yaml attempt 1
+2026-11-01T06:44:03Z [evb-ast2600-p09-s18-hardened] PASS stories/e35c-hardened-heal.yaml attempt 1
+2026-11-01T06:44:03Z [evb-ast2600-p09-s18-hardened] GROUP-DONE regress-all-hardened
+2026-11-01T06:44:03Z CHAIN-DONE
+2026-11-01T11:36:44Z [evb-ast2600-p09-s18] FLAKE stories/e10u-two-endpoints-bind-bug.yaml at trust/attach-device (attempt 1)
+2026-11-01T11:38:09Z [evb-ast2600-p09-s18] FLAKE stories/e10u-two-endpoints-bind-bug.yaml at trust/attach-device (attempt 2)
+2026-11-01T11:39:30Z [evb-ast2600-p09-s18] FLAKE stories/e10u-two-endpoints-bind-bug.yaml at trust/attach-device (attempt 3)
+2026-11-01T11:39:30Z [evb-ast2600-p09-s18] FAIL stories/e10u-two-endpoints-bind-bug.yaml (start-up flake three times)
+2026-11-01T11:42:15Z [evb-ast2600-p09-s18] PASS stories/e22c-running-bank-heal.yaml attempt 1
+2026-11-01T11:45:42Z [evb-ast2600-p09-s18] PASS stories/e23-health-window.yaml attempt 1
+2026-11-01T11:45:42Z [evb-ast2600-p09-s18] GROUP-DONE regress-all
+2026-11-01T11:48:24Z [evb-ast2600-p09-s18] PASS stories/e42-tpm-ledger-key.yaml-clear-run1 attempt 1
+2026-11-01T11:50:16Z [evb-ast2600-p09-s18] PASS stories/e40b-metrics-vs-redfish.yaml-run2 attempt 1
+2026-11-01T11:54:53Z [evb-ast2600-p09-s18] PASS stories/e24b-satellite-restart-and-holds.yaml-run2 attempt 1
+2026-11-01T11:54:53Z [evb-ast2600-p09-s18] GROUP-DONE stageA
+2026-11-01T11:54:53Z CHAIN3-DONE (retry of the failed ones)
