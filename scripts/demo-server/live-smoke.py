@@ -43,7 +43,10 @@ def main():
     runs = json.load(urllib.request.urlopen(urllib.request.Request(base + "/api/runs", headers={"Authorization": auth}), timeout=30))
     mine = next((r for r in runs if r["run_id"] == run_id), None)
     print(f"run listed: {mine}")
-    sys.exit(0 if (err is None and mine and mine.get("ok")) else 1)
+    ok = bool(err is None and mine and mine.get("ok"))
+    print("RESULT " + json.dumps({"story": story, "run_id": run_id, "ok": ok, "events": n, "first_event_s": first and round(first, 1), "total_s": round(time.time() - t0),
+                                  "error": err, "image": h.get("image"), "git": h.get("git")}))
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":
