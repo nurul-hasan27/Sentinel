@@ -8,6 +8,7 @@ type Loader = () => Promise<{ default: ComponentType<any> }>;
 const L: Record<string, Loader> = {
   overview: () => import("../screens/Overview"),
   stories: () => import("../screens/Library"),
+  live: () => import("../screens/LiveBench"),
   journey: () => import("../screens/Journey"),
   journeyPick: () => import("../screens/JourneyPick"),
   "break-it": () => import("../screens/BreakIt"),
@@ -41,6 +42,7 @@ export const SECTIONS: SectionDef[] = [
   { key: "overview", label: "Overview", href: "#/", pages: [] },
   { key: "stories", label: "Stories", href: "#/stories", pages: [
     { key: "stories", label: "Story library", href: "#/stories" },
+    { key: "live", label: "Live bench", href: "#/live" },
     { key: "journey", label: "Journey player", href: "#/journey" },
     { key: "break-it", label: "Break it", href: "#/break-it" },
     { key: "composer", label: "Composer", href: "#/composer" },

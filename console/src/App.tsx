@@ -26,7 +26,7 @@ function route([a, b, c]: string[]): [string, Record<string, unknown>] {
     case "tpm": return ["tpm", { clearRun: b, removedRun: c }];
     case "release": return ["release", { run: b }];
     case "planned": return ["planned", { name: b }];
-    case "break-it": case "composer": case "soak": case "security": case "hwkit": case "what-it-took": case "impact": case "data": case "next": return [a, {}];
+    case "live": case "break-it": case "composer": case "soak": case "security": case "hwkit": case "what-it-took": case "impact": case "data": case "next": return [a, {}];
     default: return ["overview", {}];
   }
 }

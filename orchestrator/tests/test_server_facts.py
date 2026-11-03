@@ -38,3 +38,13 @@ def test_speed_option_is_a_pause_before_each_step(monkeypatch):
     try: cli.cmd_run(a)
     except SystemExit: pass
     assert waits == [1.0, 1.0]
+
+
+def test_health_is_public_small_and_cors_open():
+    """P10: the status page on another host reads /api/health without a login. It must say 'online' and nothing private."""
+    from fastapi.testclient import TestClient
+    from sentinel.server import create_app
+    r = TestClient(create_app()).get("/api/health")
+    assert r.status_code == 200 and r.headers["access-control-allow-origin"] == "*" and r.headers["cache-control"] == "no-store"
+    j = r.json()
+    assert j["ok"] is True and j["bench"] == "online" and j["emulated"] is True and set(j) == {"ok", "emulated", "bench", "service", "busy", "up_s", "image", "git"}

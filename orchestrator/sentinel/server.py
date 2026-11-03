@@ -3,7 +3,7 @@ Plain English: lets the browser list blocks and stories, start a live run, watch
 as they happen, and replay any saved run. Binds to localhost only.
 See docs/DEMO_SYSTEM.md section 8."""
 from __future__ import annotations
-import asyncio, json, os, re
+import asyncio, json, os, re, time
 from datetime import datetime, timezone
 from pathlib import Path
 import yaml
@@ -73,8 +73,16 @@ def create_app(bench_factory=None, runs_dir: Path | None = None, stories_dir: Pa
         if not SAFE.match(name) or name in (".", "..") or name.startswith(".."): raise HTTPException(400, "bad name")
         return name
 
+    started_at = time.time()
+
     @app.get("/api/health")
-    def health(): return {"ok": True, "emulated": True}
+    def health():
+        """Public (also without login, see demo_auth): lets the status page on another host tell 'online' from 'sleeping'. Says nothing private:
+        no names, no paths, no keys. CORS is open for this one read-only path only."""
+        from fastapi.responses import JSONResponse
+        body = {"ok": True, "emulated": True, "bench": "online", "service": "sentinel-console", "busy": bool(state["busy"]),
+                "up_s": int(time.time() - started_at), "image": os.environ.get("SENTINEL_IMAGE_NAME"), "git": os.environ.get("SENTINEL_GIT_SHA")}
+        return JSONResponse(body, headers={"Access-Control-Allow-Origin": "*", "Cache-Control": "no-store"})
 
     @app.get("/api/blocks")
     def blocks(): return [{**m.data, "params_schema": m.params_schema()} for m in load_all().values()]
