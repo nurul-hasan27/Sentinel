@@ -2,6 +2,7 @@
 // person twice, the wrong role, an approval for another hold or an older setting of the same hold, an expired or reused approval, and a damaged roster are all
 // refused with their own reason; the right approvals release the hold and the ledger names the approvers by key id. Test keys only.
 #include <gtest/gtest.h>
+#include "ledger_helper.hpp"
 
 #include <filesystem>
 
@@ -36,7 +37,7 @@ struct ApprovalFixture : ::testing::Test
     {
         return people.approval(who, hold, setAt ? setAt : c->holdSetAt(hold), nonce, expires);
     }
-    size_t count(const std::string& type) { size_t n = 0; for (auto& e : ledger->entries()) if (e.type == type) ++n; return n; }
+    size_t count(const std::string& type) { size_t n = 0; for (auto& e : allEntries(*ledger)) if (e.type == type) ++n; return n; }
     std::string N(int i) { char b[33]; snprintf(b, sizeof b, "%032x", i); return b; }
 };
 
@@ -45,7 +46,7 @@ TEST_F(ApprovalFixture, TwoPeopleInTheRequiredRolesReleaseTheHoldAndTheLedgerNam
     auto r = c->releaseHold("leak-critical", json::array({ap(0, N(1)), ap(2, N(2))})); // alice safety-officer + carol facility-engineer
     ASSERT_TRUE(r.released) << r.reason << " " << r.detail;
     EXPECT_TRUE(c->holds().empty());
-    const auto& e = ledger->entries().back();
+    const auto e = allEntries(*ledger).back();
     EXPECT_EQ(e.type, "hold_released");
     EXPECT_EQ(e.body["approvers"], json::array({"alice", "carol"}));
     EXPECT_FALSE(e.body.contains("by"));                                                    // no free-text identity any more

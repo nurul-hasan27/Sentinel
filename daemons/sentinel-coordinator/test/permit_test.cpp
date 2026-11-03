@@ -3,6 +3,7 @@
 // the list or has no image digest there, a signed single-use permit otherwise (115 bytes: kind, nonce, time, lifetime, image digest, signature), every issue and refusal
 // written to the ledger. The Python tests check that the pretend device accepts exactly these bytes. Test keys only.
 #include <gtest/gtest.h>
+#include "ledger_helper.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -43,7 +44,7 @@ struct PermitFixture : ::testing::Test
         writeList(json::array({{{"version", "1.1.0"}, {"sha256", PKG}, {"image_sha256", IMG}}, {{"version", "1.2.0"}, {"sha256", PKG2}}}));      // PKG2 has no image digest
         c->setReleasePolicy(list.string(), toHex(relKey.publicKey()));
     }
-    size_t count(const std::string& type) { size_t n = 0; for (auto& e : ledger->entries()) if (e.type == type) ++n; return n; }
+    size_t count(const std::string& type) { size_t n = 0; for (auto& e : allEntries(*ledger)) if (e.type == type) ++n; return n; }
     json ctx(const std::string& pkg = PKG) { return {{"device", "1_9"}, {"package_sha256", pkg}}; }
 };
 

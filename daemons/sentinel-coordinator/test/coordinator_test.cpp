@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include "ledger_helper.hpp"
 
 #include <filesystem>
 
@@ -36,10 +37,10 @@ TEST_F(Fixture, FatalGpuErrorGivesOneDrainRecommendationOneHoldAndThreeLedgerEnt
     EXPECT_EQ(r.ruleId, "fatal-gpu-memory");
     EXPECT_EQ(r.holdName, "drain-recommended");
     ASSERT_EQ(ledger->size(), 3u);
-    EXPECT_EQ(ledger->entries()[0].type, "cper_received");
-    EXPECT_EQ(ledger->entries()[1].type, "verdict");
-    EXPECT_EQ(ledger->entries()[2].type, "hold_set");
-    EXPECT_EQ(ledger->entries()[1].body["about"], 0);
+    EXPECT_EQ(allEntries(*ledger)[0].type, "cper_received");
+    EXPECT_EQ(allEntries(*ledger)[1].type, "verdict");
+    EXPECT_EQ(allEntries(*ledger)[2].type, "hold_set");
+    EXPECT_EQ(allEntries(*ledger)[1].body["about"], 0);
     // a second fatal error does not create a second hold
     auto r2 = c->onCperEvent(fatalGpu());
     EXPECT_EQ(r2.holdName, "");
@@ -81,7 +82,7 @@ TEST_F(Fixture, HoldDefersFirmwareActivationAndPowerCycleUntilAcknowledged)
     EXPECT_EQ(c->releaseHold("no-such-hold", nlohmann::json::array()).reason, "no-such-hold");
     EXPECT_TRUE(releaseAs(*c, "drain-recommended"));
     EXPECT_EQ(c->decide("firmware.activate").verdict, "allow");
-    EXPECT_EQ(ledger->entries().back().type, "decision");
+    EXPECT_EQ(allEntries(*ledger).back().type, "decision");
 }
 
 TEST_F(Fixture, LedgerCanNeverBeCleared)
@@ -104,7 +105,7 @@ TEST_F(Fixture, EveryDecisionAndStepIsInTheLedgerChain)
     c->decide("firmware.activate");
     releaseAs(*c, "drain-recommended");
     std::vector<std::string> types;
-    for (auto& e : ledger->entries()) types.push_back(e.type);
+    for (auto& e : allEntries(*ledger)) types.push_back(e.type);
     EXPECT_EQ(types, (std::vector<std::string>{"cper_received", "verdict", "hold_set", "decision", "hold_released"}));
 }
 

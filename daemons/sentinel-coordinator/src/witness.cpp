@@ -55,7 +55,7 @@ WitnessResult WitnessClient::tick(const Ledger& ledger)
         if (have > local) to = local; // the BMC's ledger is SHORTER than what the witness holds: say so (the witness raises the alarm), send no lines
         json lines = json::array();
         if (to > have)
-            for (size_t i = have; i < to; ++i) lines.push_back(ledger.entries()[i].toJson());
+            for (const auto& e : ledger.read(have, to)) lines.push_back(e.toJson());
         json req = {{"origin", "sentinel-ledger"}, {"note", ledger.signedNoteFor(to)}, {"from_size", have}, {"entries", lines}};
         auto resp = transport_("POST", "/submit", req.dump());
         if (resp.status == 0) { r.status = WitnessStatus::Unreachable; r.detail = resp.error; known_ = -1; return r; }
