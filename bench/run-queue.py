@@ -94,7 +94,11 @@ def main():
         while len(st["attempts"]) < MAX_ATTEMPTS:
             n = len(st["attempts"]) + 1
             point_current_at(variant)
-            p, raw, secs = run_once(story, variant, n)
+            for _ in range(40):                              # a dirty tree is somebody editing: wait (up to ~20 min), it is not an attempt
+                p, raw, secs = run_once(story, variant, n)
+                if p.returncode == 2 and "working tree is not clean" in (p.stderr + p.stdout):
+                    time.sleep(30); continue
+                break
             att = {"n": n, "seconds": secs, "exit": p.returncode, "ok": False, "dir": None}
             if raw.exists():
                 dest = OUT / "runs" / story / IMAGES[variant] / f"attempt-{n}"

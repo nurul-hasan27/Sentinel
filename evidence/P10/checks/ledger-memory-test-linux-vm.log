@@ -1,0 +1,32 @@
+[----------] Global test environment set-up.
+[----------] 9 tests from Ledger
+[ RUN      ] Ledger.AppendChainsAndSurvivesReopen
+[       OK ] Ledger.AppendChainsAndSurvivesReopen (21 ms)
+[ RUN      ] Ledger.CheckpointIsSignedNoteWithMerkleRoot
+[       OK ] Ledger.CheckpointIsSignedNoteWithMerkleRoot (16 ms)
+[ RUN      ] Ledger.ReopenRefusesATamperedFile
+[       OK ] Ledger.ReopenRefusesATamperedFile (11 ms)
+[ RUN      ] Ledger.CanonicalJsonSortsKeysAndKeepsUtf8
+[       OK ] Ledger.CanonicalJsonSortsKeysAndKeepsUtf8 (0 ms)
+[ RUN      ] Ledger.RootsAndHeadMatchValuesWrittenByTheCodeBeforeTheChange
+[       OK ] Ledger.RootsAndHeadMatchValuesWrittenByTheCodeBeforeTheChange (1841 ms)
+[ RUN      ] Ledger.ReadReturnsTheSameLinesAsTheFileForRangesAcrossTheMarkBoundary
+[       OK ] Ledger.ReadReturnsTheSameLinesAsTheFileForRangesAcrossTheMarkBoundary (1195 ms)
+[ RUN      ] Ledger.ReadRefusesALineEditedOrRemovedAfterStartUp
+[       OK ] Ledger.ReadRefusesALineEditedOrRemovedAfterStartUp (1687 ms)
+[ RUN      ] Ledger.RootOfAnEarlierSizeIsRecomputedFromTheFileAndMatchesTheWitnessView
+[       OK ] Ledger.RootOfAnEarlierSizeIsRecomputedFromTheFileAndMatchesTheWitnessView (739 ms)
+[ RUN      ] Ledger.MemoryDoesNotGrowWithTheNumberOfEntries
+[       OK ] Ledger.MemoryDoesNotGrowWithTheNumberOfEntries (28791 ms)
+[----------] 9 tests from Ledger (34304 ms total)
+
+[----------] Global test environment tear-down
+[==========] 9 tests from 1 test suite ran. (34304 ms total)
+[  PASSED  ] 9 tests.
+---
+
+[----------] Global test environment tear-down
+[==========] 162 tests from 30 test suites ran. (46997 ms total)
+[  PASSED  ] 162 tests.
+Linux 7.0.0-1017-azure x86_64
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39

@@ -1,1 +1,70 @@
-{}
+{
+ "e27-ledger-tamper@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e27-ledger-tamper/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T090638-e27-ledger-tamper",
+    "seconds": 72
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e27-ledger-tamper",
+  "variant": "default"
+ },
+ "e27b-ledger-delete@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e27b-ledger-delete/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T090751-e27b-ledger-delete",
+    "seconds": 75
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e27b-ledger-delete",
+  "variant": "default"
+ },
+ "e27c-ledger-truncate@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/e27c-ledger-truncate/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T090906-e27c-ledger-truncate",
+    "seconds": 81
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "e27c-ledger-truncate",
+  "variant": "default"
+ },
+ "hello-bmc@default": {
+  "attempts": [
+   {
+    "dir": "evidence/P10/runs/hello-bmc/evb-ast2600-p10/attempt-1",
+    "exit": 0,
+    "n": 1,
+    "ok": true,
+    "run_id": "20261103T090514-hello-bmc",
+    "seconds": 71
+   }
+  ],
+  "flaky": false,
+  "image": "evb-ast2600-p10",
+  "status": "ok",
+  "story": "hello-bmc",
+  "variant": "default"
+ }
+}
