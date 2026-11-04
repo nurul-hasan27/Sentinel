@@ -18,6 +18,15 @@ const css = `
 .lib-run{min-height:32px;padding:5px 11px;font-size:12.5px;border-radius:9999px}
 .lib-replay{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#fff;background:#0075de;text-decoration:none;padding:6px 12px;border-radius:9999px;min-height:32px}
 .lib-replay:hover{color:#fff}
+.acc-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;min-height:56px;cursor:pointer;transition:box-shadow .25s,border-color .25s}
+.acc-head:hover{box-shadow:0 4px 14px rgba(20,24,40,.08)}
+.acc-head[aria-expanded="true"]{border-color:var(--blue);box-shadow:0 6px 18px rgba(0,117,222,.12)}
+.acc-chev{transition:transform .4s cubic-bezier(.2,.8,.2,1);flex:none}
+.acc-head[aria-expanded="true"] .acc-chev{transform:rotate(180deg)}
+.acc-body{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1),opacity .3s ease,visibility 0s .45s}
+.acc-body[data-open="1"]{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1),opacity .4s ease .05s,visibility 0s}
+.acc-inner{overflow:hidden;min-height:0}
+@media (prefers-reduced-motion:reduce){.acc-body,.acc-chev{transition:none}}
 `;
 
 const gc = (t: Tone | "navy", part: "" | "T" | "I" = "") =>
@@ -40,6 +49,7 @@ export default function Library() {
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [runLimit, setRunLimit] = useState(50);
+  const [open, setOpen] = useState<string>("flagship");   // one drawer open at a time
 
   const latest = useMemo(() => { const m = new Map<string, RunInfo>(); for (const r of runs.data ?? []) if (!m.has(r.story)) m.set(r.story, r); return m; }, [runs.data]);
   const blockMap = useMemo(() => new Map<string, BlockInfo>((blocks.data ?? []).map((b) => [b.id, b])), [blocks.data]);
@@ -80,7 +90,7 @@ export default function Library() {
           lede={<>A story is a script of blocks: switch the BMC on, break something, check the answer. These are all {stories.data ? stories.data.length : "the"} story files in the repository. The {savedCount || "few"} marked <b style={{ color: "var(--ink)" }}>saved run</b> can be replayed here step by step.</>} />
         <div className="rise d1" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, minWidth: "min(420px, 100%)", flex: "1 1 360px", maxWidth: 480 }}>
           <MiniStat v={stories.data?.length} l="story files" />
-          <MiniStat v={builtStories ?? undefined} l="only built blocks" />
+          <MiniStat v={builtStories ?? undefined} l="stories using only built blocks" />
           <MiniStat v={runs.data ? savedCount : undefined} l="with a saved run here" />
         </div>
       </section>
@@ -88,7 +98,7 @@ export default function Library() {
       <section className="rise d2 row" style={{ marginTop: 32, gap: 12 }}>
         <div className="glass scrollx lib-chips" role="group" aria-label="Filter by plane">
           {[{ id: "all", name: "All", t: undefined as Tone | "navy" | undefined }, ...GROUPS].map((c) => (
-            <button key={c.id} type="button" className="lib-chip gbtn" aria-pressed={group === c.id} onClick={() => setGroup(c.id)}>
+            <button key={c.id} type="button" className="lib-chip gbtn" aria-pressed={group === c.id} onClick={() => { setGroup(c.id); if (c.id !== "all") setOpen(c.id); }}>
               {c.t && <span style={{ width: 9, height: 9, borderRadius: 3, background: gc(c.t) }} />}{c.name}
             </button>
           ))}
@@ -122,26 +132,33 @@ export default function Library() {
           const items = shown.filter((f) => f.group === g.id);
           if (!items.length) return null;
           const n = items.reduce((a, f) => a + f.files.length, 0);
+          const isOpen = needle ? true : open === g.id;   // a search opens every drawer that has a match
           return (
-            <section key={g.id} style={{ marginTop: 40 }}>
-              <div className="row" style={{ gap: 12, marginBottom: 14 }}>
-                <span style={{ width: 14, height: 14, borderRadius: 4, background: gc(g.t) }} />
-                <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-.4px" }}>{g.name}</h2>
-                <span className="muted" style={{ fontSize: 14 }}>{g.job}</span>
-                <span style={{ flex: 1, height: 1, background: "var(--line)", minWidth: 40 }} />
-                <span className="mono muted" style={{ fontSize: 12 }}>{n} {n === 1 ? "story" : "stories"}</span>
-              </div>
-              <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(320px, 100%), 1fr))", gap: 12 }}>
+            <section key={g.id} style={{ marginTop: 12 }}>
+              <button type="button" className="acc-head" aria-expanded={isOpen} aria-controls={`acc-${g.id}`} onClick={() => setOpen(isOpen ? "" : g.id)} data-testid={`drawer-${g.id}`}>
+                <span style={{ width: 14, height: 14, borderRadius: 4, background: gc(g.t), flex: "none" }} />
+                <h2 style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-.4px", margin: 0 }}>{g.name}</h2>
+                <span className="muted" style={{ fontSize: 14, flex: 1, minWidth: 0 }}>{g.job}</span>
+                <span className="mono muted" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{n} {n === 1 ? "story" : "stories"}</span>
+                <svg className="acc-chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="var(--ink2)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
+              <div className="acc-body" id={`acc-${g.id}`} data-open={isOpen ? "1" : "0"}><div className="acc-inner"><div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(320px, 100%), 1fr))", gap: 12, paddingTop: 14 }}>
                 {items.map((f) => <FamilyCard key={f.key} f={f} t={g.t} latest={latest} blockMap={blockMap} busy={busy} onRun={runLive} />)}
-              </div>
+              </div></div></div>
             </section>
           );
         })}
       </div>
 
-      <section className="section" style={{ marginTop: 72 }}>
-        <div className="eyebrow">Saved runs</div>
-        <h2 className="h2" style={{ marginBottom: 16 }}>Recorded runs (replay)</h2>
+      <section style={{ marginTop: 12 }}>
+        <button type="button" className="acc-head" aria-expanded={open === "runs"} aria-controls="acc-runs" onClick={() => setOpen(open === "runs" ? "" : "runs")} data-testid="drawer-runs">
+          <span style={{ width: 14, height: 14, borderRadius: 4, background: "var(--blue)", flex: "none" }} />
+          <h2 style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-.4px", margin: 0 }}>Recorded runs (replay)</h2>
+          <span className="muted" style={{ fontSize: 14, flex: 1, minWidth: 0 }}>Every saved run, newest first</span>
+          <span className="mono muted" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{runs.data ? runs.data.length : ""} runs</span>
+          <svg className="acc-chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="var(--ink2)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+        <div className="acc-body" id="acc-runs" data-open={open === "runs" ? "1" : "0"}><div className="acc-inner" style={{ paddingTop: 14 }}>
         <div className="card" style={{ padding: 0, overflow: "hidden" }}>
           <div className="scrollx">
             <table data-testid="run-list" style={{ minWidth: 640 }}>
@@ -162,10 +179,12 @@ export default function Library() {
           </div>
           {runs.data && runs.data.length > runLimit && <div style={{ padding: 12, textAlign: "center" }}><button type="button" className="btn sm" onClick={() => setRunLimit((n) => n + 50)}>Show more ({runs.data.length - runLimit} left)</button></div>}
         </div>
+        </div></div>
       </section>
 
       <footer className="row small muted" style={{ marginTop: 64, paddingTop: 24, borderTop: "1px solid var(--line)", gap: "12px 24px" }}>
         <span>Read from stories/*.yaml through the console API. A story is <b style={{ color: "var(--ink)" }}>prototype</b> when any block it uses is a prototype, otherwise <b style={{ color: "var(--ink)" }}>built</b>.</span>
+        <span><b style={{ color: "var(--ink)" }}>Built</b> = finished to its plan and checked in the emulator. <b style={{ color: "var(--ink)" }}>Prototype</b> = shown working in the emulator, but with known limits listed in its phase report. Neither is proven on real hardware.</span>
         <span>Step counts include the pauses for the narrator. Emulated, not real hardware.</span>
       </footer>
     </div>

@@ -23,12 +23,14 @@ test("scenarios: only curated stories, every run button disabled with the note",
   await page.goto(B + "#/stories");
   const list = page.getByTestId("story-list");
   for (const t of ["bad-night-in-the-rack", "flagship-update-under-fire", "flagship-rack-day", "e31e-staged-update-survives-bmc-reboot", "e32b-hold-release-redfish", "e39b-standby-first-update", "e42-tpm-ledger-key"]) {
+    await page.getByLabel("Search stories").fill(t);   // a search opens the drawers that match
     await expect(page.getByTestId(`run-${t}`)).toBeDisabled();
     await expect(page.getByTestId(`replay-${t}`)).toBeVisible();
   }
   await expect(list).toContainText(NOTE);
   await expect(page.getByTestId("step-mode")).toBeDisabled();
   // Clicking a disabled button (forced) must do nothing at all.
+  await page.getByLabel("Search stories").fill("flagship-rack-day");
   await page.getByTestId("run-flagship-rack-day").click({ force: true });
   await expect(page).toHaveURL(B + "#/stories");
   expect(bad).toEqual([]);
@@ -38,6 +40,7 @@ for (const story of ["bad-night-in-the-rack", "flagship-update-under-fire", "e39
   test(`replay plays the saved run: ${story}`, async ({ page }) => {
     const bad = watch(page);
     await page.goto(B + "#/stories");
+    await page.getByLabel("Search stories").fill(story);
     await page.getByTestId(`replay-${story}`).click();
     await expect(page.getByTestId("mode-badge")).toHaveText("REPLAY");
     await expect(page.getByTestId("stream-state")).toHaveText("finished", { timeout: 40_000 });
@@ -140,4 +143,15 @@ test("leak summary appears only once the leak step is reached; no cut-off text i
   await expect(page.getByTestId("grade-panel")).toHaveCount(1);
   await page.getByRole("button", { name: "Story", exact: true }).click({ timeout: 8000 });
   expect(await page.getByTestId("story-flow").innerText()).not.toContain("…");
+});
+
+test("story library drawers: one open at a time", async ({ page }) => {
+  await page.goto(B + "#/stories");
+  await expect(page.getByTestId("drawer-flagship")).toHaveAttribute("aria-expanded", "true");
+  await page.getByTestId("drawer-signal").click();
+  await expect(page.getByTestId("drawer-signal")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("drawer-flagship")).toHaveAttribute("aria-expanded", "false");
+  await page.getByTestId("drawer-runs").click();
+  await expect(page.getByTestId("drawer-signal")).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByTestId("run-list")).toBeVisible();
 });
