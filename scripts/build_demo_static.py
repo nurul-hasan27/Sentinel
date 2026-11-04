@@ -76,6 +76,13 @@ def main(data: Path) -> None:
         # newest first, as the server lists them; the date is the bundle's save time, so use the run id's own stamp
         for r in listing:
             r["date"] = datetime.strptime(r["run_id"][:15], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc).isoformat()
+        p10 = {json.loads(m.read_text())["sha256"] for m in (ROOT / "evidence/P10/images").glob("*/manifest.json")}
+        for r in listing:   # honest label: which image made this run
+            try:
+                sha = json.loads((runs / r["run_id"] / "env.json").read_text()).get("image_sha256")
+            except Exception:
+                sha = None
+            r["image_label"] = "p10" if sha in p10 else "older image"
         listing.sort(key=lambda r: r["run_id"], reverse=True)
         (data / "runs.json").write_text(json.dumps(listing, separators=(",", ":")))
         stamp = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")

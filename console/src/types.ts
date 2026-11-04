@@ -14,7 +14,7 @@ export interface BlockInfo {
   params: Record<string, { type: string; enum?: string[]; default: unknown; minimum?: number }>;
 }
 export interface StoryInfo { file: string; story: string; title: string; audience_note?: string; vars: Record<string, unknown>; steps: number; uses?: string[] }
-export interface RunInfo { run_id: string; story: string; ok: boolean; date: string }
+export interface RunInfo { run_id: string; story: string; ok: boolean; date: string; image_label?: string }
 export interface NodeInfo { label: string; plane: Plane; where: "bmc" | "host" | "external"; icon: string }
 export type Mode = "live" | "replay";
 
