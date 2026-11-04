@@ -223,3 +223,9 @@ pre { background: var(--card2); border: 1px solid var(--line); border-radius: 12
 .sd-pulse { animation: sd-pulse 1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sd-flow, .sd-pop, .sd-pulse { animation: none; } }
 .journey { align-items: start; }
+
+/* replay: stage and side panel share one fixed height; extra content scrolls with a thin bar */
+@media (min-width: 1061px) { .journey > .jstage, .journey > .jside { height: 840px; } }
+.jside { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+.jside::-webkit-scrollbar { width: 6px; } .jside::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 6px; }
+.jstage .flow { overflow: hidden; }

@@ -7,7 +7,7 @@ import type { NodeInfo, Plane, TraceEvent } from "../types";
 interface Props { events: TraceEvent[]; idx: number; nodes: Record<string, NodeInfo>; colorOf: (p: Plane) => string; onPick: (i: number) => void }
 interface Pos { id: string; x: number; y: number; col: "L" | "R" }
 
-const W = 900, H = 440, NW = 230, XL = 70 + NW / 2, XR = W - 70 - NW / 2;
+const W = 900, H = 640, NW = 230, XL = 70 + NW / 2, XR = W - 70 - NW / 2;
 const short = (s: string, n = 26) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 const words = (e: TraceEvent) => {
   const t = (e.plain ?? e.result ?? "").toString();
@@ -28,7 +28,7 @@ export default function StepDiagram({ events, idx, nodes, colorOf, onPick }: Pro
     const col = (id: string): "L" | "R" => ((nodes[id]?.where ?? "bmc") === "bmc" ? "R" : "L");
     const L = order.filter((i) => col(i) === "L"), R = order.filter((i) => col(i) === "R");
     const rows = Math.max(L.length, R.length, 1);
-    const gap = Math.min(86, (H - 70) / rows);
+    const gap = Math.min(92, (H - 70) / rows);
     const top = (H - gap * rows) / 2 + gap / 2;
     const m = new Map<string, Pos>();
     L.forEach((id, k) => m.set(id, { id, x: XL, y: top + k * gap, col: "L" }));

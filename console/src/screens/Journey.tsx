@@ -313,7 +313,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
 
       {/* ---------- stage + detail ---------- */}
       <section className="journey" style={{ marginTop: 18 }}>
-        <div className="rise d2" style={{ minWidth: 0, background: "var(--card)", border: "1px solid var(--line)", borderRadius: 20, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+        <div className="rise d2 jstage" style={{ minWidth: 0, background: "var(--card)", border: "1px solid var(--line)", borderRadius: 20, overflow: "hidden", display: "flex", flexDirection: "column" }}>
           <div className="wm mono" style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 16px", borderBottom: "1px solid rgba(255,177,16,.4)", fontSize: 11, fontWeight: 600, color: "var(--facI)", letterSpacing: ".04em", flexWrap: "wrap" }}>
             <span>{live ? "LIVE RUN ON THE EMULATED BMC · NOT REAL HARDWARE" : "REPLAY OF A SAVED RUN · EMULATED, NOT REAL HARDWARE"}</span>
             <span style={{ flex: 1 }} />
@@ -329,7 +329,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
             </span>
           </div>
           {inspect ? (
-            <div className="flow" data-testid="flow" style={{ border: 0, borderRadius: 0, background: "transparent" }}>
+            <div className="flow" data-testid="flow" style={{ border: 0, borderRadius: 0, background: "transparent", height: "auto", flex: "1 1 0", minHeight: 360 }}>
               {n === 0 ? <div style={{ padding: 20 }}><Skeleton h={420} r={16} /></div>
                 : <StepDiagram events={events} idx={idx} nodes={nodes} colorOf={colour} onPick={go} />}
             </div>
@@ -342,7 +342,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
               </> : <Skeleton h={60} w={320} />}
             </div>
           )}
-          <div style={{ padding: "6px 22px 14px", marginTop: "auto", borderTop: "1px solid var(--line)", height: 150, overflow: "auto" }}>
+          <div style={{ padding: "6px 22px 14px", marginTop: "auto", borderTop: "1px solid var(--line)", height: 150, overflow: "auto", flex: "none" }}>
             {cur ? (
               <div className="fade" key={cur.seq} style={{ display: "flex", gap: 14, alignItems: "start", paddingTop: 14 }}>
                 <span style={{ flex: "none", width: 38, height: 38, borderRadius: 12, display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontFamily: "var(--mono)", fontSize: 13, background: tone(pt).t, color: tone(pt).i }}>{idx + 1}</span>
@@ -356,7 +356,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
           </div>
         </div>
 
-        <aside className="card detail rise d3" data-testid="detail" style={{ display: "flex", flexDirection: "column", gap: 18, minWidth: 0, maxHeight: 820, overflowY: "auto" }}>
+        <aside className="card detail rise d3 jside" data-testid="detail" style={{ display: "flex", flexDirection: "column", gap: 18, minWidth: 0 }}>
           {!cur ? (
             <div style={{ display: "grid", gap: 10 }}><p className="muted" style={{ margin: 0 }}>Waiting for the first event…</p><Skeleton h={22} w="70%" /><Skeleton h={14} /><Skeleton h={14} w="80%" /><Skeleton h={80} r={14} /></div>
           ) : (<>
