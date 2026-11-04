@@ -5,7 +5,7 @@ import { useMemo, type CSSProperties, type ReactElement, type ReactNode } from "
 import { api } from "../api";
 import { useData } from "../ui/useData";
 import { Chip, CountUp, Skeleton, Source, tone, type Tone } from "../ui/kit";
-import { LIMITS, ORIGIN, PHASES, PHASES_SOURCE, PLANES, STAGE_B, WAY_IN, storyGroup, type PlaneId } from "../content/overview";
+import { LIMITS, ORIGIN, PHASES, PHASES_SOURCE, P10, PLANES, STAGE_B, WAY_IN, storyGroup, type PlaneId } from "../content/overview";
 
 const css = `
 .ov-hero h1{font-size:clamp(40px,6vw,64px);line-height:1.04;letter-spacing:-2.2px;font-weight:700;margin:22px 0 18px;text-wrap:balance}
@@ -210,7 +210,7 @@ export default function Overview() {
           </div>
           <div className="card rise d3" style={{ borderRadius: 16 }}>
             <div style={{ fontSize: 15, fontWeight: 600 }}>Phases</div>
-            <div className="small muted" style={{ marginTop: 2 }}>P00 to P08 closed on evidence; P07h reading only; P09 open</div>
+            <div className="small muted" style={{ marginTop: 2 }}>P00 to P09 closed (prototypes where marked); P10 built, awaiting sign-off</div>
             <div className="stack" style={{ gap: 6, marginTop: 16 }}>
               {PHASES.map((ph) => (
                 <div key={ph.id} className="row" style={{ gap: 10, fontSize: 13, flexWrap: "nowrap" }}>
@@ -224,8 +224,9 @@ export default function Overview() {
           </div>
           <div className="card rise d4" style={{ borderRadius: 16 }}>
             <div style={{ fontSize: 15, fontWeight: 600 }}>Proof so far</div>
-            <div className="small muted" style={{ marginTop: 2 }}>P09 Stage B, final emulator images</div>
+            <div className="small muted" style={{ marginTop: 2 }}>Final image pair (p10) plus P09 results; emulator only</div>
             <div className="stack" style={{ gap: 14, marginTop: 18 }}>
+              <ProofRow v={`${P10.defaultOk + P10.hardenedOk}`}>stories rerun and passing on the final p10 images: {P10.defaultOk} default, {P10.hardenedOk} hardened. The other {P10.carried} are carried from an older image and labelled so</ProofRow>
               <ProofRow v={STAGE_B.flagshipRuns}>runs of the three flagship stories pass</ProofRow>
               <ProofRow v={String(STAGE_B.regression.earlier + STAGE_B.regression.stageA)}>bundles re-run and passing: {STAGE_B.regression.earlier} earlier-phase, {STAGE_B.regression.stageA} Stage A and flagship (the 9 flagship runs are among the {STAGE_B.regression.stageA})</ProofRow>
               {soak.loading ? <Skeleton h={34} /> : sk ? (
@@ -235,7 +236,7 @@ export default function Overview() {
                 <ProofRow v={String(vex.advisories_cvss7 ?? "?")}>serious advisories triaged: {byStatus.affected ?? 0} affected by version, {byStatus.fixed ?? 0} fixed, {byStatus.not_affected ?? 0} not affected, {byStatus.under_investigation ?? 0} open</ProofRow>
               ) : <ProofRow v="—">CVE triage not available</ProofRow>}
             </div>
-            <p className="tiny faint" style={{ margin: "12px 0 0" }}>Source: {STAGE_B.source}; evidence/P09/soak, evidence/P09/vex</p>
+            <p className="tiny faint" style={{ margin: "12px 0 0" }}>Source: evidence/P10/index; {STAGE_B.source}; evidence/P09/soak, evidence/P09/vex. No new soak on p10</p>
           </div>
         </div>
       </section>

@@ -58,15 +58,16 @@ export function storyStatus(s: StoryInfo, blocks: Map<string, BlockInfo>): "buil
 /** Title without its leading scenario id ("E12 · Water…" → "Water…"). */
 export const cleanTitle = (t: string) => (t ?? "").replace(/^E\d+[a-z]?\s*·\s*/i, "");
 
-export const PHASES: { id: string; name: string; state: "closed" | "closed · prototype" | "reading done" | "open" }[] = [
+export const PHASES: { id: string; name: string; state: "closed" | "closed · prototype" | "reading done" | "open" | "built · awaiting sign-off" }[] = [
   { id: "P00", name: "Bench", state: "closed" }, { id: "P01", name: "Demo spine", state: "closed" }, { id: "P02", name: "Signal lanes", state: "closed" },
   { id: "P03", name: "Error intelligence", state: "closed" }, { id: "P04", name: "Trust", state: "closed" }, { id: "P05", name: "Facility", state: "closed" },
   { id: "P06", name: "Shield", state: "closed" }, { id: "P07", name: "Lifecycle", state: "closed · prototype" }, { id: "P07a", name: "Closure and BMC update", state: "closed · prototype" },
-  { id: "P07h", name: "Hitless update research", state: "closed · prototype" }, { id: "P08", name: "Scale and power", state: "closed · prototype" }, { id: "P09", name: "Closure, polish, soak", state: "closed · prototype" },
+  { id: "P07h", name: "Hitless update research", state: "closed · prototype" }, { id: "P08", name: "Scale and power", state: "closed · prototype" }, { id: "P09", name: "Closure, polish, soak", state: "closed · prototype" }, { id: "P10", name: "Final image and live bench", state: "built · awaiting sign-off" },
 ];
 export const PHASES_SOURCE = "docs/STATUS.md";
 
 /** Stage B proof figures that live only in the report (not in a machine-readable file). */
+export { P10 } from "./p10.generated";
 export const STAGE_B = { flagshipRuns: "9/9", regression: { earlier: 81, stageA: 39 }, source: "docs/phases/P09-closure-polish-soak/REPORT-B.md" };
 
 export const LIMITS: { t: string; d: string; href: string }[] = [
@@ -74,7 +75,10 @@ export const LIMITS: { t: string; d: string; href: string }[] = [
   { t: "Soak memory growth failed", d: "Several services grow across restarts (Coordinator: whole ledger in memory; spdmd and the logging service: cause not found), and journald and rsyslog grew inside the idle boot. Accepted as a finding; the Coordinator fix is not approved yet and would not cover the others.", href: "#/soak" },
   { t: "CVE reachability not tested", d: "Advisories marked affected are affected by version only. Whether they can be reached on this image has not been tested.", href: "#/security" },
   { t: "I²C stall cause not found", d: "Three attempts did not find why the I²C lane stalls inside mctpd. A bench fix works around it; a fourth attempt is on hold.", href: "#/next" },
-  { t: "Some stories not on the hardened image", d: "E24b and E39b ran on the default image only. Idle CPU and hardened-image memory were not measured.", href: "#/next" },
+  { t: "Some stories not on the hardened image", d: "The hardened p10 image ran 13 stories. The three flagships (bad night, rack day, update under fire) ran on the default image only: two log in as root over SSH, which the hardened image refuses by design.", href: "#/next" },
+  { t: "50 stories carried from an older image", d: "50 of 100 stories were not rerun on the final p10 images; their evidence is from the older s17 image and is labelled so. The replay shows the p10 run wherever one exists.", href: "#/stories" },
+  { t: "No new soak on p10", d: "The memory fix has unit tests and a Linux memory test, but the 22-hour soak was not repeated on the final image.", href: "#/soak" },
+  { t: "Live runs on the cloud VM: 15 of 100", d: "Only 15 stories run live on the cloud VM; the rest need emulator tools the VM does not have and are replay only.", href: "#/live" },
 ];
 
 export const WAY_IN: { eyebrow: string; title: string; body: string; href: string; t: Tone | "navy"; links: [string, string][] }[] = [

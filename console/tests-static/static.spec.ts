@@ -68,7 +68,7 @@ test("no live run: the live route refuses, the composer cannot save or run", asy
 });
 
 test("source drawer opens without any server", async ({ page }) => {
-  await page.goto(B + "#/run/replay/20261030T010134-flagship-rack-day");
+  await page.goto(B + "#/run/replay/20261103T105340-flagship-rack-day");
   await expect(page.getByTestId("stream-state")).toHaveText("finished", { timeout: 40_000 });
   await page.getByTestId("hop").first().click();
   await page.getByTestId("open-source").click();
@@ -76,7 +76,7 @@ test("source drawer opens without any server", async ({ page }) => {
 });
 
 test("evidence, break-it, soak/footprint/CVE show saved evidence, nothing planned or invented", async ({ page }) => {
-  await page.goto(B + "#/evidence/20261030T003001-bad-night-in-the-rack");
+  await page.goto(B + "#/evidence/20261103T104420-bad-night-in-the-rack");
   await expect(page.getByTestId("evidence-summary")).toContainText("events");
   await expect(page.getByTestId("ledger-status")).toBeVisible();
   await page.getByTestId("ledger-verify").click();
@@ -99,4 +99,23 @@ test("bug vs fix, blind window, rack, peer, tpm and hold-release screens have sa
   await page.goto(B + "#/rack"); await expect(page.getByTestId("rack-failover-missing")).toHaveCount(0); await expect(page.getByTestId("rack-power-missing")).toHaveCount(0);
   await page.goto(B + "#/blind"); await expect(page.getByTestId("blind-missing")).toHaveCount(0);
   await page.goto(B + "#/compare"); await expect(page.getByTestId("compare-outcome").first()).toBeVisible();
+});
+
+test("replay diagram: lit arrow, step badge, hover text, fixed size, light by default", async ({ page }) => {
+  await page.goto(B + "#/run/replay/20261103T105340-flagship-rack-day");
+  await expect(page.getByTestId("stream-state")).toHaveText("finished", { timeout: 40_000 });
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
+  await page.getByTestId("hop").nth(8).click();
+  const box = page.getByTestId("flow");
+  const h1 = (await box.boundingBox())!.height;
+  await expect(page.getByTestId("step-diagram")).toBeVisible();
+  await expect(page.locator('[data-testid=sd-node][data-active="1"]').first()).toBeVisible();
+  await page.getByTestId("hop").nth(20).click();
+  expect((await box.boundingBox())!.height).toBe(h1);
+  await page.getByTestId("sd-edge").last().hover({ force: true });
+  await expect(page.getByTestId("sd-tip")).toContainText("Step");
+});
+test("impact page has no conservative scenario", async ({ page }) => {
+  await page.goto(B + "#/impact");
+  await expect(page.getByText("Conservative")).toHaveCount(0);
 });

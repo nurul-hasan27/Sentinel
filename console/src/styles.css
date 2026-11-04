@@ -213,3 +213,13 @@ pre { background: var(--card2); border: 1px solid var(--line); border-radius: 12
 .palette { display: grid; gap: 8px; max-height: 520px; overflow: auto; }
 .pitem { text-align: left; }
 .sample-mark { position: fixed; inset: 0; pointer-events: none; display: grid; place-items: center; font-size: 120px; font-weight: 800; color: rgba(224,58,34,.12); transform: rotate(-20deg); z-index: 40; }
+
+/* step diagram: lit arrow flows in its direction; boxes pop in when they first take part */
+@keyframes sd-dash { to { stroke-dashoffset: -36; } }
+.sd-flow { stroke-dasharray: 12 8; animation: sd-dash .9s linear infinite; }
+@keyframes sd-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.sd-pop { animation: sd-in .3s ease both; transform-box: fill-box; transform-origin: center; }
+@keyframes sd-pulse { 50% { opacity: .9; } }
+.sd-pulse { animation: sd-pulse 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sd-flow, .sd-pop, .sd-pulse { animation: none; } }
+.journey { align-items: start; }

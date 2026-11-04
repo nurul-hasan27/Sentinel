@@ -6,7 +6,7 @@ import { Chip, PageHead, Section, tone } from "../ui/kit";
 import { KIND_CHIP, OTHER, PRESETS, SLIDERS, SOURCES, model, money, type Params } from "../content/impact";
 
 type PresetKey = keyof typeof PRESETS;
-const NAMES: [PresetKey, string][] = [["conservative", "Conservative"], ["realistic", "Realistic"], ["optimistic", "Optimistic"]];
+const NAMES: [PresetKey, string][] = [["realistic", "Realistic"], ["optimistic", "Optimistic"]];
 
 function Quick() {
   const [n, setN] = useState({ racks: 20, incidents: 6, hours: 4, cost: 5000, share: 30 });
@@ -123,7 +123,7 @@ export default function Impact() {
       <PageHead eyebrow="Impact" title="What could it be worth?" highlight="You set the numbers." hl="lif"
         lede="Every input is labelled as verified, derived or an assumption. We found no published figure for how much time a better BMC saves per failure, so the honest move is three scenarios and a pilot that measures the two biggest unknowns. The emulator demo measured none of these numbers." />
       <Section first eyebrow="Quick estimate" title="Downtime hours, in one line"><Quick /></Section>
-      <Section eyebrow="Business case" title="Three scenarios, one editable model"><Model /></Section>
+      <Section eyebrow="Business case" title="Two scenarios, one editable model"><Model /></Section>
       <Section eyebrow="The pilot must measure" eyebrowTone="shi">
         <div className="grid g2">
           {[["1", "Blind share", "How often in-band tools inside the OS go dark during a failure, so only the BMC path helps. Counting only these avoids claiming credit existing tools already earn."], ["2", "Hours saved per incident", "Time from failure to a confident diagnosis, with and without Sentinel, on the same fleet."]].map(([n, t, b]) => (

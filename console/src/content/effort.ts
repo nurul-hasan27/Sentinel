@@ -13,7 +13,8 @@ export const PHASES: { id: string; name: string; date: string; open?: boolean }[
   { id: "P07", name: "Lifecycle (safe updates)", date: "no tag" },
   { id: "P07a", name: "Closure and BMC self-update", date: "2026-10-27" },
   { id: "P08", name: "Scale and power", date: "2026-10-28" },
-  { id: "P09", name: "Closure, polish, soak, hardware kit", date: "open", open: true },
+  { id: "P09", name: "Closure, polish, soak, hardware kit", date: "2026-11-02" },
+  { id: "P10", name: "Final image and live bench", date: "built, awaiting sign-off", open: true },
 ];
 export const PHASES_SOURCE = "git tags phase-NN-done; docs/STATUS.md";
 
@@ -24,7 +25,7 @@ export const REUSE: { label: string; n: number; t: "sig" | "lif" | "fac" | "tru"
 ];
 export const REUSE_SOURCE = "docs/reuse-register.md (92 decisions, counted 2026-11-01)";
 
-export const CLOUD_SPEND = { value: "≈ $6.5", sub: "build server only, P00 to P09 incl. amendment 1; runs on a laptop", source: "docs/STATUS.md, docs/COST-LEDGER.md" };
+export const CLOUD_SPEND = { value: "≈ $10", sub: "build server only, P00 to P10 (P10 ≈ $3.8 is an estimate); runs on a laptop", source: "docs/STATUS.md, docs/COST-LEDGER.md" };
 
 export const FAILS: { phase: string; what: string; cause: string; fix: string; lost: string }[] = [
   { phase: "P03", what: "The Coordinator reacted to nothing", cause: "On this image the raw error-report interface has no data property, only a call that returns a file handle.", fix: "Trigger on the processed report and fetch the raw bytes through the file handle.", lost: "≈ 1 h" },

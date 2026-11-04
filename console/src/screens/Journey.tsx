@@ -2,8 +2,7 @@
  *  Plain English: watch every message of a run travel through the emulated BMC, step through it like a video, and open the original record behind any step.
  *  Links: canvas board "Stories · Journey player"; docs/adr/0054-console-from-canvas.md; docs/DEMO_SYSTEM.md (trace schema) */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Background, Controls, MarkerType, ReactFlow, type Edge, type Node } from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
+import StepDiagram from "./StepDiagram";
 import { api, openStream, type Waiting } from "../api";
 import TransportStrip, { type Transport } from "../bench/TransportStrip";
 import ThermalChart from "./ThermalChart";
@@ -248,33 +247,6 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
   const t0 = events[0]?.t_ms ?? 0;
   const end = n ? events[n - 1].t_ms - t0 : 0;
 
-  const { rfNodes, rfEdges } = useMemo(() => {
-    const seen: string[] = [];
-    const edgeSet = new Map<string, number>();
-    events.forEach((e, i) => {
-      for (const id of [e.from, e.to]) if (!seen.includes(id)) seen.push(id);
-      if (e.from !== e.to) edgeSet.set(`${e.from}>${e.to}`, i);
-    });
-    const colY: Record<number, number> = { 0: 0, 380: 0 };
-    const rfNodes: Node[] = seen.map((id) => {
-      const info = nodes[id];
-      const x = WHERE_X[info?.where ?? "bmc"] ?? 380;
-      const y = colY[x]; colY[x] += 90;
-      const active = cur && (cur.from === id || cur.to === id);
-      const c = info ? colour(info.plane) : "var(--line2)";
-      return { id, position: { x, y }, data: { label: info?.label ?? id },
-        style: { border: `2px solid ${c}`, borderRadius: 14, background: active ? "var(--card2)" : "var(--card)", color: "var(--ink)", fontSize: 12, fontWeight: 600, width: 190, padding: "8px 10px",
-                 boxShadow: active ? "0 0 0 4px var(--facT), 0 8px 18px rgba(20,24,40,.12)" : "0 1px 3px rgba(20,24,40,.06)", transition: "box-shadow .25s ease, background .25s ease" } };
-    });
-    const rfEdges: Edge[] = [...edgeSet.entries()].map(([k, i]) => {
-      const [s, t] = k.split(">");
-      const on = events[i] === cur;
-      return { id: k, source: s, target: t, animated: on, markerEnd: { type: MarkerType.ArrowClosed },
-               style: { stroke: events[i].status === "fail" ? "var(--bad)" : on ? "var(--blue)" : "var(--ink3)", strokeWidth: on ? 2.2 : 1.3 } };
-    });
-    return { rfNodes, rfEdges };
-  }, [events, nodes, cur]);
-
   const durs = useMemo(() => {
     const out: { i: number; d: number; plane: Plane }[] = [];
     for (let i = 0; i + 1 < n; i++) out.push({ i, d: Math.max(0, events[i + 1].t_ms - events[i].t_ms), plane: events[i].plane });
@@ -348,7 +320,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
             <span style={{ overflowWrap: "anywhere" }}>{runId}</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 18px 0", flexWrap: "wrap" }}>
-            <span style={{ fontSize: 15, fontWeight: 600 }}>Where the messages went</span>
+            <span style={{ fontSize: 15, fontWeight: 600 }}>Where the messages went <span className="tiny muted" style={{ fontWeight: 400 }}>· hover an arrow or box for the step</span></span>
             <span style={{ flex: 1 }} />
             <span className="tiny muted" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <span className="row" style={{ gap: 5 }}><span style={{ width: 10, height: 10, borderRadius: 3, boxShadow: "0 0 0 3px var(--facT)", background: "var(--card)" }} />active</span>
@@ -359,10 +331,10 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
           {inspect ? (
             <div className="flow" data-testid="flow" style={{ border: 0, borderRadius: 0, background: "transparent" }}>
               {n === 0 ? <div style={{ padding: 20 }}><Skeleton h={420} r={16} /></div>
-                : <ReactFlow key={rfNodes.length} nodes={rfNodes} edges={rfEdges} fitView nodesDraggable={false} proOptions={{ hideAttribution: true }}><Background gap={22} size={1} color="var(--line2)" /><Controls showInteractive={false} /></ReactFlow>}
+                : <StepDiagram events={events} idx={idx} nodes={nodes} colorOf={colour} onPick={go} />}
             </div>
           ) : (
-            <div data-testid="flow" style={{ padding: "18px 22px", minHeight: 200, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
+            <div data-testid="flow" style={{ padding: "18px 22px", height: 200, overflow: "hidden", display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
               {cur ? <>
                 <span className="pop" key={"f" + cur.seq} style={{ padding: "10px 14px", borderRadius: 14, border: `2px solid ${colour(nodes[cur.from]?.plane ?? cur.plane)}`, background: "var(--card2)", fontWeight: 600 }}>{nodes[cur.from]?.label ?? cur.from}</span>
                 <svg viewBox="0 0 60 16" width="60" height="16" aria-hidden="true"><path d="M2 8h50M46 3l6 5-6 5" stroke={cur.status === "fail" ? "var(--bad)" : "var(--blue)"} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -370,7 +342,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
               </> : <Skeleton h={60} w={320} />}
             </div>
           )}
-          <div style={{ padding: "6px 22px 20px", marginTop: "auto", borderTop: "1px solid var(--line)" }}>
+          <div style={{ padding: "6px 22px 14px", marginTop: "auto", borderTop: "1px solid var(--line)", height: 150, overflow: "auto" }}>
             {cur ? (
               <div className="fade" key={cur.seq} style={{ display: "flex", gap: 14, alignItems: "start", paddingTop: 14 }}>
                 <span style={{ flex: "none", width: 38, height: 38, borderRadius: 12, display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontFamily: "var(--mono)", fontSize: 13, background: tone(pt).t, color: tone(pt).i }}>{idx + 1}</span>
@@ -384,7 +356,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
           </div>
         </div>
 
-        <aside className="card detail rise d3" data-testid="detail" style={{ display: "flex", flexDirection: "column", gap: 18, minWidth: 0 }}>
+        <aside className="card detail rise d3" data-testid="detail" style={{ display: "flex", flexDirection: "column", gap: 18, minWidth: 0, maxHeight: 820, overflowY: "auto" }}>
           {!cur ? (
             <div style={{ display: "grid", gap: 10 }}><p className="muted" style={{ margin: 0 }}>Waiting for the first event…</p><Skeleton h={22} w="70%" /><Skeleton h={14} /><Skeleton h={14} w="80%" /><Skeleton h={80} r={14} /></div>
           ) : (<>

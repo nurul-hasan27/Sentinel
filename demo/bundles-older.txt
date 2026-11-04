@@ -1,0 +1,5 @@
+# Older-image runs that have no passing p10 run. Used only to show the bug-vs-fix comparison.
+evidence/P04/final/forged-part-refused-unfixed
+evidence/P04/final/forged-part-refused
+evidence/P09/final/e42-tpm-ledger-key-clear-run1
+evidence/P09/final/e42-tpm-ledger-key-removed-run1
