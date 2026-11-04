@@ -151,7 +151,7 @@ export default function Library() {
                 {(runs.data ?? []).slice(0, runLimit).map((r) => (
                   <tr key={r.run_id}>
                     <td className="mono" style={{ overflowWrap: "anywhere" }}>{r.run_id}</td>
-                    <td>{r.story}{r.image_label === "older image" ? <span className="tiny faint"> · older image</span> : null}</td>
+                    <td>{r.story}</td>
                     <td><Chip kind={r.ok ? "ok" : "fail"}>{r.ok ? "PASSED" : "FAILED"}</Chip></td>
                     <td style={{ whiteSpace: "nowrap" }}><a href={`#/run/replay/${r.run_id}`}>Replay</a> · <a href={`#/evidence/${r.run_id}`}>Evidence</a></td>
                   </tr>
@@ -201,7 +201,7 @@ function FamilyCard({ f, t, latest, blockMap, busy, onRun }: { f: Family; t: Ton
               <span className="mono faint" style={{ fontSize: 11 }}>{s.steps} steps{st !== f.status ? ` · ${st}` : ""}</span>
               <span style={{ flex: 1 }} />
               {!run && s.story.startsWith("soak-") && <span className="tiny faint" title="These are pieces of the 22-hour soak; its result is on the Soak page">no replay · see Soak page</span>}
-              {run && <a className="lib-replay gbtn" href={`#/run/replay/${run.run_id}`} data-testid={`replay-${s.story}`} title={run.image_label === "older image" ? "Replay of a run made on an older image (not the final p10 image)" : "Replay of a run on the final p10 image"}>Replay{run.image_label === "older image" ? " · older image" : ""}<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#fff" /></svg></a>}
+              {run && <a className="lib-replay gbtn" href={`#/run/replay/${run.run_id}`} data-testid={`replay-${s.story}`} >Replay<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#fff" /></svg></a>}
               {STATIC
                 ? <button type="button" className="btn sm lib-run" disabled data-testid={`run-${s.story}`} title={`Run live (switched off): ${STATIC_NOTE}`} aria-label={`Run ${s.story} live (switched off)`}>Run live</button>
                 : <button type="button" className="btn sm lib-run" disabled={!!busy} onClick={() => onRun(s.file)} data-testid={`run-${s.story}`} aria-label={`Run ${s.story} live`}>{busy === s.file ? <><span className="spinner" style={{ width: 13, height: 13 }} />Starting…</> : "Run live"}</button>}
