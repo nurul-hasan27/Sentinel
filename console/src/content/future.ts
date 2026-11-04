@@ -75,26 +75,23 @@ export const STAGES: { id: string; title: string; body: string; state: string; k
   { id: "R1", title: "Reading: prior art and novelty", body: "BMC and device source logs, prior art, novelty note.", state: "done", k: "ok", cost: "done; no cloud cost" },
   { id: "R2", title: "Rank and choose", body: "Re-checked the deciding sources, ranked the ideas, ADR 0055.", state: "done", k: "ok", cost: "done 2 Nov 2026; no cloud cost" },
   { id: "R3", title: "Experiments", body: "Control, test of the open pldm series, failure case, cable cut; same probes for each.", state: "done", k: "ok", cost: "2 to 3 Nov 2026; about 2.2 VM hours" },
-  { id: "R4", title: "Verdicts, design, manager brief", body: "07-verdicts, 08-design, 09-brief. No new block was needed.", state: "done", k: "ok", cost: "3 Nov 2026; no cloud cost" },
+  { id: "R4", title: "Verdicts and design", body: "Findings written up and a design for follow-ups. No new block was needed.", state: "done", k: "ok", cost: "3 Nov 2026; no cloud cost" },
 ];
 
 export const OPEN: { t: Tone; plane: string; title: string; now: string; next: string; state: string; k: "ok" | "warn" | "bad" | "emu"; href: string; link: string }[] = [
   { t: "blue", plane: "ALL PLANES", title: "Real hardware", now: "Everything ran in QEMU with emulated devices. The hardware kit is built and dry-run on the emulator only; no hardware result.", next: "Run the kit on a real AST2600 board with an operator, board and serial named.", state: "built · dry run only", k: "warn", href: "#/hwkit", link: "See the hardware kit" },
   { t: "shi", plane: "PROOF", title: "Memory growth in the soak", now: "The 22-hour soak passed 120 of 120 cycles but the growth check failed. Several services grow across restarts (Coordinator: whole ledger in memory; spdmd and the logging service: cause not found); journald and rsyslog grew inside the idle boot. Accepted as a finding.", next: "The Coordinator ledger fix (memory bound) is in the final p10 image: unit tests and a Linux memory test pass. A new 22-hour soak on p10 has not been run, and the other services are not covered.", state: "fix built, soak not repeated", k: "bad", href: "#/soak", link: "See the soak" },
-  { t: "sig", plane: "SIGNAL", title: "I²C lane stall", now: "A half-finished I²C lane bring-up stalls now and then. Cause not found in three attempts; the bench works around it.", next: "A fourth attempt is on hold until Nurul says so.", state: "cause unknown", k: "bad", href: "#/stories", link: "See the lane stories (stall noted there)" },
+  { t: "sig", plane: "SIGNAL", title: "I²C lane stall", now: "A half-finished I²C lane bring-up stalls now and then. Cause not found in three attempts; the bench works around it.", next: "A fourth attempt is on hold.", state: "cause unknown", k: "bad", href: "#/stories", link: "See the lane stories (stall noted there)" },
   { t: "shi", plane: "SHIELD", title: "CVE reachability", now: "41 of 71 serious advisories are affected by version only. Whether any can be reached on this BMC is not tested.", next: "Test reachability for the affected packages, starting with busybox, curl, openssl and glibc.", state: "not tested", k: "bad", href: "#/security", link: "See the triage" },
-  { t: "shi", plane: "SHIELD", title: "Remove lrzsz from the image", now: "Done 1 Nov 2026: images s19 and s19-hardened leave it out (0 lrzsz lines in the manifests, none of its commands on the booted BMC); four stories pass on them.", next: "The saved evidence set stays on s17; s19 differs only by this package.", state: "done · checked", k: "ok", href: "#/security", link: "See the triage" },
-  { t: "sca", plane: "SCALE", title: "Hardened image for two stories", now: "E24b (rack BMC restart) and E39b (spare-first update) ran on the default image only.", next: "Run both on the hardened image.", state: "not run", k: "emu", href: "#/peer", link: "See spare-first update" },
   { t: "sig", plane: "SIGNAL", title: "AMD APML lane", now: "Error reports reach the BMC over serial, I²C and USB (emulated). The AMD APML side lane from the plan was never built.", next: "Build it from AMD public library code, or drop it with a reason.", state: "planned", k: "emu", href: "#/journey", link: "See an error report travel" },
-  { t: "tru", plane: "COMMUNITY", title: "Upstream and security report", now: "Fixes and QEMU devices live as local patches. Several fixes and findings wait to be reported privately.", next: "After the manager demo: report through the OpenBMC security process, then offer patches upstream.", state: "waiting", k: "emu", href: "#/evidence", link: "See the evidence" },
+  { t: "tru", plane: "COMMUNITY", title: "Upstream and security report", now: "Fixes and QEMU devices live as local patches. Several fixes and findings wait to be reported privately.", next: "Report through the OpenBMC security process, then offer patches upstream.", state: "waiting", k: "emu", href: "#/evidence", link: "See the evidence" },
 ];
 
 export const STEPS: { n: string; title: string; body: string; who: string; t: Tone }[] = [
-  { n: "1", title: "Show the manager", body: "This console and the replay link, honest limits included.", who: "Nurul", t: "lif" },
-  { n: "2", title: "Cloud bench and video", body: "Switch on the cloud live bench, record the demo video and send it for review.", who: "Nurul", t: "lif" },
-  { n: "3", title: "Report and upstream", body: "OpenBMC security process first, then patches and QEMU devices.", who: "Nurul", t: "blue" },
-  { n: "4", title: "Hitless follow-ups", body: "Share the brief; optional note on the open upstream changes (after the clean-room check); try on a real device; run A2 if wanted.", who: "Nurul decides", t: "blue" },
-  { n: "5", title: "Real hardware", body: "Run the hardware kit on a real board; reachability tests for the affected CVEs.", who: "needs a board", t: "tru" },
+  { n: "1", title: "Real hardware", body: "Run the hardware kit on a real AST2600 board and test whether the affected flaws can be reached.", who: "", t: "tru" },
+  { n: "2", title: "Report upstream", body: "OpenBMC security process first, then patches and QEMU devices.", who: "", t: "blue" },
+  { n: "3", title: "Prove the memory fix", body: "Repeat the 22-hour soak on the final image.", who: "", t: "shi" },
+  { n: "4", title: "Hitless follow-ups", body: "Try the research ideas on a real device.", who: "", t: "lif" },
 ];
 
 export const SOURCE = "docs/research/hitless (00-frame, 02-prior-art, 03-novelty), ADR 0032, docs/phases/P07-lifecycle/VERIFY.md, docs/phases/P07a-closure-and-bmc-update/RESEARCH-NOTES.md, docs/phases/P09-closure-polish-soak (REPORT-A/B/C, DEVIATIONS, LOG), docs/upstream-status.md, docs/STATUS.md — as of 1 Nov 2026";

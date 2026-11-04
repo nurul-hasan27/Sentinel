@@ -177,9 +177,10 @@ function RunSummary({ runId }: { runId: string }) {
 }
 
 function SavedRuns({ runs, current }: { runs: RunInfo[]; current?: string }) {
-  const names = useMemo(() => [...new Set(runs.map((r) => r.story))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), [runs]);
-  const [sel, setSel] = useState<string>(() => runs.find((r) => r.run_id === current)?.story ?? names[0] ?? "");
-  const shown = useMemo(() => runs.filter((r) => r.story === sel), [runs, sel]);
+  const PER = 10;
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(runs.length / PER));
+  const shown = useMemo(() => runs.slice(page * PER, page * PER + PER), [runs, page]);
   const [res, setRes] = useState<Record<string, LedgerInfo | null>>({});
   useEffect(() => {
     let live = true;
@@ -188,12 +189,6 @@ function SavedRuns({ runs, current }: { runs: RunInfo[]; current?: string }) {
   }, [shown]);
   return (
     <div className="card" style={{ padding: 18 }}>
-      <label className="stack" style={{ gap: 6, maxWidth: 560 }}>
-        <span className="small muted">Pick a story ({names.length} stories, {runs.length} runs)</span>
-        <select value={sel} onChange={(e) => setSel(e.target.value)} data-testid="evidence-story-select" style={{ minHeight: 44, fontSize: 15 }}>
-          {names.map((n) => <option key={n} value={n}>{n} ({runs.filter((r) => r.story === n).length})</option>)}
-        </select>
-      </label>
       <div className="scrollx" style={{ marginTop: 14 }}><table style={{ minWidth: 620 }} data-testid="evidence-runs">
         <thead><tr><th>Recorded</th><th>Story</th><th>Run</th><th>Ledger</th><th /></tr></thead>
         <tbody>{shown.map((r) => {
@@ -209,6 +204,14 @@ function SavedRuns({ runs, current }: { runs: RunInfo[]; current?: string }) {
           );
         })}</tbody>
       </table></div>
+      <div className="row" style={{ justifyContent: "space-between", marginTop: 14 }} data-testid="evidence-pager">
+        <span className="small muted">Showing {page * PER + 1}–{Math.min(runs.length, page * PER + PER)} of {runs.length}</span>
+        <span className="row" style={{ gap: 8 }}>
+          <button type="button" className="btn sm" disabled={page === 0} onClick={() => setPage(page - 1)}>← Previous</button>
+          <span className="small muted">page {page + 1} of {pages}</span>
+          <button type="button" className="btn sm" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next →</button>
+        </span>
+      </div>
     </div>
   );
 }
@@ -257,7 +260,7 @@ export default function Evidence({ runId }: { runId?: string }) {
       </Section>
 
       <Section eyebrow="Saved runs here" title={runs.data ? `${runs.data.length} runs, each with its own ledger check` : "Saved runs"}
-        lede={`Pick a story to see its saved runs and what the verifier says about each run's ledger. Some stories edit one line on purpose at the end, so "broken at entry 1" is the expected result there.`}>
+        lede={`Ten runs at a time, newest first, with what the verifier says about each run's ledger. Some stories edit one line on purpose at the end, so "broken at entry 1" is the expected result there.`}>
         {runs.loading ? <Skeleton h={300} r={20} /> : runs.data && <SavedRuns runs={runs.data} current={pick} />}
       </Section>
       <Source>the saved run bundles (trace.jsonl, ledger.jsonl, ledger.pub, witness copy), checked by the server's independent verifier. The fingerprints in the tamper demo are a 64-bit FNV-1a computed in your browser so the demo is live arithmetic; the BMC's ledger uses SHA-256 and Ed25519. Emulated BMC (QEMU AST2600), not real hardware.</Source>

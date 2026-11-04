@@ -7,6 +7,7 @@ const B = "http://127.0.0.1:8799/";
 // Runs the REAL emulated BMC (QEMU on this Mac), then replays the saved run and compares what the console shows.
 test("hello-bmc live, then replay: same journey on screen", async ({ page }, testInfo) => {
   await page.goto(B + "#/stories");
+  await page.getByLabel("Search stories").fill("hello-bmc");   // a search opens the drawer that matches
   await page.getByTestId("run-hello-bmc").click();
   await expect(page.getByTestId("mode-badge")).toHaveText("LIVE");
   const runId = (await page.getByTestId("run-id").textContent())!.trim();
@@ -72,6 +73,7 @@ test("new screens on the live server show the server's real data", async ({ page
   await expect(page.getByTestId("hwkit-checks")).not.toContainText("PASS · real hardware");
 
   await page.goto(B + "#/next");
+  await page.getByTestId("future-more").locator("summary").click();
   await expect(page.getByTestId("future-measures")).toBeVisible();
   await expect(page.getByTestId("future-open")).toBeVisible();
   expect(errors).toEqual([]);

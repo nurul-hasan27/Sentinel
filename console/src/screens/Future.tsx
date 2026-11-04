@@ -10,22 +10,9 @@ export default function Future() {
   return (
     <div className="page">
       <PageHead eyebrow="Next · future work" title="What comes" highlight="after" hl="lif" after="the prototype"
-        lede="Two things on one page: what the research on updating without interruption found, and the work still open before this can leave the emulator. Nothing here is claimed as done unless it says built." />
+        lede="What the research on updating without interruption found, what is still open, and the order to do it in. Nothing is claimed as done unless it says built." />
 
-      <div className="grid g220 rise d1" style={{ marginTop: 28 }}>
-        {[["PART 1", "Hitless update research", "Done in the emulator (P07h R1 to R4): ranking, experiments, verdicts and a manager brief.", "#hitless", "lif"],
-          ["PART 2", "Open items of the prototype", "Eight things not done yet, each with where it stands today.", "#open", "shi"],
-          ["PART 3", "The order to do them in", "From the manager demo to real hardware and upstream.", "#steps", "blue"]].map(([k, t, b, h, c]) => (
-          <a key={k} className="card lift" href={h} onClick={(e) => { e.preventDefault(); document.getElementById(h.slice(1))?.scrollIntoView({ behavior: "smooth" }); }}
-             style={{ textDecoration: "none", color: "var(--ink)" }}>
-            <div className="mono" style={{ fontWeight: 600, letterSpacing: ".06em", color: tone(c as never).i }}>{k}</div>
-            <div style={{ fontSize: 19, fontWeight: 700, letterSpacing: "-.3px", marginTop: 6 }}>{t}</div>
-            <div className="small muted" style={{ marginTop: 4 }}>{b}</div>
-          </a>
-        ))}
-      </div>
-
-      <Section id="hitless" eyebrow="Part 1 · hitless update research (P07h)" eyebrowTone="lif" title="Can a part take new firmware with no interruption?"
+      <Section id="hitless" eyebrow="Hitless update research" eyebrowTone="lif" title="Can a part take new firmware with no interruption?"
         right={<Chip kind="emu">R1 to R4 done · emulated, not real hardware</Chip>}
         lede="Interruption has four meanings, and a hitless claim must say which one is zero: the part stops doing its job, the BMC cannot talk to it, nobody watches fans and leaks, or the host sees a device change. The reading covered public specs, upstream code and published research.">
         <div className="grid">
@@ -39,7 +26,8 @@ export default function Future() {
           ))}
         </div>
 
-        <div style={{ marginTop: 40 }}>
+        <details className="card" style={{ marginTop: 28 }} data-testid="future-more"><summary style={{ cursor: "pointer", fontWeight: 600 }}>More detail: measurements, the 13 ideas and the research stages</summary>
+        <div style={{ marginTop: 28 }}>
           <div className="eyebrow" style={{ color: "var(--lifI)" }}>What we measured so far</div>
           <h3 style={{ fontSize: 24, letterSpacing: "-.6px", margin: "6px 0 0" }}>Dark time, measured the same way every time</h3>
           <p className="small muted" style={{ margin: "8px 0 18px", maxWidth: 900, fontSize: 14.5 }}>Dark time = last good answer before the event to the first good answer after it, polled every 0.5 s (ADR 0032). All emulated on a laptop: the ratios mean something, the absolute seconds are not hardware numbers.</p>
@@ -90,9 +78,10 @@ export default function Future() {
             </div>
           ))}
         </div>
+        </details>
       </Section>
 
-      <Section id="open" eyebrow="Part 2 · open items of the prototype" eyebrowTone="shi" title="What is not done yet" lede="Each item says where it stands today. The same limits are shown on the page they concern.">
+      <Section id="open" eyebrow="Open items" eyebrowTone="shi" title="What is not done yet" lede="Each item says where it stands today. The same limits are shown on the page they concern.">
         <div className="grid" data-testid="future-open">
           {OPEN.map((o) => (
             <div key={o.title} className="card lift stack" style={{ gap: 8 }}>
@@ -109,7 +98,7 @@ export default function Future() {
         </div>
       </Section>
 
-      <Section id="steps" eyebrow="Part 3 · the order" title="From this demo to a real thing">
+      <Section id="steps" eyebrow="The order" title="From this demo to a real thing">
         <div style={{ position: "relative" }}>
           <div className="grow" style={{ position: "absolute", left: 0, right: 0, top: 19, height: 3, borderRadius: 9999, background: "linear-gradient(90deg, var(--lif), var(--blue), var(--tru))" }} />
           <div className="grid g220" style={{ position: "relative" }}>
@@ -118,7 +107,7 @@ export default function Future() {
                 <div className="pop" style={{ width: 40, height: 40, borderRadius: 9999, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, background: "var(--card)", border: `2px solid ${tone(s.t).c}`, boxShadow: "var(--sh)" }}>{s.n}</div>
                 <div style={{ fontSize: 15, fontWeight: 700, marginTop: 12 }}>{s.title}</div>
                 <div className="small muted" style={{ marginTop: 4 }}>{s.body}</div>
-                <div className="tiny faint" style={{ marginTop: 6 }}>{s.who}</div>
+                
               </div>
             ))}
           </div>
