@@ -1,7 +1,7 @@
 # Live demo server (Level 3): the manager presses Run on a live emulator
 
-**EMULATED · NOT REAL HARDWARE.** The scripts here are written and dry-run on the Mac (localhost). **They have not been run
-against the cloud VM.** Nothing was started, no firewall port opened, no money spent.
+**EMULATED · NOT REAL HARDWARE.** The scripts here are written and dry-run on the Mac (localhost). **Update (P10, 2026-11-04): they have now been run
+against the cloud VM** (over an SSH tunnel; 100 stories tried, 15 run live; see the P10 update below). HTTPS and the DNS name are still the owner's step.
 
 If a recorded replay is enough, use [DEMO-TRY-IT.md](DEMO-TRY-IT.md) instead: free, nothing to switch on.
 

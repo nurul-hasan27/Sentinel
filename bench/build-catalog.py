@@ -82,7 +82,7 @@ for f in sorted((ROOT / "stories").glob("*.yaml")):
                     "blocks": sorted(set(used)), "planes": planes, "features": feats, "has_hardened_form": "hardened" in sid,
                     "evidence_status": status,
                     "reason": ("outcome could change in p10: touches the ledger/Coordinator, the exporter, a flagship or a plane canary" if status == "rerun-p10"
-                               else "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image" if status == "carried" else ""),
+                               else "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one" if status == "carried" else ""),
                     "p10_runs": [{"run_id": x["run_id"], "ok": x["ok"], "attempt": x["attempt"], "image": x["image"]["name"]} for x in p10],
                     "live_ready": bool(lv and lv.get("ok")), "live_checked": lv is not None, "live_note": (None if lv is None else ("ran live on the cloud VM" if lv.get("ok") else "replay only: did not run on the cloud VM (" + str(lv.get("error") or "a block failed; the VM lacks some emulator tools") + ")")),
                     "p10_ok": bool(p10) and any(x["ok"] for x in p10), "older_evidence": old.get(sid)})

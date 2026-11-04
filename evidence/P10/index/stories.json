@@ -156,7 +156,7 @@
    "signal",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E02 · Cut the cable mid-stream, lose nothing",
   "vars": {
    "count": 300
@@ -197,7 +197,7 @@
    "signal",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E03 · How long does the switch take? (10 cable cuts)",
   "vars": {}
  },
@@ -239,7 +239,7 @@
    "signal",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E04 · An AMD error report appears in Redfish, decoded, with the original kept",
   "vars": {}
  },
@@ -286,7 +286,7 @@
    "signal",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E05 · A fatal GPU memory error makes the Safety Coordinator recommend a drain and hold risky actions",
   "vars": {}
  },
@@ -330,7 +330,7 @@
    "signal",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E05b · A corrected (repaired) error is logged but sets no hold",
   "vars": {}
  },
@@ -525,7 +525,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E07 · A stolen certificate is refused at the challenge",
   "vars": {}
  },
@@ -569,7 +569,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E08 · Changed firmware is caught by its fingerprints",
   "vars": {}
  },
@@ -613,7 +613,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E09 · A device from an unknown maker is refused at the certificate step",
   "vars": {}
  },
@@ -655,7 +655,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E10 · Two devices at once, both attested",
   "vars": {}
  },
@@ -697,7 +697,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E10b · A silent device times out without blocking the other",
   "vars": {}
  },
@@ -736,7 +736,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E10u · Without the fix, the second device cannot be verified (its socket cannot be created)",
   "vars": {}
  },
@@ -766,7 +766,7 @@
   "planes": [
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E11 · A post-quantum device (prototype, not through the BMC)",
   "vars": {}
  },
@@ -861,7 +861,7 @@
    "facility",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E12b · A drip in the pan is only a warning: inspect, but do not stop anything",
   "vars": {}
  },
@@ -907,7 +907,7 @@
    "observe",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E13 · A cooling pump fails: the BMC hears about it, asks to reduce load and holds updates",
   "vars": {}
  },
@@ -949,7 +949,7 @@
    "facility",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E14 · A leak appears while a firmware update is about to start: the update waits",
   "vars": {}
  },
@@ -982,7 +982,7 @@
    "shield",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E15 · Every web page, four kinds of visitor: does the BMC do what its own code promises?",
   "vars": {}
  },
@@ -1058,7 +1058,7 @@
    "shield",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E16 · The IPMI-over-network door: open, carrying a known weak default, and closed only by stopping the service",
   "vars": {}
  },
@@ -1220,7 +1220,7 @@
    "shield",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E17a · The default image: the factory password is never forced to change",
   "vars": {}
  },
@@ -1294,7 +1294,7 @@
    "shield",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E18 · Default image: tampered and unsigned packages are taken in; only torn ones are refused",
   "vars": {}
  },
@@ -1370,7 +1370,7 @@
    "shield",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E18b · Default image: a package with no signature at all is taken in",
   "vars": {}
  },
@@ -1403,7 +1403,7 @@
    "shield",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E18c · Default image: a package signed with the public insecure upstream key is taken in",
   "vars": {}
  },
@@ -1433,7 +1433,7 @@
   "planes": [
    "shield"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E19 · The recall check: which known advisories mention the image's parts, and what is new?",
   "vars": {}
  },
@@ -1678,7 +1678,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E21b · A device that failed its trust check cannot be updated",
   "vars": {
    "image": "default"
@@ -1731,7 +1731,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E22 · Damaged firmware: a flipped bit, a power cut, a damaged spare copy",
   "vars": {
    "image": "default"
@@ -1787,7 +1787,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E22b · Firmware that looks fine but is not what we meant to install: caught and undone",
   "vars": {
    "image": "default"
@@ -1842,7 +1842,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E22c · The running firmware is damaged: the device repairs itself and the BMC notices the change",
   "vars": {
    "image": "default"
@@ -1943,7 +1943,7 @@
    "lifecycle",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E23b · The BMC repairs itself: a killed service, a stopped service, damaged rules, damaged known-good values",
   "vars": {
    "image": "default"
@@ -1979,7 +1979,7 @@
    "lifecycle",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E23c · How long is the BMC out of service: full reboot against a soft reboot (research)",
   "vars": {
    "image": "default"
@@ -2484,7 +2484,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E30a · Side doors: does every way of starting an update ask the Safety Coordinator first?",
   "vars": {
    "expect": "",
@@ -2543,7 +2543,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E31a · Someone pulls the reset line directly: the stored firmware does not start",
   "vars": {
    "image": "default"
@@ -2599,7 +2599,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E31b · A power cycle from outside the BMC: the stored firmware does not start",
   "vars": {
    "image": "default"
@@ -2650,7 +2650,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E31c · The BMC itself reboots: the device and its stored firmware are left alone",
   "vars": {
    "image": "default"
@@ -2703,7 +2703,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E31d · The running bank is damaged next to an image nobody allowed: the device does not start it",
   "vars": {
    "image": "default"
@@ -3119,7 +3119,7 @@
    "lifecycle",
    "observe"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E34b · The kernel part of the first BMC image is damaged: same recovery",
   "vars": {
    "image": "default"
@@ -3399,7 +3399,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E36a · Same update, three image sizes, a slow link: how long is the device out of service, one-step against staged",
   "vars": {
    "image": "default"
@@ -3455,7 +3455,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E36b · The same comparison on a link four times faster",
   "vars": {
    "image": "default"
@@ -3511,7 +3511,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E36c · A really slow link (1 KB/s): the link, not the protocol, decides the one-step time",
   "vars": {
    "image": "default"
@@ -3567,7 +3567,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E36d · A slow link (2 KB/s): the same comparison at twice the rate",
   "vars": {
    "image": "default"
@@ -3964,7 +3964,7 @@
    "signal",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E41 · A cable is cut for a long time and put back: do the reports flow again without anyone helping the BMC?",
   "vars": {
    "cut_s": 60,
@@ -4069,7 +4069,7 @@
    "signal",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "E41b · The accelerator is reset and forgets its address: does the BMC set it up again by itself?",
   "vars": {
    "cut_s": 20,
@@ -4411,7 +4411,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "A forged part is refused: with the fixes the BMC checks it, without them the BMC never checks it",
   "vars": {
    "anchors": "provisioned",
@@ -4455,7 +4455,7 @@
    "signal",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "An HBM error travels hop by hop; the cable is cut; the report takes the other lane",
   "vars": {}
  },
@@ -4587,7 +4587,7 @@
    "signal",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "Error reports over the I²C lane",
   "vars": {
    "count": 200
@@ -4626,7 +4626,7 @@
    "signal",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "Error reports over the USB lane",
   "vars": {
    "count": 200
@@ -4666,7 +4666,7 @@
    "signal",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "One cable, two paths: switch without a second cable",
   "vars": {}
  },
@@ -4700,7 +4700,7 @@
    "observe",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "Restart the BMC and check it recovers",
   "vars": {}
  },
@@ -4755,7 +4755,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "Soak segment (60 update and rollback cycles)",
   "vars": {}
  },
@@ -4810,7 +4810,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "Soak segment (8 update and rollback cycles)",
   "vars": {}
  },
@@ -4865,7 +4865,7 @@
    "system",
    "trust"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "Soak segment (7 update and rollback cycles)",
   "vars": {}
  },
@@ -4903,7 +4903,7 @@
    "signal",
    "system"
   ],
-  "reason": "code this story exercises is identical in s19 and p10 (see PLAN Amendment 1); evidence stays on the older image",
+  "reason": "not rerun on p10 (PLAN Amendment 1). Evidence is from an older image (s17). Some Coordinator/ledger code changed in p10; that path is covered by the rerun stories, not by this one",
   "title": "Three cables, two cuts mid-stream, nothing lost",
   "vars": {}
  }
