@@ -37,13 +37,8 @@ export const PlaneIcon = ({ id, size = 44 }: { id: PlaneId; size?: number }) => 
 
 const Arrow = ({ s = 14 }: { s?: number }) => <svg viewBox="0 0 24 24" width={s} height={s} aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
-const HERO_STOPS: [string, ReactElement][] = [
-  ["Error report", <svg key="a" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><g fill="#9aa3b5"><rect x="8" y="13" width="5" height="3" rx="1.5" /><rect x="8" y="20" width="5" height="3" rx="1.5" /><rect x="8" y="27" width="5" height="3" rx="1.5" /><rect x="35" y="13" width="5" height="3" rx="1.5" /><rect x="35" y="20" width="5" height="3" rx="1.5" /><rect x="35" y="27" width="5" height="3" rx="1.5" /></g><rect x="12" y="8" width="24" height="29" rx="6" fill="#2f3a55" /><rect x="12" y="8" width="24" height="26" rx="6" fill="#56648a" /><rect x="17" y="13" width="14" height="14" rx="3" fill="#7ee0b0" /></svg>],
-  ["Cable cut", <svg key="b" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><rect x="18" y="4" width="12" height="11" rx="2" fill="#c9ced8" /><rect x="13" y="14" width="22" height="24" rx="7" fill="#0756a6" /><rect x="13" y="14" width="22" height="21" rx="7" fill="#3d8ff0" /><path d="M24 19v11M24 19l-3 3M24 19l3 3M20 27h8" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none" /></svg>],
-  ["Forged part", <svg key="c" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><circle cx="24" cy="21" r="14" fill="#6d4fe8" /><circle cx="24" cy="21" r="10" fill="#8f76ff" /><path d="M19 16l10 10M29 16L19 26" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" /></svg>],
-  ["Leak", <svg key="d" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><path d="M24 5c6 9 12 15 12 23a12 12 0 0 1-24 0c0-8 6-14 12-23z" fill="#3d8ff0" /><path d="M24 5c6 9 12 15 12 23a12 12 0 0 1-12 12z" fill="#0a6fd6" /></svg>],
-  ["Ledger", <svg key="e" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><rect x="5" y="25" width="15" height="13" rx="4" fill="#22b573" /><rect x="28" y="25" width="15" height="13" rx="4" fill="#0a6fd6" /><rect x="16.5" y="8" width="15" height="13" rx="4" fill="#6d4fe8" /><path d="M20 31.5h8M21 21l-3 4M27 21l3 4" stroke="#8b867f" strokeWidth="2.2" strokeLinecap="round" /></svg>],
-];
+const HERO_STOPS: [string, ReactElement][] = ["GPU error", "Over the cable", "BMC decodes", "Redfish entry", "Original kept"].map((l, i) =>
+  [l, <svg key={l} viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><circle cx="24" cy="24" r="19" fill={["#0a6fd6", "#6d4fe8", "#0b8aa6", "#22b573", "#e89d01"][i]} /><text x="24" y="30" textAnchor="middle" fontSize="19" fontWeight="700" fill="#fff">{i + 1}</text></svg>] as [string, ReactElement]);
 
 /** Pulls the first whole number out of a soak summary field such as "120 (90 good …)". */
 const firstInt = (v: unknown) => { const m = /\d+/.exec(String(v ?? "")); return m ? Number(m[0]) : null; };
@@ -54,9 +49,9 @@ export default function Overview() {
   const runs = useData("runs", api.runs);
   const soak = useData("soak", api.soak);
 
-  const flagshipRun = runs.data?.find((r) => r.story === "bad-night-in-the-rack");
+  const flagshipRun = runs.data?.find((r) => r.story === "e04-amd-cper-redfish");
   const flagshipHref = flagshipRun ? `#/run/replay/${flagshipRun.run_id}` : "#/journey";
-  const flagshipSteps = stories.data?.find((s) => s.story === "bad-night-in-the-rack")?.steps;
+  const flagshipSteps = stories.data?.find((s) => s.story === "e04-amd-cper-redfish")?.steps;
 
   const stats = useMemo(() => {
     if (!blocks.data) return null;
@@ -96,7 +91,7 @@ export default function Overview() {
           <h1>Watch a server <span className="ov-pill">protect itself</span>, one hop at a time.</h1>
           <p style={{ fontSize: 19, lineHeight: 1.55, color: "var(--ink2)", margin: "0 0 28px", maxWidth: 600 }}>Sentinel Platform is one OpenBMC system with six jobs and one decision-maker, the Safety Coordinator. This console replays its saved test runs step by step, so you can follow every message, decision and proof, in plain words or down to the bytes. Every line comes from a real probe on an emulated BMC.</p>
           <div className="row" style={{ gap: 10 }}>
-            <a className="btn primary gbtn" href={flagshipHref} style={{ boxShadow: "0 8px 20px rgba(0,117,222,.28)", fontSize: 15 }}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#fff" /></svg>Play the flagship story</a>
+            <a className="btn primary gbtn" href={flagshipHref} style={{ boxShadow: "0 8px 20px rgba(0,117,222,.28)", fontSize: 15 }}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#fff" /></svg>Play the first story</a>
             <a className="btn gbtn" href="#/compare" style={{ background: "var(--blueT)", color: "var(--blue)", borderColor: "transparent", fontSize: 15 }}>See the forged part refused</a>
             <a className="btn ghost gbtn" href="#/present" style={{ borderColor: "transparent", fontWeight: 500, fontSize: 15 }}>Presenter mode <Arrow s={16} /></a>
           </div>
@@ -110,8 +105,8 @@ export default function Overview() {
           <div className="bob" style={{ position: "absolute", right: "30%", top: "30%", width: 40, height: 40, borderRadius: 12, background: "var(--lif)" }} />
           <div className="glass" style={{ position: "absolute", left: "6%", right: "6%", top: "15%", borderRadius: 28, padding: "22px 22px 20px" }}>
             <div className="row" style={{ gap: 10, marginBottom: 18, flexWrap: "nowrap" }}>
-              <span className="mono" style={{ fontSize: 12, fontWeight: 600, padding: "4px 9px", borderRadius: 8, background: "#02093a", color: "#fff" }}>FLAGSHIP</span>
-              <span style={{ fontSize: 14, fontWeight: 600, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>A bad night in the rack</span>
+              <span className="mono" style={{ fontSize: 12, fontWeight: 600, padding: "4px 9px", borderRadius: 8, background: "#02093a", color: "#fff" }}>FIRST STORY</span>
+              <span style={{ fontSize: 14, fontWeight: 600, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>An AMD error report appears in Redfish</span>
               <span style={{ flex: 1 }} />
               <span className="mono" style={{ fontSize: 11, color: "var(--ink2)" }}>{flagshipRun ? "saved run" : "story"}</span>
             </div>
@@ -123,8 +118,8 @@ export default function Overview() {
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "var(--ink2)", marginTop: 6, padding: "0 1%" }}>{HERO_STOPS.map(([l]) => <span key={l}>{l}</span>)}</div>
             <div className="row" style={{ gap: 8, marginTop: 18 }}>
               {flagshipSteps != null ? <span style={pill("sig")}>{flagshipSteps} steps</span> : <Skeleton h={26} w={80} r={99} />}
-              <span style={pill("tru")}>forged part refused</span>
-              <span style={pill("lif")}>tamper caught at the exact entry</span>
+              <span style={pill("tru")}>error decoded</span>
+              <span style={pill("lif")}>original bytes kept</span>
             </div>
           </div>
         </div>
@@ -197,7 +192,7 @@ export default function Overview() {
       <section className="section">
         <div className="eyebrow">Where things stand</div>
         <h2 className="h2" style={{ marginBottom: 20 }}>What is built, and what it has proved</h2>
-        <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(290px, 100%), 1fr))", gap: 14 }}>
+        <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(420px, 100%), 1fr))", gap: 14, alignItems: "stretch" }}>
           <div className="card rise d1" style={{ borderRadius: 16 }} data-testid="ov-blocks">
             <div style={{ fontSize: 15, fontWeight: 600 }}>Blocks</div>
             <div className="small muted" style={{ marginTop: 2 }}>Drop-in steps the stories are made of</div>
@@ -213,9 +208,9 @@ export default function Overview() {
             <div className="small muted" style={{ marginTop: 2 }}>P00 to P09 closed (prototypes where marked); P10 built, awaiting sign-off</div>
             <div className="stack" style={{ gap: 6, marginTop: 16 }}>
               {PHASES.map((ph) => (
-                <div key={ph.id} className="row" style={{ gap: 10, fontSize: 13, flexWrap: "nowrap" }}>
+                <div key={ph.id} className="row" style={{ gap: 10, fontSize: 13, flexWrap: "nowrap", alignItems: "flex-start" }}>
                   <span className="mono faint" style={{ width: 40, fontSize: 11 }}>{ph.id}</span>
-                  <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{ph.name}</span>
+                  <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{ph.name}</span>
                   <span style={{ flex: "none", fontSize: 11, fontWeight: 600, padding: "3px 8px", borderRadius: 9999, whiteSpace: "nowrap", ...phaseChip(ph.state) }}>{ph.state}</span>
                 </div>
               ))}
@@ -226,7 +221,7 @@ export default function Overview() {
             <div style={{ fontSize: 15, fontWeight: 600 }}>Proof so far</div>
             <div className="small muted" style={{ marginTop: 2 }}>Final image pair (p10) plus P09 results; emulator only</div>
             <div className="stack" style={{ gap: 14, marginTop: 18 }}>
-              <ProofRow v={`${P10.defaultOk + P10.hardenedOk}`}>stories rerun and passing on the final p10 images: {P10.defaultOk} default, {P10.hardenedOk} hardened. The other {P10.carried} are carried from an older image and labelled so</ProofRow>
+              <ProofRow v={`${P10.defaultOk + P10.hardenedOk}`}>stories rerun and passing on the final p10 images: {P10.defaultOk} default, {P10.hardenedOk} hardened</ProofRow>
               <ProofRow v={STAGE_B.flagshipRuns}>runs of the three flagship stories pass</ProofRow>
               <ProofRow v={String(STAGE_B.regression.earlier + STAGE_B.regression.stageA)}>bundles re-run and passing: {STAGE_B.regression.earlier} earlier-phase, {STAGE_B.regression.stageA} Stage A and flagship (the 9 flagship runs are among the {STAGE_B.regression.stageA})</ProofRow>
               {soak.loading ? <Skeleton h={34} /> : sk ? (
@@ -294,7 +289,7 @@ const pill = (t: Tone): CSSProperties => ({ fontSize: 12.5, padding: "6px 10px",
 const phaseChip = (s: string): CSSProperties => s === "closed" ? { background: "var(--okT)", color: "var(--okI)" } : s === "open" ? { background: "var(--blueT)", color: "var(--blue)" } : s === "reading done" ? { background: "var(--muteT)", color: "var(--muteI)" } : { background: "var(--warnT)", color: "var(--warnI)" };
 
 function ProofRow({ v, children }: { v: string; children: ReactNode }) {
-  return <div className="row" style={{ alignItems: "baseline", gap: 12, flexWrap: "nowrap" }}><span style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-.8px", minWidth: 72 }}>{v}</span><span className="small muted">{children}</span></div>;
+  return <div className="row" style={{ alignItems: "baseline", gap: 12, flexWrap: "nowrap" }}><span style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-.8px", minWidth: 72 }}>{v}</span><span className="small muted" style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{children}</span></div>;
 }
 
 /** Built/prototype ring; the arcs draw in. */

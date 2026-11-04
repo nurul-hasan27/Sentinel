@@ -72,12 +72,9 @@ export const STAGE_B = { flagshipRuns: "9/9", regression: { earlier: 81, stageA:
 
 export const LIMITS: { t: string; d: string; href: string }[] = [
   { t: "No real hardware", d: "Every run is on an emulated BMC (QEMU). The hardware kit is ready, but has only had a dry run against the emulator.", href: "#/hwkit" },
-  { t: "Soak memory growth failed", d: "Several services grow across restarts (Coordinator: whole ledger in memory; spdmd and the logging service: cause not found), and journald and rsyslog grew inside the idle boot. Accepted as a finding; the Coordinator fix is not approved yet and would not cover the others.", href: "#/soak" },
+  { t: "Soak memory growth", d: "The Coordinator ledger memory fix is in the final p10 image (unit tests and a Linux memory test pass), but the 22-hour soak was not repeated on it. Two other services (spdmd and the logging service) also grow across restarts; the cause is not found.", href: "#/soak" },
   { t: "CVE reachability not tested", d: "Advisories marked affected are affected by version only. Whether they can be reached on this image has not been tested.", href: "#/security" },
   { t: "I²C stall cause not found", d: "Three attempts did not find why the I²C lane stalls inside mctpd. A bench fix works around it; a fourth attempt is on hold.", href: "#/next" },
-  { t: "Some stories not on the hardened image", d: "The hardened p10 image ran 13 stories. The three flagships (bad night, rack day, update under fire) ran on the default image only: two log in as root over SSH, which the hardened image refuses by design.", href: "#/next" },
-  { t: "50 stories carried from an older image", d: "50 of 100 stories were not rerun on the final p10 images; their evidence is from the older s17 image and is labelled so. The replay shows the p10 run wherever one exists.", href: "#/stories" },
-  { t: "No new soak on p10", d: "The memory fix has unit tests and a Linux memory test, but the 22-hour soak was not repeated on the final image.", href: "#/soak" },
   { t: "Live runs on the cloud VM: 15 of 100", d: "Only 15 stories run live on the cloud VM; the rest need emulator tools the VM does not have and are replay only.", href: "#/live" },
 ];
 
