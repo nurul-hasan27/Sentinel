@@ -238,7 +238,8 @@ test("what it took counts files; impact is arithmetic on typed numbers", async (
 
 test("break-it lists real saved runs; data contract flags a broken event", async ({ page }) => {
   await page.goto(B + "#/break-it");
-  await page.getByTestId("breakit-story").selectOption("e39b-standby-first-update");
+  await page.getByTestId("breakit-picker").getByLabel("Search stories").fill("e39b-standby-first-update");
+  await page.getByTestId("breakit-story-e39b-standby-first-update").click();
   await expect(page.getByTestId("breakit-runs")).toContainText("passed");
   await page.goto(B + "#/data");
   await page.getByTestId("dc-text").fill('{"seq":1}');

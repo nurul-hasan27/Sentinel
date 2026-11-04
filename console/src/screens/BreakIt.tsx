@@ -235,6 +235,8 @@ export default function BreakIt() {
   const nodes = useData<Record<string, NodeInfo>>("nodes", api.nodes).data ?? {};
   const [pick, setPick] = useState<string | null>(null);
   const [story, setStory] = useState("");
+  const [sq, setSq] = useState("");
+  const [sp, setSp] = useState(0);
   const list = runs.data ?? [];
   const avail = useMemo(() => PAIRS.filter((p) => {
     const a = list.filter((r) => r.story === p.base.story).length, b = list.filter((r) => r.story === p.broke.story).length;
@@ -243,6 +245,8 @@ export default function BreakIt() {
   const cur = avail.find((p) => p.key === pick) ?? avail[0];
   const stories = useMemo(() => [...new Set(list.map((r) => r.story))].sort(), [list]);
   const shown = newest(list.filter((r) => r.story === story));
+  const filteredStories = stories.filter((x) => x.toLowerCase().includes(sq.trim().toLowerCase()));
+  const spages = Math.max(1, Math.ceil(filteredStories.length / 10));
 
   return (
     <div className="page">
@@ -275,12 +279,23 @@ export default function BreakIt() {
       </Section>
 
       <Section eyebrow="Every saved run" title="All runs of one story" lede="Pick a story to list every saved run of it, the clean run and any where something was broken. Open one as a replay, or compare two.">
-        <div className="row" style={{ gap: 10 }}>
-          <label htmlFor="breakit-story" className="small muted" style={{ fontWeight: 600 }}>Story</label>
-          <select id="breakit-story" value={story} onChange={(e) => setStory(e.target.value)} aria-label="story" data-testid="breakit-story" style={{ minWidth: "min(360px, 100%)" }}>
-            <option value="">Choose a story…</option>{stories.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-          {runs.loading && <span className="spinner" />}
+        <div className="card" style={{ padding: 16 }} data-testid="breakit-picker">
+          <div className="row" style={{ gap: 10, justifyContent: "space-between" }}>
+            <input type="search" placeholder="Search stories" aria-label="Search stories" value={sq} onChange={(e) => { setSq(e.target.value); setSp(0); }} style={{ flex: "1 1 240px", maxWidth: 360 }} />
+            <span className="small muted">{filteredStories.length} stories · page {sp + 1} of {spages}</span>
+            {runs.loading && <span className="spinner" />}
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+            {filteredStories.slice(sp * 10, sp * 10 + 10).map((s) => (
+              <button key={s} type="button" className="btn sm" aria-pressed={story === s} data-testid={`breakit-story-${s}`} onClick={() => setStory(s)}
+                style={story === s ? { background: "var(--blue)", color: "#fff", borderColor: "transparent" } : undefined}>{s}</button>
+            ))}
+            {filteredStories.length === 0 && <span className="small muted">No story matches.</span>}
+          </div>
+          <div className="row" style={{ justifyContent: "flex-end", gap: 8, marginTop: 12 }}>
+            <button type="button" className="btn sm" disabled={sp === 0} onClick={() => setSp(sp - 1)}>← Previous</button>
+            <button type="button" className="btn sm" disabled={sp >= spages - 1} onClick={() => setSp(sp + 1)}>Next →</button>
+          </div>
         </div>
         {story && (
           <div className="card scrollx fade" style={{ marginTop: 14, padding: 8 }}>

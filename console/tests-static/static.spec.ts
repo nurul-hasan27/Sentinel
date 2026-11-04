@@ -85,7 +85,8 @@ test("evidence, break-it, soak/footprint/CVE show saved evidence, nothing planne
   await page.getByTestId("ledger-verify").click();
   await expect(page.getByTestId("ledger-verify-result")).toContainText("built");
   await page.goto(B + "#/break-it");
-  await page.getByTestId("breakit-story").selectOption("e42-tpm-ledger-key");
+  await page.getByTestId("breakit-picker").getByLabel("Search stories").fill("e42-tpm-ledger-key");
+  await page.getByTestId("breakit-story-e42-tpm-ledger-key").click();
   await expect(page.getByTestId("breakit-runs")).toContainText("passed");
   await page.goto(B + "#/soak");
   await expect(page.getByTestId("soak-badge")).toContainText("MEASURED · EMULATED");

@@ -37,8 +37,14 @@ export const PlaneIcon = ({ id, size = 44 }: { id: PlaneId; size?: number }) => 
 
 const Arrow = ({ s = 14 }: { s?: number }) => <svg viewBox="0 0 24 24" width={s} height={s} aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
-const HERO_STOPS: [string, ReactElement][] = ["GPU error", "Over the cable", "BMC decodes", "Redfish entry", "Original kept"].map((l, i) =>
-  [l, <svg key={l} viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><circle cx="24" cy="24" r="19" fill={["#0a6fd6", "#6d4fe8", "#0b8aa6", "#22b573", "#e89d01"][i]} /><text x="24" y="30" textAnchor="middle" fontSize="19" fontWeight="700" fill="#fff">{i + 1}</text></svg>] as [string, ReactElement]);
+const IC = (bg: string, body: ReactElement) => <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><circle cx="24" cy="24" r="21" fill={bg} />{body}</svg>;
+const HERO_STOPS: [string, ReactElement][] = [
+  ["GPU error", IC("#0a6fd6", <g fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="14" y="14" width="20" height="20" rx="3" /><path d="M19 10v4M24 10v4M29 10v4M19 34v4M24 34v4M29 34v4M10 19h4M10 24h4M10 29h4M34 19h4M34 24h4M34 29h4" /><path d="M24 19v6M24 28.5v.5" /></g>)],
+  ["Over the cable", IC("#6d4fe8", <g fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 29c6 0 6-10 12-10s6 10 12 10 3-5 6-5" /><circle cx="10" cy="29" r="2.2" fill="#fff" /><circle cx="39" cy="24" r="2.2" fill="#fff" /></g>)],
+  ["BMC decodes", IC("#0b8aa6", <g fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="13" y="13" width="22" height="22" rx="4" /><circle cx="22" cy="22" r="4.5" /><path d="M25.5 25.5L31 31" /></g>)],
+  ["Redfish entry", IC("#22b573", <g fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="14" y="11" width="20" height="26" rx="3" /><path d="M18.5 19h11M18.5 24h11M18.5 29h6" /></g>)],
+  ["Original kept", IC("#e89d01", <g fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="15" y="22" width="18" height="14" rx="3" /><path d="M19 22v-4a5 5 0 0 1 10 0v4" /><path d="M24 27.5v3" /></g>)],
+];
 
 /** Pulls the first whole number out of a soak summary field such as "120 (90 good …)". */
 const firstInt = (v: unknown) => { const m = /\d+/.exec(String(v ?? "")); return m ? Number(m[0]) : null; };
@@ -105,10 +111,10 @@ export default function Overview() {
           <div className="bob" style={{ position: "absolute", right: "30%", top: "30%", width: 40, height: 40, borderRadius: 12, background: "var(--lif)" }} />
           <div className="glass" style={{ position: "absolute", left: "6%", right: "6%", top: "15%", borderRadius: 28, padding: "22px 22px 20px" }}>
             <div className="row" style={{ gap: 10, marginBottom: 18, flexWrap: "nowrap" }}>
-              <span className="mono" style={{ fontSize: 12, fontWeight: 600, padding: "4px 9px", borderRadius: 8, background: "#02093a", color: "#fff" }}>FIRST STORY</span>
-              <span style={{ fontSize: 14, fontWeight: 600, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>An AMD error report appears in Redfish</span>
+              <span className="mono" style={{ fontSize: 12, fontWeight: 600, padding: "4px 9px", borderRadius: 8, background: "#02093a", color: "#fff", whiteSpace: "nowrap", flex: "none" }}>FIRST STORY</span>
+              <span style={{ fontSize: 14, fontWeight: 600, minWidth: 0, lineHeight: 1.3 }}>An AMD error report appears in Redfish</span>
               <span style={{ flex: 1 }} />
-              <span className="mono" style={{ fontSize: 11, color: "var(--ink2)" }}>{flagshipRun ? "saved run" : "story"}</span>
+              <span className="mono" style={{ fontSize: 11, color: "var(--ink2)", whiteSpace: "nowrap", flex: "none" }}>{flagshipRun ? "saved run" : "story"}</span>
             </div>
             <div className="ov-stops">
               <div style={{ position: "absolute", left: "6%", right: "6%", top: 34, height: 3, borderRadius: 3, background: "var(--line2)" }} />

@@ -105,7 +105,7 @@ export default function DataContract() {
   return (
     <div className="page">
       <PageHead eyebrow="Data contract" title="One file per run, every line" highlight="traceable." hl="sig"
-        lede={<>Every run writes a trace: one JSON event per line, in the format <span className="mono">sentinel.trace/v1</span>. Each event says which probe saw it and where in the run bundle the raw record sits. The console plays only these files.</>} />
+        lede={<><b>What is this page for?</b> Every test run is saved as a plain text file, one event per line, always in the same format (<span className="mono">sentinel.trace/v1</span>). That is how this website replays a run, and it is also what another team could use to build their own dashboard or checker from our runs. This page lists the fields of that format and lets you paste events to check whether they follow it. It is for people who build on the data, not needed to follow the demo.</>} />
 
       <div className="grid g260" style={{ marginTop: 28 }}>
         {[["STEP 1", "Probes record a run", "Wire bytes, D-Bus, the journal, Redfish events and the emulator are captured, then turned into trace events and saved in a run bundle."],

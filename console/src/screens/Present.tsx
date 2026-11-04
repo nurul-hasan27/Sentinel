@@ -62,7 +62,7 @@ function Deck() {
 
   const [i, setI] = useState(0);
   const [eng, setEng] = useState(false);
-  const [auto, setAuto] = useState(false);
+  const [auto, setAuto] = useState(true);
   const root = useRef<HTMLDivElement>(null);
 
   const counts = useMemo(() => {
@@ -200,8 +200,9 @@ function Deck() {
     { t: "lif", kicker: "Business case", title: "What it could be worth: your numbers.", plain: "We found no published figure for how much time a better BMC saves per failure. So the console gives a calculator, not a promise: you type the assumptions, it does the arithmetic.",
       eng: "Hours avoided = racks × incidents per rack per year × hours per incident × share prevented. Every input is an assumption until a pilot measures it; the emulator measured none of them.",
       visual: <div className="stack" style={{ gap: 14, width: "100%", maxWidth: 520 }}>
-        {[["Racks", "your fleet"], ["Incidents per rack per year", "your data"], ["Hours of downtime per incident", "your data"], ["Share a safety response prevents", "to be measured by a pilot"]].map(([a, b], k) => (
+        {[["Racks", "20 (example)"], ["Incidents per rack per year", "6 (example)"], ["Hours of downtime per incident", "4 h (example)"], ["Share a safety response prevents", "30 % (assumed, a pilot must measure it)"]].map(([a, b], k) => (
           <div key={a} className={`slidein s${Math.min(5, k + 2)} card tight row`} style={{ justifyContent: "space-between" }}><span style={{ fontWeight: 600, fontSize: 17 }}>{a}</span><span className="chip planned">{b}</span></div>))}
+        <div className="slidein s5 small" style={{ fontWeight: 600 }}>With these example numbers: 20 × 6 × 4 h × 30 % = 144 downtime hours avoided per year. Change them to your own.</div>
         <a className="btn gbtn slidein s5" href="#/impact" style={{ alignSelf: "start", background: "var(--blueT)", color: "var(--blue)", borderColor: "transparent", fontSize: 16 }}>Open the impact calculator</a>
       </div> },
     { t: "blue", kicker: "Where it stands", title: "Built, checked, and what comes next.", plain: "Phases P00 to P10 are closed: P10 gave one final image pair, organised run records and the cloud live bench. Next: a run on a real board, a fix for the memory growth, and the security findings to OpenBMC.",
