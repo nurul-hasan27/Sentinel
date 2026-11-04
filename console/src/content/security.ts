@@ -3,26 +3,26 @@
  *  Links: src/screens/Security.tsx, docs/phases/P06-shield/REPORT.md, docs/adr/0051-vex-triage-method.md */
 
 export const HARDENING: { check: string; def: string; hard: string; good?: boolean }[] = [
-  { check: "Posture checklist score", def: "30 / 100", hard: "85 / 100", good: true },
-  { check: "IPMI over the network (publicly known weak default)", def: "on", hard: "left out", good: true },
-  { check: "Factory password must be changed at first login", def: "no", hard: "yes", good: true },
-  { check: "Tampered, unsigned or wrongly signed firmware packages", def: "taken in", hard: "refused", good: true },
-  { check: "Web pages open to a stranger", def: "0 of 1,123 checks", hard: "0 of 1,123 checks" },
-  { check: "Two firmware-package readers fuzzed (30 min each)", def: "282 million inputs, no crash", hard: "same parsers" },
+  { check: "Security checklist score (our own 10-question checklist, out of 100)", def: "30 / 100", hard: "85 / 100", good: true },
+  { check: "IPMI over the network (an old protocol with weak, publicly known defaults)", def: "on", hard: "switched off", good: true },
+  { check: "Must the factory password be changed at first login?", def: "no", hard: "yes", good: true },
+  { check: "Firmware packages that are tampered with, unsigned or wrongly signed", def: "accepted", hard: "refused", good: true },
+  { check: "Web pages that answer a stranger without a login (1,123 pages checked)", def: "0 found", hard: "0 found" },
+  { check: "Two firmware-package readers fed random bad input for 30 minutes each", def: "282 million inputs, no crash", hard: "same readers, same result" },
 ];
 export const HARDENING_SOURCE = "docs/phases/P06-shield/REPORT.md";
 
 export const LIMITS: string[] = [
-  "Reachability was not tested: \"affected\" means the version is in range, not that the flaw can be used against this BMC.",
-  "The bill of materials is from the build server's last build; whether it matches the default or the hardened image exactly is not confirmed.",
-  "The probe lists were cut at 40 entries, and the two open items need a closer look (a build-time-only library, and an rsyslog check whose error output was lost).",
-  "lrzsz (a serial file-transfer tool, 2 serious advisories) is not needed and is removed from images s19 / s19-hardened (built and checked 1 Nov 2026). The triage table describes s17, where it is still present.",
-  "Findings go to OpenBMC's own security process after the manager review; no exploit detail is published here.",
+  "We did not test whether any of these flaws can really be used against this BMC. \"Affected\" only means the part's version is in the range the report names.",
+  "The parts list comes from the build server's last build. We did not confirm that it matches the default or the hardened image exactly.",
+  "The checks of the booted image listed only the first 40 items each time. Two items still need a closer look (a library used only while building, and one logging check whose error output was lost).",
+  "A serial file-transfer tool (lrzsz) had 2 serious flaws. It is not needed, so it was removed from the final p10 images and those 2 no longer apply there. The table below was made on an earlier image that still had it.",
+  "Findings go to OpenBMC's own security process after the manager review. No exploit details are published here.",
 ];
 
 export const STEPS: { n: string; title: string; body: string }[] = [
-  { n: "STEP 1", title: "List what the image contains", body: "A software bill of materials from the last build, matched against the public advisory list with Bootlin's sbom-cve-check." },
-  { n: "STEP 2", title: "Probe the booted image", body: "Scripts on the running s17 image check which programs and libraries exist and what links to what." },
-  { n: "STEP 3", title: "Write the reason down", body: "Each status goes into an OpenVEX file, for example \"no Python interpreter or library is in the image\"." },
+  { n: "STEP 1", title: "List every part of the software", body: "A parts list (a software bill of materials) from the build, matched against the public list of reported flaws with Bootlin's sbom-cve-check." },
+  { n: "STEP 2", title: "Look inside the running image", body: "Scripts on the booted emulated BMC check which programs and libraries are really there and what uses them." },
+  { n: "STEP 3", title: "Write the reason down", body: "Each status gets a written reason in a standard file format (OpenVEX), for example: \"this part is not in the image at all\"." },
 ];
 export const SOURCE = "evidence/P09/vex (summary.json, triage.csv, sentinel-s17.openvex.json, probe outputs), docs/phases/P06-shield/REPORT.md, ADR 0051";

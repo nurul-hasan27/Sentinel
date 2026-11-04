@@ -38,19 +38,25 @@ export default function Security() {
 
   return (
     <div className="page">
-      <PageHead eyebrow="Security triage" title="Known flaws in the image, sorted" highlight="honestly." hl="shi"
-        lede={<>Every public advisory that names a part of our firmware image was listed, the serious ones were checked against the booted image, and each got a written status. "Affected" means the version is in the advisory's range. <b>Whether anyone could actually reach the flaw was not tested.</b></>} />
+      <PageHead eyebrow="Security triage" title="Known security flaws in the software, sorted" highlight="honestly." hl="shi"
+        lede={<>Our firmware contains open-source parts, and public lists (CVEs) record security flaws found in some of them. We listed every reported flaw that names a part of our image, checked the serious ones against the running image, and gave each a status and a written reason. <b>This is a to-do list, not a list of break-ins: we did not test whether anyone could actually use a flaw against this BMC.</b></>}>
+        <div className="grid g220" style={{ marginTop: 16 }} data-testid="security-howto">
+          {[["affected", "The part's version is one the report says is hit. Needs a fix or a closer look.", "var(--bad)"], ["fixed", "Our version already contains the fix.", "var(--ok)"], ["not affected", "The flawed part is not in our image, or is not used. The reason is written down.", "var(--sig)"], ["open", "Still being checked.", "var(--warn)"]].map(([t, d, c]) => (
+            <div key={t} className="card tight" style={{ boxShadow: `inset 0 3px 0 ${c}` }}><b style={{ textTransform: "capitalize" }}>{t}</b><div className="small muted" style={{ marginTop: 4 }}>{d}</div></div>
+          ))}
+        </div>
+      </PageHead>
       {(soak.error || proof.error) ? <div style={{ marginTop: 20 }}><ErrorBox error={soak.error ?? proof.error} /></div> : null}
 
       <Section first eyebrow="From all findings to a decision" testid="security-summary">
         {loading ? <CardsSkeleton n={3} h={110} /> : !vex ? <Empty testid="security-empty">Not measured yet: no triage in <span className="mono">evidence/P09/vex</span>.</Empty> : (<>
           <div className="grid g220">
-            {[["Advisories naming a part of the image", vex.all_findings], ["Serious ones (CVSS 7 or more)", total], ["Each with a written status", `${rows?.length ?? total} of ${total}`]].map(([l, v], i) => (
+            {[["Reported flaws that name a part of our image", vex.all_findings], ["Serious ones (score 7 or more out of 10)", total], ["Serious ones with a status and a written reason", `${rows?.length ?? total} of ${total}`]].map(([l, v], i) => (
               <div key={String(l)} className={`stat lift rise d${i + 1}`}><div className="l" style={{ marginTop: 0 }}>{l}</div><div className="v" style={{ marginTop: 6 }}>{String(v ?? "–")}</div></div>
             ))}
           </div>
           <div className="card" style={{ marginTop: 16 }}>
-            <h3 className="h3">The {total} serious advisories by status</h3>
+            <h3 className="h3">The {total} serious flaws by status (click a colour to filter the list below)</h3>
             <div style={{ display: "flex", height: 40, borderRadius: 12, overflow: "hidden", marginTop: 14 }} role="img" aria-label={ST.map((s) => `${by[s.k] ?? 0} ${s.label}`).join(", ")}>
               {ST.map((s, i) => (by[s.k] ?? 0) > 0 && (
                 <button key={s.k} type="button" className={`grow d${i + 1}`} onClick={() => { setStatus(status === s.k ? "all" : s.k); setShown(PAGE); }} aria-pressed={status === s.k}
@@ -64,7 +70,7 @@ export default function Security() {
         </>)}
       </Section>
 
-      <Section eyebrow="By part of the image" title={`Where the ${total || ""} sit`}>
+      <Section eyebrow="By part of the image" title={`Which software part carries the ${total || ""}`} lede="A part is one piece of open-source software inside the firmware. Click a row to filter the list below.">
         {loading ? <Skeleton h={320} r={20} /> : !rows ? <Empty>No triage rows saved.</Empty> : (
           <div className="card" style={{ padding: 0, overflow: "hidden" }}>
             <div className="scrollx"><table style={{ minWidth: 640 }}>
@@ -81,7 +87,7 @@ export default function Security() {
         )}
       </Section>
 
-      <Section eyebrow="Every advisory" title="Look one up" right={<span className="small muted">{filtered.length} of {rows?.length ?? 0}</span>}>
+      <Section eyebrow="Every serious flaw" title="Look one up" right={<span className="small muted">{filtered.length} of {rows?.length ?? 0}</span>}>
         {rows && (<>
           <div className="row" style={{ marginBottom: 14 }}>
             <label className="row small" style={{ gap: 6 }}><span className="muted">Status</span>
@@ -90,11 +96,11 @@ export default function Security() {
             <label className="row small" style={{ gap: 6 }}><span className="muted">Part</span>
               <select value={part} onChange={(e) => { setPart(e.target.value); setShown(PAGE); }}>
                 <option value="all">all</option>{byPart.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}</select></label>
-            <input type="search" placeholder="Search CVE id, part or reason" aria-label="Search advisories" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} style={{ flex: "1 1 220px" }} />
+            <input type="search" placeholder="Search by flaw ID, part or reason" aria-label="Search advisories" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} style={{ flex: "1 1 220px" }} />
           </div>
           <div className="card" style={{ padding: 0, overflow: "hidden" }}>
             <div className="scrollx"><table style={{ minWidth: 720 }} data-testid="vex-table">
-              <thead><tr><th>Advisory</th><th>Part</th><th style={{ textAlign: "right" }}>CVSS</th><th>Status</th><th>Why</th></tr></thead>
+              <thead><tr><th>Flaw ID</th><th>Part</th><th style={{ textAlign: "right" }}>Score (0-10)</th><th>Status</th><th>Why</th></tr></thead>
               <tbody>
                 {filtered.slice(0, shown).map((r) => {
                   const s = ST.find((x) => x.k === r.status);
@@ -111,7 +117,7 @@ export default function Security() {
         </>)}
       </Section>
 
-      <Section eyebrow="How each status was decided" title="By looking inside the booted image, not by reading code">
+      <Section eyebrow="How each status was decided" title="By looking inside the running image, in three steps">
         <div className="grid g260">
           {STEPS.map((s, i) => <div key={s.n} className={`card rise d${i + 1}`}><div className="mono faint" style={{ fontWeight: 600, letterSpacing: ".06em" }}>{s.n}</div><h3 className="h3" style={{ marginTop: 6 }}>{s.title}</h3><p className="small muted" style={{ margin: "6px 0 0" }}>{s.body}</p></div>)}
         </div>
@@ -121,15 +127,15 @@ export default function Security() {
         </div>
       </Section>
 
-      <Section eyebrow="Hardening" eyebrowTone="shi" title="The same system, default and hardened"
-        lede="Measured in the Shield phase on two builds of the emulated BMC. The posture score is our ten-question checklist mapped to public guidance, not a certification.">
+      <Section eyebrow="Hardening" eyebrowTone="shi" title="Two builds of the firmware: default and hardened"
+        lede="The hardened build switches off risky features and refuses bad firmware. Measured in the Shield phase on the emulated BMC. The score is our own ten-question checklist based on public guidance, not a certification.">
         <div className="card" style={{ padding: 0, overflow: "hidden" }}>
           <div className="scrollx"><table style={{ minWidth: 560 }}>
-            <thead><tr><th>Check</th><th>Default build</th><th>Hardened build</th></tr></thead>
+            <thead><tr><th>What was checked</th><th>Default build</th><th>Hardened build</th></tr></thead>
             <tbody>{HARDENING.map((h) => <tr key={h.check}><td>{h.check}</td><td className="mono" style={{ color: h.good ? "var(--badI)" : undefined }}>{h.def}</td><td className="mono" style={{ color: h.good ? "var(--okI)" : undefined, fontWeight: h.good ? 600 : 400 }}>{h.hard}</td></tr>)}</tbody>
           </table></div>
         </div>
-        <p className="small muted" style={{ marginTop: 12 }}>A clean fuzz run is not proof that no bug exists. The hardened build needs one local patch so that a failed signature check stops activation. Source: {HARDENING_SOURCE}.</p>
+        <p className="small muted" style={{ marginTop: 12 }}>A clean run of random bad input does not prove no bug exists. The hardened build needs one local patch so that a failed signature check stops activation. Source: {HARDENING_SOURCE}.</p>
       </Section>
       <Source>{SOURCE}. {vex?.note ?? ""} Emulated BMC (QEMU AST2600), not real hardware.</Source>
     </div>
