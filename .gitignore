@@ -20,3 +20,4 @@ console/playwright-report/
 console/tests/live.spec.ts-snapshots/
 docs/private/
 stories/soak-segment-*.yaml
+!site/data/runs/
