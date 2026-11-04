@@ -3,6 +3,7 @@
  *  Links: canvas board "Stories · Journey player"; docs/adr/0054-console-from-canvas.md; docs/DEMO_SYSTEM.md (trace schema) */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import StepDiagram from "./StepDiagram";
+import StoryFlow from "./StoryFlow";
 import { api, openStream, type Waiting } from "../api";
 import TransportStrip, { type Transport } from "../bench/TransportStrip";
 import ThermalChart from "./ThermalChart";
@@ -152,6 +153,7 @@ function GradePanel({ events }: { events: TraceEvent[] }) {
   if (!idx.length) return null;
   return (
     <div data-testid="grade-panel" style={{ display: "grid", gap: 10 }}>
+      <div className="small muted"><b>Leak response summary.</b> When a leak is detected the Safety Coordinator rates it with a grade (0 normal, 1 warning, 2 critical) and the BMC then takes the listed safety steps. Taken from this run's trace.</div>
       {idx.map((start, k) => {
         const end = k + 1 < idx.length ? idx[k + 1] : events.length;
         const g = Number(/graded it (\d)/.exec(events[start].title_plain)![1]);
@@ -320,7 +322,7 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
             <span style={{ overflowWrap: "anywhere" }}>{runId}</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 18px 0", flexWrap: "wrap" }}>
-            <span style={{ fontSize: 15, fontWeight: 600 }}>Where the messages went <span className="tiny muted" style={{ fontWeight: 400 }}>· hover an arrow or box for the step</span></span>
+            <span style={{ fontSize: 15, fontWeight: 600 }}>{inspect ? "Where the messages went" : "The story, step by step"} <span className="tiny muted" style={{ fontWeight: 400 }}>{inspect ? "· hover an arrow or box for the step" : "· click a step to jump to it"}</span></span>
             <span style={{ flex: 1 }} />
             <span className="tiny muted" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <span className="row" style={{ gap: 5 }}><span style={{ width: 10, height: 10, borderRadius: 3, boxShadow: "0 0 0 3px var(--facT)", background: "var(--card)" }} />active</span>
@@ -334,12 +336,9 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
                 : <StepDiagram events={events} idx={idx} nodes={nodes} colorOf={colour} onPick={go} />}
             </div>
           ) : (
-            <div data-testid="flow" style={{ padding: "18px 22px", height: 200, overflow: "hidden", display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
-              {cur ? <>
-                <span className="pop" key={"f" + cur.seq} style={{ padding: "10px 14px", borderRadius: 14, border: `2px solid ${colour(nodes[cur.from]?.plane ?? cur.plane)}`, background: "var(--card2)", fontWeight: 600 }}>{nodes[cur.from]?.label ?? cur.from}</span>
-                <svg viewBox="0 0 60 16" width="60" height="16" aria-hidden="true"><path d="M2 8h50M46 3l6 5-6 5" stroke={cur.status === "fail" ? "var(--bad)" : "var(--blue)"} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                <span className="pop d1" key={"t" + cur.seq} style={{ padding: "10px 14px", borderRadius: 14, border: `2px solid ${colour(nodes[cur.to]?.plane ?? cur.plane)}`, background: "var(--card2)", fontWeight: 600 }}>{nodes[cur.to]?.label ?? cur.to}</span>
-              </> : <Skeleton h={60} w={320} />}
+            <div className="flow" data-testid="flow" style={{ border: 0, borderRadius: 0, background: "transparent", height: "auto", flex: "1 1 0", minHeight: 360 }}>
+              {n === 0 ? <div style={{ padding: 20 }}><Skeleton h={420} r={16} /></div>
+                : <StoryFlow events={events} idx={idx} finished={done !== undefined} aim={stories?.find((x) => x.story === story)?.audience_note} colorOf={colour} onPick={go} />}
             </div>
           )}
           <div style={{ padding: "6px 22px 14px", marginTop: "auto", borderTop: "1px solid var(--line)", height: 150, overflow: "auto", flex: "none" }}>

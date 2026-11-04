@@ -119,3 +119,14 @@ test("impact page has no conservative scenario", async ({ page }) => {
   await page.goto(B + "#/impact");
   await expect(page.getByText("Conservative")).toHaveCount(0);
 });
+
+test("story mode: flowchart of steps with a conclusion", async ({ page }) => {
+  await page.goto(B + "#/run/replay/20261103T105340-flagship-rack-day");
+  await expect(page.getByTestId("stream-state")).toHaveText("finished", { timeout: 40_000 });
+  await page.getByRole("button", { name: "Story", exact: true }).click();
+  await expect(page.getByTestId("story-flow")).toBeVisible();
+  expect(await page.getByTestId("story-step").count()).toBeGreaterThan(3);
+  await page.getByTestId("hop").last().dispatchEvent("click");
+  await expect(page.getByTestId("story-conclusion")).toHaveAttribute("data-state", "shown");
+  await expect(page.getByTestId("story-conclusion")).toContainText("Conclusion");
+});
