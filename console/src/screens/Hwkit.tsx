@@ -8,7 +8,7 @@ import type { HwkitStep } from "../types";
 
 const CHECKS: { key: string; q: string; what: string }[] = [
   { key: "preflight", q: "Is it the BMC we think it is?", what: "Login, program fingerprint, Redfish answers, no failed services, clock close to the laptop's." },
-  { key: "redfish-validate", q: "Does the Redfish tree follow the standard?", what: "Runs DMTF's Redfish-Service-Validator. A skip never counts as a pass." },
+  { key: "redfish-validate", q: "Does the Redfish tree follow the standard?", what: "Runs DMTF's Redfish-Service-Validator. A skip never counts as a pass. A FAIL means the validator found rules that bmcweb (the upstream web server) does not meet on the emulator; we did not investigate them further and did not fix them." },
   { key: "power-diff", q: "Do two power readings agree within 5 %?", what: "Monitoring page against Redfish. Needs real power sensors; the emulator has only a model." },
   { key: "soak", q: "Does it stay up?", what: "Same recorder as the 22 h soak. A short run shows only \"no crash seen\"; growth is judged from 4 hours up." },
   { key: "power-cycle", q: "Does it survive a power cut? (dry run: emulator restart)", what: "Cuts power with the operator's own commands, checks a new boot and that the ledger kept every line." },
@@ -102,20 +102,22 @@ export default function Hwkit() {
             ))}
           </div>
           <div className="card" data-testid="hwkit-refusal">
-            <div className="row" style={{ justifyContent: "space-between" }}><h3 className="h3">Tested: the refusal</h3>{refPre ? <Chip kind="bad">claim refused</Chip> : <Chip kind="emu">not saved</Chip>}</div>
-            {refPre ? <p className="small muted" style={{ margin: "10px 0 0" }}>A run on the emulator with board <b>{refPre.run_args?.board}</b>, operator <b>{refPre.run_args?.operator}</b> and serial <b>{refPre.run_args?.serial}</b> all filled in was still refused, because of a <b>{refPre.hardware_claim_refused_because}</b> ({refPre.run_args?.target}). The real proof stays human: the serial number, a photo, and a physical power cut.</p>
+            <div className="row" style={{ justifyContent: "space-between" }}><h3 className="h3">Safety test: the kit refuses to claim hardware</h3>{refPre ? <Chip kind="ok">refused, as designed</Chip> : <Chip kind="emu">not saved</Chip>}</div>
+            {refPre ? <p className="small muted" style={{ margin: "10px 0 0" }}>In plain words: we pointed the kit at the emulator and filled in a made-up board <b>{refPre.run_args?.board}</b>, operator <b>{refPre.run_args?.operator}</b> and serial <b>{refPre.run_args?.serial}</b>. The kit still refused to say "real hardware", because the target is this computer (a <b>{refPre.hardware_claim_refused_because}</b>, {refPre.run_args?.target}). This shows it cannot be tricked into a fake hardware result. A genuine claim needs a person: the real serial number, a photo, and a physical power cut.</p>
               : <p className="small muted">The refusal run is not in the saved evidence.</p>}
           </div>
         </div>
       </Section>
 
-      <Section eyebrow="Before it counts" title="What a pass would still not show, and what the operator does">
-        <div className="grid g2">
+      <Section eyebrow="For the person with the board" title="Not needed for the demo: what a pass would not show, and what the operator does by hand">
+        <details className="card" data-testid="hwkit-operator"><summary style={{ cursor: "pointer", fontWeight: 600 }}>Open the operator notes</summary>
+        <div className="grid g2" style={{ marginTop: 14 }}>
           <div className="card" style={{ boxShadow: "inset 0 3px 0 var(--warn)" }}><h3 className="h3">A pass on a real board would still not show</h3><ul className="small muted" style={{ margin: "10px 0 0", paddingLeft: 18, lineHeight: 1.6 }}>{NOT_SHOWN.map((x) => <li key={x}>{x}</li>)}</ul></div>
           <div className="card"><h3 className="h3">What the operator does by hand</h3>
             <ol style={{ margin: "10px 0 0", padding: 0, listStyle: "none" }}>{MANUAL.map((m, i) => <li key={m} className="row small" style={{ flexWrap: "nowrap", gap: 12, padding: "7px 0", borderBottom: i < MANUAL.length - 1 ? "1px solid var(--line)" : undefined }}><span className="mono faint">{String(i + 1).padStart(2, "0")}</span>{m}</li>)}</ol>
           </div>
         </div>
+        </details>
       </Section>
       <Source>docs/hardware-kit/, hwkit/sentinel_hwkit.py, evidence/P09/deviations/track-C/37/hwkit-full-dryrun (earlier dry run: evidence/P09/hwkit-dryrun) and hwkit-refusal, ADR 0052. Every result on this page is from the emulator (QEMU AST2600 on the Mac), not real hardware.</Source>
     </div>

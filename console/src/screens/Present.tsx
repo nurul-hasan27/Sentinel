@@ -58,7 +58,7 @@ function Deck() {
   const t37 = useData<ThermalDoc>(e37 ? `thermal:${e37}` : null, () => api.thermal(e37!));
   const t38 = useData<ThermalDoc>(e38 ? `thermal:${e38}` : null, () => api.thermal(e38!));
   const p26 = useData<PowerDoc>(e26 ? `power:${e26}` : null, () => api.power(e26!));
-  const flagship = runOf("bad-night-in-the-rack") ?? runs.data?.[0]?.run_id ?? null;
+  const flagship = runOf("e04-amd-cper-redfish") ?? runs.data?.[0]?.run_id ?? null;
 
   const [i, setI] = useState(0);
   const [eng, setEng] = useState(false);
@@ -204,10 +204,10 @@ function Deck() {
           <div key={a} className={`slidein s${Math.min(5, k + 2)} card tight row`} style={{ justifyContent: "space-between" }}><span style={{ fontWeight: 600, fontSize: 17 }}>{a}</span><span className="chip planned">{b}</span></div>))}
         <a className="btn gbtn slidein s5" href="#/impact" style={{ alignSelf: "start", background: "var(--blueT)", color: "var(--blue)", borderColor: "transparent", fontSize: 16 }}>Open the impact calculator</a>
       </div> },
-    { t: "blue", kicker: "Where it stands", title: "Built, checked, and what comes next.", plain: "Phases P00 to P09 are closed, and P10 (one final image pair and the live bench) is built and waits for sign-off. Next: a run on a real board, a fix for the memory growth, and the security findings to OpenBMC.",
-      eng: "P00–P09 and P07a, P07h closed (P07, P07a, P08, P09 as prototypes); P10 built, awaiting sign-off. Next: the hardware kit on a real AST2600 board, the ledger memory fix (needs approval), CVE reachability tests, the OpenBMC security process.",
+    { t: "blue", kicker: "Where it stands", title: "Built, checked, and what comes next.", plain: "Phases P00 to P10 are closed: P10 gave one final image pair, organised run records and the cloud live bench. Next: a run on a real board, a fix for the memory growth, and the security findings to OpenBMC.",
+      eng: "P00–P10 closed (including P07a and P07h) (P07, P07a, P08, P09 as prototypes); P10 closed as a prototype (2026-11-04). Next: the hardware kit on a real AST2600 board, the ledger memory fix (needs approval), CVE reachability tests, the OpenBMC security process.",
       visual: <div className="stack" style={{ gap: 14, width: "100%", maxWidth: 520 }}>
-        {([["DONE", "lif", "Phases P00 to P09 closed", "P07, P07a, P08 and P09 closed as prototypes; P07h research closed"], ["NOW", "sig", "P10 final image and live bench", "built; waiting for sign-off"], ["NEXT", "mute", "A real board, then upstream", "hardware kit on a real AST2600, the ledger memory fix, CVE reachability, OpenBMC security process"]] as const).map(([k, t, a, b], n) => (
+        {([["DONE", "lif", "Phases P00 to P10 closed", "P07, P07a, P08, P09 and P10 closed as prototypes; P07h research closed"], ["NOW", "sig", "Demo and review", "the cloud live bench, the demo video and the manager review"], ["NEXT", "mute", "A real board, then upstream", "hardware kit on a real AST2600, the ledger memory fix, CVE reachability, OpenBMC security process"]] as const).map(([k, t, a, b], n) => (
           <div key={k} className={`slidein s${n + 2} row`} style={{ gap: 16, padding: 22, borderRadius: 24, flexWrap: "nowrap", ...(t === "mute" ? { background: "var(--card)", border: "1.5px dashed var(--line2)" } : { background: tone(t).t }) }}>
             <span className="mono" style={{ fontSize: 14, fontWeight: 700, padding: "10px 12px", borderRadius: 12, background: t === "mute" ? "var(--muteT)" : tone(t).c, color: t === "lif" ? "#05301d" : t === "mute" ? "var(--muteI)" : "#fff" }}>{k}</span>
             <span><span style={{ display: "block", fontSize: 20, fontWeight: 700 }}>{a}</span><span className="muted" style={{ display: "block", fontSize: 15 }}>{b}</span></span>
@@ -252,7 +252,6 @@ function Deck() {
           <span style={{ fontWeight: eng ? 700 : 500, color: eng ? "var(--ink)" : "var(--ink2)" }}>Engineering</span>
         </button>
         <button type="button" className="glass gbtn pr-g" onClick={() => setAuto((x) => !x)} aria-pressed={auto}>{auto ? "Auto-advance: on" : "Auto-advance: off"}</button>
-        <a className="glass gbtn pr-g" href={flagship ? `#/present/${flagship}` : "#/stories"} style={{ textDecoration: "none" }}>Step through a saved run</a>
         <button type="button" className="glass gbtn pr-icon" onClick={fullscreen} aria-label="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
       </div>
 

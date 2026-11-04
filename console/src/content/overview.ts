@@ -58,11 +58,11 @@ export function storyStatus(s: StoryInfo, blocks: Map<string, BlockInfo>): "buil
 /** Title without its leading scenario id ("E12 · Water…" → "Water…"). */
 export const cleanTitle = (t: string) => (t ?? "").replace(/^E\d+[a-z]?\s*·\s*/i, "");
 
-export const PHASES: { id: string; name: string; state: "closed" | "closed · prototype" | "reading done" | "open" | "built · awaiting sign-off" }[] = [
+export const PHASES: { id: string; name: string; state: "closed" | "closed · prototype" | "reading done" | "open" }[] = [
   { id: "P00", name: "Bench", state: "closed" }, { id: "P01", name: "Demo spine", state: "closed" }, { id: "P02", name: "Signal lanes", state: "closed" },
   { id: "P03", name: "Error intelligence", state: "closed" }, { id: "P04", name: "Trust", state: "closed" }, { id: "P05", name: "Facility", state: "closed" },
   { id: "P06", name: "Shield", state: "closed" }, { id: "P07", name: "Lifecycle", state: "closed · prototype" }, { id: "P07a", name: "Closure and BMC update", state: "closed · prototype" },
-  { id: "P07h", name: "Hitless update research", state: "closed · prototype" }, { id: "P08", name: "Scale and power", state: "closed · prototype" }, { id: "P09", name: "Closure, polish, soak", state: "closed · prototype" }, { id: "P10", name: "Final image and live bench", state: "built · awaiting sign-off" },
+  { id: "P07h", name: "Hitless update research", state: "closed · prototype" }, { id: "P08", name: "Scale and power", state: "closed · prototype" }, { id: "P09", name: "Closure, polish, soak", state: "closed · prototype" }, { id: "P10", name: "Final image and live bench", state: "closed · prototype" },
 ];
 export const PHASES_SOURCE = "docs/STATUS.md";
 

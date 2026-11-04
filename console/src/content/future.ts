@@ -91,7 +91,7 @@ export const OPEN: { t: Tone; plane: string; title: string; now: string; next: s
 
 export const STEPS: { n: string; title: string; body: string; who: string; t: Tone }[] = [
   { n: "1", title: "Show the manager", body: "This console and the replay link, honest limits included.", who: "Nurul", t: "lif" },
-  { n: "2", title: "Close P10", body: "Accept the P10 changes (amendment 2) and tag the phase.", who: "Nurul decides", t: "lif" },
+  { n: "2", title: "Cloud bench and video", body: "Switch on the cloud live bench, record the demo video and send it for review.", who: "Nurul", t: "lif" },
   { n: "3", title: "Report and upstream", body: "OpenBMC security process first, then patches and QEMU devices.", who: "Nurul", t: "blue" },
   { n: "4", title: "Hitless follow-ups", body: "Share the brief; optional note on the open upstream changes (after the clean-room check); try on a real device; run A2 if wanted.", who: "Nurul decides", t: "blue" },
   { n: "5", title: "Real hardware", body: "Run the hardware kit on a real board; reachability tests for the affected CVEs.", who: "needs a board", t: "tru" },

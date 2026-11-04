@@ -14,7 +14,7 @@ export const PHASES: { id: string; name: string; date: string; open?: boolean }[
   { id: "P07a", name: "Closure and BMC self-update", date: "2026-10-27" },
   { id: "P08", name: "Scale and power", date: "2026-10-28" },
   { id: "P09", name: "Closure, polish, soak, hardware kit", date: "2026-11-02" },
-  { id: "P10", name: "Final image and live bench", date: "built, awaiting sign-off", open: true },
+  { id: "P10", name: "Final image and live bench", date: "2026-11-04" },
 ];
 export const PHASES_SOURCE = "git tags phase-NN-done; docs/STATUS.md";
 

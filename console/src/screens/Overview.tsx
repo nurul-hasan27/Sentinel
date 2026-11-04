@@ -205,7 +205,7 @@ export default function Overview() {
           </div>
           <div className="card rise d3" style={{ borderRadius: 16 }}>
             <div style={{ fontSize: 15, fontWeight: 600 }}>Phases</div>
-            <div className="small muted" style={{ marginTop: 2 }}>P00 to P09 closed (prototypes where marked); P10 built, awaiting sign-off</div>
+            <div className="small muted" style={{ marginTop: 2 }}>All phases P00 to P10 closed (prototypes where marked)</div>
             <div className="stack" style={{ gap: 6, marginTop: 16 }}>
               {PHASES.map((ph) => (
                 <div key={ph.id} className="row" style={{ gap: 10, fontSize: 13, flexWrap: "nowrap", alignItems: "flex-start" }}>
@@ -219,19 +219,19 @@ export default function Overview() {
           </div>
           <div className="card rise d4" style={{ borderRadius: 16 }}>
             <div style={{ fontSize: 15, fontWeight: 600 }}>Proof so far</div>
-            <div className="small muted" style={{ marginTop: 2 }}>Final image pair (p10) plus P09 results; emulator only</div>
+            <div className="small muted" style={{ marginTop: 2 }}>The final p10 images first, then the earlier soak and CVE results; emulator only</div>
             <div className="stack" style={{ gap: 14, marginTop: 18 }}>
-              <ProofRow v={`${P10.defaultOk + P10.hardenedOk}`}>stories rerun and passing on the final p10 images: {P10.defaultOk} default, {P10.hardenedOk} hardened</ProofRow>
-              <ProofRow v={STAGE_B.flagshipRuns}>runs of the three flagship stories pass</ProofRow>
-              <ProofRow v={String(STAGE_B.regression.earlier + STAGE_B.regression.stageA)}>bundles re-run and passing: {STAGE_B.regression.earlier} earlier-phase, {STAGE_B.regression.stageA} Stage A and flagship (the 9 flagship runs are among the {STAGE_B.regression.stageA})</ProofRow>
+              <ProofRow v={`${P10.defaultOk + P10.hardenedOk}`}>stories pass on the final p10 images: {P10.defaultOk} on the default image, {P10.hardenedOk} on the hardened image</ProofRow>
+              <ProofRow v="3/3">flagship stories (bad night, rack day, update under fire) pass on the p10 default image</ProofRow>
+              <ProofRow v={String(P10.savedRuns)}>saved p10 run records, each recomputed by an independent script: 0 mismatches</ProofRow>
               {soak.loading ? <Skeleton h={34} /> : sk ? (
-                <ProofRow v={String(firstInt(sk.cycles) ?? "?")}>soak cycles in {String(sk.wall_clock_h ?? "?")} h{growthFailed ? <>, all passed, but the memory-growth check <b style={{ color: "var(--badI)" }}>failed</b></> : null}</ProofRow>
+                <ProofRow v={String(firstInt(sk.cycles) ?? "?")}>soak cycles in {String(sk.wall_clock_h ?? "?")} h on the earlier image{growthFailed ? <>, all passed, but the memory-growth check <b style={{ color: "var(--badI)" }}>failed</b>. The fix is built into p10; the soak was not repeated</> : null}</ProofRow>
               ) : <ProofRow v="—">soak not measured yet</ProofRow>}
               {soak.loading ? <Skeleton h={34} /> : vex ? (
-                <ProofRow v={String(vex.advisories_cvss7 ?? "?")}>serious advisories triaged: {byStatus.affected ?? 0} affected by version, {byStatus.fixed ?? 0} fixed, {byStatus.not_affected ?? 0} not affected, {byStatus.under_investigation ?? 0} open</ProofRow>
+                <ProofRow v={String(vex.advisories_cvss7 ?? "?")}>serious advisories triaged (by version only, reachability not tested): {byStatus.affected ?? 0} affected, {byStatus.fixed ?? 0} fixed, {byStatus.not_affected ?? 0} not affected, {byStatus.under_investigation ?? 0} open</ProofRow>
               ) : <ProofRow v="—">CVE triage not available</ProofRow>}
             </div>
-            <p className="tiny faint" style={{ margin: "12px 0 0" }}>Source: evidence/P10/index; {STAGE_B.source}; evidence/P09/soak, evidence/P09/vex. No new soak on p10</p>
+            <p className="tiny faint" style={{ margin: "12px 0 0" }}>Source: evidence/P10/runs and index; evidence/P09/soak; evidence/P09/vex</p>
           </div>
         </div>
       </section>

@@ -177,24 +177,33 @@ function RunSummary({ runId }: { runId: string }) {
 }
 
 function SavedRuns({ runs, current }: { runs: RunInfo[]; current?: string }) {
+  const names = useMemo(() => [...new Set(runs.map((r) => r.story))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), [runs]);
+  const [sel, setSel] = useState<string>(() => runs.find((r) => r.run_id === current)?.story ?? names[0] ?? "");
+  const shown = useMemo(() => runs.filter((r) => r.story === sel), [runs, sel]);
   const [res, setRes] = useState<Record<string, LedgerInfo | null>>({});
   useEffect(() => {
     let live = true;
-    runs.forEach((r) => ledgerOf(r.run_id).then((l) => live && setRes((m) => ({ ...m, [r.run_id]: l })), () => live && setRes((m) => ({ ...m, [r.run_id]: null }))));
+    shown.forEach((r) => ledgerOf(r.run_id).then((l) => live && setRes((m) => ({ ...m, [r.run_id]: l })), () => live && setRes((m) => ({ ...m, [r.run_id]: null }))));
     return () => { live = false; };
-  }, [runs]);
+  }, [shown]);
   return (
-    <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-      <div className="scrollx"><table style={{ minWidth: 620 }} data-testid="evidence-runs">
+    <div className="card" style={{ padding: 18 }}>
+      <label className="stack" style={{ gap: 6, maxWidth: 560 }}>
+        <span className="small muted">Pick a story ({names.length} stories, {runs.length} runs)</span>
+        <select value={sel} onChange={(e) => setSel(e.target.value)} data-testid="evidence-story-select" style={{ minHeight: 44, fontSize: 15 }}>
+          {names.map((n) => <option key={n} value={n}>{n} ({runs.filter((r) => r.story === n).length})</option>)}
+        </select>
+      </label>
+      <div className="scrollx" style={{ marginTop: 14 }}><table style={{ minWidth: 620 }} data-testid="evidence-runs">
         <thead><tr><th>Recorded</th><th>Story</th><th>Run</th><th>Ledger</th><th /></tr></thead>
-        <tbody>{runs.map((r) => {
+        <tbody>{shown.map((r) => {
           const l = res[r.run_id];
           return (
             <tr key={r.run_id} style={current === r.run_id ? { background: "var(--card2)" } : undefined}>
               <td className="mono small" style={{ whiteSpace: "nowrap" }}>{/^\d{8}T/.test(r.run_id) ? `${r.run_id.slice(0, 4)}-${r.run_id.slice(4, 6)}-${r.run_id.slice(6, 8)}` : "fixture"}</td>
               <td><a href={`#/evidence/${r.run_id}`} style={{ fontWeight: 600, textDecoration: "none" }}>{r.story}</a></td>
               <td><Chip kind={r.ok ? "ok" : "bad"}>{r.ok ? "PASS" : "FAIL"}</Chip></td>
-              <td className="small">{l === undefined ? <Spinner /> : l === null ? <span className="faint">no ledger copied</span> : l.ok ? <span style={{ color: "var(--okI)" }}>verified · {l.entries.length} entries</span> : <span style={{ color: "var(--badI)" }}>broken at entry {l.first_bad_index}</span>}</td>
+              <td className="small">{l === undefined ? <Spinner /> : l === null ? <span className="faint">no ledger copied</span> : l.ok ? <span style={{ color: "var(--okI)" }}>verified · {l.entries.length} entries</span> : <span style={{ color: "var(--badI)" }}>broken at entry {l.first_bad_index ?? "?"}</span>}</td>
               <td><a className="small" href={`#/evidence/${r.run_id}`}>Open →</a></td>
             </tr>
           );
@@ -248,7 +257,7 @@ export default function Evidence({ runId }: { runId?: string }) {
       </Section>
 
       <Section eyebrow="Saved runs here" title={runs.data ? `${runs.data.length} runs, each with its own ledger check` : "Saved runs"}
-        lede={`What the verifier says about each saved run's ledger. Some stories edit one line on purpose at the end, so "broken at entry 1" is the expected result there.`}>
+        lede={`Pick a story to see its saved runs and what the verifier says about each run's ledger. Some stories edit one line on purpose at the end, so "broken at entry 1" is the expected result there.`}>
         {runs.loading ? <Skeleton h={300} r={20} /> : runs.data && <SavedRuns runs={runs.data} current={pick} />}
       </Section>
       <Source>the saved run bundles (trace.jsonl, ledger.jsonl, ledger.pub, witness copy), checked by the server's independent verifier. The fingerprints in the tamper demo are a 64-bit FNV-1a computed in your browser so the demo is live arithmetic; the BMC's ledger uses SHA-256 and Ed25519. Emulated BMC (QEMU AST2600), not real hardware.</Source>

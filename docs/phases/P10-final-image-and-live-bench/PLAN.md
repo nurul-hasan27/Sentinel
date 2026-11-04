@@ -134,7 +134,7 @@ Answers to the plan's questions: soak (a) none; HTTPS via Azure's free DNS label
 Also added to task 2: the Ledger memory test (`Ledger.MemoryDoesNotGrowWithTheNumberOfEntries`) is skipped on the Mac (no heap statistics); it is run on the VM (Linux, glibc) during the image build session.
 Frozen source checks 2026-11-03 (evidence/P10/checks): make test 696 passed / 2 skipped (first run had 25 pytest temp-directory errors, unexplained, disk 98 % full; rerun green); C++ sanitizers 161 passed + 1 skipped (the memory test) ; console tsc 0, Playwright 32 passed.
 
-## Amendment 2 (2026-11-04, made by Claude during the build; NEEDS Nurul's acceptance, not yet approved)
+## Amendment 2 (2026-11-04, made by Claude during the build; ACCEPTED by Nurul in chat on 2026-11-04: "mark the p10 as closed")
 1. The 3 hardened flagships (`bad-night-in-the-rack`, `flagship-rack-day`, `flagship-update-under-fire`) are dropped from the hardened set. Nurul's answer to Q4 was "13 + 3 flagships". Reasons: `bad-night-in-the-rack` had a setup mistake and never ran on hardened (so "no hardened form" is NOT shown for it); the other two log in as root over SSH, which the hardened image refuses by design. They stay in the default set and are listed as a limit.
 2. `e24b-satellite-restart-and-holds` has 4 attempts, 1 pass (attempt 4), not 3. The first 3 failed on a 120 s satellite boot budget on a loaded Mac; the 4th ran on an idle Mac via `QUEUE_MAX_ATTEMPTS`. Report as 1 of 4.
 3. Live check of all 100 stories on the VM (was: a sample). Result 15 live-ready, 85 replay-only.

@@ -14,3 +14,8 @@ Independent verifier (subagent) ran 2026-11-04; findings and my response:
 |10|Live bench on VM|PARTLY|evidence/P10/live/results.jsonl: 100 tried, 15 ok; no HTTPS run, no viewer-refused evidence|
 |11|VM-off drill|NOT MET|not done yet (needs Nurul's DNS/Caddy setup)|
 Fixed after review: carried-story label, DEMO-LIVE-SERVER.md, reuse register, docs. Not fixed: items marked PARTLY/NOT MET above.
+
+## Addendum 2026-11-04 (after the review)
+- Criterion 8 (console on new data): replay site rebuilt from p10 runs (`scripts/make_bundles.py`): 50 p10 runs + 51 older-image runs, 97 of 100 stories with replay; 16 static browser tests and 49 server-backed browser tests pass. API v2 was not built.
+- Live check: 100 stories tried on the VM, 15 run live (`evidence/P10/live/results.jsonl`). HTTPS and the VM-off drill are the owner's steps.
+- Nurul accepted the open items and closed the phase in chat on 2026-11-04.

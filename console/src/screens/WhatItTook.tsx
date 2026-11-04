@@ -75,8 +75,8 @@ export default function WhatItTook() {
         </div>
       </div>
 
-      <Section eyebrow="How it was built" title="Twelve phases: P00 to P09 closed, P10 built and awaiting sign-off"
-        lede="Actual dates from the phase tags. The phases closed between 20 October and 3 November 2026; the last phase (P10) is built and waits for sign-off.">
+      <Section eyebrow="How it was built" title="Twelve phases, P00 to P10, all closed"
+        lede="Actual dates from the phase tags. The phases closed between 20 October and 4 November 2026.">
         <div className="card" style={{ padding: "8px 22px" }}>
           {PHASES.map((p, i) => (
             <div key={p.id} className="row" style={{ flexWrap: "nowrap", gap: 14, padding: "11px 0", borderBottom: i < PHASES.length - 1 ? "1px solid var(--line)" : undefined }}>
