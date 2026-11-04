@@ -130,3 +130,14 @@ test("story mode: flowchart of steps with a conclusion", async ({ page }) => {
   await expect(page.getByTestId("story-conclusion")).toHaveAttribute("data-state", "shown");
   await expect(page.getByTestId("story-conclusion")).toContainText("Conclusion");
 });
+
+test("leak summary appears only once the leak step is reached; no cut-off text in story mode", async ({ page }) => {
+  await page.goto(B + "#/run/replay/20261103T104420-bad-night-in-the-rack");
+  await expect(page.getByTestId("stream-state")).toHaveText("finished", { timeout: 40_000 });
+  await page.getByTestId("hop").nth(20).dispatchEvent("click");
+  await expect(page.getByTestId("grade-panel")).toHaveCount(0);
+  await page.getByTestId("hop").last().dispatchEvent("click");
+  await expect(page.getByTestId("grade-panel")).toHaveCount(1);
+  await page.getByRole("button", { name: "Story", exact: true }).click({ timeout: 8000 });
+  expect(await page.getByTestId("story-flow").innerText()).not.toContain("…");
+});

@@ -7,12 +7,14 @@ import type { NodeInfo, Plane, TraceEvent } from "../types";
 interface Props { events: TraceEvent[]; idx: number; nodes: Record<string, NodeInfo>; colorOf: (p: Plane) => string; onPick: (i: number) => void }
 interface Pos { id: string; x: number; y: number; col: "L" | "R" }
 
-const W = 900, H = 640, NW = 230, XL = 70 + NW / 2, XR = W - 70 - NW / 2;
-const short = (s: string, n = 26) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
-const words = (e: TraceEvent) => {
-  const t = (e.plain ?? e.result ?? "").toString();
-  return t.length > 150 ? t.slice(0, 149) + "…" : t;
+const W = 900, NW = 300, XL = 40 + NW / 2, XR = W - 40 - NW / 2;
+/** Full label on one or two lines; never cut with "…". */
+const lines = (s: string, n = 36): string[] => {
+  if (s.length <= n) return [s];
+  const cut = s.lastIndexOf(" ", n); const at = cut > 10 ? cut : n;
+  return [s.slice(0, at), s.slice(at).trim()];
 };
+const words = (e: TraceEvent) => (e.plain ?? e.result ?? "").toString();
 
 export default function StepDiagram({ events, idx, nodes, colorOf, onPick }: Props) {
   const [hov, setHov] = useState<{ kind: "edge" | "node"; key: string; x: number; y: number; w: number } | null>(null);
@@ -21,21 +23,24 @@ export default function StepDiagram({ events, idx, nodes, colorOf, onPick }: Pro
   const box = useRef<HTMLDivElement>(null);
   const at = (e: MouseEvent) => { const r = box.current?.getBoundingClientRect(); return { x: e.clientX - (r?.left ?? 0), y: e.clientY - (r?.top ?? 0), w: r?.width ?? 800 }; };
 
-  // boxes appear in the order they first take part
-  const pos = useMemo(() => {
-    const order: string[] = [];
-    for (const e of shown) for (const id of [e.from, e.to]) if (!order.includes(id)) order.push(id);
+  // every box has a fixed place (from the whole run, so nothing jumps); a box is drawn once it has taken part
+  const lay = useMemo(() => {
+    const order: string[] = [], first = new Map<string, number>();
+    events.forEach((e, i) => { for (const id of [e.from, e.to]) if (!first.has(id)) { first.set(id, i); order.push(id); } });
     const col = (id: string): "L" | "R" => ((nodes[id]?.where ?? "bmc") === "bmc" ? "R" : "L");
     const L = order.filter((i) => col(i) === "L"), R = order.filter((i) => col(i) === "R");
     const rows = Math.max(L.length, R.length, 1);
-    const gap = Math.min(92, (H - 70) / rows);
-    const top = (H - gap * rows) / 2 + gap / 2;
+    const H = Math.max(640, rows * 48 + 80);
+    const gap = Math.min(92, (H - 80) / rows);
+    const top = (H - gap * rows) / 2 + gap / 2 + 8;
     const m = new Map<string, Pos>();
     L.forEach((id, k) => m.set(id, { id, x: XL, y: top + k * gap, col: "L" }));
     R.forEach((id, k) => m.set(id, { id, x: XR, y: top + k * gap, col: "R" }));
-    return { m, gap };
-  }, [shown, nodes]);
-  const NH = Math.max(30, Math.min(48, pos.gap - 12));
+    return { m, gap, H, first };
+  }, [events, nodes]);
+  const pos = { m: new Map([...lay.m].filter(([id]) => (lay.first.get(id) ?? 1e9) <= idx)), gap: lay.gap };
+  const H = lay.H;
+  const NH = Math.max(38, Math.min(54, pos.gap - 10));
 
   // one arrow per direction between two boxes, remembering which steps used it
   const edges = useMemo(() => {
@@ -113,7 +118,7 @@ export default function StepDiagram({ events, idx, nodes, colorOf, onPick }: Pro
               {lit && <rect x={p.x - NW / 2 - 5} y={p.y - NH / 2 - 5} width={NW + 10} height={NH + 10} rx="17" fill="none" stroke={c} strokeWidth="3" opacity=".35" className={inside ? "sd-pulse" : undefined} />}
               <rect x={p.x - NW / 2} y={p.y - NH / 2} width={NW} height={NH} rx="13" fill={lit ? "var(--card2)" : "var(--card)"} stroke={c} strokeWidth={lit ? 3 : 1.6} />
               {lit && <rect x={p.x - NW / 2} y={p.y - NH / 2} width={NW} height={NH} rx="13" fill={c} opacity=".12" />}
-              <text x={p.x} y={p.y + 5} textAnchor="middle" fontSize="14.5" fontWeight="600" fill="var(--ink)">{short(info?.label ?? p.id)}</text>
+              <text textAnchor="middle" fontSize="14" fontWeight="600" fill="var(--ink)">{lines(info?.label ?? p.id).map((ln, k, a) => <tspan key={k} x={p.x} y={p.y + 5 + (k - (a.length - 1) / 2) * 17}>{ln}</tspan>)}</text>
               {lit && <g transform={`translate(${p.x},${p.y - NH / 2 - 1})`}>
                 <rect x="-38" y="-18" width="76" height="17" rx="8.5" fill={c} />
                 <text textAnchor="middle" y="-5.5" fontSize="10.5" fontWeight="700" fill="#fff">{inside ? "WORKS HERE" : sends ? "SENDS" : "RECEIVES"}</text>

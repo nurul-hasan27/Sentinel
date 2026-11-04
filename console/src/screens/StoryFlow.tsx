@@ -9,10 +9,10 @@ interface Chapter { n: number; start: number; end: number; title: string; plain:
 
 const MARK = /^step \d+ started$|^passed$|^failed$/;
 const KEY = /verdict|graded|refus|denied|\bDENY\b|\bALLOW\b|caught|detected|resumed|noticed|quarantin|tamper|no answer|failover|took over|cut/i;
-const short = (s: string, n = 110) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+const short = (s: string, _n = 0) => s;   // nothing is cut: the whole sentence is shown
 const readable = (e: TraceEvent) => {
   const r = String(e.result ?? "");
-  const bad = !r || r.startsWith("{") || r.startsWith("[") || r.length > 60 || /^(ok|passed|failed|HTTP \d+)$/.test(r);
+  const bad = !r || r.startsWith("{") || r.startsWith("[") || r.length > 140 || /^(ok|passed|failed|HTTP \d+)$/.test(r);
   return short(bad ? e.title_plain : `${e.title_plain}: ${r}`);
 };
 

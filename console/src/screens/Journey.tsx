@@ -307,9 +307,9 @@ export default function Journey({ mode, runId }: { mode: Mode; runId: string }) 
       {/* ---------- what the system did (panels assembled from the trace) ---------- */}
       {(events.length > 0) && (
         <section style={{ marginTop: 18, display: "grid", gap: 12 }}>
-          <GradePanel events={events} />
-          <LifecyclePanel events={events} />
-          <BlindWindowPanel events={events} runId={runId} settled={live ? done !== undefined : true} />
+          <GradePanel events={events.slice(0, idx + 1)} />
+          <LifecyclePanel events={events.slice(0, idx + 1)} />
+          <BlindWindowPanel events={events.slice(0, idx + 1)} runId={runId} settled={live ? done !== undefined : true} />
         </section>
       )}
 
