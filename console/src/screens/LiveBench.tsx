@@ -105,6 +105,7 @@ export default function LiveBench() {
         </div>
         <p className="muted" style={{ margin: "10px 0 4px" }}>{c.plain}</p>
         <p className="small" style={{ margin: 0 }}><b>What now:</b> {c.next}</p>
+        {STATIC && probe.state === "online" && BENCH_URL && <p style={{ margin: "14px 0 0" }}><a className="btn primary" href={BENCH_URL} data-testid="live-open-top">Open the live bench and run a story →</a> <span className="small muted">Log in with the viewer or operator login you were given. Only the operator can press Run live.</span></p>}
         <p className="tiny faint" style={{ marginTop: 10 }} data-testid="live-detail">{probe.detail}{probe.since ? ` · published: since ${probe.since}` : ""}{probe.health?.image ? ` · image ${probe.health.image}` : ""}</p>
       </div>
       <Section id="path" eyebrow="The path" title="Where your request goes" lede="Each box lights up from what the last check saw. Grey means we could not see it.">

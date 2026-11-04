@@ -1,4 +1,4 @@
-import{C as e,f as t,i as n,r,v as i,x as a,y as o}from"./index-CF_Xmkm8.js";import{r as s}from"./useData-GR3f8GC3.js";import{a as c,c as l,f as u,i as d,l as f,o as p,s as m}from"./overview-DvW2Lai4.js";var h={images:[`evb-ast2600-p10`,`evb-ast2600-p10-hardened`],stories:100,rerun:50,carried:50,defaultOk:37,hardenedOk:13,droppedHardened:3,savedRuns:59,passingRuns:50,liveReady:15},g=e(),_=o(),v=`
+import{C as e,f as t,i as n,r,v as i,x as a,y as o}from"./index-CN7O4yrh.js";import{r as s}from"./useData-CLbM60PK.js";import{a as c,c as l,f as u,i as d,l as f,o as p,s as m}from"./overview-DvW2Lai4.js";var h={images:[`evb-ast2600-p10`,`evb-ast2600-p10-hardened`],stories:100,rerun:50,carried:50,defaultOk:37,hardenedOk:13,droppedHardened:3,savedRuns:59,passingRuns:50,liveReady:15},g=e(),_=o(),v=`
 .ov-hero h1{font-size:clamp(40px,6vw,64px);line-height:1.04;letter-spacing:-2.2px;font-weight:700;margin:22px 0 18px;text-wrap:balance}
 .ov-pill{display:inline-block;background:var(--fac);color:#2b1b00;padding:0 18px 4px;border-radius:9999px;transform:rotate(-1.5deg)}
 .bob2{animation:bob 5.5s ease-in-out -2s infinite}

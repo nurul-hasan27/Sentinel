@@ -1,4 +1,4 @@
-import{C as e,_ as t,a as n,b as r,c as i,f as a,h as o,l as s,o as c,r as l,v as u,x as d,y as f}from"./index-CF_Xmkm8.js";import{r as p}from"./useData-GR3f8GC3.js";var m=e(),h=f(),g=`story: my-story
+import{C as e,_ as t,a as n,b as r,c as i,f as a,h as o,l as s,o as c,r as l,v as u,x as d,y as f}from"./index-CN7O4yrh.js";import{r as p}from"./useData-CLbM60PK.js";var m=e(),h=f(),g=`story: my-story
 title: "My story"
 steps:
   - use: system/bmc-boot
