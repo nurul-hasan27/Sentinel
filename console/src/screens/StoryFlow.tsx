@@ -4,11 +4,12 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { Plane, TraceEvent } from "../types";
 
-interface Note { i: number; text: string; kind: "decision" | "fail" | "event" }
+interface Note { i: number; text: string; kind: "decision" | "fail" | "event" | "recovery" }
 interface Chapter { n: number; start: number; end: number; title: string; plain: string; plane: Plane; status: "passed" | "failed" | "open"; notes: Note[] }
 
 const MARK = /^step \d+ started$|^passed$|^failed$/;
-const KEY = /verdict|graded|refus|denied|\bDENY\b|\bALLOW\b|caught|detected|resumed|noticed|quarantin|tamper|no answer|failover|took over|cut/i;
+const KEY = /verdict|graded|refus|denied|\bDENY\b|\bALLOW\b|caught|detected|resumed|switch|noticed|quarantin|tamper|no answer|failover|took over|cut/i;
+const RECOVERY = /resumed|switch(ing)? to|failover|took over/i;
 const short = (s: string, _n = 0) => s;   // nothing is cut: the whole sentence is shown
 const readable = (e: TraceEvent) => {
   const r = String(e.result ?? "");
@@ -23,11 +24,16 @@ export function buildChapters(events: TraceEvent[]): Chapter[] {
     const st = events[s];
     const mark = events.slice(s, end + 1).find((e) => e.block_id === st.block_id && e.kind === "result" && (e.result === "passed" || e.result === "failed"));
     const notes: Note[] = [];
-    for (let i = s + 1; i <= end && notes.length < 4; i++) {
+    for (let i = s + 1; i <= end && notes.length < 6; i++) {
       const e = events[i];
       if (MARK.test(String(e.result)) || e.title_plain === "Presenter pause" || /witness confirms/.test(e.title_plain) || /^A state value changed/.test(e.title_plain)) continue;
-      const fail = e.status === "fail", dec = e.kind === "decision";
-      if (fail || dec || KEY.test(e.title_plain)) notes.push({ i, text: readable(e), kind: fail ? "fail" : dec ? "decision" : "event" });
+      const fail = e.status === "fail", dec = e.kind === "decision", rec = RECOVERY.test(e.title_plain);
+      if (fail || dec || rec || KEY.test(e.title_plain)) {
+        const text = readable(e);
+        if (!notes.some((n) => n.text === text)) {
+          notes.push({ i, text, kind: fail ? "fail" : dec ? "decision" : rec ? "recovery" : "event" });
+        }
+      }
     }
     return { n: k + 1, start: s, end, title: st.title_plain, plain: st.plain ?? "", plane: st.plane, status: mark ? (mark.result as "passed" | "failed") : "open", notes };
   });
@@ -79,8 +85,9 @@ export default function StoryFlow({ events, idx, finished, aim, colorOf, onPick 
               </div>
               {reached && c.plain && <div className="muted" style={{ fontSize: 13.5, lineHeight: 1.5, margin: "6px 0 0 38px" }}>{short(c.plain, 170)}</div>}
               {notes.map((x) => (
-                <div key={x.i} style={{ display: "flex", gap: 8, margin: "6px 0 0 38px", fontSize: 13, lineHeight: 1.4, color: x.kind === "fail" ? "var(--badI)" : x.kind === "decision" ? "var(--blue)" : "var(--ink2)" }}>
-                  <span aria-hidden="true">{x.kind === "fail" ? "⚠" : x.kind === "decision" ? "◆" : "↳"}</span><span><b>{x.kind === "fail" ? "Problem shown: " : x.kind === "decision" ? "Decided: " : "Then: "}</b>{x.text}</span>
+                <div key={x.i} style={{ display: "flex", gap: 8, margin: "6px 0 0 38px", fontSize: 13, lineHeight: 1.4, color: x.kind === "fail" ? "var(--badI)" : x.kind === "decision" ? "var(--blue)" : x.kind === "recovery" ? "var(--okI)" : "var(--ink2)" }}>
+                  <span aria-hidden="true">{x.kind === "fail" ? "⚠" : x.kind === "decision" ? "◆" : x.kind === "recovery" ? "✓" : "↳"}</span>
+                  <span><b>{x.kind === "fail" ? "Problem shown: " : x.kind === "decision" ? "Decided: " : x.kind === "recovery" ? "Recovered: " : "Then: "}</b>{x.text}</span>
                 </div>
               ))}
             </button>
