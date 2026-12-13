@@ -25,7 +25,7 @@ export const COPY: Record<BenchState, { chip: "ok" | "warn" | "bad" | "blue" | "
   sleeping: { chip: "warn", title: "Cloud bench is sleeping (or unreachable)", plain: "The cloud machine is switched off to save money, or the network is blocking us. Live runs are not possible right now.",
     next: "You can watch the saved replays instead. They are real recordings of the emulator." },
   error: { chip: "bad", title: "Cloud bench answered, but something is wrong", plain: "The machine is awake but did not give a normal answer.", next: "Try again later; the saved replays still work." },
-  unconfigured: { chip: "emu", title: "No cloud bench is connected to this copy of the site", plain: "This copy only has the saved replays.", next: "Ask the owner for the live address." },
+  unconfigured: { chip: "emu", title: "Live runs are switched off on this site", plain: "This site is free to host, so it has no cloud machine behind it. Every replay here is a real recording of the emulated BMC.", next: "Watch the saved replays. To run stories live yourself, download the image and follow docs/RUN-ANYWHERE.md in the GitHub repository." },
 };
 
 /** Turns one health request into a Probe. `fetchImpl` and `now` are parameters so tests can drive every case. */
