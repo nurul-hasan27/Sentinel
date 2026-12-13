@@ -31,6 +31,8 @@ The two final flash images are files of the GitHub release
 
 Release files are free to store and download. They are not in git history, so the repository stays small.
 
+Older images are in a second release, [`images-archive`](https://github.com/nurul-hasan27/Sentinel/releases/tag/images-archive): s17 (the image the 50 carried stories were recorded on), s18, s19 (default and hardened), the stock OpenBMC image, the p10 hardened update package, the Yocto build settings and the OpenBMC revision (`26cceb0ee7732d506c03efc959f5bbb1b8c8a297`, 2026-10-19). Boot one with `IMG=<file> bench/qemu-local.sh up`.
+
 ## 3. Run stories live, whenever you want
 
 ### A. On your Mac (free)
@@ -62,4 +64,6 @@ Free options: a spare PC, or a cloud free tier. A paid VM costs only while it ru
 The scripts in `scripts/demo-server/` (see `docs/DEMO-LIVE-SERVER.md`) install the console behind a login and HTTPS on a fresh Ubuntu VM. Then rebuild the site with `make site BENCH_URL=https://<vm-name>` so the Live page links to it. Delete the VM afterwards.
 
 ## What was removed (2026-12)
-Azure resource group `rg-sentinel` (VM `sentinel-vm`, its 200 GB disk with the Yocto build cache, public IP, DNS name, firewall, network). The Yocto build cache is gone: rebuilding an image from source takes several hours on a new machine (`bench/build-image.sh`). The final images themselves are safe in the release above.
+Azure resource group `rg-sentinel` (VM `sentinel-vm`, its 200 GB disk with the Yocto build cache, public IP, DNS name, firewall, network). Not kept, on purpose: the Yocto build tree, sstate cache and source downloads (about 87 GB). They are re-creatable: rebuilding an image from source takes several hours on a new machine (`bench/build-image.sh`, OpenBMC revision above, settings in `build-conf.tar.gz`). Every image that was built is kept in the two releases.
+
+Already lost before the cleanup (with the old Mac folder, not on the VM): the private half of the throw-away P06 test signing key. Stories that sign test packages for the hardened image need a new key (`openssl genrsa`) and a rebuilt hardened image, as `bench/keys/README.md` says.
